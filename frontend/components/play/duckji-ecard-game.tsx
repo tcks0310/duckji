@@ -628,6 +628,15 @@ export default function DuckjiECardGame({ initialPoints = 1000, onRoundSettled }
     }
 
     if (e.key === " " || e.code === "Space" || e.key === "Enter") {
+      // 스페이스바는 항상 페이지 스크롤·버튼 중복 클릭 방지
+      if (e.key === " " || e.code === "Space") {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+      if (e.repeat) return;
+      if (target && target.tagName === "BUTTON") {
+        target.blur();
+      }
       if (rulesOpen) {
         e.preventDefault();
         closeRules();
@@ -641,6 +650,7 @@ export default function DuckjiECardGame({ initialPoints = 1000, onRoundSettled }
       }
       if (g.phase === "play" && g.selectedIdx === null) return;
       e.preventDefault();
+      e.stopPropagation();
       handleMain();
       return;
     }
@@ -672,8 +682,20 @@ export default function DuckjiECardGame({ initialPoints = 1000, onRoundSettled }
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => keyActionRef.current(e);
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    const onKeyUp = (e: KeyboardEvent) => {
+      if (e.key === " " || e.code === "Space") {
+        const target = e.target as HTMLElement | null;
+        if (!target || (target.tagName !== "INPUT" && target.tagName !== "TEXTAREA" && target.tagName !== "SELECT" && !target.isContentEditable)) {
+          e.preventDefault();
+        }
+      }
+    };
+    window.addEventListener("keydown", onKeyDown, true);
+    window.addEventListener("keyup", onKeyUp, true);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown, true);
+      window.removeEventListener("keyup", onKeyUp, true);
+    };
   }, []);
 
   /* ---------- 파생 값 ---------- */
