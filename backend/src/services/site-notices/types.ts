@@ -1,6 +1,6 @@
-// modal·bar: 사이트 공지 팝업·띠 배너, ad_*: 홈 왼쪽·오른쪽·아래 광고 자리 (이미지형만)
-export const NOTICE_PLACEMENTS = ["modal", "bar", "ad_left", "ad_right", "ad_bottom"] as const
-export const AD_PLACEMENTS = ["ad_left", "ad_right", "ad_bottom"] as const
+// modal·bar: 사이트 공지 팝업·띠 배너, ad_*: 홈 왼쪽·오른쪽·아래 및 게시글 하단 광고 자리 (이미지형만)
+export const NOTICE_PLACEMENTS = ["modal", "bar", "ad_left", "ad_right", "ad_bottom", "ad_post_bottom"] as const
+export const AD_PLACEMENTS = ["ad_left", "ad_right", "ad_bottom", "ad_post_bottom"] as const
 // 예전 강동 아이파크 공지(flagship_gangdong, 코드에 박힌 예시 디자인)는 2026-10-07 사용 종료.
 // DB 에 남은 행은 사이트에 띄우지 않고, 관리자 센터에서 삭제하면 됨
 export const NOTICE_TEMPLATES = ["image", "basic"] as const
@@ -30,6 +30,7 @@ export interface SiteNoticeInput {
   endsAt: string | null
   status: (typeof NOTICE_STATUSES)[number]
   contractId: number | null // 어느 계약(b2b.contracts)으로 건 것인지. 외래키 없음 (서비스 분리)
+  gallerySlugs: string[] // 게시글 하단 배너(ad_post_bottom) 노출 게시판 slug 목록
 }
 
 export interface SiteNotice extends SiteNoticeInput {

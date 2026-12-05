@@ -9,6 +9,7 @@ import { AuthorName, Notice } from "@/components/gallery/gallery-shell"
 import { GalleryLayout } from "@/components/gallery/gallery-layout"
 import { HashtagList, MediaCarousel } from "@/components/gallery/post-cards"
 import { ReportButton } from "@/components/gallery/report-box"
+import { PostBottomAdSlot } from "@/components/home/home-ad-slot"
 import {
   ApiError,
   createComment,
@@ -121,7 +122,7 @@ function GalleryPost() {
       image: ogImg,
       author: {
         "@type": "Person",
-        name: post.author?.name || "덕지 회원",
+        name: post.authorName || "덕지 회원",
       },
       publisher: {
         "@type": "Organization",
@@ -314,6 +315,8 @@ function GalleryPost() {
           </div>
         </div>
       </article>
+
+      <PostBottomAdSlot gallerySlug={gallery.slug} />
 
       <Comments
         postId={post.id}

@@ -12,10 +12,10 @@ import { uploadImageFile } from "@/lib/image-upload"
 //   · 띠 배너도 하나만. 닫으면 같은 방문 안에서는 다시 안 보임
 //   · "보지 않기"(오늘 하루·7일·다시 보지 않기)는 localStorage 에 기한을 저장
 
-// modal·bar: 사이트 공지 팝업·띠 배너, ad_*: 홈 왼쪽·오른쪽·아래 광고 자리 (이미지형만, components/home/home-ad-slot.tsx)
-export type NoticePlacement = "modal" | "bar" | "ad_left" | "ad_right" | "ad_bottom"
-export type AdPlacement = "ad_left" | "ad_right" | "ad_bottom"
-export const AD_PLACEMENTS: AdPlacement[] = ["ad_left", "ad_right", "ad_bottom"]
+// modal·bar: 사이트 공지 팝업·띠 배너, ad_*: 홈 왼쪽·오른쪽·아래 및 게시글 하단 광고 자리 (이미지형만, components/home/home-ad-slot.tsx)
+export type NoticePlacement = "modal" | "bar" | "ad_left" | "ad_right" | "ad_bottom" | "ad_post_bottom"
+export type AdPlacement = "ad_left" | "ad_right" | "ad_bottom" | "ad_post_bottom"
+export const AD_PLACEMENTS: AdPlacement[] = ["ad_left", "ad_right", "ad_bottom", "ad_post_bottom"]
 export const isAdPlacement = (p: string): p is AdPlacement => (AD_PLACEMENTS as string[]).includes(p)
 export type NoticeTemplate = "image" | "basic"
 export type NoticePages = "home" | "all"
@@ -32,6 +32,7 @@ export const AD_PLACEMENT_LABELS: Record<AdPlacement, string> = {
   ad_left: "좌측 배너",
   ad_right: "우측 배너",
   ad_bottom: "하단 배너",
+  ad_post_bottom: "게시글 하단 배너",
 }
 export const NOTICE_TEMPLATE_LABELS: Record<NoticeTemplate, string> = {
   image: "이미지형 (디자인한 이미지를 그대로 올림, 추천)",
@@ -83,6 +84,7 @@ export interface SiteNoticeInput {
   endsAt: string | null
   status: NoticeStatus
   contractId: number | null // 어느 계약(관리자 B2B 제휴 관리 › 계약·광고 기간)으로 건 것인지
+  gallerySlugs: string[] // 게시글 하단 배너(ad_post_bottom) 노출 게시판 slug 목록
 }
 
 export interface SiteNotice extends SiteNoticeInput {
@@ -240,6 +242,31 @@ export function useHomeAds(slot: AdPlacement): { status: "loading" | "ready" | "
       cancelled = true
     }
   }, [slot])
+  return state
+}
+
+// 덕지 갤러리 게시글 하단 배너: 해당 게시판 slug 가 노출 게시판에 포함된 광고만 우선순위 순으로 반환
+export function usePostBottomAds(gallerySlug: string): { status: "loading" | "ready" | "error"; ads: PublicSiteNotice[] } {
+  const [state, setState] = useState<{ status: "loading" | "ready" | "error"; ads: PublicSiteNotice[] }>({ status: "loading", ads: [] })
+  useEffect(() => {
+    if (!gallerySlug) {
+      setState({ status: "ready", ads: [] })
+      return
+    }
+    let cancelled = false
+    fetchLiveNotices()
+      .then((notices) => {
+        if (cancelled) return
+        const matched = notices.filter(
+          (n) => n.placement === "ad_post_bottom" && Array.isArray(n.gallerySlugs) && n.gallerySlugs.includes(gallerySlug)
+        )
+        setState({ status: "ready", ads: matched })
+      })
+      .catch(() => !cancelled && setState({ status: "error", ads: [] }))
+    return () => {
+      cancelled = true
+    }
+  }, [gallerySlug])
   return state
 }
 

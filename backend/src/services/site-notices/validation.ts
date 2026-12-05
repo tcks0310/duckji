@@ -34,6 +34,15 @@ export function validateSiteNoticeInput(body: Record<string, unknown>, existing?
   const endsAt = date(merged.endsAt)
   const priority = Number(merged.priority ?? 0)
 
+  const rawSlugs = Array.isArray(merged.gallerySlugs) ? merged.gallerySlugs : []
+  const gallerySlugs = Array.from(
+    new Set(
+      rawSlugs
+        .map((s) => str(s))
+        .filter((s) => s.length > 0 && s.length <= 80)
+    )
+  )
+
   const value: SiteNoticeInput = {
     name: str(merged.name),
     placement: oneOf(NOTICE_PLACEMENTS, str(merged.placement), "modal"),
@@ -54,10 +63,21 @@ export function validateSiteNoticeInput(body: Record<string, unknown>, existing?
     endsAt: endsAt === "invalid" ? null : endsAt,
     status: oneOf(NOTICE_STATUSES, str(merged.status), "draft"),
     contractId: Number.isSafeInteger(Number(merged.contractId)) && Number(merged.contractId) > 0 ? Number(merged.contractId) : null,
+    gallerySlugs,
   }
-  // 홈 광고 자리는 디자이너 이미지만 올리고, 홈에서 누구에게나 보임 (닫기 없음)
+  // 광고 자리는 디자이너 이미지만 올리고, 누구에게나 보임 (닫기 없음)
   const isAd = (AD_PLACEMENTS as readonly string[]).includes(value.placement)
-  if (isAd) Object.assign(value, { template: "image", pages: "home", audience: "all", device: "all", dismiss: "none" })
+  const isPostAd = value.placement === "ad_post_bottom"
+  if (isAd) {
+    Object.assign(value, {
+      template: "image",
+      pages: isPostAd ? "all" : "home",
+      audience: "all",
+      device: "all",
+      dismiss: "none",
+    })
+  }
+  if (!isPostAd) value.gallerySlugs = []
 
   const check = <T extends readonly string[]>(list: T, v: string, label: string) => {
     if (!list.includes(v)) errors.push(`${label}는 ${list.join(", ")} 중 하나여야 합니다.`)
@@ -75,6 +95,7 @@ export function validateSiteNoticeInput(body: Record<string, unknown>, existing?
   if (value.body.length > 2000) errors.push("본문은 2,000자 이하여야 합니다.")
   if (value.linkLabel.length > 40) errors.push("버튼 문구는 40자 이하여야 합니다.")
   if (value.template === "image" && !value.imageUrl) errors.push(isAd ? "광고 이미지(PC)를 올려야 합니다." : "이미지형은 PC 이미지를 올려야 합니다.")
+  if (isPostAd && value.gallerySlugs.length === 0) errors.push("노출 게시판을 1개 이상 골라 주세요.")
   if (value.template === "basic" && !value.title && !value.imageUrl) errors.push("텍스트형은 제목이나 이미지 중 하나는 있어야 합니다.")
   if (value.template === "basic" && value.placement === "bar" && !value.title) errors.push("텍스트형 띠 배너는 배너 문구가 필요합니다.")
   if (value.imageUrl && !URL_RE.test(value.imageUrl)) errors.push("PC 이미지 주소는 https:// 또는 / 로 시작해야 합니다.")

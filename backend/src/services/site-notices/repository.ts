@@ -24,6 +24,9 @@ const fromRow = (r: any): SiteNotice => ({
   endsAt: iso(r.ends_at),
   status: r.status,
   contractId: r.contract_id === null || r.contract_id === undefined ? null : Number(r.contract_id),
+  gallerySlugs: Array.isArray(r.gallery_slugs)
+    ? r.gallery_slugs.filter((s: unknown): s is string => typeof s === "string" && s.length > 0)
+    : [],
   viewCount: Number(r.view_count),
   clickCount: Number(r.click_count),
   createdAt: r.created_at.toISOString(),
@@ -34,12 +37,45 @@ const toPublic = ({ name, status, contractId, viewCount, clickCount, createdAt, 
 
 const COLUMNS = [
   "name", "placement", "template", "title", "body", "image_url", "mobile_image_url", "link_url", "link_label", "link_new_tab",
-  "pages", "audience", "device", "dismiss", "priority", "starts_at", "ends_at", "status", "contract_id",
+  "pages", "audience", "device", "dismiss", "priority", "starts_at", "ends_at", "status", "contract_id", "gallery_slugs",
 ]
 const values = (i: SiteNoticeInput) => [
   i.name, i.placement, i.template, i.title, i.body, i.imageUrl, i.mobileImageUrl, i.linkUrl, i.linkLabel, i.linkNewTab,
-  i.pages, i.audience, i.device, i.dismiss, i.priority, i.startsAt, i.endsAt, i.status, i.contractId,
+  i.pages, i.audience, i.device, i.dismiss, i.priority, i.startsAt, i.endsAt, i.status, i.contractId, i.gallerySlugs,
 ]
+
+let schemaReady: Promise<void> | null = null
+async function ensurePostBannerSchema() {
+  if (!schemaReady) {
+    schemaReady = (async () => {
+      try {
+        await db().query(`ALTER TABLE notices.items ADD COLUMN IF NOT EXISTS gallery_slugs TEXT[] NOT NULL DEFAULT '{}'`)
+        await db().query(`
+          DO $$
+          DECLARE
+            c RECORD;
+          BEGIN
+            FOR c IN
+              SELECT conname, pg_get_constraintdef(oid) AS def
+              FROM pg_constraint
+              WHERE conrelid = 'notices.items'::regclass
+                AND contype = 'c'
+                AND pg_get_constraintdef(oid) ILIKE '%placement%'
+                AND pg_get_constraintdef(oid) NOT ILIKE '%ad_post_bottom%'
+            LOOP
+              EXECUTE format('ALTER TABLE notices.items DROP CONSTRAINT %I', c.conname);
+              EXECUTE 'ALTER TABLE notices.items ADD CONSTRAINT items_placement_check CHECK (placement IN (''modal'', ''bar'', ''ad_left'', ''ad_right'', ''ad_bottom'', ''ad_post_bottom''))';
+            END LOOP;
+          END $$;
+        `)
+      } catch (err) {
+        // 이미 반영되어 있거나 DDL 권한이 없는 경우에도 조회는 계속 동작하도록 로그만 남김
+        console.warn("[site-notices] ensurePostBannerSchema skipped:", err instanceof Error ? err.message : err)
+      }
+    })()
+  }
+  return schemaReady
+}
 
 async function logAction(a: {
   targetId: number
@@ -59,6 +95,7 @@ export const siteNoticesRepository = {
   // 지금 노출 중인 것 (게시 + 기간 안). 우선순위 높은 것 → 최근 등록 순
   // 기간(종료 일시)이 지나면 여기서 빠져 공지·광고가 저절로 내려감 (따로 끄는 스케줄러 없음)
   async listLive() {
+    await ensurePostBannerSchema()
     const { rows } = await db().query(
       `SELECT * FROM notices.items
        WHERE status = 'published'
@@ -71,16 +108,19 @@ export const siteNoticesRepository = {
   },
 
   async listAll() {
+    await ensurePostBannerSchema()
     const { rows } = await db().query(`SELECT * FROM notices.items ORDER BY status = 'published' DESC, priority DESC, id DESC`)
     return rows.map(fromRow)
   },
 
   async get(id: number) {
+    await ensurePostBannerSchema()
     const { rows } = await db().query(`SELECT * FROM notices.items WHERE id = $1`, [id])
     return rows[0] ? fromRow(rows[0]) : null
   },
 
   async create(input: SiteNoticeInput, adminId: string) {
+    await ensurePostBannerSchema()
     const { rows } = await db().query(
       `INSERT INTO notices.items (${COLUMNS.join(", ")})
        VALUES (${COLUMNS.map((_, i) => `$${i + 1}`).join(", ")}) RETURNING *`,
@@ -92,6 +132,7 @@ export const siteNoticesRepository = {
   },
 
   async update(existing: SiteNotice, input: SiteNoticeInput, adminId: string) {
+    await ensurePostBannerSchema()
     const { rows } = await db().query(
       `UPDATE notices.items SET ${COLUMNS.map((c, i) => `${c} = $${i + 2}`).join(", ")}, updated_at = NOW()
        WHERE id = $1 RETURNING *`,

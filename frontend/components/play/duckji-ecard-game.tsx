@@ -47,7 +47,7 @@ function judge(pKey: string, oKey: string): "heaven_5x" | "heaven" | "win" | "dr
   const pIsH = p === "dragon" || p === "hero" || p === "friend";
   const outcome = pIsH ? vs(p, o) : vs(o, p);
   if (outcome === "draw") return "draw";
-  if (pIsH) return outcome.startsWith("heaven") ? outcome : "lose";
+  if (pIsH) return outcome === "heaven_5x" || outcome === "heaven" ? outcome : "lose";
   return outcome === "dark" ? "win" : "lose";
 }
 

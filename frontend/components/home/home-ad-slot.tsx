@@ -3,7 +3,7 @@
 import * as React from "react"
 import { useEffect, useRef, useState } from "react"
 import { Megaphone } from "lucide-react"
-import { recordNoticeEvent, useHomeAds, type AdPlacement, type PublicSiteNotice } from "@/lib/site-notices"
+import { recordNoticeEvent, useHomeAds, usePostBottomAds, type AdPlacement, type PublicSiteNotice } from "@/lib/site-notices"
 
 // 홈 광고 자리 (왼쪽·오른쪽 날개, 아래 가로 칸). 광고는 관리자 센터 › 공지 팝업·광고 배너에서 이미지·링크·기간을 정함
 // 걸린 광고가 없으면 빈 광고 자리와 '광고 제휴 문의' 버튼만 보여 줌. 기간이 끝난 광고는 서버가 빼서 저절로 내려감
@@ -175,6 +175,83 @@ export function BottomAdSlot({ className = "", preview }: { className?: string; 
           </div>
         </div>
       )}
+    </section>
+  )
+}
+
+// 덕지 갤러리 게시글 아래, 댓글 위에 걸리는 광고 배너. 걸린 광고가 없으면 아무것도 그리지 않음
+export function PostBottomAdSlot({
+  gallerySlug,
+  className = "",
+  preview,
+}: {
+  gallerySlug?: string
+  className?: string
+  preview?: PublicSiteNotice | null
+}) {
+  const live = usePostBottomAds(preview !== undefined ? "" : gallerySlug || "")
+  const ads = preview !== undefined ? NO_ADS : live.ads
+  const [index, setIndex] = useState(0)
+  const containerRef = useRef<HTMLElement | null>(null)
+  const seen = useRef(new Set<number>())
+  const [visible, setVisible] = useState(false)
+
+  useEffect(() => {
+    setIndex(0)
+    if (ads.length < 2) return
+    const t = window.setInterval(() => setIndex((i) => (i + 1) % ads.length), ROTATE_MS)
+    return () => window.clearInterval(t)
+  }, [ads])
+
+  const ad = (preview !== undefined ? preview : ads[index]) || null
+
+  useEffect(() => {
+    if (preview !== undefined || !ad || ad.id <= 0) return
+    const el = containerRef.current
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setVisible(true)
+      return
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) setVisible(true)
+      },
+      { threshold: 0.1 }
+    )
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [preview, ad?.id])
+
+  useEffect(() => {
+    if (preview !== undefined || !visible || !ad || ad.id <= 0) return
+    if (!seen.current.has(ad.id)) {
+      seen.current.add(ad.id)
+      recordNoticeEvent(ad.id, "view")
+    }
+  }, [preview, visible, ad])
+
+  if (!ad) return null
+  const hasText = !!(ad.title || ad.body)
+
+  return (
+    <section ref={containerRef} aria-label="광고" className={`w-full ${className}`}>
+      <div className="relative flex items-stretch gap-4 h-36 sm:h-40 rounded-2xl border border-zinc-800 bg-zinc-950/90 overflow-hidden">
+        <span className="absolute top-2 left-2 z-10 px-1.5 py-0.5 rounded bg-black/65 text-[11px] leading-none font-medium text-zinc-200 pointer-events-none">
+          광고
+        </span>
+        {hasText && (
+          <AdText
+            ad={ad}
+            bodyClamp="line-clamp-2"
+            className="w-[38%] sm:w-[24%] lg:w-[20%] max-w-[17rem] shrink-0 self-center py-3 pl-4 overflow-hidden"
+          />
+        )}
+        <AdImage
+          ad={ad}
+          className="block h-full flex-1 min-w-0 py-2 px-2"
+          imgClassName="w-full h-full object-contain"
+        />
+      </div>
     </section>
   )
 }

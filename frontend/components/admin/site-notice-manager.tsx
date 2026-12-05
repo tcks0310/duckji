@@ -7,8 +7,9 @@ import { Button } from "@/components/ui/button"
 import { ImageUploadField as SharedImageUploadField } from "@/components/admin/image-upload-field"
 import { SiteNoticeBar } from "@/components/notices/site-notice-bar"
 import { SiteNoticeModal } from "@/components/notices/site-notice-modal"
-import { BottomAdSlot, WingAdSlot } from "@/components/home/home-ad-slot"
+import { BottomAdSlot, PostBottomAdSlot, WingAdSlot } from "@/components/home/home-ad-slot"
 import { CONTRACT_PERIOD_LABELS, fetchContracts, SLOT_LABELS, type B2bContract } from "@/lib/b2b-service"
+import { fetchTree, type Gallery } from "@/lib/community-api"
 import {
   AD_PLACEMENT_LABELS,
   contractPeriod,
@@ -64,6 +65,7 @@ type FormState = {
   endsAt: string
   status: NoticeStatus
   contractId: string // 비우면 계약 없음
+  gallerySlugs: string[] // 게시글 하단 배너 노출 게시판 slug 목록
 }
 
 // 탭 하나 = 노출 위치(placement) 하나
@@ -74,6 +76,7 @@ const SECTIONS: { id: Section; label: string }[] = [
   { id: "ad_left", label: AD_PLACEMENT_LABELS.ad_left },
   { id: "ad_right", label: AD_PLACEMENT_LABELS.ad_right },
   { id: "ad_bottom", label: AD_PLACEMENT_LABELS.ad_bottom },
+  { id: "ad_post_bottom", label: AD_PLACEMENT_LABELS.ad_post_bottom },
 ]
 
 // 광고 자리별 권장 이미지 크기 (홈 화면에 보이는 폭의 2배)
@@ -81,6 +84,7 @@ const AD_SIZE_HINT: Record<AdPlacement, string> = {
   ad_left: "사진 칸은 가로 4 : 세로 5 (권장 800×1000)이고, 칸 폭은 고정이라 다른 비율은 남는 곳이 검게 보입니다. 글은 사진 아래에 붙습니다.",
   ad_right: "사진 칸은 가로 4 : 세로 5 (권장 800×1000)이고, 칸 폭은 고정이라 다른 비율은 남는 곳이 검게 보입니다. 글은 사진 아래에 붙습니다.",
   ad_bottom: "칸 높이는 고정(PC 160)입니다. 글이 있으면 사진은 글 오른쪽 남은 칸(PC 약 950×145, 권장 1900×290), 글 없이 사진만이면 칸 전체(권장 2400×290)에 잘리지 않고 원래 비율로 들어갑니다. 비율이 다르면 남는 곳은 비어 보입니다.",
+  ad_post_bottom: "칸 높이는 고정(PC 160)입니다. 글이 있으면 사진은 글 오른쪽 남은 칸(PC 약 950×145, 권장 1900×290), 글 없이 사진만이면 칸 전체(권장 2400×290)에 잘리지 않고 원래 비율로 들어갑니다. 비율이 다르면 남는 곳은 비어 보입니다.",
 }
 
 const EMPTY_FORM: FormState = {
@@ -103,10 +107,13 @@ const EMPTY_FORM: FormState = {
   endsAt: "",
   status: "draft",
   contractId: "",
+  gallerySlugs: [],
 }
 
 const emptyForm = (section: Section): FormState =>
-  isAdPlacement(section) ? { ...EMPTY_FORM, placement: section, template: "image", pages: "home", dismiss: "none" } : { ...EMPTY_FORM, placement: section }
+  isAdPlacement(section)
+    ? { ...EMPTY_FORM, placement: section, template: "image", pages: section === "ad_post_bottom" ? "all" : "home", dismiss: "none" }
+    : { ...EMPTY_FORM, placement: section }
 
 const SECTION_DESC: Record<"modal" | "bar", string> = {
   modal: "사이트에 들어오면 화면 가운데 뜨는 공지 팝업을 정합니다. 조건이 맞는 것이 여러 개면 우선순위가 가장 높은 것 하나만 뜨고, 한 번 방문하는 동안에는 다시 뜨지 않습니다. 종료 일시가 지나면 저절로 내려갑니다.",
@@ -174,6 +181,7 @@ function LinkFields({ form, set }: { form: FormState; set: <K extends keyof Form
 export function SiteNoticeManager() {
   const [section, setSection] = useState<Section>("modal")
   const [contracts, setContracts] = useState<B2bContract[]>([])
+  const [galleries, setGalleries] = useState<Gallery[]>([])
   const [notices, setNotices] = useState<SiteNotice[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [loadError, setLoadError] = useState("")
@@ -192,6 +200,10 @@ export function SiteNoticeManager() {
       // 계약 목록 (공지·광고에 계약을 붙일 때). 못 받아도 공지 관리는 그대로
       const c = await fetchContracts()
       if (c.success) setContracts(c.contracts)
+      // 덕지 갤러리 게시판 목록 (게시글 하단 배너 노출 게시판 선택용)
+      fetchTree()
+        .then((tree) => setGalleries(tree.galleries || []))
+        .catch(() => {})
     } catch (e: any) {
       setLoadError(e?.message || "공지 목록을 불러오지 못했습니다.")
     } finally {
@@ -226,6 +238,7 @@ export function SiteNoticeManager() {
       endsAt: toLocalInput(n.endsAt),
       status: n.status,
       contractId: n.contractId ? String(n.contractId) : "",
+      gallerySlugs: Array.isArray(n.gallerySlugs) ? n.gallerySlugs : [],
     })
     setErrors([])
     setPreviewOpen(false)
@@ -234,6 +247,10 @@ export function SiteNoticeManager() {
 
   const handleSubmit = async (ev: React.FormEvent) => {
     ev.preventDefault()
+    if (form.placement === "ad_post_bottom" && form.gallerySlugs.length === 0) {
+      setErrors(["노출 게시판을 1개 이상 골라 주세요."])
+      return
+    }
     setIsSaving(true)
     const input = {
       ...form,
@@ -244,6 +261,7 @@ export function SiteNoticeManager() {
       startsAt: fromLocalInput(form.startsAt),
       endsAt: fromLocalInput(form.endsAt),
       contractId: form.contractId ? Number(form.contractId) : null,
+      gallerySlugs: form.placement === "ad_post_bottom" ? form.gallerySlugs : [],
     }
     try {
       if (editingId === "new") await createSiteNotice(input)
@@ -277,11 +295,21 @@ export function SiteNoticeManager() {
   }
 
   const isAd = isAdPlacement(section)
+  const isPostAd = section === "ad_post_bottom"
   const sectionLabel = SECTIONS.find((t) => t.id === section)?.label || ""
   const shown = notices.filter((n) => n.placement === section)
   const liveModals = notices.filter((n) => n.placement === "modal" && liveState(n).label === "노출 중")
   const liveAds = isAd ? shown.filter((n) => liveState(n).label === "노출 중") : []
   const contractById = new Map(contracts.map((c) => [c.id, c]))
+  const galleryBySlug = new Map(galleries.map((g) => [g.slug, g]))
+  const toggleGallerySlug = (slug: string) => {
+    setForm((prev) => ({
+      ...prev,
+      gallerySlugs: prev.gallerySlugs.includes(slug)
+        ? prev.gallerySlugs.filter((s) => s !== slug)
+        : [...prev.gallerySlugs, slug],
+    }))
+  }
   // 계약을 고르면 계약 기간을 노출 기간으로 채움 (종료일 밤 12시에 내려감)
   const pickContract = (id: string) => {
     const c = contractById.get(Number(id))
@@ -306,7 +334,7 @@ export function SiteNoticeManager() {
   }
   // 광고 미리보기: 홈 광고 자리 모양 그대로 (이미지가 없으면 빈 광고 자리)
   const adPreview = form.imageUrl
-    ? { id: 0, placement: form.placement, template: "image" as const, title: form.title, body: form.body, imageUrl: previewDevice === "mobile" ? form.mobileImageUrl || form.imageUrl : form.imageUrl, mobileImageUrl: null, linkUrl: form.linkUrl || null, linkLabel: form.linkLabel, linkNewTab: true, pages: "home" as const, audience: "all" as const, device: "all" as const, dismiss: "none" as const, priority: 0, startsAt: null, endsAt: null }
+    ? { id: 0, placement: form.placement, template: "image" as const, title: form.title, body: form.body, imageUrl: previewDevice === "mobile" ? form.mobileImageUrl || form.imageUrl : form.imageUrl, mobileImageUrl: null, linkUrl: form.linkUrl || null, linkLabel: form.linkLabel, linkNewTab: true, pages: (isPostAd ? "all" : "home") as "all" | "home", audience: "all" as const, device: "all" as const, dismiss: "none" as const, priority: 0, startsAt: null, endsAt: null, gallerySlugs: form.gallerySlugs }
     : null
 
   return (
@@ -319,9 +347,11 @@ export function SiteNoticeManager() {
               <span>{sectionLabel}</span>
             </h3>
             <p className="text-sm text-zinc-400 leading-relaxed">
-              {isAd
-                ? "홈 화면 광고 자리에 걸 광고 이미지와 링크를 정합니다. 걸린 광고가 없으면 빈 광고 자리와 '광고 제휴 문의' 버튼만 보이고, 여러 개면 우선순위 순으로 8초마다 돌아갑니다. 종료 일시가 지나면 저절로 내려갑니다."
-                : SECTION_DESC[section as "modal" | "bar"]}
+              {isPostAd
+                ? "덕지 갤러리 게시글 아래, 댓글 위에 걸 광고 이미지와 링크를 정합니다. 노출 게시판을 고른 게시판의 글에만 보입니다. 여러 개면 우선순위 순으로 8초마다 돌아갑니다. 종료 일시가 지나면 저절로 내려갑니다."
+                : isAd
+                  ? "홈 화면 광고 자리에 걸 광고 이미지와 링크를 정합니다. 걸린 광고가 없으면 빈 광고 자리와 '광고 제휴 문의' 버튼만 보이고, 여러 개면 우선순위 순으로 8초마다 돌아갑니다. 종료 일시가 지나면 저절로 내려갑니다."
+                  : SECTION_DESC[section as "modal" | "bar"]}
             </p>
             {isAd && <p className="text-xs text-zinc-500 mt-1">지금 걸린 광고 {liveAds.length}개</p>}
             {section === "modal" && liveModals.length > 1 && (
@@ -417,6 +447,41 @@ export function SiteNoticeManager() {
                     <input className={inputClass} value={form.linkLabel} onChange={(e) => set("linkLabel", e.target.value)} maxLength={40} placeholder="비우면 자세히 보기" />
                   </Field>
                   <LinkFields form={form} set={set} />
+                  {isPostAd && (
+                    <div className="sm:col-span-2 space-y-2">
+                      <span className="text-xs font-bold text-zinc-400 block">노출 게시판 (필수, 여러 개 선택)</span>
+                      {galleries.length === 0 ? (
+                        <div className="text-xs text-zinc-500 p-3 rounded-xl bg-zinc-900 border border-zinc-800">
+                          덕지 갤러리 게시판 목록을 불러오는 중이거나 등록된 게시판이 없습니다.
+                        </div>
+                      ) : (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 p-3 rounded-xl bg-zinc-900 border border-zinc-800 max-h-56 overflow-y-auto">
+                          {galleries.map((g) => {
+                            const checked = form.gallerySlugs.includes(g.slug)
+                            return (
+                              <label
+                                key={g.slug}
+                                className={`flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs cursor-pointer border transition-colors ${
+                                  checked
+                                    ? "bg-sky-950/60 border-sky-600 text-white"
+                                    : "bg-zinc-950/70 border-zinc-800 text-zinc-300 hover:border-zinc-700"
+                                }`}
+                              >
+                                <input
+                                  type="checkbox"
+                                  checked={checked}
+                                  onChange={() => toggleGallerySlug(g.slug)}
+                                  className="shrink-0"
+                                />
+                                <span className="truncate font-semibold">{g.name}</span>
+                                <span className="text-[11px] text-zinc-500 shrink-0">({g.slug})</span>
+                              </label>
+                            )
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </>
               ) : isImage ? (
                 <>
@@ -530,7 +595,9 @@ export function SiteNoticeManager() {
                     </div>
                     <div className={`mx-auto ${previewDevice === "mobile" ? "max-w-[390px]" : ""}`}>
                       {isAd ? (
-                        section === "ad_bottom" ? (
+                        section === "ad_post_bottom" ? (
+                          <PostBottomAdSlot preview={adPreview} />
+                        ) : section === "ad_bottom" ? (
                           <BottomAdSlot preview={adPreview} />
                         ) : (
                           <div className="flex justify-center">
@@ -574,6 +641,7 @@ export function SiteNoticeManager() {
             <thead>
               <tr className="border-b border-zinc-800 text-zinc-400 font-bold bg-zinc-950">
                 <th className="p-3.5">이름</th>
+                {isPostAd && <th className="p-3.5">노출 게시판</th>}
                 <th className="p-3.5">{isAd ? "계약" : "화면"}</th>
                 <th className="p-3.5">{isAd ? "이동 주소" : "대상"}</th>
                 <th className="p-3.5">기간</th>
@@ -586,18 +654,23 @@ export function SiteNoticeManager() {
             <tbody className="divide-y divide-zinc-800/60 bg-zinc-900/40">
               {isLoading ? (
                 <tr>
-                  <td colSpan={8} className="p-8 text-center text-zinc-500">불러오는 중...</td>
+                  <td colSpan={isPostAd ? 9 : 8} className="p-8 text-center text-zinc-500">불러오는 중...</td>
                 </tr>
               ) : shown.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="p-8 text-center text-zinc-500">
-                    {isAd ? "등록된 광고가 없습니다. 지금 홈에는 빈 광고 자리와 '광고 제휴 문의' 버튼만 보입니다." : "등록된 공지가 없습니다."}
+                  <td colSpan={isPostAd ? 9 : 8} className="p-8 text-center text-zinc-500">
+                    {isPostAd
+                      ? "등록된 광고가 없습니다."
+                      : isAd
+                        ? "등록된 광고가 없습니다. 지금 홈에는 빈 광고 자리와 '광고 제휴 문의' 버튼만 보입니다."
+                        : "등록된 공지가 없습니다."}
                   </td>
                 </tr>
               ) : (
                 shown.map((n) => {
                   const live = liveState(n)
                   const contract = n.contractId ? contractById.get(n.contractId) : undefined
+                  const boardNames = (n.gallerySlugs || []).map((slug) => galleryBySlug.get(slug)?.name || slug)
                   return (
                     <tr key={n.id}>
                       <td className="p-3.5">
@@ -614,6 +687,11 @@ export function SiteNoticeManager() {
                           </div>
                         </div>
                       </td>
+                      {isPostAd && (
+                        <td className="p-3.5 text-zinc-300">
+                          {boardNames.length > 0 ? boardNames.join(", ") : "없음"}
+                        </td>
+                      )}
                       {isAd ? (
                         <>
                           <td className="p-3.5 text-zinc-300">
