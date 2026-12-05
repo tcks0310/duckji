@@ -31,7 +31,7 @@ import {
 } from "./posts"
 import { AUTO_HIDE_REPORTS, REPORT_REASONS, createReport, listReports, openReportCount, resolveReports } from "./reports"
 import { galleryRequestRoute } from "./requests"
-import { getMemberSquad, isMemberBlocked, squadExists } from "./shared-tables"
+import { getMemberCard, getMemberSquad, isMemberBlocked, squadExists } from "./shared-tables"
 import { rangeStats, recordVisit, visitorKey } from "./stats"
 import { MAX_MEDIA, media, memberImages } from "./storage"
 import { adminTree, deleteGroup, getGalleryById, getGalleryBySlug, publicTree, saveGallery, saveGroup, searchGalleries, type Gallery } from "./tree"
@@ -52,11 +52,15 @@ galleryRoute.use("*", async (c, next) => {
 
 const limitOf = (c: Context, def: number, max: number) => Math.min(Math.max(Number(c.req.query("limit")) || def, 1), max)
 
-// 글·댓글을 쓰는 사람 (회원 또는 관리자). 정지 회원은 막음
+// 글·댓글을 쓰는 사람 (회원 또는 관리자). 정지 회원은 막고, DB 의 최신 닉네임을 반영
 async function writer(c: Context): Promise<Actor> {
   const actor = currentActor(c)
   if (!actor) throw new GalleryError(401, "로그인이 필요합니다.")
   if (await isMemberBlocked(actor.id)) throw new GalleryError(403, "이용이 정지된 계정입니다.")
+  if (actor.id !== "admin") {
+    const card = await getMemberCard(actor.id)
+    if (card?.name) return { ...actor, name: card.name }
+  }
   return actor
 }
 

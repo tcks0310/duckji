@@ -424,6 +424,12 @@ export async function getMemberForAdmin(memberId: string) {
 // 관리자: 닉네임 변경 (부적절한 닉네임 정리용)
 export async function setMemberName(memberId: string, name: string): Promise<boolean> {
   const { rowCount } = await db().query("UPDATE dukji_users SET name = $2 WHERE id = $1 AND status <> 'withdrawn'", [memberId, name])
+  if ((rowCount ?? 0) > 0) {
+    await Promise.all([
+      db().query("UPDATE gallery.posts SET author_name = $2 WHERE author_id = $1", [memberId, name]).catch(() => {}),
+      db().query("UPDATE gallery.comments SET author_name = $2 WHERE author_id = $1", [memberId, name]).catch(() => {}),
+    ])
+  }
   return (rowCount ?? 0) > 0
 }
 
@@ -437,6 +443,14 @@ export async function updateProfile(memberId: string, input: ProfileInput) {
   await tx(async (client) => {
     if (input.name !== undefined) {
       await client.query("UPDATE dukji_users SET name = $2 WHERE id = $1", [memberId, input.name])
+      await client.query("SAVEPOINT sync_gallery_name")
+      try {
+        await client.query("UPDATE gallery.posts SET author_name = $2 WHERE author_id = $1", [memberId, input.name])
+        await client.query("UPDATE gallery.comments SET author_name = $2 WHERE author_id = $1", [memberId, input.name])
+        await client.query("RELEASE SAVEPOINT sync_gallery_name")
+      } catch {
+        await client.query("ROLLBACK TO SAVEPOINT sync_gallery_name")
+      }
     }
     if (input.avatarUrl !== undefined) {
       await client.query("UPDATE dukji_users SET avatar_url = $2 WHERE id = $1", [memberId, input.avatarUrl || DEFAULT_AVATAR])

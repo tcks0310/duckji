@@ -61,15 +61,17 @@ const toSummary = (r: any) => {
 
 export type PostSummary = ReturnType<typeof toSummary>
 
-// 글쓴이 표시용: 프로필 사진·덕력 레벨·스쿼드 배지
-export async function withAuthors<T extends { authorId: string }>(items: T[]) {
+// 글쓴이 표시용: 최신 닉네임·프로필 사진·덕력 레벨·스쿼드 배지
+export async function withAuthors<T extends { authorId: string; authorName?: string }>(items: T[]) {
   const ids = items.map((i) => i.authorId)
   const [cards, duck, squads] = await Promise.all([getMemberCards(ids), getDuckryeok(ids), getAuthorSquads(ids)])
   return items.map((i) => {
+    const card = cards.get(i.authorId)
     const level = i.authorId === "admin" ? null : levelOf(duck.get(i.authorId) ?? 0)
     return {
       ...i,
-      authorAvatarUrl: cards.get(i.authorId)?.avatarUrl ?? null,
+      ...(i.authorId !== "admin" && card?.name ? { authorName: card.name } : {}),
+      authorAvatarUrl: card?.avatarUrl ?? null,
       authorLevel: level ? { level: level.level, title: level.title } : null,
       authorSquad: (squads.get(i.authorId) ?? null) as AuthorSquad | null,
     }
