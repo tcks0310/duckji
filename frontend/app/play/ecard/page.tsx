@@ -13,7 +13,7 @@ export default function ECardPage() {
   return (
     <div className="min-h-screen bg-transparent text-zinc-100 flex flex-col">
       <SubPageHeader groupId="play" itemId="ecard" />
-      <main className="flex-1 w-full max-w-5xl mx-auto px-3 sm:px-6 pt-6 pb-20">
+      <main className="flex-1 w-full max-w-[1120px] mx-auto px-3 sm:px-6 pt-6 pb-20">
         <DuckjiECardGame initialPoints={1000} />
       </main>
       <Footer />
