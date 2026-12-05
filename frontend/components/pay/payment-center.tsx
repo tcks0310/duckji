@@ -7,31 +7,21 @@ import { CheckCircle2, Coins, CreditCard, ShieldCheck, Sparkles, ArrowRight } fr
 import { useMemberPoints } from "@/lib/member-points"
 import { useIsApp } from "@/lib/app-mode"
 import { chargeDp, confirmCharge, resumePendingCharges, type ChargeResult, type PayMethod } from "@/lib/dp-charge"
-import {
-  approveFirstPay,
-  DP_PACKAGES,
-  prepareFirstPay,
-  SAJU_INSTANT_PRODUCTS,
-  submitFirstPayGatewayForm,
-  type FirstPayMethod,
-  type FirstPayProductType,
-} from "@/lib/firstpay"
+import { DP_PACKAGES, SAJU_INSTANT_PRODUCTS, type FirstPayProductType } from "@/lib/firstpay"
 
 const NEXT_KEY = "dukji_charge_next"
 const safeNext = (n: string | null) => (n && n.startsWith("/") && !n.startsWith("//") ? n : "")
 
 type CenterTab = "dp" | "saju"
-type PgProvider = "firstpay" | "portone"
 
 export function PaymentCenter({ defaultTab = "dp" }: { defaultTab?: CenterTab }) {
   const { balance } = useMemberPoints()
   const isApp = useIsApp()
 
   const [tab, setTab] = useState<CenterTab>(defaultTab)
-  const [pg, setPg] = useState<PgProvider>("portone")
   const [dpAmount, setDpAmount] = useState<number>(DP_PACKAGES[2].amount) // 10,000 DP
   const [sajuProdId, setSajuProdId] = useState<Exclude<FirstPayProductType, "dp_charge">>("saju_deep")
-  const [method, setMethod] = useState<FirstPayMethod>("CARD")
+  const [method, setMethod] = useState<PayMethod>("CARD")
   const [agreed, setAgreed] = useState(false)
   const [notice, setNotice] = useState("")
   const [done, setDone] = useState("")
@@ -70,33 +60,6 @@ export function PaymentCenter({ defaultTab = "dp" }: { defaultTab?: CenterTab })
     } catch {}
     setNext(back)
 
-    // FirstPay 콜백 처리 (?MxIssueNO=...&ReplyCode=...)
-    const mxIssueNo = q.get("MxIssueNO") || q.get("mxIssueNo")
-    const replyCode = q.get("ReplyCode") || q.get("replyCode")
-    if (mxIssueNo && replyCode !== null) {
-      setBusy(true)
-      approveFirstPay({
-        mxIssueNo,
-        replyCode,
-        replyMessage: q.get("ReplyMessage") || q.get("replyMessage") || undefined,
-        amount: Number(q.get("Amount") || q.get("amount") || 0),
-        callHash: q.get("CallHash") || q.get("callHash") || undefined,
-        txId: q.get("TxId") || undefined,
-        payMethod: q.get("PayMethod") || "CARD",
-      })
-        .then((res) => {
-          if (res.status === "ok") {
-            setDone(`퍼스트페이 결제가 완료되었어요! (+${res.creditedDp.toLocaleString()} DP · 보유 ${res.balance.toLocaleString()} DP)`)
-          } else if (res.status === "login") {
-            setNotice("로그인 후 결제를 마무리해 주세요.")
-          } else if (res.status === "error") {
-            setNotice(res.error)
-          }
-        })
-        .finally(() => setBusy(false))
-      return
-    }
-
     // PortOne V2 콜백 처리
     const paymentId = q.get("paymentId")
     if (paymentId && q.get("code")) return setNotice(q.get("message") || "결제가 취소됐어요.")
@@ -115,34 +78,9 @@ export function PaymentCenter({ defaultTab = "dp" }: { defaultTab?: CenterTab })
     setBusy(true)
 
     try {
-      if (pg === "firstpay") {
-        const returnPath = tab === "saju" ? selectedSaju.returnPath : next || "/pay/"
-        const returnUrl = `${window.location.origin}/pay/?next=${encodeURIComponent(returnPath)}`
-        const prep = await prepareFirstPay({
-          productType: tab === "dp" ? "dp_charge" : selectedSaju.id,
-          amount: tab === "dp" ? dpAmount : selectedSaju.price,
-          payMethod: method,
-          returnUrl,
-        })
-        if (!prep.ok) {
-          setNotice(prep.error)
-          return
-        }
-        if (prep.data.configured) {
-          submitFirstPayGatewayForm(prep.data)
-          return
-        }
-        // 서버에 FIRSTPAY_PASSKEY 환경변수가 아직 등록되지 않은 경우 안내
-        setNotice(
-          "퍼스트페이(FirstPay · 가맹점 siaa0000) 실결제 창을 띄우려면 서버 환경변수에 FIRSTPAY_PASSKEY 를 등록해 주세요. (포트원 V2 결제로도 이용 가능합니다)"
-        )
-        return
-      }
-
-      // PortOne V2 결제 (실서버 운영 중인 KG이니시스 통합 결제)
+      // PortOne V2 통합 결제 (포트원 콘솔에 연결된 주식회사 시야 실연동 PG 채널로 결제)
       const portOneAmount = tab === "dp" ? dpAmount : Math.max(1000, Math.ceil(selectedSaju.price / 100) * 100)
-      const portOneMethod: PayMethod = method === "TRANSFER" ? "TRANSFER" : "CARD"
-      const res = await chargeDp(portOneAmount, portOneMethod, {
+      const res = await chargeDp(portOneAmount, method, {
         redirectUrl: `${window.location.origin}${window.location.pathname}`,
       })
       showPortOne(res)
@@ -278,71 +216,27 @@ export function PaymentCenter({ defaultTab = "dp" }: { defaultTab?: CenterTab })
         </section>
       )}
 
-      {/* PG사 및 결제 수단 선택 */}
-      <section className="space-y-4">
-        <div className="space-y-2">
-          <h3 className="text-sm font-bold text-zinc-200">결제 대행사 (PG)</h3>
-          <div className="grid grid-cols-2 gap-2">
+      {/* 결제 수단 선택 (PortOne V2 통합 결제) */}
+      <section className="space-y-2">
+        <h3 className="text-sm font-bold text-zinc-200">결제 수단</h3>
+        <div className="grid grid-cols-2 gap-2">
+          {(
+            [
+              ["CARD", "신용·체크카드"],
+              ["TRANSFER", "실시간 계좌이체"],
+            ] as const
+          ).map(([id, label]) => (
             <button
+              key={id}
               type="button"
-              onClick={() => {
-                setPg("portone")
-                if (method === "VBANK") setMethod("CARD")
-                setNotice("")
-              }}
-              className={`p-3 rounded-xl border text-left transition-colors ${
-                pg === "portone" ? "border-amber-400 bg-amber-500/10 text-white" : "border-zinc-800 text-zinc-400 hover:border-zinc-600"
+              onClick={() => setMethod(id)}
+              className={`h-11 rounded-xl border text-xs sm:text-sm font-bold transition-colors ${
+                method === id ? "border-amber-400 bg-amber-400/10 text-white" : "border-zinc-800 text-zinc-300 hover:border-zinc-600"
               }`}
             >
-              <div className="flex items-center gap-1.5">
-                <span className="text-sm font-bold">포트원 V2 (KG이니시스)</span>
-                <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">즉시 결제</span>
-              </div>
-              <div className="text-[11px] text-zinc-400 mt-0.5">신용·체크카드 / 실시간 계좌이체</div>
+              {label}
             </button>
-            <button
-              type="button"
-              onClick={() => {
-                setPg("firstpay")
-                setNotice("")
-              }}
-              className={`p-3 rounded-xl border text-left transition-colors ${
-                pg === "firstpay" ? "border-orange-400 bg-orange-500/10 text-white" : "border-zinc-800 text-zinc-400 hover:border-zinc-600"
-              }`}
-            >
-              <div className="text-sm font-bold">FirstPay (퍼스트페이)</div>
-              <div className="text-[11px] text-zinc-400 mt-0.5">한국결제네트웍스 · 주식회사 시야</div>
-            </button>
-          </div>
-        </div>
-
-        <div className="space-y-2">
-          <h3 className="text-sm font-bold text-zinc-200">결제 수단</h3>
-          <div className={`grid gap-2 ${pg === "firstpay" ? "grid-cols-3" : "grid-cols-2"}`}>
-            {(
-              pg === "firstpay"
-                ? ([
-                    ["CARD", "신용·체크카드"],
-                    ["TRANSFER", "실시간 계좌이체"],
-                    ["VBANK", "가상계좌"],
-                  ] as const)
-                : ([
-                    ["CARD", "신용·체크카드"],
-                    ["TRANSFER", "실시간 계좌이체"],
-                  ] as const)
-            ).map(([id, label]) => (
-              <button
-                key={id}
-                type="button"
-                onClick={() => setMethod(id)}
-                className={`h-11 rounded-xl border text-xs sm:text-sm font-bold transition-colors ${
-                  method === id ? "border-amber-400 bg-amber-400/10 text-white" : "border-zinc-800 text-zinc-300 hover:border-zinc-600"
-                }`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
+          ))}
         </div>
       </section>
 
