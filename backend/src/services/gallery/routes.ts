@@ -594,3 +594,110 @@ admin.post("/members/:id/duckryeok", (c) =>
 )
 
 galleryRoute.route("/admin", admin)
+
+// ============================ SEO (동적 sitemap.xml + 크롤러용 SSR HTML) ============================
+
+const escXml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;")
+
+const STATIC_SEO_PATHS: { path: string; freq: string; prio: string }[] = [
+  { path: "/", freq: "daily", prio: "1.0" },
+  { path: "/popups/", freq: "daily", prio: "0.9" },
+  { path: "/popups/calendar/", freq: "daily", prio: "0.8" },
+  { path: "/popups/pilgrimage/", freq: "weekly", prio: "0.8" },
+  { path: "/funding/", freq: "daily", prio: "0.9" },
+  { path: "/store/", freq: "weekly", prio: "0.8" },
+  { path: "/store/goods/", freq: "weekly", prio: "0.8" },
+  { path: "/store/mall/", freq: "monthly", prio: "0.7" },
+  { path: "/pay/", freq: "monthly", prio: "0.7" },
+  { path: "/community/", freq: "daily", prio: "0.8" },
+  { path: "/community/gallery/", freq: "daily", prio: "0.8" },
+  { path: "/play/", freq: "weekly", prio: "0.8" },
+  { path: "/play/ducknyang-saju/", freq: "weekly", prio: "0.9" },
+  { path: "/play/saju-ai/", freq: "weekly", prio: "0.8" },
+  { path: "/play/ecard/", freq: "weekly", prio: "0.8" },
+  { path: "/play/quiz/", freq: "weekly", prio: "0.7" },
+  { path: "/play/saju/", freq: "weekly", prio: "0.7" },
+  { path: "/play/mbti/", freq: "weekly", prio: "0.8" },
+  { path: "/play/ar/", freq: "monthly", prio: "0.6" },
+  { path: "/about/", freq: "monthly", prio: "0.5" },
+]
+
+// GET /api/gallery/sitemap.xml — 정적 메뉴 + 운영 중 갤러리 게시판 + 공개 게시글 동적 사이트맵
+galleryRoute.get("/sitemap.xml", async (c) => {
+  const [gRes, pRes] = await Promise.all([
+    db().query<{ slug: string; created_at: Date }>("SELECT slug, created_at FROM gallery.galleries WHERE status <> 'closed' ORDER BY sort_order, id"),
+    db().query<{ id: number; updated_at: Date; created_at: Date }>(
+      "SELECT id, updated_at, created_at FROM gallery.posts WHERE status = 'published' ORDER BY id DESC LIMIT 10000"
+    ),
+  ])
+
+  const urls: string[] = STATIC_SEO_PATHS.map(
+    (u) => `  <url><loc>https://www.duckji.com${u.path}</loc><changefreq>${u.freq}</changefreq><priority>${u.prio}</priority></url>`
+  )
+
+  for (const g of gRes.rows) {
+    urls.push(
+      `  <url><loc>https://www.duckji.com/community/gallery/board/?slug=${encodeURIComponent(g.slug)}</loc><changefreq>daily</changefreq><priority>0.7</priority></url>`
+    )
+  }
+
+  for (const p of pRes.rows) {
+    const lastmod = (p.updated_at || p.created_at).toISOString().slice(0, 10)
+    urls.push(
+      `  <url><loc>https://www.duckji.com/community/gallery/post/?id=${p.id}</loc><lastmod>${lastmod}</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>`
+    )
+  }
+
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>`
+  return c.body(xml, 200, { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=300" })
+})
+
+// GET /api/gallery/seo/post/:id — 검색 로봇(Googlebot/Yeti/SNS)용 SSR HTML + 고유 canonical + JSON-LD
+galleryRoute.get("/seo/post/:id", async (c) => {
+  const postId = idOf(c.req.param("id"))
+  if (!postId) return c.text("Not Found", 404)
+  const detail = await getPostDetail(postId, null)
+  if (!detail) return c.text("Not Found", 404)
+  const { post } = detail
+  const url = `https://www.duckji.com/community/gallery/post/?id=${post.id}`
+  const plainBody = (post.body || "").replace(/\s+/g, " ").trim()
+  const desc = plainBody.slice(0, 145) || `${post.galleryName || "덕지 갤러리"} 게시글 — ${post.title}`
+  const ogImg = post.media?.[0]?.url || "https://www.duckji.com/images/og-main.jpg"
+  const jsonLd = JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "DiscussionForumPosting",
+    headline: post.title,
+    text: plainBody.slice(0, 500),
+    url,
+    datePublished: post.createdAt,
+    dateModified: post.updatedAt || post.createdAt,
+    image: ogImg,
+    author: { "@type": "Person", name: post.authorName || "덕지 회원" },
+    publisher: { "@type": "Organization", name: "DUCKJI", logo: { "@type": "ImageObject", url: "https://www.duckji.com/logo.png" } },
+  })
+
+  const html = `<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<title>${escXml(post.title)} | DUCKJI</title>
+<meta name="description" content="${escXml(desc)}" />
+<link rel="canonical" href="${url}" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="DUCKJI" />
+<meta property="og:title" content="${escXml(post.title)} | DUCKJI" />
+<meta property="og:description" content="${escXml(desc)}" />
+<meta property="og:url" content="${url}" />
+<meta property="og:image" content="${escXml(ogImg)}" />
+<script type="application/ld+json">${jsonLd}</script>
+</head>
+<body>
+  <main>
+    <p><a href="https://www.duckji.com/community/gallery/board/?slug=${encodeURIComponent(post.gallerySlug || "")}">${escXml(post.galleryName || "덕지 갤러리")}</a></p>
+    <h1>${escXml(post.title)}</h1>
+    <article>${escXml(post.body || "")}</article>
+  </main>
+</body>
+</html>`
+  return c.html(html, 200)
+})

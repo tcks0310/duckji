@@ -26,7 +26,15 @@ import {
   Mail,
   Heart,
   Gamepad2,
+  GraduationCap,
+  CreditCard,
+  Swords,
 } from "lucide-react"
+
+export const MOGANG_URL = (
+  process.env.NEXT_PUBLIC_MOGANG_URL ||
+  (process.env.NODE_ENV === "production" ? "https://mogang.siaa.kr" : "http://localhost:3001")
+).replace(/\/$/, "")
 
 export type MenuAction = "squad"
 
@@ -98,6 +106,16 @@ export const SITE_MENU: MenuGroup[] = [
     ],
   },
   {
+    id: "mogang",
+    label: "모강 클래스",
+    href: MOGANG_URL,
+    title: "모강 (모두의 강의)",
+    desc: "누구나 강의를 열고 누구나 배우는 모두의 강의",
+    icon: GraduationCap,
+    tone: "emerald",
+    items: [],
+  },
+  {
     id: "store",
     label: "스토어",
     href: "/store/",
@@ -108,6 +126,7 @@ export const SITE_MENU: MenuGroup[] = [
     items: [
       { id: "goods", label: "굿즈샵", desc: "공식 한정판 굿즈 & 랜덤 럭키박스", icon: ShoppingBag, href: "/store/goods/", homeTab: "shop", badge: "NEW", iconBg: "bg-rose-500/10 text-rose-400 border-rose-500/30" },
       { id: "mall", label: "덕지몰", desc: "팝업스토어 집기·디스플레이 비품 대행", icon: Store, href: "/store/mall", badge: "B2B", iconBg: "bg-amber-500/10 text-amber-400 border-amber-500/30" },
+      { id: "pay-center", label: "결제 센터", desc: "덕지 포인트(DP) 구매 & 사주 즉시 결제", icon: CreditCard, href: "/pay/", badge: "결제", iconBg: "bg-amber-500/15 text-amber-300 border-amber-400/40" },
     ],
   },
   {
@@ -131,7 +150,9 @@ export const SITE_MENU: MenuGroup[] = [
     icon: Sparkles,
     tone: "purple",
     items: [
+      { id: "ducknyang-saju", label: "덕냥이의 AI 사주 풀이", desc: "덕냥이 교수님의 정통 명리·타로·심리학 1:1 실전 사주 · 운명 치트키 9", icon: Sparkles, href: "/play/ducknyang-saju/", badge: "NEW", highlighted: true, iconBg: "bg-amber-500/15 text-amber-300 border-amber-400/50" },
       { id: "saju-ai", label: "덕지 도사 AI 사주", desc: "만세력으로 보는 성격·취향·이성·재물·미래 (회원 전용)", icon: Gamepad2, href: "/play/saju-ai/", badge: "AI", iconBg: "bg-violet-500/10 text-violet-300 border-violet-500/30" },
+      { id: "ecard", label: "덕지 E-카드 게임", desc: "천상계 vs 지하계 12장 캐릭터 심리전 미니게임 (5배 보너스)", icon: Swords, href: "/play/ecard/", badge: "GAME", iconBg: "bg-rose-500/15 text-rose-300 border-rose-400/40" },
       { id: "quiz", label: "덕력 퀴즈", desc: "주제별 덕력 퀴즈 풀고 덕지 포인트 받기", icon: Zap, href: "/play/quiz/", iconBg: "bg-pink-500/10 text-pink-400 border-pink-500/30" },
       { id: "saju", label: "덕지 사주 캐릭터", desc: "나의 덕지 사주 캐릭터 & 최애 궁합 운세", icon: Sparkles, href: "/play/saju", badge: "RPG", iconBg: "bg-purple-500/10 text-purple-400 border-purple-500/30" },
       {

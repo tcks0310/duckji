@@ -72,6 +72,74 @@ function GalleryPost() {
     return () => clearTimeout(t)
   }, [toast])
 
+  // SEO: 게시글별 고유 canonical, title, description, OG 메타 및 JSON-LD(DiscussionForumPosting) 동적 반영
+  useEffect(() => {
+    if (!post || !gallery) return
+    const url = `https://www.duckji.com/community/gallery/post/?id=${post.id}`
+    const plainBody = (post.body || "").replace(/\s+/g, " ").trim()
+    const desc = plainBody.slice(0, 145) || `${gallery.name} 게시글 — ${post.title}`
+    const ogImg = post.media?.[0]?.url || "https://www.duckji.com/images/og-main.jpg"
+
+    document.title = `${post.title} | DUCKJI`
+
+    const setMeta = (selector: string, attr: "name" | "property", key: string, content: string) => {
+      let el = document.head.querySelector<HTMLMetaElement>(selector)
+      if (!el) {
+        el = document.createElement("meta")
+        el.setAttribute(attr, key)
+        document.head.appendChild(el)
+      }
+      el.setAttribute("content", content)
+    }
+
+    // 중복 canonical 정리 후 단일 고유 canonical 설정
+    document.head.querySelectorAll('link[rel="canonical"]').forEach((n) => n.remove())
+    const canon = document.createElement("link")
+    canon.rel = "canonical"
+    canon.href = url
+    document.head.appendChild(canon)
+
+    setMeta('meta[name="description"]', "name", "description", desc)
+    setMeta('meta[property="og:title"]', "property", "og:title", `${post.title} | DUCKJI`)
+    setMeta('meta[property="og:description"]', "property", "og:description", desc)
+    setMeta('meta[property="og:url"]', "property", "og:url", url)
+    setMeta('meta[property="og:image"]', "property", "og:image", ogImg)
+
+    const ldId = "duckji-gallery-post-jsonld"
+    document.getElementById(ldId)?.remove()
+    const script = document.createElement("script")
+    script.id = ldId
+    script.type = "application/ld+json"
+    script.textContent = JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "DiscussionForumPosting",
+      headline: post.title,
+      text: plainBody.slice(0, 500),
+      url,
+      datePublished: post.createdAt,
+      dateModified: post.updatedAt || post.createdAt,
+      image: ogImg,
+      author: {
+        "@type": "Person",
+        name: post.author?.name || "덕지 회원",
+      },
+      publisher: {
+        "@type": "Organization",
+        name: "DUCKJI",
+        logo: { "@type": "ImageObject", url: "https://www.duckji.com/logo.png" },
+      },
+      interactionStatistic: [
+        { "@type": "InteractionCounter", interactionType: "https://schema.org/LikeAction", userInteractionCount: post.upCount ?? 0 },
+        { "@type": "InteractionCounter", interactionType: "https://schema.org/CommentAction", userInteractionCount: post.commentCount ?? 0 },
+      ],
+    })
+    document.head.appendChild(script)
+
+    return () => {
+      document.getElementById(ldId)?.remove()
+    }
+  }, [post, gallery])
+
   const fail = (e: unknown) => {
     if (e instanceof ApiError && e.status === 401) {
       router.push("/login")

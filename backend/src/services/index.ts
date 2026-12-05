@@ -3,13 +3,16 @@ import { adminService } from "./admin"
 import { analyticsService } from "./analytics"
 import { authService } from "./auth"
 import { b2bService } from "./b2b"
+import { classesService } from "./classes"
 import { fundingService } from "./funding"
 import { galleryService } from "./gallery"
 import { mapStatsService } from "./map-stats"
 import { partyService } from "./party"
+import { paymentsService } from "./payments"
 import { popupsService } from "./popups"
 import { rewardsService } from "./rewards"
 import { pushService } from "./push"
+import { sajuService } from "./saju"
 import { siteNoticesService } from "./site-notices"
 import { storeService } from "./store"
 import { usersService } from "./users"
@@ -32,4 +35,7 @@ export const allServices: ServiceDefinition[] = [
   rewardsService,
   pushService,
   storeService,
+  classesService,
+  sajuService,
+  paymentsService,
 ]

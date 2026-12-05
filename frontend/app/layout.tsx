@@ -64,12 +64,6 @@ export const metadata: Metadata = {
     address: false,
     telephone: false,
   },
-  alternates: {
-    canonical: "https://www.duckji.com",
-    languages: {
-      "ko-KR": "https://www.duckji.com",
-    },
-  },
   robots: {
     index: true,
     follow: true,
@@ -169,7 +163,6 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: APP_DETECT_SCRIPT }} />
         <link rel="icon" href="/logo.png" />
         <link rel="apple-touch-icon" href="/logo.png" />
-        <link rel="canonical" href="https://www.duckji.com" />
         {/* SNS / 카카오톡 스크래퍼용 메타 태그 */}
         <meta property="og:image" content="https://www.duckji.com/images/og-main.jpg" />
         <meta property="og:image:secure_url" content="https://www.duckji.com/images/og-main.jpg" />

@@ -44,12 +44,16 @@ export function PlayMain() {
               덕지 도사가 만세력으로 사주와 오늘의 운세를 풀어 주고, 덕력 퀴즈를 풀면 DP 를 받아요. 가볍게 즐기는 덕후 놀이터예요.
             </p>
             <div className="flex flex-wrap items-center gap-3 pt-2">
+              <Link href="/play/ducknyang-saju/" className="inline-flex items-center gap-2 h-12 px-6 rounded-full bg-amber-400 hover:bg-amber-300 text-zinc-950 font-bold">
+                덕냥이의 AI 사주 풀이
+                <ArrowRight className="w-4 h-4" />
+              </Link>
               <Link href={SAJU_HREF} className="inline-flex items-center gap-2 h-12 px-6 rounded-full bg-violet-400 hover:bg-violet-300 text-zinc-950 font-semibold">
                 덕지 도사 만나기
                 <ArrowRight className="w-4 h-4" />
               </Link>
-              <Link href="/play/quiz/" className="inline-flex items-center h-12 px-6 rounded-full border border-zinc-600 hover:border-zinc-400 text-white">
-                덕력 퀴즈 풀기
+              <Link href="/play/ecard/" className="inline-flex items-center h-12 px-6 rounded-full border border-zinc-600 hover:border-zinc-400 text-white">
+                덕지 E-카드 게임
               </Link>
             </div>
             <dl className="grid grid-cols-3 gap-6 pt-8 mt-4 border-t border-zinc-800 max-w-xl">

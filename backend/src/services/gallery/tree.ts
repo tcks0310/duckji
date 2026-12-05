@@ -33,6 +33,7 @@ export interface Gallery {
   commentRole: (typeof ROLES)[number]
   layout: (typeof LAYOUTS)[number]
   postAsSquad: boolean
+  posts?: number
   createdAt: string
 }
 
@@ -60,11 +61,14 @@ export const toGallery = (r: any): Gallery => ({
   commentRole: r.comment_role,
   layout: r.layout,
   postAsSquad: r.post_as_squad,
+  posts: r.posts !== undefined ? Number(r.posts) : undefined,
   createdAt: iso(r.created_at)!,
 })
 
 const SELECT_GALLERY = `
-  SELECT g.*, COALESCE((SELECT array_agg(a.alias ORDER BY a.alias) FROM gallery.gallery_aliases a WHERE a.gallery_id = g.id), '{}') AS aliases
+  SELECT g.*,
+    COALESCE((SELECT array_agg(a.alias ORDER BY a.alias) FROM gallery.gallery_aliases a WHERE a.gallery_id = g.id), '{}') AS aliases,
+    COALESCE((SELECT count(*)::int FROM gallery.posts p WHERE p.gallery_id = g.id AND p.status = 'published'), 0) AS posts
   FROM gallery.galleries g`
 
 export async function getGalleryBySlug(slug: string, client: Q = db()) {
