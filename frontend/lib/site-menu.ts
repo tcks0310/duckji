@@ -26,15 +26,9 @@ import {
   Mail,
   Heart,
   Gamepad2,
-  GraduationCap,
   CreditCard,
   Swords,
 } from "lucide-react"
-
-export const MOGANG_URL = (
-  process.env.NEXT_PUBLIC_MOGANG_URL ||
-  (process.env.NODE_ENV === "production" ? "https://mogang.siaa.kr" : "http://localhost:3001")
-).replace(/\/$/, "")
 
 export type MenuAction = "squad"
 
@@ -104,16 +98,6 @@ export const SITE_MENU: MenuGroup[] = [
       { id: "funding-new", label: "펀딩 열기", desc: "장소 대관·굿즈 제작 펀딩 개설 신청", icon: PlusCircle, href: "/funding/new", iconBg: "bg-emerald-500/10 text-emerald-400 border-emerald-500/30" },
       { id: "funding-my", label: "내 펀딩 관리", desc: "내가 연 펀딩과 참여한 펀딩", icon: Heart, href: "/funding/my", iconBg: "bg-emerald-500/10 text-emerald-400 border-emerald-500/30" },
     ],
-  },
-  {
-    id: "mogang",
-    label: "모강 클래스",
-    href: MOGANG_URL,
-    title: "모강 (모두의 강의)",
-    desc: "누구나 강의를 열고 누구나 배우는 모두의 강의",
-    icon: GraduationCap,
-    tone: "emerald",
-    items: [],
   },
   {
     id: "store",
