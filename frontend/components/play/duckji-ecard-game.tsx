@@ -607,6 +607,75 @@ export default function DuckjiECardGame({ initialPoints = 1000, onRoundSettled }
     newGame();
   };
 
+  // 키보드 단축키: 1~6 또는 ←/→ 카드 선택, Space/Enter 진행(카드 공개·다음 턴·베팅 시작·모달 확인), Esc 모달 닫기
+  const keyActionRef = useRef<(e: KeyboardEvent) => void>(() => {});
+  keyActionRef.current = (e: KeyboardEvent) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const target = e.target as HTMLElement | null;
+    if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT" || target.isContentEditable)) {
+      return;
+    }
+
+    if (e.key === "Escape") {
+      if (rulesOpen) {
+        e.preventDefault();
+        closeRules();
+      } else if (resultOpen) {
+        e.preventDefault();
+        setResultOpen(false);
+      }
+      return;
+    }
+
+    if (e.key === " " || e.code === "Space" || e.key === "Enter") {
+      if (rulesOpen) {
+        e.preventDefault();
+        closeRules();
+        return;
+      }
+      if (resultOpen && g.result) {
+        e.preventDefault();
+        if (g.phase === "game_over") newGame();
+        else advanceRound();
+        return;
+      }
+      if (g.phase === "play" && g.selectedIdx === null) return;
+      e.preventDefault();
+      handleMain();
+      return;
+    }
+
+    if (rulesOpen || resultOpen || g.phase !== "play") return;
+
+    if (e.key >= "1" && e.key <= "6") {
+      const idx = Number(e.key) - 1;
+      if (idx < g.playerHand.length) {
+        e.preventDefault();
+        handleCardClick(idx);
+      }
+      return;
+    }
+
+    if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+      if (g.playerHand.length === 0) return;
+      e.preventDefault();
+      const len = g.playerHand.length;
+      const cur = g.selectedIdx;
+      const nextIdx =
+        cur === null
+          ? e.key === "ArrowRight" ? 0 : len - 1
+          : (cur + (e.key === "ArrowRight" ? 1 : -1) + len) % len;
+      setG((prev) => ({ ...prev, selectedIdx: nextIdx }));
+      playSfx("tap");
+    }
+  };
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => keyActionRef.current(e);
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
   /* ---------- 파생 값 ---------- */
   const my = mySideOf(g);
   const opp = oppSideOf(g);
@@ -967,6 +1036,9 @@ export default function DuckjiECardGame({ initialPoints = 1000, onRoundSettled }
             >
               {mainLabel}
             </button>
+            <p style={{ marginTop: 8, textAlign: "center", fontSize: 11, color: "rgba(227, 195, 143, 0.72)" }}>
+              단축키 · <b style={{ color: "#F4CC81" }}>1~6 / ←→</b> 카드 선택 · <b style={{ color: "#F4CC81" }}>Space / Enter</b> 진행
+            </p>
           </section>
 
           {/* ---------- 족보 요약 ---------- */}
