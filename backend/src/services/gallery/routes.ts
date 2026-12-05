@@ -31,6 +31,7 @@ import {
 } from "./posts"
 import { AUTO_HIDE_REPORTS, REPORT_REASONS, createReport, listReports, openReportCount, resolveReports } from "./reports"
 import { galleryRequestRoute } from "./requests"
+import { ecardRoute } from "./ecard"
 import { getMemberCard, getMemberSquad, isMemberBlocked, squadExists } from "./shared-tables"
 import { rangeStats, recordVisit, visitorKey } from "./stats"
 import { MAX_MEDIA, media, memberImages } from "./storage"
@@ -92,6 +93,8 @@ const visit = (c: Context, galleryId: number) =>
 
 // 개설 요청 (/requests, /admin/requests)
 galleryRoute.route("/", galleryRequestRoute)
+// DUCKJI E-CARD 12회전 랭킹 대시보드 (/api/galleries/ecard/*)
+galleryRoute.route("/ecard", ecardRoute)
 
 // 트리 (대분류 > 갤러리). ?q= 이면 이름·별칭 검색 (통합 검색)
 galleryRoute.get("/", async (c) => {

@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import { SubPageHeader } from "@/components/portal/sub-page-header"
 import { Footer } from "@/components/footer"
-import DuckjiECardGame from "@/components/play/duckji-ecard-game"
+import { ECardArenaWithRanking } from "@/components/play/ecard-arena-with-ranking"
 
 export const metadata: Metadata = {
   title: "덕지 E-카드 (천상계 vs 지하계)",
@@ -14,7 +14,7 @@ export default function ECardPage() {
     <div className="min-h-screen bg-transparent text-zinc-100 flex flex-col">
       <SubPageHeader groupId="play" itemId="ecard" />
       <main className="flex-1 w-full max-w-[1120px] mx-auto px-3 sm:px-6 pt-6 pb-20">
-        <DuckjiECardGame initialPoints={1000} />
+        <ECardArenaWithRanking />
       </main>
       <Footer />
     </div>

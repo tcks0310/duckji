@@ -397,6 +397,17 @@ function cellFor(h: string, d: string): { cls: string; txt: string } {
 
 /* ============================ props ============================ */
 
+export interface ECardGameSummary {
+  finalPoints: number;
+  roundsPlayed: number;
+  wins: number;
+  draws: number;
+  losses: number;
+  dragonKills: number;
+  peakPoints: number;
+  cleared: boolean;
+}
+
 export interface DuckjiECardProps {
   initialPoints?: number;
   onRoundSettled?: (result: {
@@ -405,15 +416,30 @@ export interface DuckjiECardProps {
     newPoints: number;
     outcome: Outcome;
   }) => void;
+  onGameFinished?: (summary: ECardGameSummary) => void;
 }
 
 /* ============================ 컴포넌트 ============================ */
 
-const POINTS_KEY = "duckji_ecard_points_v1";
+type RunStats = {
+  wins: number;
+  draws: number;
+  losses: number;
+  dragonKills: number;
+  peakPoints: number;
+};
 
-export default function DuckjiECardGame({ initialPoints = 1000, onRoundSettled }: DuckjiECardProps) {
+const emptyRunStats = (pts: number): RunStats => ({
+  wins: 0,
+  draws: 0,
+  losses: 0,
+  dragonKills: 0,
+  peakPoints: pts,
+});
+
+export default function DuckjiECardGame({ initialPoints = 1000, onRoundSettled, onGameFinished }: DuckjiECardProps) {
   const [g, setG] = useState<Game>(() => freshGame(initialPoints));
-  const pointsHydrated = useRef(false);
+  const [runStats, setRunStats] = useState<RunStats>(() => emptyRunStats(initialPoints));
   const [soundOn, setSoundOn] = useState(true);
   const [rulesOpen, setRulesOpen] = useState(false);
   const [rulesTab, setRulesTab] = useState<"how" | "matrix" | "reward">("how");
@@ -462,33 +488,6 @@ export default function DuckjiECardGame({ initialPoints = 1000, onRoundSettled }
     [soundOn]
   );
 
-  /* ---------- 보유 포인트 복원 및 저장 (새로고침·12회전 완주 후 유지) ---------- */
-  useEffect(() => {
-    try {
-      const raw = window.localStorage.getItem(POINTS_KEY);
-      const saved = raw ? Number(raw) : NaN;
-      if (Number.isFinite(saved) && saved > 0) {
-        setG((prev) => ({
-          ...prev,
-          points: saved,
-          bet: Math.min(prev.bet, saved),
-        }));
-      }
-    } catch {
-      /* noop */
-    }
-    pointsHydrated.current = true;
-  }, []);
-
-  useEffect(() => {
-    if (!pointsHydrated.current) return;
-    try {
-      window.localStorage.setItem(POINTS_KEY, String(g.points));
-    } catch {
-      /* noop */
-    }
-  }, [g.points]);
-
   /* ---------- 첫 방문 룰 모달 ---------- */
   useEffect(() => {
     let skip = false;
@@ -519,18 +518,43 @@ export default function DuckjiECardGame({ initialPoints = 1000, onRoundSettled }
     playSfx("tap");
   };
 
+  const recordRoundOutcome = (res: NonNullable<Game["result"]>) => {
+    const nextStats: RunStats = {
+      wins: runStats.wins + (res.outcome === "win" ? 1 : 0),
+      draws: runStats.draws + (res.outcome === "draw" ? 1 : 0),
+      losses: runStats.losses + (res.outcome === "lose" ? 1 : 0),
+      dragonKills: runStats.dragonKills + (res.outcome === "win" && res.mult === 5 ? 1 : 0),
+      peakPoints: Math.max(runStats.peakPoints, res.points),
+    };
+    setRunStats(nextStats);
+    onRoundSettled?.({
+      round: res.round,
+      deltaPoints: res.delta,
+      newPoints: res.points,
+      outcome: res.outcome,
+    });
+    if (res.final) {
+      setResultOpen(true);
+      onGameFinished?.({
+        finalPoints: res.points,
+        roundsPlayed: res.round,
+        wins: nextStats.wins,
+        draws: nextStats.draws,
+        losses: nextStats.losses,
+        dragonKills: nextStats.dragonKills,
+        peakPoints: nextStats.peakPoints,
+        cleared: res.cleared,
+      });
+    }
+  };
+
   const commitTurn = () => {
     const { next, sfx } = resolveTurnState(g);
     if (sfx === "none") return;
     setG(next);
     playSfx(sfx);
     if (next.result) {
-      onRoundSettled?.({
-        round: next.result.round,
-        deltaPoints: next.result.delta,
-        newPoints: next.result.points,
-        outcome: next.result.outcome,
-      });
+      recordRoundOutcome(next.result);
     }
   };
 
@@ -542,12 +566,7 @@ export default function DuckjiECardGame({ initialPoints = 1000, onRoundSettled }
       const r = n.history[n.history.length - 1].r;
       playSfx(r === "heaven_5x" ? "kill" : r === "draw" ? "draw" : r === "lose" ? "lose" : "win");
       if (n.result) {
-        onRoundSettled?.({
-          round: n.result.round,
-          deltaPoints: n.result.delta,
-          newPoints: n.result.points,
-          outcome: n.result.outcome,
-        });
+        recordRoundOutcome(n.result);
       }
     } else {
       playSfx("tap");
@@ -579,16 +598,10 @@ export default function DuckjiECardGame({ initialPoints = 1000, onRoundSettled }
     playSfx("tap");
   };
 
-  const newGame = (forceReset = false) => {
+  const newGame = () => {
     setResultOpen(false);
-    // 12회전 완주 후 이어서 새 게임을 시작할 때는 쌓아둔 포인트를 유지 (파산/명시적 초기화 때만 1000P)
-    const carryPoints = !forceReset && g.points > 0 ? g.points : initialPoints;
-    setG(freshGame(carryPoints));
-    try {
-      window.localStorage.setItem(POINTS_KEY, String(carryPoints));
-    } catch {
-      /* noop */
-    }
+    setG(freshGame(initialPoints));
+    setRunStats(emptyRunStats(initialPoints));
     playSfx("tap");
   };
 
@@ -641,7 +654,7 @@ export default function DuckjiECardGame({ initialPoints = 1000, onRoundSettled }
     }
     if (resetTimer.current) clearTimeout(resetTimer.current);
     setResetArmed(false);
-    newGame(true);
+    newGame();
   };
 
   // 키보드 단축키: 1~6 또는 ←/→ 카드 선택, Space/Enter 진행(카드 공개·다음 턴·베팅 시작·모달 확인), Esc 모달 닫기
@@ -1520,6 +1533,40 @@ export default function DuckjiECardGame({ initialPoints = 1000, onRoundSettled }
                 {g.result.final && g.result.points <= 0 ? " · DP가 0이 되어 게임이 종료되었습니다." : null}
                 {g.result.cleared ? " · 12회전을 모두 완주했습니다!" : null}
               </p>
+              {g.result.final ? (
+                <div
+                  style={{
+                    marginTop: 12,
+                    padding: 12,
+                    borderRadius: 12,
+                    background: "rgba(255,255,255,0.04)",
+                    border: "1px solid rgba(245,196,81,0.28)",
+                    textAlign: "left",
+                    fontSize: 12,
+                    display: "grid",
+                    gap: 6,
+                  }}
+                >
+                  <div style={{ fontWeight: 800, color: "#F4CC81", textAlign: "center" }}>
+                    🏆 12회전 최종 결과 리포트
+                  </div>
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }}>
+                    <div>최종 포인트: <b style={{ color: "#fde68a" }}>{g.result.points.toLocaleString()} P</b></div>
+                    <div>
+                      수익:{" "}
+                      <b style={{ color: g.result.points - initialPoints >= 0 ? "#6ee7b7" : "#fca5a5" }}>
+                        {g.result.points - initialPoints >= 0 ? "+" : ""}
+                        {(g.result.points - initialPoints).toLocaleString()} P
+                      </b>
+                    </div>
+                    <div>총 전적: <b>{runStats.wins}승 {runStats.draws}무 {runStats.losses}패</b></div>
+                    <div>⚡ 5배 격파: <b style={{ color: "#F4CC81" }}>{runStats.dragonKills}회</b></div>
+                  </div>
+                  <div style={{ fontSize: 11, color: "rgba(227,195,143,0.78)", textAlign: "center", marginTop: 2 }}>
+                    아래 대시보드 랭킹에 기록이 반영됩니다 · 새 게임은 1,000 P로 다시 시작됩니다.
+                  </div>
+                </div>
+              ) : null}
             </div>
             <div className="ec-rfoot">
               <button
@@ -1527,7 +1574,7 @@ export default function DuckjiECardGame({ initialPoints = 1000, onRoundSettled }
                 className="ec-mainbtn"
                 onClick={() => { if (g.phase === "game_over") newGame(); else advanceRound(); }}
               >
-                {g.phase === "game_over" ? "새 게임 시작" : "다음 회전 준비"}
+                {g.phase === "game_over" ? "새 게임 시작 (1,000P)" : "다음 회전 준비"}
               </button>
             </div>
           </div>
