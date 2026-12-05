@@ -73,6 +73,7 @@ export default function DuckjiECardGame({ initialPoints = 1000, onRoundSettled }
   const [playerPlayed, setPlayerPlayed] = useState<string | null>(null);
   const [oppPlayed, setOppPlayed] = useState<string | null>(null);
   const [banner, setBanner] = useState("6장 전부 사용해 승부를 가립니다! 무승부 시 포인트 유지!");
+  const [showGuide, setShowGuide] = useState(true);
 
   const pH = useMemo(() => isPlayerHeaven(round), [round]);
   const displayHand = phase === "bet" ? (pH ? HEAVEN_DECK : DARK_DECK) : playerHand;
@@ -205,9 +206,27 @@ export default function DuckjiECardGame({ initialPoints = 1000, onRoundSettled }
 
   return (
     <div style={{ background: "radial-gradient(circle at 50% 10%, #4B0A12 0%, #140407 75%)", color: "#F7DEBA", borderRadius: 18, padding: 16, maxWidth: 680, margin: "0 auto", border: "1px solid rgba(227,195,143,0.3)" }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, marginBottom: 12, flexWrap: "wrap" }}>
         <strong style={{ color: "#F4CC81", fontSize: 18 }}>DUCKJI E-CARD ({round}/12회전)</strong>
-        <span style={{ fontWeight: 800, color: "#F4CC81" }}>{points.toLocaleString()} P</span>
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <button
+            type="button"
+            onClick={() => setShowGuide((v) => !v)}
+            style={{
+              padding: "4px 10px",
+              borderRadius: 999,
+              border: "1px solid rgba(244,204,129,0.45)",
+              background: showGuide ? "rgba(244,204,129,0.18)" : "rgba(0,0,0,0.28)",
+              color: "#F4CC81",
+              fontSize: 11,
+              fontWeight: 700,
+              cursor: "pointer",
+            }}
+          >
+            {showGuide ? "게임 설명 닫기" : "게임 설명 · 상성표"}
+          </button>
+          <span style={{ fontWeight: 800, color: "#F4CC81" }}>{points.toLocaleString()} P</span>
+        </div>
       </div>
 
       <div style={{ textAlign: "center", fontSize: 13, fontWeight: 700, color: "#E3C38F", marginBottom: 10 }}>
@@ -242,8 +261,9 @@ export default function DuckjiECardGame({ initialPoints = 1000, onRoundSettled }
                 transform: active ? "translateY(-6px)" : "none", opacity: phase === "play" || phase === "bet" ? 1 : 0.45,
               }}
             >
-              <img src={c.img} alt={c.name} style={{ width: "100%", height: 76, objectFit: "cover", objectPosition: "top" }} />
-              <div style={{ padding: "2px 3px", fontSize: 10, fontWeight: 800, textAlign: "center", width: "100%" }}>{c.name}</div>
+              <img src={c.img} alt={c.name} style={{ width: "100%", height: 70, objectFit: "cover", objectPosition: "top" }} />
+              <div style={{ padding: "2px 2px 0", fontSize: 10, fontWeight: 800, textAlign: "center", width: "100%", lineHeight: 1.2 }}>{c.name}</div>
+              <div style={{ padding: "1px 2px 3px", fontSize: 8.5, color: "#E3C38F", opacity: 0.85, textAlign: "center", width: "100%", lineHeight: 1.1 }}>{c.role}</div>
             </button>
           );
         })}
@@ -266,6 +286,65 @@ export default function DuckjiECardGame({ initialPoints = 1000, onRoundSettled }
       >
         {phase === "bet" ? `${bet}P 걸고 ${round}회전 시작` : phase === "play" ? (selectedIdx === null ? "낼 카드를 선택하세요" : "카드 오픈!") : phase === "reveal" ? "다음 턴 진행" : phase === "round_end" ? `${round + 1}회전 준비` : "새 게임 시작"}
       </button>
+
+      {showGuide && (
+        <div
+          style={{
+            marginTop: 16,
+            padding: 14,
+            borderRadius: 14,
+            background: "rgba(0, 0, 0, 0.35)",
+            border: "1px solid rgba(227, 195, 143, 0.25)",
+            fontSize: 12,
+            lineHeight: 1.65,
+            color: "#F3DEC0",
+          }}
+        >
+          <div style={{ fontWeight: 800, fontSize: 13, color: "#F4CC81", marginBottom: 8 }}>
+            게임 방법 · 천상계 vs 지하계 상성표
+          </div>
+          <ul style={{ margin: 0, paddingLeft: 16, display: "grid", gap: 4 }}>
+            <li>
+              <strong style={{ color: "#fff" }}>진행 방식:</strong> 총 12회전으로 진행되며,{" "}
+              <strong style={{ color: "#F4CC81" }}>3회전마다 천상계 ↔ 지하계 진영을 교대</strong>합니다. 한 회전당 6장의 카드를 모두 소진(6턴)해 더 많은 승수를 얻은 쪽이 승리합니다.
+            </li>
+            <li>
+              <strong style={{ color: "#fff" }}>선공 규칙:</strong> 1·3·5턴은 지하계 선공, 2·4·6턴은 천상계 선공입니다. 마지막 6턴은 남은 1장끼리 자동 대결합니다.
+            </li>
+            <li>
+              <strong style={{ color: "#fff" }}>포인트 정산:</strong> 라운드 승리 시 <strong style={{ color: "#6ee7b7" }}>+베팅P</strong>, 무승부 시 베팅 유지, 패배 시 <strong style={{ color: "#fca5a5" }}>-베팅P</strong>.
+              특히 <strong style={{ color: "#F4CC81" }}>덕용으로 다크 디워르를 격파하고 라운드에서 승리하면 5배 보너스(+베팅P × 5)</strong>를 받습니다!
+            </li>
+          </ul>
+
+          <div
+            style={{
+              marginTop: 10,
+              paddingTop: 10,
+              borderTop: "1px solid rgba(227, 195, 143, 0.18)",
+              display: "grid",
+              gap: 5,
+            }}
+          >
+            <div style={{ fontWeight: 800, color: "#F4CC81", fontSize: 12 }}>카드 상성표</div>
+            <div>
+              • <strong style={{ color: "#fde68a" }}>덕용 (천상 수호룡)</strong> : 다크 디워르(승리 + <strong>5배 보너스</strong>)·클로우·그리모에게 <strong>승</strong> / 황금알 수문장에게 <strong>패</strong>
+            </div>
+            <div>
+              • <strong style={{ color: "#fca5a5" }}>다크 디워르 (지하계 군주)</strong> : 덕지·덕순·덕지 프렌즈에게 <strong>승</strong> / 덕용에게 <strong>패</strong>
+            </div>
+            <div>
+              • <strong style={{ color: "#93c5fd" }}>덕지 · 덕순 (천상 영웅)</strong> : 황금알 수문장에게 <strong>승</strong> / 다크 디워르에게 <strong>패</strong> / 클로우·그리모와 <strong>무승부</strong>
+            </div>
+            <div>
+              • <strong style={{ color: "#c4b5fd" }}>클로우 · 그리모 (지하계 참모·수문장)</strong> : 덕지 프렌즈에게 <strong>승</strong> / 덕용에게 <strong>패</strong> / 덕지·덕순과 <strong>무승부</strong>
+            </div>
+            <div>
+              • <strong style={{ color: "#d4d4d8" }}>덕지 프렌즈 (덕찍·덕메·덕흥)</strong> ↔ <strong style={{ color: "#d4d4d8" }}>황금알 수문장 (블레이즈·크라켄·아크)</strong> : <strong>무승부</strong>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

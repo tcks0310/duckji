@@ -28,7 +28,7 @@ export function PaymentCenter({ defaultTab = "dp" }: { defaultTab?: CenterTab })
   const isApp = useIsApp()
 
   const [tab, setTab] = useState<CenterTab>(defaultTab)
-  const [pg, setPg] = useState<PgProvider>("firstpay")
+  const [pg, setPg] = useState<PgProvider>("portone")
   const [dpAmount, setDpAmount] = useState<number>(DP_PACKAGES[2].amount) // 10,000 DP
   const [sajuProdId, setSajuProdId] = useState<Exclude<FirstPayProductType, "dp_charge">>("saju_deep")
   const [method, setMethod] = useState<FirstPayMethod>("CARD")
@@ -139,11 +139,11 @@ export function PaymentCenter({ defaultTab = "dp" }: { defaultTab?: CenterTab })
         return
       }
 
-      // PortOne V2 결제
+      // PortOne V2 결제 (실서버 운영 중인 KG이니시스 통합 결제)
       const portOneAmount = tab === "dp" ? dpAmount : Math.max(1000, Math.ceil(selectedSaju.price / 100) * 100)
       const portOneMethod: PayMethod = method === "TRANSFER" ? "TRANSFER" : "CARD"
       const res = await chargeDp(portOneAmount, portOneMethod, {
-        redirectUrl: `${window.location.origin}/mypage/charge/`,
+        redirectUrl: `${window.location.origin}${window.location.pathname}`,
       })
       showPortOne(res)
     } finally {
@@ -285,36 +285,51 @@ export function PaymentCenter({ defaultTab = "dp" }: { defaultTab?: CenterTab })
           <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
-              onClick={() => setPg("firstpay")}
+              onClick={() => {
+                setPg("portone")
+                if (method === "VBANK") setMethod("CARD")
+                setNotice("")
+              }}
+              className={`p-3 rounded-xl border text-left transition-colors ${
+                pg === "portone" ? "border-amber-400 bg-amber-500/10 text-white" : "border-zinc-800 text-zinc-400 hover:border-zinc-600"
+              }`}
+            >
+              <div className="flex items-center gap-1.5">
+                <span className="text-sm font-bold">포트원 V2 (KG이니시스)</span>
+                <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">즉시 결제</span>
+              </div>
+              <div className="text-[11px] text-zinc-400 mt-0.5">신용·체크카드 / 실시간 계좌이체</div>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setPg("firstpay")
+                setNotice("")
+              }}
               className={`p-3 rounded-xl border text-left transition-colors ${
                 pg === "firstpay" ? "border-orange-400 bg-orange-500/10 text-white" : "border-zinc-800 text-zinc-400 hover:border-zinc-600"
               }`}
             >
               <div className="text-sm font-bold">FirstPay (퍼스트페이)</div>
-              <div className="text-[11px] text-zinc-400">한국결제네트웍스 · 주식회사 시야</div>
-            </button>
-            <button
-              type="button"
-              onClick={() => setPg("portone")}
-              className={`p-3 rounded-xl border text-left transition-colors ${
-                pg === "portone" ? "border-red-400 bg-red-500/10 text-white" : "border-zinc-800 text-zinc-400 hover:border-zinc-600"
-              }`}
-            >
-              <div className="text-sm font-bold">포트원 V2 (KG이니시스)</div>
-              <div className="text-[11px] text-zinc-400">통합 간편결제 · 카드/이체</div>
+              <div className="text-[11px] text-zinc-400 mt-0.5">한국결제네트웍스 · 주식회사 시야</div>
             </button>
           </div>
         </div>
 
         <div className="space-y-2">
           <h3 className="text-sm font-bold text-zinc-200">결제 수단</h3>
-          <div className="grid grid-cols-3 gap-2">
+          <div className={`grid gap-2 ${pg === "firstpay" ? "grid-cols-3" : "grid-cols-2"}`}>
             {(
-              [
-                ["CARD", "신용·체크카드"],
-                ["TRANSFER", "실시간 계좌이체"],
-                ["VBANK", "가상계좌"],
-              ] as const
+              pg === "firstpay"
+                ? ([
+                    ["CARD", "신용·체크카드"],
+                    ["TRANSFER", "실시간 계좌이체"],
+                    ["VBANK", "가상계좌"],
+                  ] as const)
+                : ([
+                    ["CARD", "신용·체크카드"],
+                    ["TRANSFER", "실시간 계좌이체"],
+                  ] as const)
             ).map(([id, label]) => (
               <button
                 key={id}

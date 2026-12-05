@@ -23,9 +23,9 @@ export const SAJU_INSTANT_PRODUCTS: SajuInstantProduct[] = [
   {
     id: "saju_light",
     name: "덕냥이 AI 사주 · 가벼운 핵심 질문",
-    shortLabel: "10 코인 즉시 결제",
+    shortLabel: "10 코인 (1,000 DP)",
     desc: "오늘 기준 O/X, 연락운, 선택 고민을 덕냥이 교수님께 바로 질문해요.",
-    price: 990,
+    price: 1000,
     coins: 10,
     badge: "인기",
     returnPath: "/play/ducknyang-saju/?paid=saju_light",
@@ -98,6 +98,13 @@ export async function prepareFirstPay(params: {
     })
     const json = await res.json().catch(() => null)
     if (res.status === 401) return { ok: false, status: 401, error: "결제를 위해 먼저 로그인해 주세요." }
+    if (res.status === 404) {
+      return {
+        ok: false,
+        status: 404,
+        error: "퍼스트페이(FirstPay) 서버 연동이 아직 활성화되지 않았습니다. 포트원 V2(KG이니시스)로 바로 결제해 주세요.",
+      }
+    }
     if (res.ok && json?.ok && json.data) return { ok: true, data: json.data }
     return { ok: false, status: res.status, error: json?.error || "결제 주문을 준비하지 못했습니다." }
   } catch {
