@@ -64,6 +64,7 @@ import type { DukjiUser } from "./types"
 import { adminSavedStatsRoute, savedItemsRoute } from "./saved-items"
 import { adminPointsRoute, memberPointsRoute } from "./points"
 import { memberChargesRoute } from "./charges"
+import { paymentsRoute } from "../payments/routes"
 import { ReferralError, referralRoute } from "./referral"
 import { adminMembersRoute } from "./sanctions"
 import { adminAdMessagesRoute } from "./ad-messages"
@@ -163,6 +164,7 @@ usersRoute.route("/me/saved", savedItemsRoute)
 
 // ---- 덕지 포인트(DP) ----
 usersRoute.route("/me/points/charges", memberChargesRoute)
+usersRoute.route("/me/points/payments", paymentsRoute) // KPN FirstPay 직연동 (/api/users/me/points/payments/firstpay/*)
 usersRoute.route("/me/points", memberPointsRoute)
 usersRoute.route("/service/dp", serviceDpRoute) // 다른 서비스의 서명된 DP 결제·환불
 

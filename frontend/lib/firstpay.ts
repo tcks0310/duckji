@@ -91,7 +91,7 @@ export async function prepareFirstPay(params: {
   returnUrl?: string
 }): Promise<{ ok: true; data: FirstPayPreparePayload } | { ok: false; status: number; error: string }> {
   try {
-    const res = await apiFetch("/api/payments/firstpay/prepare", {
+    const res = await apiFetch("/api/users/me/points/payments/firstpay/prepare", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(params),
@@ -102,7 +102,7 @@ export async function prepareFirstPay(params: {
       return {
         ok: false,
         status: 404,
-        error: "퍼스트페이(FirstPay) 서버 연동이 아직 활성화되지 않았습니다. 포트원 V2(KG이니시스)로 바로 결제해 주세요.",
+        error: "결제 서버가 아직 업데이트 중입니다. 잠시 후 다시 시도해 주세요.",
       }
     }
     if (res.ok && json?.ok && json.data) return { ok: true, data: json.data }
@@ -161,7 +161,7 @@ export async function approveFirstPay(params: {
   payMethod?: string
 }): Promise<FirstPayResult> {
   try {
-    const res = await apiFetch("/api/payments/firstpay/approve", {
+    const res = await apiFetch("/api/users/me/points/payments/firstpay/approve", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(params),

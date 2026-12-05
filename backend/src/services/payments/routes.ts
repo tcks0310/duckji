@@ -13,8 +13,8 @@ import { tx } from "../users/members"
 export const paymentsRoute = new Hono<MemberEnv>()
 
 export const SAJU_INSTANT_PRODUCTS = {
-  saju_light: { id: "saju_light", name: "덕냥이 AI 사주 · 가벼운 핵심 질문 (10코인)", price: 990, coins: 10 },
-  saju_deep: { id: "saju_deep", name: "덕냥이 AI 사주 · 프리미엄 실전 답변지 (39코인)", price: 3900, coins: 39 },
+  saju_light: { id: "saju_light", name: "덕냥이 AI 사주 · 가벼운 핵심 질문 (1,000 DP)", price: 1000, coins: 1000 },
+  saju_deep: { id: "saju_deep", name: "덕냥이 AI 사주 · 프리미엄 실전 답변지 (3,900 DP)", price: 3900, coins: 3900 },
   saju_dosa: { id: "saju_dosa", name: "덕지 도사 AI 사주 이용권 (1,000 DP)", price: 1000, coins: 1000 },
 } as const
 
