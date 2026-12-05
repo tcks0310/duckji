@@ -409,8 +409,11 @@ export interface DuckjiECardProps {
 
 /* ============================ 컴포넌트 ============================ */
 
+const POINTS_KEY = "duckji_ecard_points_v1";
+
 export default function DuckjiECardGame({ initialPoints = 1000, onRoundSettled }: DuckjiECardProps) {
   const [g, setG] = useState<Game>(() => freshGame(initialPoints));
+  const pointsHydrated = useRef(false);
   const [soundOn, setSoundOn] = useState(true);
   const [rulesOpen, setRulesOpen] = useState(false);
   const [rulesTab, setRulesTab] = useState<"how" | "matrix" | "reward">("how");
@@ -458,6 +461,33 @@ export default function DuckjiECardGame({ initialPoints = 1000, onRoundSettled }
     },
     [soundOn]
   );
+
+  /* ---------- 보유 포인트 복원 및 저장 (새로고침·12회전 완주 후 유지) ---------- */
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(POINTS_KEY);
+      const saved = raw ? Number(raw) : NaN;
+      if (Number.isFinite(saved) && saved > 0) {
+        setG((prev) => ({
+          ...prev,
+          points: saved,
+          bet: Math.min(prev.bet, saved),
+        }));
+      }
+    } catch {
+      /* noop */
+    }
+    pointsHydrated.current = true;
+  }, []);
+
+  useEffect(() => {
+    if (!pointsHydrated.current) return;
+    try {
+      window.localStorage.setItem(POINTS_KEY, String(g.points));
+    } catch {
+      /* noop */
+    }
+  }, [g.points]);
 
   /* ---------- 첫 방문 룰 모달 ---------- */
   useEffect(() => {
@@ -549,9 +579,16 @@ export default function DuckjiECardGame({ initialPoints = 1000, onRoundSettled }
     playSfx("tap");
   };
 
-  const newGame = () => {
+  const newGame = (forceReset = false) => {
     setResultOpen(false);
-    setG(freshGame(initialPoints));
+    // 12회전 완주 후 이어서 새 게임을 시작할 때는 쌓아둔 포인트를 유지 (파산/명시적 초기화 때만 1000P)
+    const carryPoints = !forceReset && g.points > 0 ? g.points : initialPoints;
+    setG(freshGame(carryPoints));
+    try {
+      window.localStorage.setItem(POINTS_KEY, String(carryPoints));
+    } catch {
+      /* noop */
+    }
     playSfx("tap");
   };
 
@@ -604,7 +641,7 @@ export default function DuckjiECardGame({ initialPoints = 1000, onRoundSettled }
     }
     if (resetTimer.current) clearTimeout(resetTimer.current);
     setResetArmed(false);
-    newGame();
+    newGame(true);
   };
 
   // 키보드 단축키: 1~6 또는 ←/→ 카드 선택, Space/Enter 진행(카드 공개·다음 턴·베팅 시작·모달 확인), Esc 모달 닫기
