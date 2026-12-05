@@ -10,6 +10,7 @@
  */
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import "./DuckjiECardGame.css";
 
 /* ============================ 카드 정의 ============================ */
@@ -996,11 +997,13 @@ export default function DuckjiECardGame({ initialPoints = 1000, onRoundSettled }
       </div>
 
       {/* ================= 게임 룰 모달 ================= */}
-      {rulesOpen ? (
-        <div
-          className="ec-modal-backdrop open"
-          onClick={(e) => { if (e.target === e.currentTarget) closeRules(); }}
-        >
+      {rulesOpen && typeof document !== "undefined"
+        ? createPortal(
+            <div className="ec-app ec-portal-root">
+              <div
+                className="ec-modal-backdrop open"
+                onClick={(e) => { if (e.target === e.currentTarget) closeRules(); }}
+              >
           <div className="ec-modal" role="dialog" aria-modal="true" aria-labelledby="ec-rules-title">
             <div className="ec-modalhead">
               <div>
@@ -1336,14 +1339,19 @@ export default function DuckjiECardGame({ initialPoints = 1000, onRoundSettled }
             </div>
           </div>
         </div>
-      ) : null}
+            </div>,
+            document.body
+          )
+        : null}
 
       {/* ================= 결과 모달 ================= */}
-      {resultOpen && g.result ? (
-        <div
-          className="ec-modal-backdrop open"
-          onClick={(e) => { if (e.target === e.currentTarget) setResultOpen(false); }}
-        >
+      {resultOpen && g.result && typeof document !== "undefined"
+        ? createPortal(
+            <div className="ec-app ec-portal-root">
+              <div
+                className="ec-modal-backdrop open"
+                onClick={(e) => { if (e.target === e.currentTarget) setResultOpen(false); }}
+              >
           <div className="ec-modal small" role="dialog" aria-modal="true" aria-labelledby="ec-result-title">
             <div className="ec-modalhead">
               <div>
@@ -1393,7 +1401,10 @@ export default function DuckjiECardGame({ initialPoints = 1000, onRoundSettled }
             </div>
           </div>
         </div>
-      ) : null}
+            </div>,
+            document.body
+          )
+        : null}
     </div>
   );
 }

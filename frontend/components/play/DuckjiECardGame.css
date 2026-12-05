@@ -432,10 +432,24 @@
 .ec-foot { text-align: center; font-size: 10px; color: rgba(198, 166, 172, 0.75); letter-spacing: 0.02em; }
 
 /* ---------- MODALS ---------- */
+.ec-app.ec-portal-root {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  width: 100%;
+  max-width: none;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
 .ec-modal-backdrop {
-  position: fixed; inset: 0; z-index: 9999;
+  position: fixed; inset: 0; z-index: 99999;
   display: none; align-items: center; justify-content: center;
-  padding: 14px;
+  padding: 16px;
   background: rgba(8, 2, 5, 0.84);
   -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
 }

@@ -273,6 +273,7 @@ export function DucknyangSajuClient() {
 
   const handleGenderChange = (nextGender: Gender) => {
     setGender(nextGender)
+    setChatLog([])
     try {
       localStorage.setItem("dy_gender", nextGender)
     } catch {}
@@ -282,6 +283,33 @@ export function DucknyangSajuClient() {
       } else {
         runAnalyzeBirth(calType, birthDate, timeIdx, nextGender)
       }
+    }
+  }
+
+  const handleCalTypeChange = (nextCal: "solar" | "lunar" | "leap") => {
+    setCalType(nextCal)
+    setChatLog([])
+    if (/^\d{4}-\d{2}-\d{2}$/.test(birthDate)) {
+      runAnalyzeBirth(nextCal, birthDate, timeIdx, gender)
+    }
+  }
+
+  const handleBirthDateChange = (nextDate: string) => {
+    setBirthDate(nextDate)
+    if (/^\d{4}-\d{2}-\d{2}$/.test(nextDate)) {
+      const y = Number(nextDate.slice(0, 4))
+      if (y >= 1900 && y <= 2100) {
+        setChatLog([])
+        runAnalyzeBirth(calType, nextDate, timeIdx, gender)
+      }
+    }
+  }
+
+  const handleTimeIdxChange = (nextTime: number) => {
+    setTimeIdx(nextTime)
+    setChatLog([])
+    if (/^\d{4}-\d{2}-\d{2}$/.test(birthDate)) {
+      runAnalyzeBirth(calType, birthDate, nextTime, gender)
     }
   }
 
@@ -352,15 +380,55 @@ export function DucknyangSajuClient() {
     const cost: 10 | 39 = chatTier === "deep" ? 39 : 10
     setChatBusy(true)
     try {
+      // 질문 시점에 입력값(생년월일 또는 8글자 수동 선택)과 명식이 어긋나지 않도록 최신 명식 보장
+      let activeSaju = saju
+      let activeAnalysis = analysis
+      let activeBaseDate = baseDate
+      if (mode === "manual") {
+        const currentManual: SajuPillars = {
+          year: { stem: manual.yearS, branch: manual.yearB },
+          month: { stem: manual.monthS, branch: manual.monthB },
+          day: { stem: manual.dayS, branch: manual.dayB },
+          hour: manual.hourS >= 0 && manual.hourB >= 0 ? { stem: manual.hourS, branch: manual.hourB } : null,
+        }
+        const changed =
+          currentManual.year.stem !== saju.year.stem ||
+          currentManual.year.branch !== saju.year.branch ||
+          currentManual.month.stem !== saju.month.stem ||
+          currentManual.month.branch !== saju.month.branch ||
+          currentManual.day.stem !== saju.day.stem ||
+          currentManual.day.branch !== saju.day.branch ||
+          (currentManual.hour?.stem ?? -1) !== (saju.hour?.stem ?? -1) ||
+          (currentManual.hour?.branch ?? -1) !== (saju.hour?.branch ?? -1)
+        if (changed) {
+          const synced = await requestSajuAnalyze({
+            mode: "manual",
+            saju: currentManual,
+            gender,
+            birthYear: Number(birthDate.split("-")[0]) || 1981,
+            baseDate: todayKstYmd(),
+          })
+          if (synced.ok) {
+            activeSaju = synced.data.saju
+            activeAnalysis = synced.data.analysis
+            activeBaseDate = synced.data.baseDate
+            setSaju(synced.data.saju)
+            setAnalysis(synced.data.analysis)
+            setCards(synced.data.cards)
+            setBaseDate(synced.data.baseDate)
+          }
+        }
+      }
+
       const res = await requestSajuConsult({
-        saju,
-        analysis,
+        saju: activeSaju,
+        analysis: activeAnalysis,
         question: q,
         tier: chatTier,
         coins: cost,
         gender,
         birthYear: Number(birthDate.split("-")[0]) || 1981,
-        baseDate,
+        baseDate: activeBaseDate,
       })
 
       if (!res.ok) {
@@ -505,7 +573,7 @@ export function DucknyangSajuClient() {
                     <button
                       key={id}
                       type="button"
-                      onClick={() => setCalType(id)}
+                      onClick={() => handleCalTypeChange(id)}
                       className={`py-1.5 rounded-[9px] border text-xs font-bold transition-colors ${
                         calType === id
                           ? "bg-purple-500/25 text-purple-200 border-purple-400"
@@ -520,13 +588,13 @@ export function DucknyangSajuClient() {
                   <input
                     type="date"
                     value={birthDate}
-                    onChange={(e) => setBirthDate(e.target.value)}
+                    onChange={(e) => handleBirthDateChange(e.target.value)}
                     aria-label="생년월일"
                     className="flex-1 min-w-0 px-2.5 py-2 rounded-[11px] border border-white/10 bg-[#201d34] text-white text-[13px] font-semibold [color-scheme:dark]"
                   />
                   <select
                     value={timeIdx}
-                    onChange={(e) => setTimeIdx(Number(e.target.value))}
+                    onChange={(e) => handleTimeIdxChange(Number(e.target.value))}
                     aria-label="태어난 시간"
                     className="w-[132px] px-2 py-2 rounded-[11px] border border-white/10 bg-[#201d34] text-white text-xs font-semibold [color-scheme:dark]"
                   >
@@ -863,11 +931,19 @@ export function DucknyangSajuClient() {
                 </div>
               </div>
 
-              <p className="text-[13px] text-zinc-300 leading-relaxed">
-                {gender === "F"
-                  ? `오늘(${baseCtx.dateDot}) 기준 대운과 타로·심리학까지 더해 남편·자녀·돈·직장·건강 고민을 속 시원하게 풀어드릴게요.`
-                  : `오늘(${baseCtx.dateDot}) 기준 대운과 타로·심리학까지 더해 직장·인연·돈·건강 고민을 속 시원하게 풀어드릴게요.`}
-              </p>
+              {saju && analysis && (
+                <div className="flex flex-wrap items-center gap-1.5 text-[11.5px] text-amber-200/90 bg-amber-500/10 border border-amber-400/25 rounded-xl px-3 py-1.5">
+                  <span className="font-bold text-amber-300">적용 명식</span>
+                  <span>
+                    {CHEONGAN_KOR[saju.year.stem]}{JIJI_KOR[saju.year.branch]}년{" "}
+                    {CHEONGAN_KOR[saju.month.stem]}{JIJI_KOR[saju.month.branch]}월{" "}
+                    {CHEONGAN_KOR[saju.day.stem]}{JIJI_KOR[saju.day.branch]}일
+                    {saju.hour ? ` ${CHEONGAN_KOR[saju.hour.stem]}${JIJI_KOR[saju.hour.branch]}시` : ""}
+                  </span>
+                  <span className="text-zinc-400">·</span>
+                  <span>{analysis.gyeok} ({analysis.strength})</span>
+                </div>
+              )}
 
               <div className="grid grid-cols-2 gap-2">
                 <button
@@ -878,7 +954,7 @@ export function DucknyangSajuClient() {
                   }`}
                 >
                   <div className="text-[12.5px] font-extrabold text-white">💬 가벼운 핵심 질문</div>
-                  <div className="text-xs font-extrabold text-amber-300 mt-0.5">10 코인 (약 990원)</div>
+                  <div className="text-xs font-extrabold text-amber-300 mt-0.5">10 코인 (1,000원)</div>
                   <div className="text-[11px] text-zinc-400 mt-1 leading-snug">오늘 기준 O/X, 연락운, 선택 고민을 부담 없이 속 시원하게</div>
                 </button>
                 <button
