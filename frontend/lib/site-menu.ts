@@ -140,6 +140,8 @@ export const SITE_MENU: MenuGroup[] = [
       { id: "ducknyang-saju", label: "덕냥이의 AI 사주 풀이", desc: "덕냥이 교수님의 정통 명리·타로·심리학 1:1 실전 사주 · 운명 치트키 9", icon: Sparkles, href: "/play/ducknyang-saju/", iconBg: "bg-amber-500/15 text-amber-300 border-amber-400/50" },
       { id: "saju-ai", label: "덕지 도사 AI 사주", desc: "만세력으로 보는 성격·취향·이성·재물·미래 (회원 전용)", icon: Gamepad2, href: "/play/saju-ai/", badge: "AI", iconBg: "bg-violet-500/10 text-violet-300 border-violet-500/30" },
       { id: "ecard", label: "덕지 E-카드 게임", desc: "천상계 vs 지하계 12장 캐릭터 심리전 미니게임 (5배 보너스)", icon: Swords, href: "/play/ecard/", badge: "GAME", iconBg: "bg-rose-500/15 text-rose-300 border-rose-400/40" },
+      { id: "wonder-duckji", label: "원더 덕지", desc: "여덟 황금알 대모험 · 8스테이지 액션 러닝 미니게임", icon: Gamepad2, href: "/play/wonder-duckji/", badge: "NEW", iconBg: "bg-amber-500/15 text-amber-300 border-amber-400/40" },
+      { id: "pang-duckji", label: "덕지 악당 팡팡", desc: "3×3 황금 구멍 보드 · 30초 콤보 어택 미니게임", icon: Zap, href: "/play/pang-duckji/", badge: "NEW", iconBg: "bg-rose-500/15 text-rose-300 border-rose-400/40" },
       { id: "quiz", label: "덕력 퀴즈", desc: "주제별 덕력 퀴즈 풀고 덕지 포인트 받기", icon: Zap, href: "/play/quiz/", iconBg: "bg-pink-500/10 text-pink-400 border-pink-500/30" },
       { id: "saju", label: "덕지 사주 캐릭터", desc: "나의 덕지 사주 캐릭터 & 최애 궁합 운세", icon: Sparkles, href: "/play/saju", badge: "RPG", iconBg: "bg-purple-500/10 text-purple-400 border-purple-500/30" },
       {

@@ -1,0 +1,818 @@
+/* ==========================================================================
+   덕지 악당 팡팡 — 30초 콤보 어택  (duckji.com 테마: 자주빛 + 골드)
+   --------------------------------------------------------------------------
+   · 모든 클래스가 .pdg- 접두사로 스코프되어 사이트의 다른 스타일과 충돌하지 않습니다.
+   · 전역 리셋(html, body, *)은 건드리지 않습니다. 모든 규칙은 .pdg-root 하위에만 적용됩니다.
+   · 높이는 기본 100dvh — 사이트 헤더/푸터 안에 넣을 때는 CSS 변수로 덮어쓰세요.
+       <div style={{ "--pdg-game-height": "calc(100dvh - 64px)" } as React.CSSProperties}>
+   · 폰트(Jua / Pretendard)는 duckji.com 전역 것을 그대로 사용하고,
+     없으면 시스템 한글 폰트로 자연스럽게 대체됩니다. (별도 @import 없음)
+   ========================================================================== */
+
+.pdg-root {
+  /* ---- 테마 토큰 (사이트 변수와 충돌하지 않도록 pdg- 접두사) ---- */
+  --pdg-plum-deep: #150710;
+  --pdg-plum-card: #341328;
+  --pdg-plum-border: #63274c;
+  --pdg-gold: #f6c445;
+  --pdg-gold-bright: #ffe27a;
+  --pdg-gold-dim: #b68421;
+  --pdg-cream: #fff7e6;
+  --pdg-muted: #d7b9c8;
+  --pdg-danger: #ff5d6c;
+  --pdg-ok: #5be095;
+  --pdg-safe-t: env(safe-area-inset-top, 0px);
+  --pdg-safe-b: env(safe-area-inset-bottom, 0px);
+
+  box-sizing: border-box;
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  max-width: 760px;
+  height: var(--pdg-game-height, 100dvh);
+  min-height: 460px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: calc(10px + var(--pdg-safe-t)) 12px calc(12px + var(--pdg-safe-b))
+    12px;
+  background: radial-gradient(
+    circle at top,
+    #3d152f 0%,
+    var(--pdg-plum-deep) 78%
+  );
+  color: var(--pdg-cream);
+  font-family:
+    "Pretendard",
+    -apple-system,
+    BlinkMacSystemFont,
+    "Apple SD Gothic Neo",
+    "Malgun Gothic",
+    "Noto Sans KR",
+    sans-serif;
+  font-size: 14px;
+  line-height: 1.4;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.pdg-root *,
+.pdg-root *::before,
+.pdg-root *::after {
+  box-sizing: border-box;
+}
+
+.pdg-root button {
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+  font-family: inherit;
+}
+
+.pdg-root button:focus-visible,
+.pdg-root .pdg-hole:focus-visible {
+  outline: 2px solid var(--pdg-gold-bright);
+  outline-offset: 2px;
+}
+
+/* 화면 흔들림 (함정 타격 시) */
+.pdg-root.pdg-shake {
+  animation: pdg-shake 0.22s ease;
+}
+
+@keyframes pdg-shake {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(-5px, 3px);
+  }
+  50% {
+    transform: translate(5px, -3px);
+  }
+  75% {
+    transform: translate(-3px, -2px);
+  }
+}
+
+/* ============================ 상단 바 ============================ */
+.pdg-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: linear-gradient(135deg, var(--pdg-plum-card), #220b19);
+  border: 1px solid var(--pdg-plum-border);
+  border-radius: 14px;
+  padding: 8px 12px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  flex-shrink: 0;
+}
+
+.pdg-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.pdg-brand-badge {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  flex-shrink: 0;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
+}
+
+.pdg-brand-text {
+  min-width: 0;
+}
+
+.pdg-brand-title {
+  font-family: "Jua", "Do Hyeon", "Pretendard", sans-serif;
+  font-size: 17px;
+  color: var(--pdg-gold-bright);
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pdg-brand-sub {
+  font-size: 11px;
+  color: var(--pdg-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pdg-top-actions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.pdg-chip-btn {
+  background: rgba(246, 196, 69, 0.14);
+  border: 1px solid rgba(246, 196, 69, 0.45);
+  color: var(--pdg-gold-bright);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 6px 10px;
+  border-radius: 10px;
+  cursor: pointer;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition: background 0.15s ease;
+}
+
+.pdg-chip-btn:hover {
+  background: rgba(246, 196, 69, 0.24);
+}
+
+.pdg-chip-btn:active {
+  transform: scale(0.95);
+}
+
+.pdg-icon-only {
+  min-width: 36px;
+  font-size: 15px;
+  padding: 5px 8px;
+}
+
+/* ============================ HUD ============================ */
+.pdg-hud-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.pdg-hud-card {
+  background: rgba(22, 7, 16, 0.9);
+  border: 1px solid var(--pdg-plum-border);
+  border-radius: 12px;
+  padding: 8px 10px;
+  text-align: center;
+}
+
+.pdg-hud-card small {
+  display: block;
+  font-size: 11px;
+  color: var(--pdg-muted);
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+
+.pdg-hud-card strong {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 20px;
+  color: var(--pdg-gold-bright);
+  font-variant-numeric: tabular-nums;
+}
+
+.pdg-timer-card strong {
+  color: var(--pdg-ok);
+}
+
+.pdg-timer-card.pdg-urgent strong {
+  color: var(--pdg-danger);
+  animation: pdg-pulse 0.5s infinite alternate;
+}
+
+@keyframes pdg-pulse {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.08);
+  }
+}
+
+/* ============================ 콤보 바 ============================ */
+.pdg-combo-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: rgba(52, 19, 40, 0.75);
+  border: 1px solid var(--pdg-plum-border);
+  border-radius: 12px;
+  padding: 7px 12px;
+  flex-shrink: 0;
+  transition:
+    background 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.pdg-combo-bar.pdg-fever {
+  background: linear-gradient(90deg, #5e1b3b, #8f540d, #5e1b3b);
+  border-color: var(--pdg-gold-bright);
+  box-shadow: 0 0 18px rgba(246, 196, 69, 0.35);
+}
+
+.pdg-combo-left {
+  font-family: "Jua", "Do Hyeon", "Pretendard", sans-serif;
+  font-size: 15px;
+  color: var(--pdg-gold-bright);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.pdg-combo-right {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--pdg-cream);
+  text-align: right;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ============================ 3×3 보드 ============================ */
+.pdg-stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pdg-board {
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  aspect-ratio: 3 / 4;
+  max-height: 100%;
+  background: linear-gradient(180deg, #2b0f21 0%, #160710 100%);
+  border: 2px solid var(--pdg-gold-dim);
+  border-radius: 20px;
+  padding: 14px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  gap: 12px;
+  box-shadow:
+    inset 0 0 30px rgba(0, 0, 0, 0.55),
+    0 10px 26px rgba(0, 0, 0, 0.35);
+  touch-action: none;
+}
+
+.pdg-hole {
+  position: relative;
+  min-height: 0;
+  border-radius: 18px;
+  background: radial-gradient(circle at 50% 65%, #0c0308 35%, #2b1020 100%);
+  border: 2px solid #592444;
+  box-shadow:
+    inset 0 12px 18px rgba(0, 0, 0, 0.85),
+    0 3px 0 #0b0308;
+  overflow: hidden;
+  cursor: pointer;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  touch-action: none;
+  transition:
+    border-color 0.12s ease,
+    box-shadow 0.12s ease;
+}
+
+.pdg-hole::after {
+  content: "";
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  bottom: 6px;
+  height: 16px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(0, 0, 0, 0.85) 0%, transparent 75%);
+  pointer-events: none;
+}
+
+.pdg-hole.pdg-hit-flash {
+  border-color: var(--pdg-gold-bright);
+  box-shadow: inset 0 0 22px rgba(255, 226, 122, 0.45);
+}
+
+.pdg-hole.pdg-bad-flash {
+  border-color: var(--pdg-danger);
+  box-shadow: inset 0 0 22px rgba(255, 93, 108, 0.55);
+}
+
+/* ---------- 두더지(악당) ---------- */
+.pdg-mole {
+  position: relative;
+  width: 94%;
+  height: 94%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  transform: translateY(115%);
+  transition: transform 0.09s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.pdg-hole.pdg-up .pdg-mole {
+  transform: translateY(-4%);
+}
+
+.pdg-hole.pdg-whacked .pdg-mole {
+  transform: translateY(30%) scale(0.85, 0.65);
+  filter: brightness(1.8);
+}
+
+.pdg-mole img {
+  max-width: 100%;
+  max-height: 86%;
+  min-height: 0;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.65));
+}
+
+.pdg-mole-tag {
+  position: relative;
+  flex-shrink: 0;
+  margin-bottom: 3px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 800;
+  background: rgba(15, 5, 11, 0.88);
+  border: 1px solid var(--pdg-gold);
+  color: var(--pdg-gold-bright);
+  white-space: nowrap;
+  z-index: 3;
+}
+
+.pdg-mole-tag.pdg-ally {
+  border-color: #ff5d6c;
+  color: #ff9aa2;
+}
+
+.pdg-mole-tag.pdg-boss {
+  background: linear-gradient(90deg, #a61c3c, #6e1026);
+  border-color: #ffe27a;
+  color: #fff;
+}
+
+/* ---------- 망치 ---------- */
+.pdg-hammer {
+  position: absolute;
+  top: 10%;
+  right: 8%;
+  font-size: 38px;
+  line-height: 1;
+  opacity: 0;
+  transform: rotate(35deg) scale(1.1);
+  pointer-events: none;
+  z-index: 5;
+}
+
+.pdg-hole.pdg-swing .pdg-hammer {
+  animation: pdg-swing 0.22s ease-out;
+}
+
+@keyframes pdg-swing {
+  0% {
+    opacity: 1;
+    transform: rotate(45deg) scale(1.2);
+  }
+  45% {
+    opacity: 1;
+    transform: rotate(-35deg) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(-20deg) scale(0.9);
+  }
+}
+
+/* ---------- 팝업 텍스트 ---------- */
+.pdg-pop-text {
+  position: absolute;
+  top: 18%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: "Jua", "Do Hyeon", "Pretendard", sans-serif;
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--pdg-gold-bright);
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+  pointer-events: none;
+  z-index: 8;
+  animation: pdg-pop-up 0.55s ease-out forwards;
+  white-space: nowrap;
+}
+
+.pdg-pop-text.pdg-bad {
+  color: var(--pdg-danger);
+}
+
+.pdg-pop-text.pdg-good {
+  color: #7cf5ab;
+}
+
+@keyframes pdg-pop-up {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, 6px) scale(0.85);
+  }
+  40% {
+    opacity: 1;
+    transform: translate(-50%, -14px) scale(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -34px) scale(0.95);
+  }
+}
+
+/* ============================ 오버레이 패널 ============================ */
+.pdg-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(16, 6, 12, 0.88);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  border-radius: 18px;
+  z-index: 10;
+}
+
+.pdg-panel {
+  width: 100%;
+  max-width: 420px;
+  max-height: 100%;
+  overflow-y: auto;
+  background: linear-gradient(160deg, #351429 0%, #1b0814 100%);
+  border: 2px solid var(--pdg-gold);
+  border-radius: 20px;
+  padding: 20px 18px;
+  text-align: center;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+}
+
+.pdg-panel-heroes {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.pdg-panel-heroes img {
+  width: 64px;
+  height: 68px;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.6));
+}
+
+.pdg-panel h1 {
+  margin: 0 0 6px 0;
+  font-family: "Jua", "Do Hyeon", "Pretendard", sans-serif;
+  font-size: 25px;
+  color: var(--pdg-gold-bright);
+  line-height: 1.25;
+}
+
+.pdg-panel p {
+  margin: 0 0 14px 0;
+  font-size: 13.5px;
+  color: var(--pdg-muted);
+  line-height: 1.5;
+}
+
+.pdg-panel p b {
+  color: var(--pdg-cream);
+}
+
+.pdg-new-best {
+  display: inline-block;
+  margin: -4px 0 12px 0;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #2b1200;
+  background: linear-gradient(180deg, var(--pdg-gold-bright), var(--pdg-gold));
+  box-shadow: 0 3px 0 #8f6007;
+}
+
+.pdg-stat-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.pdg-stat-box {
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--pdg-plum-border);
+  border-radius: 12px;
+  padding: 8px 6px;
+}
+
+.pdg-stat-box small {
+  display: block;
+  font-size: 11px;
+  color: var(--pdg-muted);
+  margin-bottom: 2px;
+}
+
+.pdg-stat-box strong {
+  font-size: 16px;
+  color: var(--pdg-gold-bright);
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.pdg-btn-row {
+  display: flex;
+  gap: 8px;
+}
+
+.pdg-primary-btn {
+  flex: 1;
+  background: linear-gradient(
+    180deg,
+    var(--pdg-gold-bright) 0%,
+    var(--pdg-gold) 55%,
+    #d49617 100%
+  );
+  color: #260e02;
+  border: none;
+  border-radius: 14px;
+  padding: 13px 16px;
+  font-family: "Jua", "Do Hyeon", "Pretendard", sans-serif;
+  font-size: 17px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #8f6007;
+}
+
+.pdg-primary-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #8f6007;
+}
+
+.pdg-secondary-btn {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--pdg-cream);
+  border: 1px solid var(--pdg-plum-border);
+  border-radius: 14px;
+  padding: 13px 14px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pdg-secondary-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+/* ============================ 게임방법 모달 ============================ */
+.pdg-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 4, 8, 0.85);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 30;
+}
+
+.pdg-modal-card {
+  width: 100%;
+  max-width: 460px;
+  max-height: calc(100dvh - 32px);
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(170deg, #35142a 0%, #190712 100%);
+  border: 2px solid var(--pdg-gold);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.7);
+}
+
+.pdg-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--pdg-plum-border);
+  flex-shrink: 0;
+}
+
+.pdg-modal-head h2 {
+  margin: 0;
+  font-family: "Jua", "Do Hyeon", "Pretendard", sans-serif;
+  font-size: 18px;
+  color: var(--pdg-gold-bright);
+}
+
+.pdg-modal-body {
+  padding: 14px 16px 18px 16px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  overflow-y: auto;
+  color: var(--pdg-cream);
+}
+
+.pdg-guide-item {
+  display: flex;
+  gap: 10px;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+}
+
+.pdg-guide-item:last-child {
+  margin-bottom: 0;
+}
+
+.pdg-guide-ico {
+  font-size: 22px;
+  line-height: 1.2;
+  flex-shrink: 0;
+}
+
+.pdg-guide-item strong {
+  color: var(--pdg-gold-bright);
+  display: block;
+  margin-bottom: 2px;
+  font-size: 13.5px;
+}
+
+/* ============================ 좁은 / 낮은 화면 ============================ */
+@media (max-width: 420px) {
+  .pdg-root {
+    gap: 8px;
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+
+  .pdg-brand-title {
+    font-size: 15px;
+  }
+
+  .pdg-brand-sub {
+    font-size: 10px;
+  }
+
+  .pdg-hud-card strong {
+    font-size: 17px;
+  }
+
+  .pdg-board {
+    padding: 10px;
+    gap: 9px;
+  }
+
+  .pdg-combo-left {
+    font-size: 13.5px;
+  }
+
+  .pdg-combo-right {
+    font-size: 11px;
+  }
+
+  .pdg-panel h1 {
+    font-size: 21px;
+  }
+}
+
+@media (max-height: 620px) {
+  .pdg-root {
+    gap: 6px;
+    padding-top: calc(6px + var(--pdg-safe-t));
+    padding-bottom: calc(8px + var(--pdg-safe-b));
+  }
+
+  .pdg-top-bar {
+    padding: 5px 10px;
+  }
+
+  .pdg-brand-badge {
+    width: 28px;
+    height: 28px;
+  }
+
+  .pdg-hud-card {
+    padding: 5px 8px;
+  }
+
+  .pdg-hud-card strong {
+    font-size: 16px;
+  }
+
+  .pdg-combo-bar {
+    padding: 5px 10px;
+  }
+
+  .pdg-board {
+    padding: 10px;
+    gap: 8px;
+  }
+
+  .pdg-mole-tag {
+    font-size: 9.5px;
+    padding: 1px 5px;
+  }
+
+  .pdg-hammer {
+    font-size: 28px;
+  }
+
+  .pdg-pop-text {
+    font-size: 14px;
+  }
+
+  .pdg-panel {
+    padding: 14px 14px;
+  }
+
+  .pdg-panel-heroes img {
+    width: 48px;
+    height: 52px;
+  }
+
+  .pdg-panel h1 {
+    font-size: 20px;
+  }
+
+  .pdg-panel p {
+    font-size: 12.5px;
+    margin-bottom: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pdg-root.pdg-shake {
+    animation: none;
+  }
+
+  .pdg-timer-card.pdg-urgent strong {
+    animation: none;
+  }
+
+  .pdg-mole {
+    transition-duration: 0.01ms;
+  }
+}
