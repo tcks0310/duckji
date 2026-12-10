@@ -56,6 +56,71 @@ function DetailContent() {
   }
 
   const course: PilgrimageCourseInfo | null = detail?.course || null
+
+  // 덕지순례 코스별 고유 canonical·OG 메타태그·TouristTrip JSON-LD 동적 반영
+  useEffect(() => {
+    if (!course) return
+    const url = `https://www.duckji.com/popups/pilgrimage/detail/?id=${encodeURIComponent(course.id)}`
+    const desc = (course.summary || `${course.title} 덕지순례 성지순례 코스 안내`)
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 150)
+    const ogImg = course.coverImage || "https://www.duckji.com/images/og-main.jpg"
+
+    document.title = `${course.title} · 덕지순례 | DUCKJI`
+    document.querySelectorAll('link[rel="canonical"]').forEach((el) => el.remove())
+    const canonical = document.createElement("link")
+    canonical.rel = "canonical"
+    canonical.href = url
+    document.head.appendChild(canonical)
+
+    const setMeta = (selector: string, attr: "name" | "property", key: string, content: string) => {
+      let el = document.querySelector<HTMLMetaElement>(selector)
+      if (!el) {
+        el = document.createElement("meta")
+        el.setAttribute(attr, key)
+        document.head.appendChild(el)
+      }
+      el.content = content
+    }
+    setMeta('meta[name="description"]', "name", "description", desc)
+    setMeta('meta[property="og:title"]', "property", "og:title", `${course.title} · 덕지순례 | DUCKJI`)
+    setMeta('meta[property="og:description"]', "property", "og:description", desc)
+    setMeta('meta[property="og:url"]', "property", "og:url", url)
+    setMeta('meta[property="og:image"]', "property", "og:image", ogImg)
+
+    const ldId = "duckji-pilgrimage-jsonld"
+    document.getElementById(ldId)?.remove()
+    const script = document.createElement("script")
+    script.id = ldId
+    script.type = "application/ld+json"
+    script.textContent = JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "TouristTrip",
+      name: course.title,
+      description: desc,
+      url,
+      image: ogImg,
+      itinerary: {
+        "@type": "ItemList",
+        numberOfItems: course.spots.length,
+        itemListElement: course.spots.map((s, idx) => ({
+          "@type": "ListItem",
+          position: idx + 1,
+          item: {
+            "@type": "TouristAttraction",
+            name: s.name,
+            description: s.description || "",
+            address: s.address || course.region || "",
+          },
+        })),
+      },
+    })
+    document.head.appendChild(script)
+    return () => {
+      document.getElementById(ldId)?.remove()
+    }
+  }, [course])
   const visited = useMemo(() => new Set(detail?.visited || []), [detail])
   const points4map = useMemo(
     () => (course?.spots || []).filter((s) => s.lat && s.lng).map((s) => ({ lat: s.lat, lng: s.lng, title: s.name, stamped: visited.has(s.id) })),

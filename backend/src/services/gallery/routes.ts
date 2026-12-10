@@ -622,6 +622,9 @@ const STATIC_SEO_PATHS: { path: string; freq: string; prio: string }[] = [
   { path: "/community/", freq: "daily", prio: "0.8" },
   { path: "/community/gallery/", freq: "daily", prio: "0.8" },
   { path: "/play/", freq: "weekly", prio: "0.8" },
+  { path: "/saju/", freq: "weekly", prio: "0.9" },
+  { path: "/saju-mbti/", freq: "weekly", prio: "0.9" },
+  { path: "/saju-dice/", freq: "weekly", prio: "0.8" },
   { path: "/play/ducknyang-saju/", freq: "weekly", prio: "0.9" },
   { path: "/play/saju-ai/", freq: "weekly", prio: "0.8" },
   { path: "/play/ecard/", freq: "weekly", prio: "0.8" },
@@ -632,13 +635,18 @@ const STATIC_SEO_PATHS: { path: string; freq: string; prio: string }[] = [
   { path: "/about/", freq: "monthly", prio: "0.5" },
 ]
 
-// GET /api/gallery/sitemap.xml — 정적 메뉴 + 운영 중 갤러리 게시판 + 공개 게시글 동적 사이트맵
+// GET /api/galleries/sitemap.xml — 정적 메뉴 + 운영 중 갤러리 게시판 + 공개 게시글 + 덕지순례 코스 동적 사이트맵
 galleryRoute.get("/sitemap.xml", async (c) => {
-  const [gRes, pRes] = await Promise.all([
+  const [gRes, pRes, pilRes] = await Promise.all([
     db().query<{ slug: string; created_at: Date }>("SELECT slug, created_at FROM gallery.galleries WHERE status <> 'closed' ORDER BY sort_order, id"),
     db().query<{ id: number; updated_at: Date; created_at: Date }>(
       "SELECT id, updated_at, created_at FROM gallery.posts WHERE status = 'published' ORDER BY id DESC LIMIT 10000"
     ),
+    db()
+      .query<{ id: string; updated_at: Date | null; created_at: Date | null }>(
+        "SELECT id, updated_at, created_at FROM rewards.pilgrimage_courses WHERE published ORDER BY sort_order, id"
+      )
+      .catch(() => ({ rows: [] as { id: string; updated_at: Date | null; created_at: Date | null }[] })),
   ])
 
   const urls: string[] = STATIC_SEO_PATHS.map(
@@ -655,6 +663,14 @@ galleryRoute.get("/sitemap.xml", async (c) => {
     const lastmod = (p.updated_at || p.created_at).toISOString().slice(0, 10)
     urls.push(
       `  <url><loc>https://www.duckji.com/community/gallery/post/?id=${p.id}</loc><lastmod>${lastmod}</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>`
+    )
+  }
+
+  for (const course of pilRes.rows) {
+    const dt = course.updated_at || course.created_at
+    const lastmodTag = dt ? `<lastmod>${dt.toISOString().slice(0, 10)}</lastmod>` : ""
+    urls.push(
+      `  <url><loc>https://www.duckji.com/popups/pilgrimage/detail/?id=${encodeURIComponent(course.id)}</loc>${lastmodTag}<changefreq>weekly</changefreq><priority>0.8</priority></url>`
     )
   }
 
@@ -706,6 +722,87 @@ galleryRoute.get("/seo/post/:id", async (c) => {
     <p><a href="https://www.duckji.com/community/gallery/board/?slug=${encodeURIComponent(post.gallerySlug || "")}">${escXml(post.galleryName || "덕지 갤러리")}</a></p>
     <h1>${escXml(post.title)}</h1>
     <article>${escXml(post.body || "")}</article>
+  </main>
+</body>
+</html>`
+  return c.html(html, 200)
+})
+
+// GET /api/galleries/seo/pilgrimage/:id — 덕지순례 코스 크롤러(Googlebot/Yeti/SNS)용 SSR HTML + 고유 canonical + TouristTrip JSON-LD
+galleryRoute.get("/seo/pilgrimage/:id", async (c) => {
+  const courseId = c.req.param("id").trim()
+  if (!courseId) return c.text("Not Found", 404)
+  const { rows: cRows } = await db()
+    .query<{ id: string; title: string; summary: string | null; region: string | null; cover_image: string | null }>(
+      "SELECT id, title, summary, region, cover_image FROM rewards.pilgrimage_courses WHERE id = $1 AND published",
+      [courseId]
+    )
+    .catch(() => ({ rows: [] as any[] }))
+  const course = cRows[0]
+  if (!course) return c.text("Not Found", 404)
+
+  const { rows: spots } = await db()
+    .query<{ name: string; address: string | null; description: string | null }>(
+      "SELECT name, address, description FROM rewards.pilgrimage_spots WHERE course_id = $1 AND active ORDER BY sort_order, id",
+      [courseId]
+    )
+    .catch(() => ({ rows: [] as any[] }))
+
+  const url = `https://www.duckji.com/popups/pilgrimage/detail/?id=${encodeURIComponent(course.id)}`
+  const desc = ((course.summary || `${course.title} 덕지순례 성지순례 코스 안내`).replace(/\s+/g, " ").trim()).slice(0, 150)
+  const ogImg = course.cover_image || "https://www.duckji.com/images/og-main.jpg"
+  const jsonLd = JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "TouristTrip",
+    name: course.title,
+    description: desc,
+    url,
+    image: ogImg,
+    itinerary: {
+      "@type": "ItemList",
+      numberOfItems: spots.length,
+      itemListElement: spots.map((s, idx) => ({
+        "@type": "ListItem",
+        position: idx + 1,
+        item: {
+          "@type": "TouristAttraction",
+          name: s.name,
+          description: s.description || "",
+          address: s.address || course.region || "",
+        },
+      })),
+    },
+  })
+
+  const spotListHtml = spots
+    .map(
+      (s, i) =>
+        `<li><h2>${i + 1}. ${escXml(s.name)}</h2>${s.address ? `<p>${escXml(s.address)}</p>` : ""}${s.description ? `<p>${escXml(s.description)}</p>` : ""}</li>`
+    )
+    .join("")
+
+  const html = `<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<title>${escXml(course.title)} · 덕지순례 | DUCKJI</title>
+<meta name="description" content="${escXml(desc)}" />
+<link rel="canonical" href="${url}" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="DUCKJI" />
+<meta property="og:title" content="${escXml(course.title)} · 덕지순례 | DUCKJI" />
+<meta property="og:description" content="${escXml(desc)}" />
+<meta property="og:url" content="${url}" />
+<meta property="og:image" content="${escXml(ogImg)}" />
+<script type="application/ld+json">${jsonLd}</script>
+</head>
+<body>
+  <main>
+    <p><a href="https://www.duckji.com/popups/pilgrimage/">덕지순례 전체 코스</a></p>
+    <h1>${escXml(course.title)}</h1>
+    ${course.region ? `<p>${escXml(course.region)}</p>` : ""}
+    <article>${escXml(course.summary || "")}</article>
+    ${spots.length ? `<ol>${spotListHtml}</ol>` : ""}
   </main>
 </body>
 </html>`

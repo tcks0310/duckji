@@ -73,7 +73,13 @@ const SELECT_GALLERY = `
 
 export async function getGalleryBySlug(slug: string, client: Q = db()) {
   const { rows } = await client.query(`${SELECT_GALLERY} WHERE g.slug = $1`, [slug])
-  return rows[0] ? toGallery(rows[0]) : null
+  if (!rows[0]) return null
+  const g = toGallery(rows[0])
+  const { rows: cnt } = await client.query<{ posts: number }>(
+    "SELECT count(*)::int AS posts FROM gallery.posts WHERE gallery_id = $1 AND status = 'published'",
+    [g.id]
+  )
+  return { ...g, posts: Number(cnt[0]?.posts ?? 0) }
 }
 
 export async function getGalleryById(id: number, client: Q = db()) {

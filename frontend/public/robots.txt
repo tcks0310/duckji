@@ -19,4 +19,5 @@ Disallow: /admin
 Disallow: /api/
 
 Sitemap: https://www.duckji.com/sitemap.xml
+Sitemap: https://api.duckji.com/api/galleries/sitemap.xml
 Host: https://www.duckji.com
