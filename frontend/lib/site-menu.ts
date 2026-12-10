@@ -134,7 +134,10 @@ export const SITE_MENU: MenuGroup[] = [
     icon: Sparkles,
     tone: "purple",
     items: [
-      { id: "ducknyang-saju", label: "덕냥이의 AI 사주 풀이", desc: "덕냥이 교수님의 정통 명리·타로·심리학 1:1 실전 사주 · 운명 치트키 9", icon: Sparkles, href: "/play/ducknyang-saju/", badge: "NEW", highlighted: true, iconBg: "bg-amber-500/15 text-amber-300 border-amber-400/50" },
+      { id: "saju-main", label: "실전 사주풀이", desc: "정통 명리·조후·대운 개고 9칸 사주 감정서 & 1:1 상담", icon: Sparkles, href: "/saju/", badge: "NEW", highlighted: true, iconBg: "bg-amber-500/20 text-amber-300 border-amber-400/60" },
+      { id: "saju-mbti", label: "사주 MBTI", desc: "50문항 심리·명리 정밀 진단 & 바이럴 결과 공유", icon: Brain, href: "/saju-mbti/", badge: "HOT", iconBg: "bg-purple-500/15 text-purple-300 border-purple-400/50" },
+      { id: "saju-dice", label: "12지지 천운 주사위", desc: "12간지 동물 기운 윷놀이 미니게임 (일일 10회)", icon: Gamepad2, href: "/saju-dice/", badge: "GAME", iconBg: "bg-emerald-500/15 text-emerald-300 border-emerald-400/40" },
+      { id: "ducknyang-saju", label: "덕냥이의 AI 사주 풀이", desc: "덕냥이 교수님의 정통 명리·타로·심리학 1:1 실전 사주 · 운명 치트키 9", icon: Sparkles, href: "/play/ducknyang-saju/", iconBg: "bg-amber-500/15 text-amber-300 border-amber-400/50" },
       { id: "saju-ai", label: "덕지 도사 AI 사주", desc: "만세력으로 보는 성격·취향·이성·재물·미래 (회원 전용)", icon: Gamepad2, href: "/play/saju-ai/", badge: "AI", iconBg: "bg-violet-500/10 text-violet-300 border-violet-500/30" },
       { id: "ecard", label: "덕지 E-카드 게임", desc: "천상계 vs 지하계 12장 캐릭터 심리전 미니게임 (5배 보너스)", icon: Swords, href: "/play/ecard/", badge: "GAME", iconBg: "bg-rose-500/15 text-rose-300 border-rose-400/40" },
       { id: "quiz", label: "덕력 퀴즈", desc: "주제별 덕력 퀴즈 풀고 덕지 포인트 받기", icon: Zap, href: "/play/quiz/", iconBg: "bg-pink-500/10 text-pink-400 border-pink-500/30" },
