@@ -54,3 +54,8 @@
 - 결제 센터 경로: `/pay/` 및 `/mypage/charge/`
 - 가맹점 정보: 주식회사 시야 (`873-81-03909`, 대표 이예인, `FIRSTPAY_MID=siaa0000`)
 - `FIRSTPAY_PASSKEY`는 반드시 백엔드 환경변수로만 관리하며 프론트엔드/Git에 노출하지 않는다.
+
+## 7. 신규 메뉴·도메인 추가 시 SEO 자동 등록 원칙
+- `frontend/lib/site-menu.ts`에 신규 메뉴를 추가하면 `frontend/scripts/generate-sitemap.mjs`(`prebuild`)가 `frontend/public/sitemap.xml`에 자동 반영하며, 빌드 시 운영 API(`https://api.duckji.com/api/galleries/sitemap.xml`)의 갤러리 게시글·덕지순례 코스까지 함께 병합한다.
+- 신규 페이지에는 반드시 고유 `metadata`(`title`, `description`, `alternates.canonical`, `openGraph`)를 포함한다.
+- `www.duckji.com` 하위 경로가 아닌 **별도 서브도메인/신규 도메인**을 추가하는 경우, 구글 서치콘솔 및 네이버 서치어드바이저에도 해당 도메인을 추가 등록하고 사이트맵을 제출한다.
