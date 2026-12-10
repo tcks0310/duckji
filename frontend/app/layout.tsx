@@ -117,7 +117,7 @@ export const metadata: Metadata = {
   },
   other: {
     "naver-site-verification": "a6b86d98709cb9430c54ce7e445fa060e604c625",
-    "google-site-verification": "google_site_verification_token",
+    "google-site-verification": "lN26YexCrBp7saJHR4th6xMwPYxPLtMe55sTwtEGuxs",
   },
 }
 
