@@ -1,19 +1,20 @@
 /* ==========================================================================
-   원더 덕지 — 황금알 대모험  (duckji.com 테마: 자주빛 + 골드)
+   원더 덕지 v2 — 여덟 황금알 대모험 (duckji.com 테마: 자주빛 + 골드)
    --------------------------------------------------------------------------
-   · 모든 클래스가 .wdj- 접두사로 스코프되어 사이트의 다른 스타일과 충돌하지 않습니다.
-   · 전역 리셋(html, body, *)은 일절 건드리지 않습니다. 모든 규칙은 .wdj-root 하위에만 적용됩니다.
-   · 높이는 기본 100dvh 이며, 사이트 레이아웃에 맞추고 싶으면
-       <div style={{ "--wdj-game-height": "calc(100dvh - 64px)" }}> ...
-     처럼 CSS 변수 --wdj-game-height 로 덮어쓸 수 있습니다.
-   · 폰트(Jua / Pretendard)는 duckji.com 전역에서 이미 불러오고 있다면 그대로 사용됩니다.
-     없으면 시스템 한글 폰트로 자연스럽게 대체됩니다. (별도 @import 없음)
+   · 게임 화면·HUD·이펙트는 캔버스(엔진)가 그리고, 이 파일은 메뉴·모달·터치 버튼만 담당합니다.
+   · 모든 클래스가 .wdj- 접두사로 스코프됩니다. 전역(html, body, *)은 건드리지 않습니다.
+   · 높이: 기본 100dvh. 사이트 헤더 안에 넣을 때는 CSS 변수로 덮어쓰세요.
+       <WonderDuckjiGame style={{ "--wdj-game-height": "calc(100dvh - 64px)" } as React.CSSProperties} />
+   · 글꼴: 사이트 전역 Jua / Pretendard 를 그대로 쓰고, 없으면 시스템 한글 글꼴로 대체됩니다.
    ========================================================================== */
 
+.wdj-host {
+  display: block;
+  width: 100%;
+}
+
 .wdj-root {
-  /* ---- 테마 토큰 (사이트 변수와 충돌하지 않도록 wdj- 접두사) ---- */
   --wdj-plum-deep: #150710;
-  --wdj-plum-mid: #280e1f;
   --wdj-plum-card: #341328;
   --wdj-plum-border: #63274c;
   --wdj-gold: #f6c445;
@@ -23,29 +24,52 @@
   --wdj-muted: #d7b9c8;
   --wdj-danger: #ff5d6c;
   --wdj-ok: #5be095;
-  --wdj-safe-t: env(safe-area-inset-top, 0px);
-  --wdj-safe-b: env(safe-area-inset-bottom, 0px);
+  --wdj-font-display: "Jua", "Do Hyeon", "Pretendard Variable", "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+  --wdj-font-ui: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+  /* 엔진이 실제 safe-area 값을 넣어 줍니다 */
+  --wdj-it: 0px;
+  --wdj-ir: 0px;
+  --wdj-ib: 0px;
+  --wdj-il: 0px;
+  --wdj-pad: 10px;
 
+  box-sizing: border-box;
   position: relative;
   isolation: isolate;
   width: 100%;
-  height: var(--wdj-game-height, 100dvh);
-  min-height: 420px;
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: calc(8px + var(--wdj-safe-t)) 10px calc(10px + var(--wdj-safe-b)) 10px;
-  background: radial-gradient(circle at top, #39142c 0%, var(--wdj-plum-deep) 75%);
-  color: var(--wdj-cream);
-  font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic",
-    "Noto Sans KR", sans-serif;
-  font-size: 14px;
-  line-height: 1.4;
+  height: var(--wdj-game-height, 100vh);
+  min-height: 320px;
   overflow: hidden;
+  background: #150710;
+  color: var(--wdj-cream);
+  font-family: var(--wdj-font-ui);
+  font-size: 14px;
+  line-height: 1.45;
   overscroll-behavior: contain;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-text-size-adjust: 100%;
+  outline: none;
+}
+
+@supports (height: 100dvh) {
+  .wdj-root {
+    height: var(--wdj-game-height, 100dvh);
+  }
+}
+
+.wdj-root:fullscreen {
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+}
+
+.wdj-root:-webkit-full-screen {
+  width: 100vw;
+  height: 100vh;
 }
 
 .wdj-root *,
@@ -54,461 +78,650 @@
   box-sizing: border-box;
 }
 
-.wdj-root button {
-  -webkit-tap-highlight-color: transparent;
-  user-select: none;
-  -webkit-user-select: none;
+.wdj-root [hidden] {
+  display: none !important;
 }
 
-.wdj-root button:focus-visible,
-.wdj-root [role="tab"]:focus-visible {
+.wdj-root button {
+  font-family: inherit;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.wdj-root button:focus-visible {
   outline: 2px solid var(--wdj-gold-bright);
   outline-offset: 2px;
 }
 
-/* ============================ 상단 헤더 ============================ */
-.wdj-top-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  background: linear-gradient(135deg, var(--wdj-plum-card), #220b19);
-  border: 1px solid var(--wdj-plum-border);
-  border-radius: 14px;
-  padding: 7px 12px;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
-  flex-shrink: 0;
-}
-
-.wdj-brand {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-
-.wdj-brand-badge {
-  width: 34px;
-  height: 34px;
-  object-fit: contain;
-  flex-shrink: 0;
-  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
-}
-
-.wdj-brand-text {
-  min-width: 0;
-}
-
-.wdj-brand-title {
-  font-family: "Jua", "Do Hyeon", "Pretendard", sans-serif;
-  font-size: 16px;
-  color: var(--wdj-gold-bright);
-  letter-spacing: 0.2px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.wdj-brand-sub {
-  font-size: 11px;
-  color: var(--wdj-muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.wdj-top-actions {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
-}
-
-.wdj-chip-btn {
-  background: rgba(246, 196, 69, 0.12);
-  border: 1px solid rgba(246, 196, 69, 0.45);
-  color: var(--wdj-gold-bright);
-  font-family: inherit;
-  font-size: 12px;
-  font-weight: 700;
-  padding: 6px 10px;
-  border-radius: 10px;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  white-space: nowrap;
-}
-
-.wdj-chip-btn:active {
-  transform: scale(0.96);
-  background: rgba(246, 196, 69, 0.24);
-}
-
-.wdj-chip-btn.wdj-icon-only {
-  padding: 6px 9px;
-  font-size: 14px;
-}
-
-/* ============================ 게임 HUD ============================ */
-.wdj-hud-strip {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: center;
-  gap: 10px;
-  background: rgba(22, 7, 16, 0.88);
-  border: 1px solid var(--wdj-plum-border);
-  border-radius: 12px;
-  padding: 7px 12px;
-  flex-shrink: 0;
-}
-
-.wdj-hud-left {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-  min-width: 0;
-}
-
-.wdj-hearts {
-  display: flex;
-  align-items: center;
-  gap: 3px;
-  font-size: 16px;
-  letter-spacing: -1px;
-  line-height: 1;
-}
-
-.wdj-vit-wrap {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex: 1;
-  min-width: 120px;
-  max-width: 260px;
-}
-
-.wdj-vit-label {
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--wdj-gold);
-  white-space: nowrap;
-}
-
-.wdj-vit-bar {
-  flex: 1;
-  height: 12px;
-  background: #12050c;
-  border: 1px solid #6b3053;
-  border-radius: 999px;
-  overflow: hidden;
-  display: flex;
-  padding: 1.5px;
-  gap: 1.5px;
-}
-
-.wdj-vit-seg {
-  flex: 1;
-  border-radius: 2px;
-  background: #2b1020;
-  transition: background 0.12s;
-}
-
-.wdj-vit-seg.wdj-on {
-  background: linear-gradient(180deg, #7cf5ab, #28b865);
-}
-
-.wdj-vit-seg.wdj-low {
-  background: linear-gradient(180deg, #ff9b6a, #ff4757);
-}
-
-.wdj-hud-right {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.wdj-hud-pill {
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  padding: 3px 8px;
-  border-radius: 8px;
-  color: var(--wdj-cream);
-  white-space: nowrap;
-}
-
-.wdj-hud-pill strong {
-  color: var(--wdj-gold-bright);
-  font-weight: 800;
-}
-
-/* ============================ 캔버스 무대 ============================ */
-.wdj-stage-box {
-  position: relative;
-  flex: 1;
-  min-height: 0;
-  background: #0d050a;
-  border: 2px solid var(--wdj-gold-dim);
-  border-radius: 16px;
-  overflow: hidden;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(255, 226, 122, 0.16);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
 .wdj-canvas {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   width: 100%;
   height: 100%;
   display: block;
   touch-action: none;
+  -webkit-touch-callout: none;
 }
 
-/* 상태(버프) 배지 오버레이 */
-.wdj-buff-badges {
+.wdj-root[data-phase="playing"] .wdj-canvas,
+.wdj-root[data-phase="boss"] .wdj-canvas {
+  cursor: pointer;
+}
+
+.wdj-probe {
   position: absolute;
-  top: 10px;
-  left: 10px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  visibility: hidden;
   pointer-events: none;
-  z-index: 5;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px)
+    env(safe-area-inset-left, 0px);
 }
 
-.wdj-buff-pill {
-  background: rgba(20, 7, 15, 0.85);
-  border: 1px solid var(--wdj-gold);
-  color: var(--wdj-gold-bright);
-  font-size: 12px;
-  font-weight: 700;
-  padding: 4px 9px;
-  border-radius: 999px;
+.wdj-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ============================ 상단 아이콘 버튼 ============================ */
+.wdj-topbtns {
+  position: absolute;
+  top: var(--wdj-btn-top, calc(var(--wdj-it) + var(--wdj-pad)));
+  right: var(--wdj-btn-right, calc(var(--wdj-ir) + var(--wdj-pad)));
+  display: flex;
+  gap: 6px;
+  z-index: 15;
+}
+
+.wdj-iconbtn {
+  width: 38px;
+  height: 38px;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+  justify-content: center;
+  padding: 0;
+  border-radius: 12px;
+  background: rgba(42, 14, 32, 0.82);
+  border: 1px solid rgba(246, 196, 69, 0.5);
+  color: var(--wdj-gold-bright);
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+  transition:
+    background 0.15s ease,
+    transform 0.1s ease;
 }
 
-/* ============================ 하단 조작부 ============================ */
-.wdj-controls {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  flex-shrink: 0;
-  height: 92px;
+.wdj-iconbtn:hover {
+  background: rgba(90, 34, 66, 0.9);
 }
 
-.wdj-controls.wdj-classic {
-  grid-template-columns: 0.7fr 0.7fr 1.1fr 1.1fr;
+.wdj-iconbtn:active {
+  transform: scale(0.92);
 }
 
-.wdj-ctrl-btn {
-  border-radius: 16px;
-  border: 2px solid var(--wdj-plum-border);
-  background: linear-gradient(180deg, #3c1730 0%, #220b19 100%);
-  color: var(--wdj-cream);
-  font-family: "Jua", "Pretendard", sans-serif;
+.wdj-iconbtn svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+
+.wdj-iconbtn svg .s {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.wdj-only-play {
+  display: none;
+}
+
+.wdj-root[data-phase="playing"] .wdj-only-play,
+.wdj-root[data-phase="boss"] .wdj-only-play,
+.wdj-root[data-phase="intro"] .wdj-only-play {
+  display: inline-flex;
+}
+
+.wdj-root[data-phase="loading"] .wdj-topbtns {
+  display: none;
+}
+
+/* ============================ 화면(오버레이) ============================ */
+.wdj-screen {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* 위쪽은 아이콘 버튼(38px) 자리만큼 비워 둔다 */
+  padding: calc(var(--wdj-it) + var(--wdj-pad) + 46px) calc(var(--wdj-ir) + 12px) calc(var(--wdj-ib) + 12px)
+    calc(var(--wdj-il) + 12px);
+  background: radial-gradient(circle at 50% 40%, rgba(40, 12, 30, 0.5), rgba(12, 4, 9, 0.78));
+  overflow: auto;
+}
+
+.wdj-screen.wdj-enter {
+  animation: wdj-fade 0.22s ease-out;
+}
+
+.wdj-screen.wdj-enter .wdj-panel,
+.wdj-screen.wdj-enter .wdj-loader {
+  animation: wdj-pop 0.38s cubic-bezier(0.2, 1.3, 0.4, 1);
+}
+
+@keyframes wdj-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes wdj-pop {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.wdj-loading {
+  background: radial-gradient(circle at 50% 0%, #4a1838 0%, #150710 75%);
+}
+
+.wdj-loader {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 2px;
-  padding: 0 6px;
-  cursor: pointer;
-  box-shadow: 0 4px 0 #12050c, 0 6px 14px rgba(0, 0, 0, 0.4);
-  transition: transform 0.06s, box-shadow 0.06s, background 0.08s;
-  touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
-}
-
-.wdj-ctrl-btn:active,
-.wdj-ctrl-btn.wdj-pressed {
-  transform: translateY(3px);
-  box-shadow: 0 1px 0 #12050c;
-}
-
-.wdj-ctrl-btn.wdj-jump-btn {
-  border-color: #5be095;
-  background: linear-gradient(180deg, #1b4d37 0%, #102e20 100%);
-}
-
-.wdj-ctrl-btn.wdj-atk-btn {
-  border-color: var(--wdj-gold);
-  background: linear-gradient(180deg, #5c3a12 0%, #341f08 100%);
-}
-
-.wdj-ctrl-main {
-  font-size: 20px;
-  font-weight: 800;
-  color: #fff;
-  line-height: 1.2;
-}
-
-.wdj-ctrl-sub {
-  font-size: 11px;
-  color: rgba(255, 247, 230, 0.78);
-  font-family: "Pretendard", sans-serif;
+  gap: 14px;
   text-align: center;
-  line-height: 1.25;
 }
 
-/* ============ 오버레이 (타이틀 / 게임오버 / 스테이지 클리어) ============ */
-.wdj-overlay {
-  position: absolute;
-  inset: 0;
-  background: rgba(16, 6, 12, 0.85);
-  -webkit-backdrop-filter: blur(5px);
-  backdrop-filter: blur(5px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-  z-index: 10;
+.wdj-loader small {
+  color: var(--wdj-muted);
+  font-size: 12.5px;
 }
 
+.wdj-loadbar {
+  width: min(240px, 60vw);
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(246, 196, 69, 0.35);
+  overflow: hidden;
+}
+
+.wdj-loadbar i {
+  display: block;
+  width: 0%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--wdj-gold-dim), var(--wdj-gold-bright));
+  transition: width 0.2s ease;
+}
+
+/* ============================ 패널 ============================ */
 .wdj-panel {
-  width: 100%;
-  max-width: 450px;
+  position: relative;
+  width: min(440px, 100%);
   max-height: 100%;
   overflow-y: auto;
-  background: linear-gradient(160deg, #351429 0%, #1b0814 100%);
-  border: 2px solid var(--wdj-gold);
-  border-radius: 20px;
-  padding: 20px 18px;
+  overscroll-behavior: contain;
+  margin: auto;
+  padding: 18px 18px 16px;
   text-align: center;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+  background:
+    radial-gradient(120% 60% at 50% 0%, rgba(255, 226, 122, 0.12), rgba(255, 226, 122, 0) 60%),
+    linear-gradient(165deg, #3d1731 0%, #1b0814 100%);
+  border: 2px solid var(--wdj-gold);
+  border-radius: 22px;
+  box-shadow:
+    0 0 0 4px rgba(246, 196, 69, 0.12),
+    0 20px 50px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  scrollbar-width: thin;
 }
 
-.wdj-panel-heroes {
-  display: flex;
-  justify-content: center;
-  align-items: flex-end;
-  gap: 14px;
-  margin-bottom: 10px;
-}
-
-.wdj-panel-heroes img {
-  width: 72px;
-  height: 76px;
-  object-fit: contain;
-  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.65));
-}
-
-.wdj-panel h1 {
-  margin: 0 0 6px 0;
-  font-family: "Jua", "Black Han Sans", "Pretendard", sans-serif;
-  font-size: 25px;
-  line-height: 1.2;
-  color: var(--wdj-gold-bright);
+.wdj-panel-small {
+  width: min(360px, 100%);
 }
 
 .wdj-panel p {
-  margin: 0 0 14px 0;
-  font-size: 13.5px;
-  line-height: 1.5;
+  margin: 0 0 14px;
   color: var(--wdj-muted);
+  font-size: 13.5px;
+  line-height: 1.55;
 }
 
-.wdj-panel p b {
+.wdj-logo {
+  margin: 0;
+  font-family: var(--wdj-font-display);
+  font-weight: 400;
+  font-size: clamp(26px, 7.4vw, 36px);
+  line-height: 1.15;
   color: var(--wdj-gold-bright);
+  letter-spacing: 0.5px;
+  text-shadow:
+    0 2px 0 #b07818,
+    0 4px 0 #6b420a,
+    0 8px 18px rgba(0, 0, 0, 0.6);
 }
 
-.wdj-stat-row {
+.wdj-tagline {
+  margin: 4px 0 12px !important;
+  font-size: 13px !important;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: var(--wdj-muted) !important;
+}
+
+.wdj-heroes {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 4px;
+  margin: -4px 0 6px;
+  height: clamp(84px, 22vw, 112px);
+}
+
+.wdj-hero {
+  height: 82%;
+  width: auto;
+  max-width: 34%;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.6));
+  animation: wdj-bob 2.4s ease-in-out infinite;
+  -webkit-user-drag: none;
+}
+
+.wdj-hero-m {
+  height: 100%;
+  animation-delay: -0.8s;
+}
+
+.wdj-hero-r {
+  animation-delay: -1.6s;
+}
+
+@keyframes wdj-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.wdj-rules {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.wdj-rule {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 12px;
+  font-size: 13.5px;
+  font-weight: 700;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(246, 196, 69, 0.28);
+}
+
+.wdj-rule b {
+  font-family: var(--wdj-font-display);
+  font-weight: 400;
+  font-size: 15px;
+  color: var(--wdj-gold-bright);
+  margin-left: 4px;
+}
+
+.wdj-rule-bad {
+  border-color: rgba(255, 93, 108, 0.55);
+  background: rgba(90, 10, 28, 0.35);
+}
+
+.wdj-rule-bad b {
+  color: #ff9aa2;
+}
+
+.wdj-rule img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  margin-right: -4px;
+}
+
+.wdj-rule-ico {
+  font-size: 18px;
+}
+
+.wdj-stats {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 8px;
   margin-bottom: 14px;
 }
 
-.wdj-stat-box {
-  background: rgba(0, 0, 0, 0.3);
-  border: 1px solid var(--wdj-plum-border);
-  border-radius: 12px;
-  padding: 8px 6px;
+.wdj-stats-4 {
+  grid-template-columns: repeat(4, 1fr);
 }
 
-.wdj-stat-box small {
+.wdj-stat {
+  padding: 8px 4px 7px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--wdj-plum-border);
+  min-width: 0;
+}
+
+.wdj-stat small {
   display: block;
   font-size: 11px;
+  font-weight: 700;
+  color: var(--wdj-muted);
+  white-space: nowrap;
+}
+
+.wdj-stat strong {
+  display: block;
+  font-family: var(--wdj-font-display);
+  font-weight: 400;
+  font-size: 19px;
+  color: var(--wdj-gold-bright);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wdj-btnrow {
+  display: flex;
+  gap: 8px;
+}
+
+.wdj-btncol {
+  display: grid;
+  gap: 8px;
+}
+
+.wdj-btncol .wdj-btnrow .wdj-btn {
+  flex: 1;
+}
+
+.wdj-btn {
+  position: relative;
+  overflow: hidden;
+  border-radius: 15px;
+  padding: 13px 14px;
+  font-size: 14.5px;
+  font-weight: 800;
+  cursor: pointer;
+  line-height: 1.2;
+  transition:
+    transform 0.08s ease,
+    box-shadow 0.08s ease,
+    background 0.15s ease;
+}
+
+.wdj-btn-main {
+  flex: 1;
+  border: none;
+  color: #2a1003;
+  font-family: var(--wdj-font-display);
+  font-weight: 400;
+  font-size: 19px;
+  background: linear-gradient(180deg, #fff3b0 0%, var(--wdj-gold-bright) 22%, var(--wdj-gold) 60%, #d49617 100%);
+  box-shadow:
+    0 5px 0 #8f6007,
+    0 10px 18px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+.wdj-btn-main::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -60%;
+  width: 40%;
+  background: linear-gradient(100deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
+  transform: skewX(-20deg);
+  animation: wdj-shine 2.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes wdj-shine {
+  0%,
+  55% {
+    left: -60%;
+  }
+  100% {
+    left: 130%;
+  }
+}
+
+.wdj-btn-main:hover {
+  filter: brightness(1.05);
+}
+
+.wdj-btn-main:active {
+  transform: translateY(4px);
+  box-shadow:
+    0 1px 0 #8f6007,
+    0 4px 10px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+.wdj-btn-sub {
+  color: var(--wdj-cream);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--wdj-plum-border);
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
+}
+
+.wdj-btn-sub:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.wdj-btn-sub:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
+}
+
+.wdj-keyhint {
+  display: none;
+  margin: 12px 0 0 !important;
+  font-size: 12px !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .wdj-keyhint {
+    display: block;
+  }
+}
+
+.wdj-root kbd {
+  display: inline-block;
+  min-width: 1.7em;
+  padding: 1px 5px;
+  margin: 0 1px;
+  border-radius: 5px;
+  border: 1px solid rgba(246, 196, 69, 0.5);
+  border-bottom-width: 2px;
+  background: rgba(0, 0, 0, 0.3);
+  color: var(--wdj-gold-bright);
+  font: 700 11px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  text-align: center;
+}
+
+/* ============================ 결과 ============================ */
+.wdj-panel-result {
+  width: min(420px, 100%);
+}
+
+.wdj-result-head {
+  font-family: var(--wdj-font-display);
+  font-size: 20px;
+  color: var(--wdj-cream);
+  letter-spacing: 1px;
+  opacity: 0.9;
+}
+
+.wdj-grade {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 2px 0 6px;
+}
+
+.wdj-grade-letter {
+  font-family: var(--wdj-font-display);
+  font-size: clamp(64px, 20vw, 88px);
+  line-height: 1;
+  background: linear-gradient(180deg, #fffbe6 0%, #ffe27a 45%, #e09a1a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 4px 0 #6b420a) drop-shadow(0 10px 18px rgba(0, 0, 0, 0.55));
+  animation: wdj-stamp 0.55s cubic-bezier(0.2, 1.4, 0.4, 1) 0.15s both;
+}
+
+.wdj-grade[data-grade="Sp"] .wdj-grade-letter {
+  background: linear-gradient(180deg, #ffffff 0%, #ffd6f4 30%, #ffe27a 60%, #ff9a3d 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.wdj-grade[data-grade="A"] .wdj-grade-letter {
+  background: linear-gradient(180deg, #f2fff7 0%, #7cf5ab 50%, #2aa865 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(0 4px 0 #13502f) drop-shadow(0 10px 18px rgba(0, 0, 0, 0.55));
+}
+
+.wdj-grade[data-grade="B"] .wdj-grade-letter {
+  background: linear-gradient(180deg, #ffffff 0%, #d7b9e8 50%, #9a6fc0 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(0 4px 0 #3d2060) drop-shadow(0 10px 18px rgba(0, 0, 0, 0.55));
+}
+
+.wdj-grade-name {
+  font-family: var(--wdj-font-display);
+  font-size: 19px;
+  color: var(--wdj-gold-bright);
+  margin-top: 2px;
+  animation: wdj-fade 0.4s ease-out 0.45s both;
+}
+
+@keyframes wdj-stamp {
+  from {
+    opacity: 0;
+    transform: scale(2.4) rotate(-12deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.wdj-final {
+  margin-bottom: 8px;
+}
+
+.wdj-final small {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
   color: var(--wdj-muted);
 }
 
-.wdj-stat-box strong {
-  font-size: 16px;
-  color: var(--wdj-gold-bright);
-  font-family: "JetBrains Mono", ui-monospace, monospace;
-}
-
-.wdj-btn-row {
-  display: flex;
-  gap: 8px;
-  justify-content: center;
-}
-
-.wdj-primary-btn {
-  flex: 1;
-  background: linear-gradient(180deg, var(--wdj-gold-bright) 0%, var(--wdj-gold) 55%, #d49617 100%);
-  color: #260e02;
-  border: none;
-  border-radius: 14px;
-  padding: 13px 16px;
-  font-family: "Jua", "Pretendard", sans-serif;
-  font-size: 17px;
-  font-weight: 800;
-  cursor: pointer;
-  box-shadow: 0 4px 0 #8f6007;
-  white-space: nowrap;
-}
-
-.wdj-primary-btn:active {
-  transform: translateY(2px);
-  box-shadow: 0 2px 0 #8f6007;
-}
-
-.wdj-secondary-btn {
-  background: rgba(255, 255, 255, 0.08);
+.wdj-final strong {
+  font-family: var(--wdj-font-display);
+  font-weight: 400;
+  font-size: clamp(34px, 10vw, 44px);
   color: var(--wdj-cream);
-  border: 1px solid var(--wdj-plum-border);
-  border-radius: 14px;
-  padding: 13px 14px;
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 700;
-  cursor: pointer;
-  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 3px 0 rgba(0, 0, 0, 0.45);
 }
 
-/* ============================ 게임 방법 모달 ============================ */
-.wdj-modal-backdrop {
+.wdj-newbest {
+  display: inline-block;
+  margin: 0 0 12px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #2b1200;
+  background: linear-gradient(180deg, var(--wdj-gold-bright), var(--wdj-gold));
+  box-shadow: 0 3px 0 #8f6007;
+  animation: wdj-pop 0.5s cubic-bezier(0.2, 1.5, 0.4, 1) 0.6s both;
+}
+
+.wdj-records {
+  margin: -4px 0 14px !important;
+  font-size: 12.5px !important;
+}
+
+.wdj-records b {
+  color: var(--wdj-cream);
+}
+
+/* ============================ 모달 ============================ */
+.wdj-modal {
   position: absolute;
-  inset: 0;
-  background: rgba(10, 4, 8, 0.85);
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 30;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 16px;
-  z-index: 30;
+  padding: calc(var(--wdj-it) + 12px) calc(var(--wdj-ir) + 12px) calc(var(--wdj-ib) + 12px) calc(var(--wdj-il) + 12px);
+  background: rgba(10, 4, 8, 0.82);
+  animation: wdj-fade 0.18s ease-out;
 }
 
 .wdj-modal-card {
-  width: 100%;
-  max-width: 500px;
-  max-height: 85%;
-  background: linear-gradient(170deg, #35142a 0%, #190712 100%);
-  border: 2px solid var(--wdj-gold);
-  border-radius: 20px;
+  width: min(540px, 100%);
+  max-height: 100%;
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  background: linear-gradient(170deg, #3a162e 0%, #190712 100%);
+  border: 2px solid var(--wdj-gold);
+  border-radius: 20px;
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+  animation: wdj-pop 0.3s cubic-bezier(0.2, 1.3, 0.4, 1);
+}
+
+.wdj-modal-narrow {
+  width: min(400px, 100%);
 }
 
 .wdj-modal-head {
@@ -516,63 +729,124 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 14px 16px;
+  padding: 12px 14px 12px 16px;
   border-bottom: 1px solid var(--wdj-plum-border);
   flex-shrink: 0;
 }
 
 .wdj-modal-head h2 {
   margin: 0;
-  font-family: "Jua", "Pretendard", sans-serif;
+  font-family: var(--wdj-font-display);
+  font-weight: 400;
   font-size: 19px;
   color: var(--wdj-gold-bright);
 }
 
-.wdj-tabs-nav {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
-  padding: 10px 14px 0 14px;
-  flex-shrink: 0;
-}
-
-.wdj-tab-btn {
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid var(--wdj-plum-border);
-  color: var(--wdj-muted);
-  padding: 8px 6px;
+.wdj-chip {
+  padding: 7px 11px;
   border-radius: 10px;
-  font-family: inherit;
   font-size: 12.5px;
-  font-weight: 700;
+  font-weight: 800;
+  color: var(--wdj-gold-bright);
+  background: rgba(246, 196, 69, 0.14);
+  border: 1px solid rgba(246, 196, 69, 0.45);
   cursor: pointer;
-  white-space: nowrap;
 }
 
-.wdj-tab-btn.wdj-active {
-  background: rgba(246, 196, 69, 0.2);
-  border-color: var(--wdj-gold);
-  color: var(--wdj-gold-bright);
+.wdj-chip:hover {
+  background: rgba(246, 196, 69, 0.24);
 }
 
 .wdj-modal-body {
-  padding: 14px 16px 18px 16px;
+  padding: 14px 16px 18px;
   overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
   font-size: 13.5px;
   line-height: 1.55;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.wdj-roster {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.wdj-roster-group {
+  padding: 10px 10px 8px;
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(246, 196, 69, 0.25);
+}
+
+.wdj-roster-group h3 {
+  margin: 0 0 8px;
+  font-family: var(--wdj-font-display);
+  font-weight: 400;
+  font-size: 15px;
   color: var(--wdj-cream);
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.wdj-roster-group h3 em {
+  font-style: normal;
+  color: var(--wdj-gold-bright);
+}
+
+.wdj-roster-boss {
+  border-color: rgba(255, 226, 122, 0.55);
+  background: linear-gradient(180deg, rgba(166, 28, 60, 0.25), rgba(0, 0, 0, 0.25));
+}
+
+.wdj-roster-ally {
+  border-color: rgba(255, 93, 108, 0.6);
+  background: rgba(90, 10, 28, 0.3);
+}
+
+.wdj-roster-ally h3 em {
+  color: #ff9aa2;
+}
+
+.wdj-roster-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(66px, 1fr));
+  gap: 6px;
+}
+
+.wdj-roster-row figure {
+  margin: 0;
+  text-align: center;
+}
+
+.wdj-roster-row img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.5));
+}
+
+.wdj-roster-row figcaption {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--wdj-muted);
+  white-space: nowrap;
 }
 
 .wdj-guide-item {
   display: flex;
   gap: 10px;
-  align-items: flex-start;
-  background: rgba(0, 0, 0, 0.25);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
   padding: 10px 12px;
   margin-bottom: 8px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.wdj-guide-item:last-child {
+  margin-bottom: 0;
 }
 
 .wdj-guide-ico {
@@ -582,61 +856,684 @@
 }
 
 .wdj-guide-item strong {
-  color: var(--wdj-gold-bright);
   display: block;
   margin-bottom: 2px;
+  color: var(--wdj-gold-bright);
 }
 
 .wdj-guide-item b {
+  color: var(--wdj-cream);
+}
+
+/* ============================ 설정 ============================ */
+.wdj-setrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 2px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  font-weight: 700;
+}
+
+.wdj-setrow small {
+  font-weight: 600;
+  color: var(--wdj-muted);
+}
+
+.wdj-setrow-col {
+  flex-direction: column;
+  align-items: stretch;
+  border-bottom: none;
+}
+
+.wdj-setnote {
+  font-size: 11.5px;
+}
+
+.wdj-toggle {
+  position: relative;
+  width: 52px;
+  height: 30px;
+  flex-shrink: 0;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid var(--wdj-plum-border);
+  background: rgba(255, 255, 255, 0.1);
+  cursor: pointer;
+  transition: background 0.18s ease;
+}
+
+.wdj-toggle i {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #d7b9c8;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+  transition:
+    transform 0.18s ease,
+    background 0.18s ease;
+}
+
+.wdj-toggle[aria-checked="true"] {
+  background: linear-gradient(180deg, var(--wdj-gold-bright), var(--wdj-gold));
+  border-color: #8f6007;
+}
+
+.wdj-toggle[aria-checked="true"] i {
+  transform: translateX(22px);
+  background: #fff;
+}
+
+.wdj-seg {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--wdj-plum-border);
+}
+
+.wdj-seg button {
+  padding: 9px 6px;
+  border-radius: 9px;
+  border: none;
+  background: transparent;
+  color: var(--wdj-muted);
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.wdj-seg button[aria-checked="true"] {
+  background: linear-gradient(180deg, var(--wdj-gold-bright), var(--wdj-gold));
+  color: #2a1003;
+}
+
+
+/* ============================ 원더 덕지 전용 ============================ */
+
+.wdj-desc {
+  margin: 0 0 12px !important;
+  font-size: 13px !important;
+}
+
+.wdj-heroes-final {
+  height: clamp(80px, 20vw, 104px);
+}
+
+.wdj-hero-ko {
+  filter: grayscale(0.6) brightness(0.7) drop-shadow(0 8px 10px rgba(0, 0, 0, 0.6)) !important;
+  transform: rotate(14deg) translateY(10px);
+  animation: none !important;
+}
+
+.wdj-logo-sad {
+  color: #ffb3ba;
+  text-shadow:
+    0 2px 0 #8a1f33,
+    0 4px 0 #4a0a18,
+    0 8px 18px rgba(0, 0, 0, 0.6);
+}
+
+/* 조작 방식 선택 (타이틀) */
+.wdj-mode-seg {
+  margin-bottom: 12px;
+}
+
+.wdj-mode-seg button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 8px 6px;
+  font-size: 13.5px;
+}
+
+.wdj-mode-seg button small {
+  font-size: 10.5px;
+  font-weight: 700;
+  opacity: 0.8;
+}
+
+.wdj-mode-seg,
+.wdj-seg-2 {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+/* 길 클리어 */
+.wdj-result-art {
+  position: relative;
+  height: clamp(84px, 22vw, 110px);
+  margin: -4px 0 4px;
+}
+
+.wdj-result-art img {
+  height: 100%;
+  width: auto;
+  object-fit: contain;
+  filter: grayscale(0.4) brightness(0.8) drop-shadow(0 8px 10px rgba(0, 0, 0, 0.6));
+  transform: rotate(-8deg);
+}
+
+.wdj-ko {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) rotate(-10deg);
+  padding: 4px 14px;
+  border-radius: 10px;
+  font-family: var(--wdj-font-display);
+  font-size: 26px;
+  color: #fff;
+  background: linear-gradient(180deg, #ff6b7a, #c9183a);
+  border: 2px solid #ffe27a;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
+  animation: wdj-stamp 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) 0.1s both;
+}
+
+@keyframes wdj-stamp {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(-10deg) scale(2.4);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) rotate(-10deg) scale(1);
+  }
+}
+
+.wdj-bonus {
+  display: grid;
+  gap: 4px;
+  margin: 8px 0 10px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid var(--wdj-plum-border);
+  font-size: 13px;
+}
+
+.wdj-bonus div {
+  display: flex;
+  justify-content: space-between;
+  color: var(--wdj-muted);
+}
+
+.wdj-bonus b {
+  font-family: var(--wdj-font-display);
+  font-weight: 400;
+  color: var(--wdj-gold-bright);
+  font-size: 15px;
+}
+
+.wdj-next {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  text-align: left;
+  background: linear-gradient(90deg, rgba(166, 28, 60, 0.35), rgba(0, 0, 0, 0.25));
+  border: 1px solid rgba(255, 93, 108, 0.5);
+}
+
+.wdj-next img {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.5));
+}
+
+.wdj-next small {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  color: #ff9aa2;
+}
+
+.wdj-next b {
+  font-family: var(--wdj-font-display);
+  font-weight: 400;
+  font-size: 16px;
+  color: var(--wdj-cream);
+}
+
+/* 게임 방법 탭 */
+.wdj-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 8px 12px 0;
+  flex-shrink: 0;
+}
+
+.wdj-tabs button {
+  padding: 9px 4px;
+  border-radius: 10px 10px 0 0;
+  border: 1px solid var(--wdj-plum-border);
+  border-bottom: none;
+  background: rgba(0, 0, 0, 0.25);
+  color: var(--wdj-muted);
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.wdj-tabs button[aria-selected="true"] {
+  background: linear-gradient(180deg, var(--wdj-gold-bright), var(--wdj-gold));
+  color: #2a1003;
+  border-color: #8f6007;
+}
+
+.wdj-roster {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.wdj-roster figure {
+  margin: 0;
+  padding: 6px 4px;
+  text-align: center;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(246, 196, 69, 0.25);
+}
+
+.wdj-roster img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.5));
+}
+
+.wdj-roster figcaption {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--wdj-cream);
+  line-height: 1.25;
+}
+
+.wdj-roster figcaption small {
+  display: block;
+  font-size: 10px;
+  color: #ff9aa2;
+}
+
+/* ============================ 터치 조작 버튼 ============================ */
+.wdj-controls {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 8;
+  pointer-events: none;
+  display: none;
+}
+
+.wdj-root[data-phase="playing"] .wdj-controls,
+.wdj-root[data-phase="boss"] .wdj-controls,
+.wdj-root[data-phase="intro"] .wdj-controls {
+  display: block;
+}
+
+.wdj-ctl {
+  position: absolute;
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 0;
+  border-radius: 18px;
+  border: 2px solid var(--wdj-plum-border);
+  color: var(--wdj-cream);
+  background: linear-gradient(180deg, #3c1730 0%, #220b19 100%);
+  box-shadow:
+    0 5px 0 rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  cursor: pointer;
+  touch-action: none;
+  -webkit-touch-callout: none;
+  transition:
+    transform 0.06s ease,
+    box-shadow 0.06s ease,
+    filter 0.1s ease;
+}
+
+.wdj-ctl svg {
+  width: 30%;
+  max-width: 40px;
+  min-width: 22px;
+  height: auto;
+  fill: currentColor;
+}
+
+.wdj-ctl svg .s {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.wdj-ctl b {
+  font-family: var(--wdj-font-display);
+  font-weight: 400;
+  font-size: clamp(16px, 4.6vw, 22px);
+  line-height: 1.1;
+}
+
+.wdj-ctl small {
+  font-size: 10.5px;
+  font-weight: 700;
+  opacity: 0.6;
+}
+
+.wdj-ctl-jump {
+  border-color: #3b8f62;
+  background: linear-gradient(180deg, #1f6b47 0%, #0f3b27 100%);
+  color: #d6ffe8;
+}
+
+.wdj-ctl-axe {
+  border-color: #c98c1e;
+  background: linear-gradient(180deg, #8f540d 0%, #4a2a06 100%);
+  color: #fff1c4;
+}
+
+.wdj-ctl-move svg {
+  width: 40%;
+}
+
+.wdj-ctl.wdj-pressed {
+  transform: translateY(4px);
+  box-shadow:
+    0 1px 0 rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  filter: brightness(1.25);
+}
+
+/* 가로 화면: 게임 위에 반투명 원형 버튼 */
+.wdj-controls.wdj-overlay .wdj-ctl {
+  border-radius: 50%;
+  opacity: 0.78;
+  background-color: transparent;
+  backdrop-filter: none;
+}
+
+.wdj-controls.wdj-overlay .wdj-ctl-jump {
+  background: radial-gradient(circle at 35% 30%, rgba(80, 200, 140, 0.85), rgba(15, 59, 39, 0.75));
+}
+
+.wdj-controls.wdj-overlay .wdj-ctl-axe {
+  background: radial-gradient(circle at 35% 30%, rgba(255, 190, 80, 0.85), rgba(74, 42, 6, 0.75));
+}
+
+.wdj-controls.wdj-overlay .wdj-ctl-move {
+  background: radial-gradient(circle at 35% 30%, rgba(150, 80, 130, 0.85), rgba(34, 11, 25, 0.75));
+}
+
+.wdj-controls.wdj-overlay .wdj-ctl b {
+  font-size: 13px;
+}
+
+.wdj-controls.wdj-overlay .wdj-ctl small {
+  display: none;
+}
+
+.wdj-controls.wdj-overlay .wdj-ctl.wdj-pressed {
+  opacity: 0.95;
+  transform: scale(0.94);
+}
+
+/* 마우스만 있는 PC: 버튼은 작고 은은하게 (키보드가 기본) */
+.wdj-root:not([data-touch]) .wdj-controls.wdj-overlay .wdj-ctl {
+  opacity: 0.45;
+}
+
+.wdj-root:not([data-touch]) .wdj-controls.wdj-overlay .wdj-ctl:hover {
+  opacity: 0.85;
+}
+
+@media (hover: none) {
+  .wdj-ctl small {
+    display: none;
+  }
+}
+
+/* 세로 화면 회전 안내 */
+.wdj-rotate {
+  position: absolute;
+  z-index: 7;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  align-content: center;
+  gap: 6px 10px;
+  padding: 8px 12px;
+  text-align: center;
+  color: var(--wdj-muted);
+  font-size: 12.5px;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.wdj-rotate b {
   color: var(--wdj-gold-bright);
 }
 
-/* ============================ 반응형 ============================ */
-@media (min-width: 760px) {
-  .wdj-controls {
-    height: 82px;
+.wdj-rotate svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  color: var(--wdj-gold-bright);
+  animation: wdj-rot 2.4s ease-in-out infinite;
+}
+
+.wdj-rotate svg .s {
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.wdj-rotate button {
+  pointer-events: auto;
+}
+
+@keyframes wdj-rot {
+  0%,
+  40% {
+    transform: rotate(0deg);
   }
-  .wdj-brand-title {
-    font-size: 18px;
+  60%,
+  100% {
+    transform: rotate(-90deg);
   }
 }
 
-@media (max-width: 380px) {
-  .wdj-brand-title {
-    font-size: 14px;
+.wdj-root[data-phase="title"] .wdj-rotate,
+.wdj-root[data-phase="loading"] .wdj-rotate {
+  display: none;
+}
+
+/* ============================ 반응형 ============================ */
+@media (max-width: 400px) {
+  .wdj-topbtns [data-act="mode"] {
+    display: none;
   }
-  .wdj-chip-btn {
-    padding: 6px 8px;
-    font-size: 11px;
+}
+
+@media (max-width: 360px) {
+  .wdj-stats-4 {
+    grid-template-columns: repeat(2, 1fr);
   }
-  .wdj-ctrl-main {
+
+  .wdj-panel {
+    padding: 14px 12px 12px;
+  }
+
+  .wdj-btn-main {
     font-size: 17px;
   }
-  .wdj-ctrl-sub {
-    font-size: 10px;
+}
+
+/* 가로로 짧은 화면(폰 가로): 패널을 2단으로 */
+@media (orientation: landscape) and (max-height: 540px) {
+  .wdj-panel-title {
+    width: min(720px, 100%);
+    display: grid;
+    grid-template-columns: 0.8fr 1.2fr;
+    align-items: center;
+    gap: 6px 16px;
+    padding: 12px 16px;
+  }
+
+  .wdj-panel-title .wdj-heroes {
+    height: auto;
+    aspect-ratio: 1.15 / 1;
+    margin: 0;
+  }
+
+  .wdj-panel-title .wdj-hero {
+    height: 68%;
+  }
+
+  .wdj-panel-title .wdj-hero-m {
+    height: 92%;
+  }
+
+  .wdj-logo {
+    font-size: 28px;
+  }
+
+  .wdj-tagline {
+    margin: 2px 0 6px !important;
+  }
+
+  .wdj-desc {
+    display: none;
+  }
+
+  .wdj-stats {
+    margin-bottom: 8px;
+  }
+
+  .wdj-mode-seg {
+    margin-bottom: 8px;
+  }
+
+  .wdj-mode-seg button small {
+    display: none;
+  }
+
+  .wdj-btn {
+    padding: 10px 12px;
+  }
+
+  .wdj-panel-result {
+    width: min(640px, 100%);
+    display: grid;
+    grid-auto-flow: row dense;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 16px;
+    align-items: center;
+    padding: 12px 16px;
+  }
+
+  .wdj-panel-result > * {
+    grid-column: 2;
+  }
+
+  .wdj-panel-result > .wdj-result-art,
+  .wdj-panel-result > .wdj-logo,
+  .wdj-panel-result > .wdj-final,
+  .wdj-panel-result > .wdj-heroes,
+  .wdj-panel-result > p:not(.wdj-records),
+  .wdj-panel-result > .wdj-newbest {
+    grid-column: 1;
+  }
+
+  .wdj-result-art,
+  .wdj-heroes-final {
+    height: 70px;
+  }
+
+  .wdj-stats-4 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .wdj-bonus,
+  .wdj-next {
+    margin-bottom: 6px;
   }
 }
 
-@media (max-height: 560px) {
-  .wdj-root {
-    gap: 6px;
-    padding: calc(4px + var(--wdj-safe-t)) 6px calc(6px + var(--wdj-safe-b)) 6px;
+/* 큰 PC 화면: 메뉴도 조금 크게 */
+@media (min-width: 1000px) and (min-height: 740px) {
+  .wdj-panel {
+    width: min(520px, 100%);
+    padding: 24px 26px 22px;
   }
-  .wdj-controls {
-    height: 76px;
+
+  .wdj-panel-small {
+    width: min(400px, 100%);
   }
-  .wdj-panel-heroes img {
-    width: 54px;
-    height: 54px;
+
+  .wdj-heroes {
+    height: 136px;
   }
+
+  .wdj-logo {
+    font-size: 42px;
+  }
+
+  .wdj-tagline {
+    font-size: 14.5px !important;
+  }
+
+  .wdj-rule {
+    font-size: 14.5px;
+    padding: 9px 12px;
+  }
+
+  .wdj-stat strong {
+    font-size: 22px;
+  }
+
+  .wdj-btn {
+    padding: 15px 16px;
+    font-size: 15.5px;
+  }
+
+  .wdj-btn-main {
+    font-size: 21px;
+  }
+
 }
 
-/* 동작 최소화 선호 사용자: 전환 애니메이션 제거 */
 @media (prefers-reduced-motion: reduce) {
-  .wdj-root *,
-  .wdj-root *::before,
-  .wdj-root *::after {
-    transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
+  .wdj-hero,
+  .wdj-btn-main::after,
+  .wdj-grade-letter,
+  .wdj-grade-name,
+  .wdj-newbest,
+  .wdj-screen.wdj-enter,
+  .wdj-screen.wdj-enter .wdj-panel,
+  .wdj-modal,
+  .wdj-modal-card,
+  .wdj-rotate svg,
+  .wdj-ko {
+    animation: none !important;
   }
 }
