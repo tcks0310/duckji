@@ -3016,5 +3016,26 @@ setRollBtn();
 })();
 })();
 </script>
+
+<script>
+(function(){
+  if (window.__duckjiDiceScoreHook) return;
+  window.__duckjiDiceScoreHook = true;
+  var origSet = Storage.prototype.setItem;
+  Storage.prototype.setItem = function(k, v) {
+    var prev = k === 'duckji_dice_win' ? Number(this.getItem('duckji_dice_win') || 0) : 0;
+    origSet.apply(this, arguments);
+    if (k === 'duckji_dice_win') {
+      var wins = Number(v || 0);
+      if (wins > prev) {
+        var best = Number(this.getItem('duckji_dice_best') || this.getItem('duckji_dice_streak') || 0);
+        var score = wins * 100 + best * 50;
+        var detail = wins + '승' + (best > 1 ? ' · ' + best + '연승' : '');
+        try { window.parent.postMessage({ type: 'duckji-saju-dice-score', score: score, detail: detail }, '*'); } catch(_) {}
+      }
+    }
+  };
+})();
+</script>
 </body>
 </html>

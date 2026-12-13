@@ -32,6 +32,7 @@ import {
 import { AUTO_HIDE_REPORTS, REPORT_REASONS, createReport, listReports, openReportCount, resolveReports } from "./reports"
 import { galleryRequestRoute } from "./requests"
 import { ecardRoute } from "./ecard"
+import { gameRankingsRoute } from "./game-rankings"
 import { mbtiStatsRoute } from "./mbti-stats"
 import { getMemberCard, getMemberSquad, isMemberBlocked, squadExists } from "./shared-tables"
 import { rangeStats, recordVisit, visitorKey } from "./stats"
@@ -96,6 +97,8 @@ const visit = (c: Context, galleryId: number) =>
 galleryRoute.route("/", galleryRequestRoute)
 // DUCKJI E-CARD 12회전 랭킹 대시보드 (/api/galleries/ecard/*)
 galleryRoute.route("/ecard", ecardRoute)
+// 덕지 미니게임 통합 리더보드 (/api/galleries/games/*)
+galleryRoute.route("/games", gameRankingsRoute)
 // 사주 MBTI 통계·트래킹 (/api/galleries/mbti/*)
 galleryRoute.route("/mbti", mbtiStatsRoute)
 

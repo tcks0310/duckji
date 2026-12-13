@@ -6,6 +6,7 @@ import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
 import { ArrowLeft, ChevronRight } from "lucide-react"
 import { Footer } from "@/components/footer"
+import { GameLeaderboard, submitGameScore } from "@/components/games/game-leaderboard"
 import { SubPageHeader } from "@/components/portal/sub-page-header"
 import { useMemberPoints } from "@/lib/member-points"
 import { fetchQuizCatalog, fetchQuizVersion, submitQuiz, type QuizCatalog, type QuizPlay, type QuizSubmitted } from "@/lib/rewards"
@@ -115,6 +116,10 @@ function QuizList() {
           ))}
         </div>
       )}
+
+      <div className="mt-12">
+        <GameLeaderboard gameId="quiz" />
+      </div>
     </div>
   )
 }
@@ -166,6 +171,13 @@ function QuizPlayer({ versionId }: { versionId: number }) {
     setBusy(false)
     if (!r.ok) return window.alert(r.error)
     setResult(r.data)
+    const score = r.data.correct * 100
+    if (score > 0) {
+      submitGameScore("quiz", {
+        score,
+        detail: `${version.title} · ${r.data.correct}/${r.data.total} 정답`,
+      })
+    }
   }
 
   // 다시 풀 때 방금 받은 기록을 머리 문구에 반영 (결과 화면에서는 '이미 푼 퀴즈' 문구를 띄우지 않음)

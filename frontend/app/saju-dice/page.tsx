@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { SajuAppFrame } from "@/components/saju-apps/saju-app-frame"
+import { SajuDiceClient } from "@/components/games/saju-dice-client"
 
 export const metadata: Metadata = {
   title: "12지지 천운 주사위 (윷놀이)",
@@ -23,11 +23,5 @@ export const metadata: Metadata = {
 }
 
 export default function SajuDicePage() {
-  return (
-    <SajuAppFrame
-      activeId="saju-dice"
-      src="/saju-apps/saju-dice.html"
-      title="12지지 천운 주사위 (윷놀이)"
-    />
-  )
+  return <SajuDiceClient />
 }

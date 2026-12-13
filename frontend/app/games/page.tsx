@@ -3,6 +3,7 @@ import Link from "next/link"
 import { ArrowRight, Gamepad2 } from "lucide-react"
 import { SubPageHeader } from "@/components/portal/sub-page-header"
 import { Footer } from "@/components/footer"
+import { ArcadeLeaderboardHub } from "@/components/games/arcade-leaderboard-hub"
 import { SITE_MENU } from "@/lib/site-menu"
 
 export const metadata: Metadata = {
@@ -77,6 +78,8 @@ export default function MiniGamesPage() {
             )
           })}
         </div>
+
+        <ArcadeLeaderboardHub />
       </main>
       <Footer />
     </div>

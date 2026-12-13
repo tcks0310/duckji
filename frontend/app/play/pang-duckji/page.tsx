@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import { SubPageHeader } from "@/components/portal/sub-page-header"
 import { Footer } from "@/components/footer"
-import PangDuckjiGame from "@/components/games/pang-duckji/PangDuckjiGame"
+import { PangDuckjiClient } from "@/components/games/pang-duckji/PangDuckjiClient"
 
 export const metadata: Metadata = {
   title: "덕지 악당 팡팡 — 30초 콤보 어택",
@@ -23,7 +23,7 @@ export default function PangDuckjiPage() {
     <div className="min-h-screen bg-transparent text-zinc-100 flex flex-col">
       <SubPageHeader groupId="minigame" itemId="pang-duckji" />
       <main className="flex-1 w-full max-w-[960px] mx-auto px-2 sm:px-6 pt-4 pb-20">
-        <PangDuckjiGame assetBasePath="/games/wonder-duckji/assets" />
+        <PangDuckjiClient />
       </main>
       <Footer />
     </div>

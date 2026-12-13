@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import { SubPageHeader } from "@/components/portal/sub-page-header"
 import { Footer } from "@/components/footer"
-import WonderDuckjiGame from "@/components/games/wonder-duckji/WonderDuckjiGame"
+import { WonderDuckjiClient } from "@/components/games/wonder-duckji/WonderDuckjiClient"
 
 export const metadata: Metadata = {
   title: "원더 덕지 — 여덟 황금알 대모험",
@@ -23,7 +23,7 @@ export default function WonderDuckjiPage() {
     <div className="min-h-screen bg-transparent text-zinc-100 flex flex-col">
       <SubPageHeader groupId="minigame" itemId="wonder-duckji" />
       <main className="flex-1 w-full max-w-[1120px] mx-auto px-2 sm:px-6 pt-4 pb-20">
-        <WonderDuckjiGame imgBasePath="/games/wonder-duckji/assets" />
+        <WonderDuckjiClient />
       </main>
       <Footer />
     </div>
