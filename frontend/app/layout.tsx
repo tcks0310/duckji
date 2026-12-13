@@ -184,7 +184,7 @@ export default function RootLayout({
           strategy="afterInteractive"
         />
       </head>
-      <body className={`${inter.className} bg-[#631221] text-zinc-100 min-h-screen w-full max-w-full overflow-x-hidden antialiased selection:bg-amber-400 selection:text-black`}>
+      <body className={`${inter.className} bg-[#631221] text-zinc-100 min-h-screen w-full max-w-full overflow-x-clip antialiased selection:bg-amber-400 selection:text-black`}>
         <HideOnAdmin>
           <GoldenFrame />
         </HideOnAdmin>

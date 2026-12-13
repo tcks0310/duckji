@@ -60,7 +60,7 @@ export function GalleryLayout({
           <ChevronDown className={`w-4 h-4 text-zinc-400 transition-transform ${isTreeOpen ? "rotate-180" : ""}`} />
         </button>
 
-        <aside className={`${isTreeOpen ? "block" : "hidden"} lg:block w-full lg:w-56 shrink-0 lg:sticky lg:top-24 lg:pr-5 lg:border-r lg:border-white/10`}>
+        <aside className={`${isTreeOpen ? "block" : "hidden"} lg:block w-full lg:w-56 shrink-0 max-h-[65dvh] lg:max-h-[calc(100dvh-7rem)] overflow-y-auto overscroll-contain [scrollbar-width:thin] pr-1 pb-3 lg:sticky lg:top-24 lg:pr-4 lg:pb-8 lg:border-r lg:border-white/10`}>
           <GalleryTree groups={tree?.groups ?? null} error={error} activeSlug={activeSlug} nav={nav} />
         </aside>
 
