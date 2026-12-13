@@ -46,7 +46,23 @@ export interface FrameSpot {
   maxW: number
   maxH: number
   featured?: boolean
+  kind?: "frame" | "showcase" // 기본값 frame(벽면 액자), showcase(미니어처 유리 진열장)
 }
+
+// 1전시실 오른쪽에 놓이는 미니어처 유리 진열장 (7~15cm 소형 작품 3점을 2D 형태로 진열)
+export const DISPLAY_CASE = {
+  x: 2.4,
+  z: 8.4,
+  rotY: 0, // 입구(+z) 쪽을 정면으로 바라봄
+  width: 1.62,
+  depth: 0.58,
+  baseHeight: 0.94,
+  glassHeight: 0.58,
+  slotOffsets: [-0.46, 0, 0.46] as const,
+} as const
+
+export const SHOWCASE_SLOTS = [22, 23, 24] as const
+export const isShowcaseSlot = (slot: number) => slot >= 22 && slot <= 24
 
 const W = ROOM.width / 2 - 0.04 // 벽면에서 4cm 띄움
 const D = ROOM.depth / 2 - 0.04
@@ -81,14 +97,18 @@ export const FRAME_SPOTS: FrameSpot[] = [
   { slot: 19, x: W, y: 1.65, z: -6.6, rotY: L, maxW: 1.7, maxH: 2.0 },
   { slot: 20, x: 4.6, y: 1.65, z: -4 - P, rotY: PI, maxW: 2.0, maxH: 1.8 },
   { slot: 21, x: 1.0, y: 1.65, z: -4 - P, rotY: PI, maxW: 1.8, maxH: 1.8 },
+  // 미니어처 유리 진열장 (1전시실, 7~15cm 소형 2D 작품 3점)
+  { slot: 22, x: DISPLAY_CASE.x + DISPLAY_CASE.slotOffsets[0], y: DISPLAY_CASE.baseHeight + 0.23, z: DISPLAY_CASE.z, rotY: DISPLAY_CASE.rotY, maxW: 0.34, maxH: 0.36, kind: "showcase" },
+  { slot: 23, x: DISPLAY_CASE.x + DISPLAY_CASE.slotOffsets[1], y: DISPLAY_CASE.baseHeight + 0.23, z: DISPLAY_CASE.z, rotY: DISPLAY_CASE.rotY, maxW: 0.34, maxH: 0.36, kind: "showcase" },
+  { slot: 24, x: DISPLAY_CASE.x + DISPLAY_CASE.slotOffsets[2], y: DISPLAY_CASE.baseHeight + 0.23, z: DISPLAY_CASE.z, rotY: DISPLAY_CASE.rotY, maxW: 0.34, maxH: 0.36, kind: "showcase" },
 ]
 export const AI_GALLERY_SLOTS = FRAME_SPOTS.map((f) => f.slot)
 
-// 액자를 정면에서 보는 자리와 시선 (시선 yaw: 0 이면 안쪽(-z)을 봄)
+// 액자·진열장을 정면에서 보는 자리와 시선 (시선 yaw: 0 이면 안쪽(-z)을 봄)
 export function viewpointFor(spot: FrameSpot) {
   const nx = Math.sin(spot.rotY)
   const nz = Math.cos(spot.rotY)
-  const dist = Math.max(2.6, spot.maxH * 1.6, spot.maxW * 1.35)
+  const dist = spot.kind === "showcase" ? 1.45 : Math.max(2.6, spot.maxH * 1.6, spot.maxW * 1.35)
   return { x: spot.x + nx * dist, z: spot.z + nz * dist, yaw: spot.rotY }
 }
 
@@ -178,6 +198,9 @@ const SAMPLE_INFO: { title: string; desc: string }[] = [
   { title: "물결 연구", desc: "물결 패턴의 반복과 변주" },
   { title: "따뜻한 오후", desc: "주광 아래 놓인 정물의 색감" },
   { title: "다음 전시", desc: "다음 AI 작품이 걸릴 자리 — 관리자 센터에서 언제든 교체됩니다" },
+  { title: "미니어처 진열 ①", desc: "7~15cm 소형 작품을 2D로 진열하는 유리 진열장 1번 자리" },
+  { title: "미니어처 진열 ②", desc: "7~15cm 소형 작품을 2D로 진열하는 유리 진열장 2번 자리" },
+  { title: "미니어처 진열 ③", desc: "7~15cm 소형 작품을 2D로 진열하는 유리 진열장 3번 자리" },
 ]
 
 export function sampleArtwork(slot: number): DisplayArtwork {

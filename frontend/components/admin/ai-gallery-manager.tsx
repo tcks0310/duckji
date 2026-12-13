@@ -10,6 +10,7 @@ import {
   ZONE_NAMES,
   deleteAiGalleryArtwork,
   fetchAdminAiGalleryArtworks,
+  isShowcaseSlot,
   sampleArtwork,
   saveAiGalleryArtwork,
   viewpointFor,
@@ -75,8 +76,11 @@ const inputClass =
 
 const EMPTY: AiGalleryArtworkInput = { title: "", artist: "", description: "", imageUrl: "" }
 
+const slotName = (slot: number) => (isShowcaseSlot(slot) ? `진열장 ${slot - 21}번` : `${slot}번 액자`)
+
 const spotLabel = (slot: number) => {
   const spot = FRAME_SPOTS.find((s) => s.slot === slot)!
+  if (spot.kind === "showcase") return `1전시실 · 유리 진열장 ${slot - 21}번 (7~15cm 2D)`
   return `${ZONE_NAMES[zoneOf(viewpointFor(spot).z)]}${spot.featured ? " · 메인 대표작(대형)" : ""}`
 }
 
@@ -141,17 +145,64 @@ export function AiGalleryManager() {
   }
 
   const registered = artworks?.length ?? 0
+  const wallSpots = FRAME_SPOTS.filter((s) => s.kind !== "showcase")
+  const showcaseSpots = FRAME_SPOTS.filter((s) => s.kind === "showcase")
+
+  const renderSlotCard = (spot: (typeof FRAME_SPOTS)[number]) => {
+    const a = bySlot(spot.slot)
+    const preview = editing === spot.slot ? form : a
+    const isShowcase = spot.kind === "showcase"
+    return (
+      <div
+        key={spot.slot}
+        className={`rounded-2xl border bg-zinc-900/40 p-2.5 space-y-2 ${
+          editing === spot.slot ? "border-sky-600" : isShowcase ? "border-amber-500/35" : "border-zinc-800"
+        }`}
+      >
+        <div className="relative aspect-[4/5] rounded-lg bg-zinc-950 border border-zinc-800 overflow-hidden flex items-center justify-center">
+          {preview?.imageUrl ? (
+            <img src={preview.imageUrl} alt="" className="max-w-full max-h-full object-contain" />
+          ) : (
+            <span className="text-[11px] text-zinc-600 px-2 text-center">
+              {isShowcase ? "진열장 샘플" : "샘플 작품"}
+              <br />「{sampleArtwork(spot.slot).title}」
+            </span>
+          )}
+          <span
+            className={`absolute top-1.5 left-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded ${
+              isShowcase ? "bg-amber-400 text-zinc-950" : "bg-black/70 text-zinc-200"
+            }`}
+          >
+            {isShowcase ? `진열장 0${spot.slot - 21}` : String(spot.slot).padStart(2, "0")}
+          </span>
+        </div>
+        <div className="text-xs font-semibold text-white truncate">{preview?.title || "비어 있음"}</div>
+        <div className="text-[10px] text-zinc-500 truncate">{spotLabel(spot.slot)}</div>
+        <div className="flex items-center gap-2">
+          <Button size="sm" variant="outline" className="h-7 text-[11px] px-2" onClick={() => startEdit(spot.slot)}>
+            <Pencil className="w-3 h-3 mr-1" />
+            {a ? "교체" : "등록"}
+          </Button>
+          {a && (
+            <button type="button" onClick={() => remove(spot.slot)} className="ml-auto inline-flex items-center gap-1 text-[11px] text-zinc-500 hover:text-red-400">
+              <Trash2 className="w-3 h-3" /> 내리기
+            </button>
+          )}
+        </div>
+      </div>
+    )
+  }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="text-lg font-semibold text-white">AI 갤러리 작품</h2>
           <p className="text-sm text-zinc-400 mt-1">
-            AI 덕지 갤러리 3D 전시장(약 100평)의 액자 {FRAME_SPOTS.length}개에 걸 작품을 자리별로 언제든 바꿔요. 번호는 관람 동선 순서이고, 비어 있는 자리에는 샘플 작품이 걸려요.
+            AI 덕지 갤러리 3D 전시장의 벽면 액자 {wallSpots.length}개와 미니어처 유리 진열장 {showcaseSpots.length}자리를 자리별로 교체해요.
           </p>
           <p className="text-xs text-zinc-500 mt-1">
-            등록 {registered} / {FRAME_SPOTS.length} · 16번은 메인 홀 정면의 대형 액자예요. 가로·세로 비율은 이미지에 맞춰 액자가 자동으로 맞춰져요.
+            전체 등록 {registered} / {FRAME_SPOTS.length} · 16번은 메인 홀 정면의 대형 액자예요.
           </p>
         </div>
         <a href="/ai-gallery/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs font-semibold text-sky-400 hover:text-sky-300">
@@ -162,45 +213,31 @@ export function AiGalleryManager() {
       {loadError && <p className="text-sm text-red-400">{loadError}</p>}
       {notice && <p className="text-sm text-emerald-400">{notice}</p>}
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-7 gap-3">
-        {FRAME_SPOTS.map((spot) => {
-          const a = bySlot(spot.slot)
-          const preview = editing === spot.slot ? form : a
-          return (
-            <div key={spot.slot} className={`rounded-2xl border bg-zinc-900/40 p-2.5 space-y-2 ${editing === spot.slot ? "border-sky-600" : "border-zinc-800"}`}>
-              <div className="relative aspect-[4/5] rounded-lg bg-zinc-950 border border-zinc-800 overflow-hidden flex items-center justify-center">
-                {preview?.imageUrl ? (
-                  <img src={preview.imageUrl} alt="" className="max-w-full max-h-full object-contain" />
-                ) : (
-                  <span className="text-[11px] text-zinc-600 px-2 text-center">샘플 작품
-                    <br />「{sampleArtwork(spot.slot).title}」</span>
-                )}
-                <span className="absolute top-1.5 left-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded bg-black/70 text-zinc-200">
-                  {String(spot.slot).padStart(2, "0")}
-                </span>
-              </div>
-              <div className="text-xs font-semibold text-white truncate">{preview?.title || "비어 있음"}</div>
-              <div className="text-[10px] text-zinc-500 truncate">{spotLabel(spot.slot)}</div>
-              <div className="flex items-center gap-2">
-                <Button size="sm" variant="outline" className="h-7 text-[11px] px-2" onClick={() => startEdit(spot.slot)}>
-                  <Pencil className="w-3 h-3 mr-1" />
-                  {a ? "교체" : "등록"}
-                </Button>
-                {a && (
-                  <button type="button" onClick={() => remove(spot.slot)} className="ml-auto inline-flex items-center gap-1 text-[11px] text-zinc-500 hover:text-red-400">
-                    <Trash2 className="w-3 h-3" /> 내리기
-                  </button>
-                )}
-              </div>
-            </div>
-          )
-        })}
+      {/* 미니어처 유리 진열장 (7~15cm 소형 2D 작품 3점) */}
+      <div className="rounded-2xl border border-amber-500/30 bg-amber-500/[0.04] p-4 space-y-3">
+        <div>
+          <h3 className="text-sm font-bold text-amber-300">미니어처 유리 진열장 (7~15cm 소형 2D 작품 3점)</h3>
+          <p className="text-xs text-zinc-400 mt-0.5">
+            1전시실 입구 오른쪽 유리 진열장에 2D 스탠드 형태로 진열되는 소형 작품 자리입니다. 배경을 투명(PNG)으로 올리거나 일반 사진을 올려도 깔끔하게 진열됩니다.
+          </p>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-2xl">
+          {showcaseSpots.map(renderSlotCard)}
+        </div>
+      </div>
+
+      {/* 벽면 액자 작품 (1~21번) */}
+      <div className="space-y-3">
+        <h3 className="text-sm font-bold text-zinc-200">벽면 액자 작품 (1~21번)</h3>
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-7 gap-3">
+          {wallSpots.map(renderSlotCard)}
+        </div>
       </div>
 
       {editing !== null && (
         <div id="ai-gallery-form" className="rounded-2xl border border-zinc-800 bg-zinc-900/40 p-4 sm:p-5 space-y-4 max-w-2xl">
           <div className="text-sm font-semibold text-white">
-            {editing}번 액자 {bySlot(editing) ? "작품 교체" : "작품 등록"} <span className="text-zinc-500 font-normal">· {spotLabel(editing)}</span>
+            {slotName(editing)} {bySlot(editing) ? "작품 교체" : "작품 등록"} <span className="text-zinc-500 font-normal">· {spotLabel(editing)}</span>
           </div>
           <ImageUploadField
             label="작품 이미지 (JPG·PNG·WEBP · 올리면 3D 전시장용으로 자동 최적화되어 바로 적용됩니다)"

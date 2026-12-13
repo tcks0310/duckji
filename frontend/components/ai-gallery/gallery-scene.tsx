@@ -9,6 +9,7 @@ import * as THREE from "three"
 import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber"
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js"
 import {
+  DISPLAY_CASE,
   FRAME_SPOTS,
   PARTITIONS,
   ROOM,
@@ -493,6 +494,213 @@ function ArtFrame({
   )
 }
 
+// ---------------- 미니어처 유리 진열장 (7~15cm 소형 2D 작품 3점) ----------------
+function ShowcaseItem({
+  spot,
+  index,
+  art,
+  active,
+  onSelect,
+}: {
+  spot: FrameSpot
+  index: number
+  art: DisplayArtwork
+  active: boolean
+  onSelect: (slot: number) => void
+}) {
+  const tex = useArtworkTexture(art)
+  const [hover, setHover] = useState(false)
+  const localX = DISPLAY_CASE.slotOffsets[index] ?? 0
+  const deckY = DISPLAY_CASE.baseHeight + 0.015
+
+  const inner = fitSize(tex?.aspect ?? 0.85, spot.maxW, spot.maxH)
+  const label = useMemo(
+    () =>
+      textTexture(
+        (ctx, w, h) => {
+          ctx.fillStyle = "#18181c"
+          ctx.fillRect(0, 0, w, h)
+          ctx.fillStyle = "#a1a1aa"
+          ctx.font = `600 26px ${FONT}`
+          ctx.fillText(`SHOWCASE 0${index + 1}`, 18, 36)
+          ctx.fillStyle = "#f4f4f5"
+          ctx.font = `700 34px ${FONT}`
+          ctx.fillText(art.title.length > 11 ? `${art.title.slice(0, 11)}…` : art.title, 18, 80)
+        },
+        384,
+        104
+      ),
+    [index, art.title]
+  )
+  useEffect(() => () => label.dispose(), [label])
+
+  const click = (e: ThreeEvent<MouseEvent>) => {
+    e.stopPropagation()
+    if (e.delta > 6) return
+    onSelect(spot.slot)
+  }
+
+  return (
+    <group position={[localX, deckY, 0]}>
+      {/* 소형 작품 받침대 */}
+      <mesh position={[0, 0.014, 0]}>
+        <boxGeometry args={[0.3, 0.028, 0.18]} />
+        <StdMat color={hover || active ? "#35353c" : "#222227"} roughness={0.35} metalness={0.25} />
+      </mesh>
+      {/* 클릭 가능한 2D 미니어처 진열 패널 */}
+      <group
+        position={[0, 0.028 + inner.h / 2 + 0.01, -0.01]}
+        onClick={click}
+        onPointerOver={(e) => {
+          e.stopPropagation()
+          setHover(true)
+          document.body.style.cursor = "pointer"
+        }}
+        onPointerOut={() => {
+          setHover(false)
+          document.body.style.cursor = ""
+        }}
+      >
+        {/* 얇은 아크릴 보드 배경 */}
+        <mesh position={[0, 0, -0.008]}>
+          <boxGeometry args={[inner.w + 0.022, inner.h + 0.022, 0.01]} />
+          <StdMat color={hover || active ? "#3f3f46" : "#141418"} roughness={0.4} metalness={0.2} />
+        </mesh>
+        {tex && (
+          <mesh position={[0, 0, 0.001]}>
+            <planeGeometry args={[inner.w, inner.h]} />
+            <StdMat map={tex.tex} transparent roughness={0.55} metalness={0.05} envMapIntensity={0.5} />
+          </mesh>
+        )}
+      </group>
+      {/* 소형 캡션 명판 */}
+      <mesh position={[0, 0.022, 0.17]} rotation={[-0.45, 0, 0]}>
+        <planeGeometry args={[0.28, 0.075]} />
+        <StdMat map={label} roughness={0.6} />
+      </mesh>
+    </group>
+  )
+}
+
+function MiniatureDisplayCase({
+  spots,
+  artworks,
+  focusSlot,
+  onSelect,
+}: {
+  spots: FrameSpot[]
+  artworks: DisplayArtwork[]
+  focusSlot: number | null
+  onSelect: (slot: number) => void
+}) {
+  const { width: W, depth: D, baseHeight: BH, glassHeight: GH } = DISPLAY_CASE
+  const plaque = useMemo(
+    () =>
+      textTexture(
+        (ctx, w, h) => {
+          ctx.fillStyle = "#18181c"
+          ctx.fillRect(0, 0, w, h)
+          ctx.fillStyle = "#d4af37"
+          ctx.font = `700 22px ${FONT}`
+          ctx.textAlign = "center"
+          ctx.fillText("MINIATURE SHOWCASE", w / 2, 34)
+          ctx.fillStyle = "#e4e4e7"
+          ctx.font = `500 20px ${FONT}`
+          ctx.fillText("7~15cm 소형 작품 진열장 · 클릭해서 확대", w / 2, 66)
+        },
+        512,
+        88
+      ),
+    []
+  )
+  useEffect(() => () => plaque.dispose(), [plaque])
+
+  const glassY = BH + GH / 2
+  const postR = 0.012
+  const corners: [number, number][] = [
+    [-W / 2 + postR, -D / 2 + postR],
+    [W / 2 - postR, -D / 2 + postR],
+    [-W / 2 + postR, D / 2 - postR],
+    [W / 2 - postR, D / 2 - postR],
+  ]
+
+  return (
+    <group position={[DISPLAY_CASE.x, 0, DISPLAY_CASE.z]} rotation={[0, DISPLAY_CASE.rotY, 0]}>
+      {/* 하단 리세스 걸레받이 */}
+      <mesh position={[0, 0.04, 0]}>
+        <boxGeometry args={[W - 0.06, 0.08, D - 0.06]} />
+        <StdMat color="#232328" roughness={0.6} metalness={0.2} />
+      </mesh>
+      {/* 메인 화이트 좌대 */}
+      <mesh position={[0, 0.08 + (BH - 0.08) / 2, 0]}>
+        <boxGeometry args={[W, BH - 0.08, D]} />
+        <StdMat color="#efefe9" roughness={0.85} />
+      </mesh>
+      {/* 진열 데크 (다크 벨벳 톤) */}
+      <mesh position={[0, BH + 0.008, 0]}>
+        <boxGeometry args={[W - 0.04, 0.016, D - 0.04]} />
+        <StdMat color="#16161b" roughness={0.9} />
+      </mesh>
+      {/* 좌대 전면 안내 명판 */}
+      <mesh position={[0, BH - 0.14, D / 2 + 0.003]}>
+        <planeGeometry args={[0.64, 0.11]} />
+        <StdMat map={plaque} roughness={0.5} />
+      </mesh>
+
+      {/* 내부 2D 미니어처 3점 */}
+      {spots.map((spot, idx) => {
+        const art = artworks.find((a) => a.slot === spot.slot)
+        if (!art) return null
+        return (
+          <ShowcaseItem
+            key={`${spot.slot}:${art.imageUrl ?? "sample"}`}
+            spot={spot}
+            index={idx}
+            art={art}
+            active={focusSlot === spot.slot}
+            onSelect={onSelect}
+          />
+        )
+      })}
+
+      {/* 유리 케이스 모서리 프레임 & 상단 LED 바 */}
+      {corners.map(([cx, cz], i) => (
+        <mesh key={i} position={[cx, glassY, cz]}>
+          <boxGeometry args={[postR * 2, GH, postR * 2]} />
+          <StdMat color="#27272c" roughness={0.35} metalness={0.6} />
+        </mesh>
+      ))}
+      {/* 상단 테두리 + LED 조명 바 */}
+      <mesh position={[0, BH + GH, 0]}>
+        <boxGeometry args={[W, 0.026, D]} />
+        <StdMat color="#222227" roughness={0.35} metalness={0.5} />
+      </mesh>
+      <mesh position={[0, BH + GH - 0.016, 0]}>
+        <boxGeometry args={[W - 0.12, 0.008, 0.06]} />
+        <BasicMat color="#fffdf5" toneMapped={false} />
+      </mesh>
+
+      {/* 투명 유리 벽면 (raycast 비활성화로 안쪽 작품 클릭이 방해받지 않음) */}
+      <mesh position={[0, glassY, D / 2 - 0.004]} raycast={() => null}>
+        <planeGeometry args={[W - 0.02, GH]} />
+        <BasicMat color="#e6f2ff" transparent opacity={0.11} depthWrite={false} side={THREE.DoubleSide} />
+      </mesh>
+      <mesh position={[0, glassY, -D / 2 + 0.004]} raycast={() => null}>
+        <planeGeometry args={[W - 0.02, GH]} />
+        <BasicMat color="#e6f2ff" transparent opacity={0.11} depthWrite={false} side={THREE.DoubleSide} />
+      </mesh>
+      <mesh position={[-W / 2 + 0.004, glassY, 0]} rotation={[0, Math.PI / 2, 0]} raycast={() => null}>
+        <planeGeometry args={[D - 0.02, GH]} />
+        <BasicMat color="#e6f2ff" transparent opacity={0.11} depthWrite={false} side={THREE.DoubleSide} />
+      </mesh>
+      <mesh position={[W / 2 - 0.004, glassY, 0]} rotation={[0, Math.PI / 2, 0]} raycast={() => null}>
+        <planeGeometry args={[D - 0.02, GH]} />
+        <BasicMat color="#e6f2ff" transparent opacity={0.11} depthWrite={false} side={THREE.DoubleSide} />
+      </mesh>
+    </group>
+  )
+}
+
 // ---------------- 바닥 화살표 ----------------
 const arrowShape = (() => {
   const s = new THREE.Shape()
@@ -832,7 +1040,7 @@ export function GalleryScene({
       <directionalLight position={[-4, 9, -8]} intensity={0.3} color={DAYLIGHT} />
 
       <Room />
-      {FRAME_SPOTS.map((spot) => {
+      {FRAME_SPOTS.filter((s) => s.kind !== "showcase").map((spot) => {
         const art = artworks.find((a) => a.slot === spot.slot)
         if (!art) return null
         return (
@@ -845,6 +1053,12 @@ export function GalleryScene({
           />
         )
       })}
+      <MiniatureDisplayCase
+        spots={FRAME_SPOTS.filter((s) => s.kind === "showcase")}
+        artworks={artworks}
+        focusSlot={state.focus}
+        onSelect={onPickSlot}
+      />
       <RouteArrows current={lastStation.current} onGo={onPickStation} />
       <CameraRig controllerRef={controllerRef} onState={onState} onPose={onPose} autoLook={autoLook} />
     </>

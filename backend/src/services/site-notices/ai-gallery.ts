@@ -1,12 +1,12 @@
 import type { Context, Hono } from "hono"
 import { db } from "../../shared/db/require-database"
 
-// AI 덕지 갤러리(/ai-gallery/) 3D 전시장 액자 자리 1~21 (관리자 센터 › 컨텐츠 › AI 갤러리 작품)
+// AI 덕지 갤러리(/ai-gallery/) 3D 전시장 액자 자리 1~21 + 미니어처 유리 진열장 22~24 (관리자 센터 › 컨텐츠 › AI 갤러리 작품)
 // 공개: GET /api/notices/ai-gallery, 관리자: GET /admin/ai-gallery, PUT·DELETE /admin/ai-gallery/:slot
 // 표 notices.ai_gallery_artworks 는 처음 부를 때 만듦 (gallery/ecard.ts 와 같은 방식)
 // 비어 있는 자리는 프론트가 기본 샘플 작품을 걸어 둠
 
-export const AI_GALLERY_SLOTS = 21
+export const AI_GALLERY_SLOTS = 24
 
 export interface AiGalleryArtwork {
   slot: number
@@ -20,8 +20,8 @@ export interface AiGalleryArtwork {
 let schemaReady: Promise<void> | null = null
 function ensureSchema() {
   if (!schemaReady) {
-    schemaReady = db()
-      .query(
+    schemaReady = (async () => {
+      await db().query(
         `CREATE TABLE IF NOT EXISTS notices.ai_gallery_artworks (
            slot SMALLINT PRIMARY KEY CHECK (slot BETWEEN 1 AND ${AI_GALLERY_SLOTS}),
            title TEXT NOT NULL,
@@ -32,11 +32,17 @@ function ensureSchema() {
            updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
          )`
       )
-      .then(() => undefined)
-      .catch((err) => {
-        schemaReady = null
-        throw err
-      })
+      // 기존에 1~21 제약으로 만들어진 테이블도 1~24(진열장 3칸 포함)로 안전하게 확장
+      await db().query(
+        `ALTER TABLE notices.ai_gallery_artworks DROP CONSTRAINT IF EXISTS ai_gallery_artworks_slot_check`
+      )
+      await db().query(
+        `ALTER TABLE notices.ai_gallery_artworks ADD CONSTRAINT ai_gallery_artworks_slot_check CHECK (slot BETWEEN 1 AND ${AI_GALLERY_SLOTS})`
+      )
+    })().catch((err) => {
+      schemaReady = null
+      throw err
+    })
   }
   return schemaReady
 }
