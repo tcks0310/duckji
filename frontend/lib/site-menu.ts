@@ -142,12 +142,12 @@ export const SITE_MENU: MenuGroup[] = [
     id: "duckroom",
     label: "덕룸",
     href: "/duckroom/",
-    title: "덕룸 쇼룸",
-    desc: "회원별 나만의 굿즈 진열장·덕캐·미니어처 쇼룸",
+    title: "덕룸 쇼룸 (TEST)",
+    desc: "회원별 나만의 굿즈 진열장·덕캐·미니어처 쇼룸 (테스트 운영 중)",
     icon: Sparkles,
     tone: "amber",
     items: [
-      { id: "duckroom-my", label: "내 덕룸 열기", desc: "구매한 스토어 굿즈를 진열하고 조명·진열장·덕캐를 꾸미는 나만의 공간", icon: Sparkles, href: "/duckroom/", badge: "NEW", highlighted: true, iconBg: "bg-amber-500/15 text-amber-300 border-amber-400/50" },
+      { id: "duckroom-my", label: "내 덕룸 열기", desc: "구매한 스토어 굿즈를 진열하고 조명·진열장·덕캐를 꾸미는 나만의 공간", icon: Sparkles, href: "/duckroom/", badge: "TEST", highlighted: true, iconBg: "bg-amber-500/15 text-amber-300 border-amber-400/50" },
     ],
   },
   {

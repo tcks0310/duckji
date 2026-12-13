@@ -174,6 +174,9 @@ function DuckroomInner() {
           <Lock className="w-7 h-7 text-amber-300" />
         </div>
         <div className="space-y-2">
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rose-500/20 border border-rose-400/40 text-[11px] font-black text-rose-200 tracking-wider">
+            TEST · 시범 운영 중
+          </div>
           <p className="text-xs font-extrabold tracking-widest text-amber-300">DUCKROOM · 회원 전용 진열장</p>
           <h1 className="text-2xl font-black text-white">나만의 덕룸을 열어 보세요</h1>
           <p className="text-sm text-zinc-400 leading-relaxed break-keep">
@@ -229,10 +232,13 @@ function DuckroomInner() {
     <div className="w-full">
       {/* 덕지 스토어 연동 안내 바 */}
       <div className="max-w-[1180px] mx-auto px-3 sm:px-6 pt-2 pb-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-        <div className="inline-flex items-center gap-1.5 text-amber-200/90">
+        <div className="inline-flex flex-wrap items-center gap-2 text-amber-200/90">
+          <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-rose-500/20 border border-rose-400/45 text-[10px] font-black text-rose-200 tracking-wider">
+            TEST
+          </span>
           <Sparkles className="w-3.5 h-3.5 text-amber-300" />
           <span>
-            <strong className="text-white">{roomData.member.name}</strong> 님의 전용 덕룸 · 스토어 구매 굿즈{" "}
+            <strong className="text-white">{roomData.member.name}</strong> 님의 전용 덕룸 (테스트 버전) · 스토어 구매 굿즈{" "}
             <strong className="text-emerald-300">{roomData.purchasedProductIds.length}종</strong> 연동됨
           </span>
         </div>
