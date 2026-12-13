@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useState } from "react"
 import { ArrowLeft, ExternalLink, Mail, Plus, RefreshCw, Trash2 } from "lucide-react"
 import { FundingChat } from "@/components/funding/funding-chat"
 import { QuoteView } from "@/components/funding/quote-view"
+import { FundingHomeBannersManager } from "@/components/admin/funding-home-banners-manager"
 import { FundingVenuesManager } from "@/components/admin/funding-venues-manager"
 import { memberHref } from "@/lib/community-api"
 import {
@@ -25,7 +26,7 @@ import type { FundingNotice, FundingParticipant, FundingProject, FundingQuote, F
 // 개설 신청 검수 → 견적서 → 담당자 대화 → 공개 설정(목표·마감·참여 옵션·담당자·주제) → 공개 → 마감(연장·성사·무산)
 // 견적서 메일은 SES 대신 관리자가 개설자 이메일로 직접 보냄 (이메일 주소는 상세에 표시)
 
-type Section = "projects" | "topics" | "venues" | "reports"
+type Section = "projects" | "homeBanners" | "topics" | "venues" | "reports"
 type Stage = "pending" | "preparing" | "live" | "success" | "ended"
 
 const STAGES: { id: Stage; label: string; match: (p: FundingProject) => boolean }[] = [
@@ -51,6 +52,7 @@ export function FundingManager() {
   const [section, setSection] = useState<Section>("projects")
   const tabs: { id: Section; label: string }[] = [
     { id: "projects", label: "펀딩" },
+    { id: "homeBanners", label: "홈 대문 배너" },
     { id: "topics", label: "주제" },
     { id: "venues", label: "대관 장소" },
     { id: "reports", label: "신고" },
@@ -69,6 +71,7 @@ export function FundingManager() {
         ))}
       </div>
       {section === "projects" && <Projects />}
+      {section === "homeBanners" && <FundingHomeBannersManager />}
       {section === "topics" && <Topics />}
       {section === "venues" && <FundingVenuesManager />}
       {section === "reports" && <Reports />}

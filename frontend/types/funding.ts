@@ -224,3 +224,21 @@ export interface FundingSupporter {
   name: string
   avatarUrl: string
 }
+
+export interface FundingHomeBannerInput {
+  projectId: string
+  title: string
+  subtitle: string
+  badge: string
+  imageUrl: string
+  mobileImageUrl: string | null
+  linkUrl: string | null
+  sortOrder: number
+  isPublished: boolean
+}
+
+export interface FundingHomeBanner extends FundingHomeBannerInput {
+  id: number
+  createdAt: string
+  updatedAt: string
+}

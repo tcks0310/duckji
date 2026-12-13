@@ -36,6 +36,7 @@ import { GroupFundingSection } from "@/components/community/group-funding-sectio
 import { Button } from "@/components/ui/button"
 
 // Home Revamp Components
+import { HomeFundingShowcase } from "@/components/home/home-funding-showcase"
 import { HomeShowcase } from "@/components/home/home-showcase"
 import { IntegratedSearchBar } from "@/components/home/integrated-search-bar"
 import { AD_APPLY_HREF, BottomAdSlot, WingAdSlot } from "@/components/home/home-ad-slot"
@@ -245,7 +246,7 @@ export function PortalPage({ view = "home" }: { view?: PortalView }) {
       )}
 
       {/* Main Content Body */}
-      <main className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-20 w-full ${view === "home" ? "space-y-20" : "space-y-10 pt-28 pb-12 app-nav-offset"}`}>
+      <main className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-20 w-full ${view === "home" ? "space-y-8 sm:space-y-10 pb-6" : "space-y-10 pt-28 pb-12 app-nav-offset"}`}>
         {/* 대분류 페이지: 제목 + 소분류 바로가기 */}
         {HUB_VIEWS.includes(view) && (
           <CategoryHeader groupId={view} />
@@ -351,6 +352,9 @@ export function PortalPage({ view = "home" }: { view?: PortalView }) {
         )}
 
         {/* 굿즈샵(store-goods)은 /store/goods 페이지가 직접 그림 (components/shop/goods-shop-*.tsx) */}
+
+        {/* 메인 대문과 하단 광고 사이: 대문 사이즈 덕지 펀딩 쇼케이스 */}
+        {view === "home" && <HomeFundingShowcase />}
 
         {/* 홈 아래 광고 자리 (푸터 위) */}
         {view === "home" && <BottomAdSlot />}

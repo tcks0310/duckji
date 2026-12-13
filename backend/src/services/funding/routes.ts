@@ -4,6 +4,7 @@ import { type MemberEnv } from "../../shared/auth/require-member"
 import { config } from "../../shared/config"
 import { requireDatabase } from "../../shared/db/require-database"
 import { mountImageUploads } from "../../shared/uploads/image-uploads"
+import { homeBanners, validateHomeBanner } from "./home-banners"
 import { projectPendingSummary } from "./project-repository"
 import { projectAdminRoute, projectRoute } from "./project-routes"
 import { venues } from "./repository"
@@ -38,6 +39,9 @@ fundingRoute.get("/venues/:id", async (c) => {
   return venue ? c.json({ success: true, venue }) : c.json(notFound, 404)
 })
 
+// 홈 펀딩 대문 배너 목록 (누구나, 게시 상태만)
+fundingRoute.get("/home-banners", async (c) => c.json({ success: true, banners: await homeBanners.list(false) }))
+
 // ================================================================ 관리자 (/api/funding/admin/...)
 const admin = new Hono()
 admin.use("*", requireAdmin)
@@ -70,6 +74,36 @@ admin.patch("/venues/:id", async (c) => {
 admin.delete("/venues/:id", async (c) => {
   const id = idParam(c)
   if (!id || !(await venues.delete(id, adminId()))) return c.json(notFound, 404)
+  return c.json({ success: true })
+})
+
+// 홈 펀딩 대문 배너 관리
+admin.get("/home-banners", async (c) => c.json({ success: true, banners: await homeBanners.list(true) }))
+
+admin.post("/home-banners", async (c) => {
+  const body = await readJson(c)
+  if (!body) return c.json(badBody, 400)
+  const result = validateHomeBanner(body)
+  if (!result.ok) return c.json({ success: false, errors: result.errors }, 400)
+  return c.json({ success: true, banner: await homeBanners.create(result.value) }, 201)
+})
+
+admin.patch("/home-banners/:id", async (c) => {
+  const id = idParam(c)
+  const existing = id && (await homeBanners.get(id))
+  if (!id || !existing) return c.json(notFound, 404)
+  const body = await readJson(c)
+  if (!body) return c.json(badBody, 400)
+  const { id: _id, createdAt: _c, updatedAt: _u, ...existingInput } = existing
+  const result = validateHomeBanner(body, existingInput)
+  if (!result.ok) return c.json({ success: false, errors: result.errors }, 400)
+  const updated = await homeBanners.update(id, result.value)
+  return updated ? c.json({ success: true, banner: updated }) : c.json(notFound, 404)
+})
+
+admin.delete("/home-banners/:id", async (c) => {
+  const id = idParam(c)
+  if (!id || !(await homeBanners.delete(id))) return c.json(notFound, 404)
   return c.json({ success: true })
 })
 

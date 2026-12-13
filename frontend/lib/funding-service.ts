@@ -1,5 +1,7 @@
 import type {
   FundingComment,
+  FundingHomeBanner,
+  FundingHomeBannerInput,
   FundingMessage,
   FundingNotice,
   FundingParticipant,
@@ -340,6 +342,32 @@ class FundingService {
   // 파티 이벤트(slug)별 펀딩 수
   async adminGetPartyEventCounts(): Promise<Record<string, number>> {
     return (await request<{ counts: Record<string, number> }>("/admin/party-event-counts")).counts
+  }
+
+  // 홈 펀딩 대문 배너 (공개: 게시 중만)
+  async getHomeBanners(): Promise<FundingHomeBanner[]> {
+    try {
+      return (await request<{ banners: FundingHomeBanner[] }>("/home-banners")).banners
+    } catch {
+      return []
+    }
+  }
+
+  // 홈 펀딩 대문 배너 (관리자)
+  async adminListHomeBanners(): Promise<FundingHomeBanner[]> {
+    return (await request<{ banners: FundingHomeBanner[] }>("/admin/home-banners")).banners
+  }
+
+  async adminCreateHomeBanner(input: FundingHomeBannerInput): Promise<FundingHomeBanner> {
+    return (await request<{ banner: FundingHomeBanner }>("/admin/home-banners", { method: "POST", json: input })).banner
+  }
+
+  async adminUpdateHomeBanner(id: number, input: Partial<FundingHomeBannerInput>): Promise<FundingHomeBanner> {
+    return (await request<{ banner: FundingHomeBanner }>(`/admin/home-banners/${id}`, { method: "PATCH", json: input })).banner
+  }
+
+  async adminDeleteHomeBanner(id: number): Promise<void> {
+    await request(`/admin/home-banners/${id}`, { method: "DELETE" })
   }
 }
 
