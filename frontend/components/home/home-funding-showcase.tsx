@@ -3,7 +3,7 @@
 import * as React from "react"
 import { useEffect, useMemo, useState } from "react"
 import Link from "next/link"
-import { ArrowRight, ChevronLeft, ChevronRight, Flame, Plus, Sparkles, Users } from "lucide-react"
+import { ArrowRight, ChevronLeft, ChevronRight, Flame, Palette, Plus, Sparkles, Users } from "lucide-react"
 import { daysLeft, displayStatus, fundingService, fundingTypeLabel, progressOf } from "@/lib/funding-service"
 import type { FundingHomeBanner, FundingProject } from "@/types/funding"
 
@@ -370,19 +370,32 @@ export function HomeFundingShowcase() {
           )}
         </div>
 
-        <div className="p-3.5 border-t border-zinc-800/80 grid grid-cols-2 gap-2 shrink-0 bg-zinc-950">
+        <div className="p-3.5 border-t border-zinc-800/80 space-y-2 shrink-0 bg-zinc-950">
           <Link
-            href="/funding/browse/"
-            className="flex items-center justify-center h-9 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-bold text-zinc-200 transition-colors"
+            href="/ai-gallery/"
+            className="flex items-center justify-between px-3.5 h-10 rounded-xl bg-gradient-to-r from-cyan-500/20 via-sky-500/15 to-amber-500/15 hover:from-cyan-500/30 hover:to-amber-500/25 border border-cyan-400/35 text-xs font-extrabold text-cyan-200 transition-colors"
           >
-            펀딩 둘러보기
+            <span className="inline-flex items-center gap-1.5">
+              <Palette className="w-4 h-4 text-cyan-300" />
+              AI 갤러리 바로가기
+              <span className="px-1.5 py-0.5 rounded bg-cyan-400/20 text-[10px] font-bold text-cyan-200">3D</span>
+            </span>
+            <ArrowRight className="w-3.5 h-3.5 text-cyan-300" />
           </Link>
-          <Link
-            href="/funding/new/"
-            className="flex items-center justify-center gap-1 h-9 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-xs font-extrabold text-zinc-950 transition-colors"
-          >
-            <Plus className="w-3.5 h-3.5" /> 펀딩 열기
-          </Link>
+          <div className="grid grid-cols-2 gap-2">
+            <Link
+              href="/funding/browse/"
+              className="flex items-center justify-center h-9 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-bold text-zinc-200 transition-colors"
+            >
+              펀딩 둘러보기
+            </Link>
+            <Link
+              href="/funding/new/"
+              className="flex items-center justify-center gap-1 h-9 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-xs font-extrabold text-zinc-950 transition-colors"
+            >
+              <Plus className="w-3.5 h-3.5" /> 펀딩 열기
+            </Link>
+          </div>
         </div>
       </div>
     </section>
