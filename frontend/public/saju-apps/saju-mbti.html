@@ -1670,7 +1670,7 @@
   /* ============================================================
      [v22] '왜 30문항일까요?' 브리핑 화면 — 한 화면(390×700) 맞춤
      ============================================================ */
-  #screenBrief{padding:11px 14px calc(13px + env(safe-area-inset-bottom)); background:linear-gradient(180deg, rgba(8,12,24,.78) 0%, rgba(8,12,24,.88) 100%), url('q_img/core_bg.jpg') center top/cover no-repeat}
+  #screenBrief{padding:11px 14px calc(13px + env(safe-area-inset-bottom)); background:linear-gradient(180deg, rgba(8,12,24,.78) 0%, rgba(8,12,24,.88) 100%), none center top/cover no-repeat}
   .brief-top{position:relative; display:flex; align-items:center; min-height:19px; padding:0 2px}
   .brief-kicker{display:block; padding-right:64px; font-size:12.5px; letter-spacing:.19em; font-weight:800; line-height:1.3; color:rgba(244,214,146,.72); word-break:keep-all}
   .brief-top .sfx-pill{position:absolute; top:-2px; right:0; padding:4px 9px; font-size:13.2px}
@@ -2715,6 +2715,75 @@
   }
 </style>
 </head></style> 
+
+<script>
+(function () {
+  if (typeof window === "undefined") return;
+  var THEMES = [
+    { name: "에너지의 방향", sub: "E · I  ENERGY AXIS", c1: "#2a1638", c2: "#0f0b18", accent: "#f5d061", glow: "#c084fc", glyph: "☀" },
+    { name: "인식의 시선", sub: "N · S  VISION AXIS", c1: "#14263b", c2: "#0b0e18", accent: "#93c5fd", glow: "#38bdf8", glyph: "✦" },
+    { name: "판단의 기준", sub: "T · F  JUDGMENT AXIS", c1: "#331424", c2: "#100a12", accent: "#fda4af", glow: "#fb7185", glyph: "❖" },
+    { name: "삶의 리듬", sub: "J · P  RHYTHM AXIS", c1: "#122b26", c2: "#0a1212", accent: "#6ee7b7", glow: "#34d399", glyph: "◈" },
+    { name: "오행의 기운", sub: "五行 · MYEONGRI CORE", c1: "#302112", c2: "#110d0b", accent: "#fde68a", glow: "#f59e0b", glyph: "✧" }
+  ];
+  function makeSvgUri(n, labelOverride) {
+    var partIdx = Math.min(4, Math.floor((Math.max(1, n) - 1) / 6));
+    var t = THEMES[partIdx];
+    var phase = (n * 37) % 360;
+    var cx = 360 + Math.round(Math.cos(phase * Math.PI / 180) * 140);
+    var cy = 190 + Math.round(Math.sin(phase * Math.PI / 180) * 55);
+    var r1 = 110 + (n % 4) * 24;
+    var r2 = 64 + (n % 3) * 18;
+    var numLabel = labelOverride || ("QUESTION " + String(n).padStart(2, "0"));
+    var svg =
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600">' +
+      '<defs>' +
+        '<linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">' +
+          '<stop offset="0%" stop-color="' + t.c1 + '"/>' +
+          '<stop offset="100%" stop-color="' + t.c2 + '"/>' +
+        '</linearGradient>' +
+        '<radialGradient id="gl" cx="50%" cy="46%" r="54%">' +
+          '<stop offset="0%" stop-color="' + t.glow + '" stop-opacity="0.34"/>' +
+          '<stop offset="65%" stop-color="' + t.accent + '" stop-opacity="0.08"/>' +
+          '<stop offset="100%" stop-color="#000" stop-opacity="0"/>' +
+        '</radialGradient>' +
+      '</defs>' +
+      '<rect width="900" height="600" fill="url(#bg)"/>' +
+      '<rect width="900" height="600" fill="url(#gl)"/>' +
+      '<g fill="none" stroke="' + t.accent + '" stroke-opacity="0.26">' +
+        '<circle cx="450" cy="300" r="' + r1 + '" stroke-width="1.4"/>' +
+        '<circle cx="450" cy="300" r="' + (r1 + 64) + '" stroke-width="1" stroke-dasharray="5 9"/>' +
+        '<circle cx="' + cx + '" cy="' + cy + '" r="' + r2 + '" stroke-width="1.2" stroke-opacity="0.35"/>' +
+        '<line x1="70" y1="300" x2="830" y2="300" stroke-opacity="0.14"/>' +
+        '<line x1="450" y1="50" x2="450" y2="550" stroke-opacity="0.14"/>' +
+      '</g>' +
+      '<g fill="#f7e8bf" opacity="0.65">' +
+        '<circle cx="' + (120 + (n * 23) % 200) + '" cy="' + (90 + (n * 31) % 140) + '" r="2.4"/>' +
+        '<circle cx="' + (620 + (n * 19) % 210) + '" cy="' + (80 + (n * 29) % 160) + '" r="2.2"/>' +
+        '<circle cx="' + (180 + (n * 37) % 190) + '" cy="' + (410 + (n * 17) % 120) + '" r="1.9"/>' +
+        '<circle cx="' + (610 + (n * 41) % 200) + '" cy="' + (400 + (n * 23) % 130) + '" r="2.3"/>' +
+      '</g>' +
+      '<text x="450" y="295" text-anchor="middle" fill="' + t.accent + '" font-size="68" opacity="0.88">' + t.glyph + '</text>' +
+      '<text x="450" y="360" text-anchor="middle" fill="#f7e8bf" font-family="serif" font-size="28" font-weight="700" letter-spacing="2">' + t.name + '</text>' +
+      '<text x="450" y="396" text-anchor="middle" fill="' + t.accent + '" font-family="sans-serif" font-size="14" font-weight="600" letter-spacing="4" opacity="0.85">' + numLabel + ' · ' + t.sub + '</text>' +
+      '</svg>';
+    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  }
+  window.DJ_QIMG = window.DJ_QIMG || {};
+  for (var i = 1; i <= 50; i++) {
+    var k = "q" + String(i).padStart(2, "0");
+    if (!window.DJ_QIMG[k]) window.DJ_QIMG[k] = makeSvgUri(i);
+  }
+  if (!window.DJ_QIMG["q01_10s"]) window.DJ_QIMG["q01_10s"] = makeSvgUri(1, "QUESTION 01 · 10s");
+  if (!window.DJ_QIMG["core_bg"]) window.DJ_QIMG["core_bg"] = makeSvgUri(25, "DUCKJI MYEONGRI MBTI");
+  document.addEventListener("DOMContentLoaded", function () {
+    var qImg = document.getElementById("qImg");
+    if (qImg && (!qImg.getAttribute("src") || qImg.getAttribute("src").indexOf("q_img/") === 0)) {
+      qImg.setAttribute("src", window.DJ_QIMG["q01"]);
+    }
+  });
+})();
+</script>
 </head>
 <body>
 <div class="stars" aria-hidden="true"></div>
@@ -2901,7 +2970,7 @@
 
     <div class="qcard anim" id="qcard">
       <div class="q-hero" id="qHero">
-        <img class="q-img" id="qImg" src="q_img/q01.jpg" alt="" decoding="async">
+        <img class="q-img" id="qImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" decoding="async">
         <span class="q-hero-shade" aria-hidden="true"></span>
         <div class="q-top">
           <span class="q-no" id="qNo">Q 1</span>
@@ -7865,7 +7934,6 @@ if (typeof document !== "undefined") boot();
 
 <script>
 (function () {
-  // 1) iframe 내부의 duckji.com 외부 링크는 최상위 창으로 이동
   document.addEventListener("click", function (e) {
     var a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
     if (!a) return;
@@ -7885,7 +7953,6 @@ if (typeof document !== "undefined") boot();
     }
   }, true);
 
-  // 2) 모바일 Safari/Chrome AudioContext 자동재생 차단 해제
   var unlockAudio = function () {
     try {
       var list = window.__duckjiAudioCtxs || [];
