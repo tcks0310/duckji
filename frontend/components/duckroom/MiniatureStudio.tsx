@@ -669,7 +669,7 @@ export function MiniatureStudio({
             ✨
           </span>
           <p>
-            <b>{name}</b> 미니어처가 보관함에 들어왔어요!
+            <b>{name}</b> 미니어처가 내 굿즈에 들어왔어요!
           </p>
           <div className="dk-row">
             <button type="button" className="dk-btn" onClick={reset}>

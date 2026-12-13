@@ -107,7 +107,23 @@ export function capacityOf(cabinetId: string): number {
   return cabinet.shelves.reduce((sum, count) => sum + count, 0);
 }
 
-export const DEFAULT_SHOWROOM: ShowroomState = {
+/** 새 덕룸 — 무료 원목 선반 3칸, 진열한 것 없음. 실제 사용자는 모두 여기서 시작합니다. */
+export const EMPTY_SHOWROOM: ShowroomState = {
+  bays: [
+    { cabinet: 'wood', items: [null, null, null, null, null, null, null, null, null] },
+    { cabinet: 'wood', items: [null, null, null, null, null, null, null, null, null] },
+    { cabinet: 'wood', items: [null, null, null, null, null, null, null, null, null] },
+  ],
+  light: 'basic',
+  ledColor: '#ffd15c',
+  labels: false,
+};
+
+/** 기본값 = 빈 덕룸 */
+export const DEFAULT_SHOWROOM: ShowroomState = EMPTY_SHOWROOM;
+
+/** 데모 주인(임성철)의 진열장 — 데모 데이터로 띄울 때만 씁니다. */
+export const DEMO_SHOWROOM: ShowroomState = {
   bays: [
     { cabinet: 'glass', items: ['g994', 'c_ducksoon', 'g1384', 'g2471', null, 'c_duckji', 'g3125', null, null, null, null, null] },
     { cabinet: 'pedestal', items: ['g594'] },
@@ -131,7 +147,7 @@ export interface NormalizeOptions {
  * 자리 수를 진열장에 맞추고, 없는 아이템·중복은 빼냅니다.
  */
 export function normalizeShowroom(input: ShowroomState | null | undefined, options: NormalizeOptions): ShowroomState {
-  const source = input && Array.isArray(input.bays) ? input : DEFAULT_SHOWROOM;
+  const source = input && Array.isArray(input.bays) ? input : EMPTY_SHOWROOM;
   const seen: Record<string, true> = {};
   const bays: ShowroomBay[] = [];
   for (let index = 0; index < options.maxBays; index += 1) {

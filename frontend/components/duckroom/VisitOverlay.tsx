@@ -65,6 +65,12 @@ export function VisitOverlay({ friend, showroom, catalog, onReview, onGift, onNe
           state={showroom}
           catalog={catalog}
           mode="readonly"
+          emptyHint={
+            <>
+              <b>아직 진열한 굿즈가 없어요</b>
+              <p>{friend.name}님의 첫 진열을 기다리는 중이에요.</p>
+            </>
+          }
           wallClass={(WALLPAPERS.find((item) => item.id === friend.room.wallpaperId) ?? WALLPAPERS[0]).className}
           floorClass={(FLOORS.find((item) => item.id === friend.room.floorId) ?? FLOORS[0]).className}
           plaque={`${friend.name}의 진열장`}

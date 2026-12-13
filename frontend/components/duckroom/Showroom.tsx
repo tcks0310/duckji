@@ -52,6 +52,8 @@ interface ShowroomViewProps {
   floorClass: string;
   avatar?: ShowroomAvatar;
   plaque?: ReactNode;
+  /** 진열한 게 하나도 없을 때 진열실 가운데 띄울 안내 (꾸미기 모드에서는 안 띄움) */
+  emptyHint?: ReactNode;
   selectedId?: string | null;
   armed?: SlotRef | null;
   activeBay?: number | null;
@@ -70,6 +72,7 @@ export function ShowroomView({
   floorClass,
   avatar,
   plaque,
+  emptyHint,
   selectedId = null,
   armed = null,
   activeBay = null,
@@ -87,6 +90,7 @@ export function ShowroomView({
     if (hopTimer.current) clearTimeout(hopTimer.current);
   }, []);
   const style: VarStyle = { '--ambient': light.ambient, '--led': state.ledColor, '--bays': state.bays.length };
+  const isEmpty = state.bays.every((bay) => bay.items.every((id) => !id || !catalog[id]));
 
   return (
     <div className={`dk-show light-${light.kind} mode-${mode}${state.labels ? ' labels' : ''}`} style={style}>
@@ -95,6 +99,7 @@ export function ShowroomView({
         <div className={`dk-show-floor ${floorClass}`} aria-hidden="true" />
         <div className="dk-show-dim" aria-hidden="true" />
         {plaque ? <div className="dk-show-plaque">{plaque}</div> : null}
+        {isEmpty && !editing && emptyHint ? <div className="dk-show-empty">{emptyHint}</div> : null}
 
         {state.bays.map((bay, bayIndex) => {
           const cabinet = CABINET_MAP[bay.cabinet] ?? CABINETS[0];
@@ -201,7 +206,7 @@ export function ShowroomView({
 /* ------------------------------ 쇼룸 + 꾸미기 서랍 ------------------------------ */
 
 type DrawerTab = 'tray' | 'cabinet' | 'light' | 'wall';
-type TrayFilter = 'all' | 'goods' | 'mini' | 'char';
+type TrayFilter = 'all' | 'goods' | 'mini' | 'char' | 'off';
 
 interface DragState {
   itemId: string;
@@ -223,6 +228,8 @@ export interface ShowroomStudioProps {
   floorId: string;
   maxBays: number;
   avatar?: ShowroomAvatar;
+  /** 아무것도 진열하지 않았을 때 진열실에 띄울 안내 */
+  emptyHint?: ReactNode;
   /** 진열할 수 있는 아이템 (굿즈 · 미니어처 · 피규어) */
   items: CatalogItem[];
   owns: (shopItemId: string) => boolean;
@@ -247,6 +254,7 @@ export function ShowroomStudio({
   floorId,
   maxBays,
   avatar,
+  emptyHint,
   items,
   owns,
   isBig,
@@ -275,7 +283,22 @@ export function ShowroomStudio({
   }, [editing]);
 
   const shown = useMemo(() => displayedIds(state), [state]);
-  const tray = items.filter((item) => !shown.has(item.id) && (filter === 'all' || item.kind === filter));
+  /* 내 굿즈 = 진열 중인 것까지 전부 (진열 중은 표시만 다르게). 굿즈 → 미니어처 → 피규어 순 */
+  const KIND_ORDER: Record<string, number> = { goods: 0, mini: 1, char: 2 };
+  const sorted = [...items].sort((a, b) => (KIND_ORDER[a.kind] ?? 3) - (KIND_ORDER[b.kind] ?? 3));
+  const tray = sorted.filter((item) => (filter === 'all' ? true : filter === 'off' ? !shown.has(item.id) : item.kind === filter));
+  const countOf = (kind: string): number => items.filter((item) => item.kind === kind).length;
+  const whereOf = (itemId: string): string => {
+    const ref = findItem(state, itemId);
+    return ref ? `${ref.bay + 1}번 진열장` : '';
+  };
+  /* 진열 중인 굿즈를 고르면 진열실에서 그 자리가 보이게 */
+  const reveal = (itemId: string): void => {
+    const ref = findItem(stateRef.current, itemId);
+    if (!ref || typeof document === 'undefined') return;
+    const el = document.querySelector(`.dk-show [data-slot="${ref.bay}:${ref.slot}"]`);
+    if (el instanceof HTMLElement) el.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+  };
   const wall = wallpapers.find((item) => item.id === wallId) ?? wallpapers[0];
   const floor = floors.find((item) => item.id === floorId) ?? floors[0];
   const totalSlots = state.bays.reduce((sum, bay) => sum + bay.items.length, 0);
@@ -345,7 +368,7 @@ export function ShowroomStudio({
           const overTray = document.elementFromPoint(event.clientX, event.clientY)?.closest('[data-tray]');
           if (target) putItem(prev.itemId, target);
           else if (overTray && findItem(stateRef.current, prev.itemId)) {
-            onChange(removeItem(stateRef.current, prev.itemId), `${nameOf(prev.itemId)} — 보관함으로 넣었어요`);
+            onChange(removeItem(stateRef.current, prev.itemId), `${nameOf(prev.itemId)} — 진열에서 내렸어요`);
             setSelectedId(null);
           }
         }
@@ -374,6 +397,7 @@ export function ShowroomStudio({
       wallClass={wall.className}
       floorClass={floor.className}
       avatar={avatar}
+      emptyHint={emptyHint}
       selectedId={selectedId}
       armed={armed}
       activeBay={activeBay}
@@ -411,11 +435,11 @@ export function ShowroomStudio({
                 type="button"
                 className="dk-mini-btn"
                 onClick={() => {
-                  onChange(removeItem(state, selectedId), `${nameOf(selectedId)} — 보관함으로 넣었어요`);
+                  onChange(removeItem(state, selectedId), `${nameOf(selectedId)} — 진열에서 내렸어요`);
                   setSelectedId(null);
                 }}
               >
-                보관함으로
+                진열에서 내리기
               </button>
               <button type="button" className="dk-mini-btn ghost" onClick={() => setSelectedId(null)}>
                 취소
@@ -426,11 +450,11 @@ export function ShowroomStudio({
               <b>
                 {armed.bay + 1}번 진열장 빈자리
               </b>
-              를 골랐어요 — 아래 보관함에서 놓을 굿즈를 누르세요
+              를 골랐어요 — 아래 내 굿즈에서 놓을 것을 누르세요
             </>
           ) : (
             <span>
-              진열 {shown.size}/{totalSlots}자리 · 굿즈를 끌어다 놓거나, 자리를 누르고 보관함에서 고르세요
+              진열 {shown.size}/{totalSlots}자리 · 내 굿즈를 진열장으로 끌어다 놓거나, 빈자리를 누르고 굿즈를 고르세요
             </span>
           )}
         </div>
@@ -438,7 +462,7 @@ export function ShowroomStudio({
         <div className="dk-drawer-tabs" role="tablist" aria-label="진열 꾸미기">
           {(
             [
-              ['tray', `보관함 ${items.length - shown.size}`],
+              ['tray', `내 굿즈 ${items.length}`],
               ['cabinet', '진열장'],
               ['light', '조명'],
               ['wall', '벽·바닥'],
@@ -457,10 +481,11 @@ export function ShowroomStudio({
                 <div className="dk-chips">
                   {(
                     [
-                      ['all', '전체'],
-                      ['goods', '굿즈'],
-                      ['mini', '미니어처'],
-                      ['char', '피규어'],
+                      ['all', `전체 ${items.length}`],
+                      ['goods', `굿즈 ${countOf('goods')}`],
+                      ['mini', `미니어처 ${countOf('mini')}`],
+                      ['char', `피규어 ${countOf('char')}`],
+                      ['off', `안 올린 것 ${items.length - shown.size}`],
                     ] as [TrayFilter, string][]
                   ).map(([id, label]) => (
                     <button key={id} type="button" className={filter === id ? 'on' : undefined} onClick={() => setFilter(id)}>
@@ -487,30 +512,48 @@ export function ShowroomStudio({
                 <button
                   type="button"
                   className="dk-mini-btn"
-                  onClick={() => onChange({ ...state, bays: state.bays.map((bay) => ({ ...bay, items: bay.items.map(() => null) })) }, '모두 보관함으로 내렸어요')}
+                  onClick={() => onChange({ ...state, bays: state.bays.map((bay) => ({ ...bay, items: bay.items.map(() => null) })) }, '진열장을 모두 비웠어요')}
                 >
                   모두 내리기
                 </button>
               </div>
-              {tray.length === 0 ? (
-                <p className="dk-empty">{shown.size > 0 ? '보관함이 비었어요. 전부 진열 중이에요!' : '진열할 굿즈가 없어요.'}</p>
+              {items.length === 0 ? (
+                <div className="dk-empty">
+                  <b>아직 진열할 굿즈가 없어요</b>
+                  <br />
+                  덕지 스토어에서 산 굿즈가 여기에 모여요. [굿즈 → 미니어처 공방]에서 굿즈 사진으로 미니어처를 만들어 올릴 수도 있어요.
+                </div>
+              ) : tray.length === 0 ? (
+                <p className="dk-empty">{filter === 'off' ? '전부 진열 중이에요!' : '이 종류는 아직 없어요.'}</p>
               ) : (
                 <div className="dk-tray">
-                  {tray.map((item) => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      className="dk-tray-item"
-                      onClick={() => putItem(item.id, armed)}
-                      onPointerDown={(event) => startDrag(item.id, event)}
-                      aria-label={`${item.name} 진열하기`}
-                    >
-                      <span className="art">
-                        <img src={item.image} alt="" draggable={false} loading="lazy" />
-                      </span>
-                      <span className="nm">{item.name}</span>
-                    </button>
-                  ))}
+                  {tray.map((item) => {
+                    const on = shown.has(item.id);
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        className={['dk-tray-item', on ? 'on' : '', selectedId === item.id ? 'sel' : ''].filter(Boolean).join(' ')}
+                        onClick={() => {
+                          if (armed || !on) {
+                            putItem(item.id, armed);
+                            return;
+                          }
+                          setSelectedId((prev) => (prev === item.id ? null : item.id));
+                          reveal(item.id);
+                        }}
+                        onPointerDown={(event) => startDrag(item.id, event)}
+                        aria-label={on ? `${item.name} — ${whereOf(item.id)}에 진열 중, 눌러서 옮기기` : `${item.name} 진열하기`}
+                        aria-pressed={on ? selectedId === item.id : undefined}
+                      >
+                        {on ? <em className="where">{whereOf(item.id)}</em> : null}
+                        <span className="art">
+                          <img src={item.image} alt="" draggable={false} loading="lazy" />
+                        </span>
+                        <span className="nm">{item.name}</span>
+                      </button>
+                    );
+                  })}
                 </div>
               )}
             </div>

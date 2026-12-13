@@ -103,7 +103,7 @@ export function GoodsPane({
               return (
                 <article key={item.id} className="dk-gcard">
                   <button type="button" className="thumb" onClick={() => onOpenGoods(item.id)} aria-label={`${item.name} 자세히`}>
-                    <span className={`state${slotId ? '' : ' off'}`}>{slotId ? '전시중' : '보관함'}</span>
+                    <span className={`state${slotId ? '' : ' off'}`}>{slotId ? '진열 중' : '안 올림'}</span>
                     {catalog[item.id]?.image ? <img src={catalog[item.id].image} alt="" loading="lazy" /> : null}
                     <span className="seal">✔ 정품</span>
                   </button>
@@ -126,7 +126,7 @@ export function GoodsPane({
               return (
                 <article key={item.id} className="dk-gcard mini">
                   <button type="button" className="thumb" onClick={() => onOpenMini(item.id)} aria-label={`${item.name} 자세히`}>
-                    <span className={`state${slotId ? '' : ' off'}`}>{slotId ? '전시중' : '보관함'}</span>
+                    <span className={`state${slotId ? '' : ' off'}`}>{slotId ? '진열 중' : '안 올림'}</span>
                     <img src={item.image} alt="" loading="lazy" className={item.style === 'pixel' ? 'pixelated' : undefined} />
                     <span className="seal mine">내가 만든</span>
                   </button>

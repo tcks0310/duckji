@@ -75,7 +75,8 @@ import {
   BAY_EXPANSIONS,
   BASE_BAYS,
   CABINET_MAP,
-  DEFAULT_SHOWROOM,
+  DEMO_SHOWROOM,
+  EMPTY_SHOWROOM,
   LIGHT_MAP,
   autoArrange,
   displayedIds,
@@ -372,9 +373,10 @@ export function DuckroomPage({
   const showroomInitial = useMemo<ShowroomState>(() => {
     if (initialShowroom) return initialShowroom;
     const legacy = legacyItemIds(initialLayout, initialPlacement);
-    if (legacy.length === 0) return DEFAULT_SHOWROOM;
+    /* 데모 데이터(기본 props)로 띄울 때만 데모 주인의 진열장, 실제 사용자는 빈 진열장에서 시작 */
+    if (legacy.length === 0) return goods === DEMO_GOODS ? DEMO_SHOWROOM : EMPTY_SHOWROOM;
     return autoArrange(
-      DEFAULT_SHOWROOM,
+      EMPTY_SHOWROOM,
       legacy,
       (id) => Boolean(goods.find((item) => item.id === id && item.slots.length === 1 && item.slots[0] === 'floor')),
       (id) => goods.find((item) => item.id === id)?.price ?? 0,
@@ -467,7 +469,7 @@ export function DuckroomPage({
       const oldLayout = storage.get<RoomLayout>(STORAGE_KEYS.layout);
       const oldPlacement = storage.get<SlotPlacement>(STORAGE_KEYS.placement);
       const legacy = legacyItemIds(Array.isArray(oldLayout) ? oldLayout : undefined, oldPlacement && typeof oldPlacement === 'object' ? oldPlacement : undefined);
-      if (legacy.length > 0) setShowroom(autoArrange(DEFAULT_SHOWROOM, legacy, isBigItem, (id) => catalog[id]?.price ?? 0));
+      if (legacy.length > 0) setShowroom(autoArrange(EMPTY_SHOWROOM, legacy, isBigItem, (id) => catalog[id]?.price ?? 0));
       storage.remove(STORAGE_KEYS.layout);
       storage.remove(STORAGE_KEYS.placement);
     }
@@ -547,7 +549,7 @@ export function DuckroomPage({
     setSheet({ type: 'checkout', itemIds, after, title, returnTo });
   }, []);
 
-  /** 보관함 → 진열장 첫 빈자리 (안 가진 피규어면 결제 창) */
+  /** 내 굿즈 → 진열장 첫 빈자리 (안 가진 피규어면 결제 창) */
   const placeItem = useCallback(
     (itemId: string): void => {
       const item = catalog[itemId];
@@ -569,7 +571,7 @@ export function DuckroomPage({
 
   const removeItem = useCallback(
     (itemId: string): void => {
-      commitShowroom(removeFromShowroom(showroom, itemId), `${catalog[itemId]?.name ?? '아이템'} — 보관함으로 넣었어요`);
+      commitShowroom(removeFromShowroom(showroom, itemId), `${catalog[itemId]?.name ?? '아이템'} — 진열에서 내렸어요`);
     },
     [catalog, showroom, commitShowroom],
   );
@@ -668,7 +670,7 @@ export function DuckroomPage({
           const bay = pendingBay.current ?? Math.max(0, showroom.bays.findIndex((item) => item.cabinet === 'wood'));
           pendingBay.current = null;
           const result = setCabinet(showroom, bay, id);
-          commitShowroom(result.state, `${bay + 1}번 칸에 ${josa(cabinet.name, '을/를')} 세웠어요${result.returned.length ? ` · ${result.returned.length}개는 보관함으로` : ''}`);
+          commitShowroom(result.state, `${bay + 1}번 칸에 ${josa(cabinet.name, '을/를')} 세웠어요${result.returned.length ? ` · ${result.returned.length}개는 진열에서 내렸어요` : ''}`);
           setTab('home');
           setEditing(true);
           return;
@@ -788,7 +790,7 @@ export function DuckroomPage({
     if (shownIds.has(miniId)) return;
     const target = firstEmpty(showroom, isBigItem(miniId));
     if (!target) {
-      showToast('빈자리가 없어요. 보관함에 넣어 뒀으니 자리를 비우고 놓아 주세요');
+      showToast('빈자리가 없어요. 내 굿즈에 들어 있으니 자리를 비우고 진열해 주세요');
       return;
     }
     commitShowroom(placeAt(showroom, miniId, target), `${josa(item.name, '을/를')} ${target.bay + 1}번 진열장에 세웠어요! 끌어서 자리를 바꿀 수 있어요`);
@@ -929,8 +931,8 @@ export function DuckroomPage({
     const opts = { maxBays: 3, ownsCabinet: () => true, ownsLight: () => true, canShow: allow };
     if (visitFriend.room.showroom) return normalizeShowroom(visitFriend.room.showroom, opts);
     const ids = legacyItemIds(visitFriend.room.layout, visitFriend.room.placement).filter(allow);
-    const base: ShowroomState = { bays: [{ cabinet: 'glass', items: [] }, { cabinet: 'wood', items: [] }, { cabinet: 'acrylic', items: [] }], light: 'led', ledColor: '#7fd6ff' };
-    return autoArrange(normalizeShowroom(base, opts), ids, isBigItem, (id) => catalog[id]?.price ?? 0);
+    /* 진열장 정보가 없는 덕메는 빈 원목 선반에서 시작 (구버전 배치가 있으면 그 굿즈만 자동 진열) */
+    return autoArrange(normalizeShowroom(EMPTY_SHOWROOM, opts), ids, isBigItem, (id) => catalog[id]?.price ?? 0);
   }, [visitFriend, catalog, isBigItem]);
   const openShop = useCallback((category?: ShopCategory | 'all', sub: ShopSub = 'items'): void => {
     setShopSub(sub);
@@ -1054,6 +1056,26 @@ export function DuckroomPage({
               state={showroom}
               catalog={catalog}
               editing={editing && isOwner}
+              emptyHint={
+                isOwner ? (
+                  <>
+                    <b>아직 진열한 굿즈가 없어요</b>
+                    <p>
+                      {showroomItems.length > 0
+                        ? `내 굿즈 ${showroomItems.length}개가 기다리고 있어요. 진열장에 올려 자랑해 보세요.`
+                        : '덕지 스토어에서 산 굿즈가 자동으로 모여요. 굿즈 사진으로 미니어처를 만들어 올릴 수도 있어요.'}
+                    </p>
+                    <button type="button" className="dk-btn sm main" onClick={() => setEditing(true)}>
+                      🏛 진열 시작하기
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <b>아직 진열한 굿즈가 없어요</b>
+                    <p>{owner.name}님의 첫 진열을 기다리는 중이에요.</p>
+                  </>
+                )
+              }
               wallpapers={wallpapers}
               floors={floors}
               wallId={activeWallpaper.id}
@@ -1534,7 +1556,7 @@ export function DuckroomPage({
       {visitFriend ? (
         <VisitOverlay
           friend={visitFriend}
-          showroom={visitShowroom ?? DEFAULT_SHOWROOM}
+          showroom={visitShowroom ?? EMPTY_SHOWROOM}
           catalog={catalog}
           onReview={(text) => {
             handlers?.onIlchonReviewPost?.(visitFriend.id, text);
