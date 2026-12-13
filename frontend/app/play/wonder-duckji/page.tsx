@@ -21,7 +21,7 @@ export const metadata: Metadata = {
 export default function WonderDuckjiPage() {
   return (
     <div className="min-h-screen bg-transparent text-zinc-100 flex flex-col">
-      <SubPageHeader groupId="play" itemId="wonder-duckji" />
+      <SubPageHeader groupId="minigame" itemId="wonder-duckji" />
       <main className="flex-1 w-full max-w-[1120px] mx-auto px-2 sm:px-6 pt-4 pb-20">
         <WonderDuckjiGame imgBasePath="/games/wonder-duckji/assets" />
       </main>

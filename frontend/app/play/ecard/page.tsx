@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export default function ECardPage() {
   return (
     <div className="min-h-screen bg-transparent text-zinc-100 flex flex-col">
-      <SubPageHeader groupId="play" itemId="ecard" />
+      <SubPageHeader groupId="minigame" itemId="ecard" />
       <main className="flex-1 w-full max-w-[1120px] mx-auto px-3 sm:px-6 pt-6 pb-20">
         <ECardArenaWithRanking />
       </main>
