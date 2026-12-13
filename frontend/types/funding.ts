@@ -222,6 +222,7 @@ export interface FundingTopic {
 export interface FundingSupporter {
   id: string
   name: string
+  nickname?: string
   avatarUrl: string
 }
 

@@ -9,7 +9,7 @@ import { SubPageHeader } from "@/components/portal/sub-page-header"
 import { Footer } from "@/components/footer"
 import { ProfileLink, ProgressBar, StatusText, won } from "@/components/funding/funding-ui"
 import { OwnerPanel } from "@/components/funding/owner-panel"
-import { formatPostDate } from "@/lib/community-api"
+import { formatPostDate, memberHref } from "@/lib/community-api"
 import { getMyInfo, getSessionMember, type MyAddress } from "@/lib/member-auth"
 import { loadPoints, useMemberPoints } from "@/lib/member-points"
 import { useIsApp } from "@/lib/app-mode"
@@ -466,16 +466,51 @@ function Comments({ project, comments, viewerId, onChanged }: { project: Funding
 }
 
 function Supporters({ supporters }: { supporters: FundingSupporter[] }) {
+  const [openId, setOpenId] = useState<string | null>(null)
   if (!supporters.length) return <p className="pt-8 text-sm text-zinc-400">아직 참여한 사람이 없어요.</p>
   return (
     <div className="pt-6 space-y-3">
-      <p className="text-sm text-zinc-400">이름을 누르면 덕지 갤러리 피드로 가요.</p>
+      <p className="text-sm text-zinc-400">신청자 이름을 누르면 기존 닉네임과 덕지 갤러리 피드 링크를 볼 수 있어요.</p>
       <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-4">
-        {supporters.map((s) => (
-          <li key={s.id} className="min-w-0">
-            <ProfileLink id={s.id} name={s.name} avatarUrl={s.avatarUrl} size="md" />
-          </li>
-        ))}
+        {supporters.map((s) => {
+          const isOpen = openId === s.id
+          const nickname = s.nickname || s.name
+          return (
+            <li key={s.id} className="min-w-0 space-y-2">
+              <button
+                type="button"
+                onClick={() => setOpenId((cur) => (cur === s.id ? null : s.id))}
+                aria-expanded={isOpen}
+                className="inline-flex items-center gap-2.5 min-w-0 max-w-full text-left group"
+              >
+                {s.avatarUrl ? (
+                  <img src={s.avatarUrl} alt="" className="w-10 h-10 rounded-full object-cover bg-zinc-800 shrink-0" />
+                ) : (
+                  <span className="w-10 h-10 rounded-full bg-zinc-800 text-zinc-300 flex items-center justify-center text-sm font-semibold shrink-0">
+                    {s.name.slice(0, 1)}
+                  </span>
+                )}
+                <span className="truncate text-sm font-medium text-zinc-200 group-hover:text-white group-hover:underline underline-offset-4">
+                  {s.name}
+                </span>
+              </button>
+              {isOpen && (
+                <div className="rounded-xl border border-white/15 bg-black/45 px-3 py-2.5 text-xs space-y-1.5">
+                  <div className="text-zinc-300">
+                    <span className="text-zinc-400">기존 닉네임: </span>
+                    <span className="font-semibold text-white">{nickname}</span>
+                  </div>
+                  <Link
+                    href={memberHref(s.id)}
+                    className="inline-block text-emerald-300 hover:text-emerald-200 hover:underline underline-offset-2 font-medium"
+                  >
+                    덕지 갤러리 피드 보기 →
+                  </Link>
+                </div>
+              )}
+            </li>
+          )
+        })}
       </ul>
     </div>
   )

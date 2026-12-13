@@ -351,15 +351,31 @@ export const projects = {
     return true
   },
 
-  // 지금 공개 중인 펀딩에 참여한 회원 (참여자 프로필 목록, 이름·사진만)
+  // 지금 공개 중인 펀딩에 참여한 회원 (신청자 이름 우선 표시, 기존 커뮤니티 닉네임·사진 함께 반환)
   async supporters(id: string) {
     const { rows } = await db().query(
-      `SELECT member_id, MIN(created_at) AS at FROM funding.participants
-       WHERE project_id = $1 AND payment_status IN ('reserved', 'completed') GROUP BY member_id ORDER BY at LIMIT 200`,
+      `SELECT member_id,
+              (ARRAY_AGG(user_name ORDER BY created_at DESC) FILTER (WHERE COALESCE(TRIM(user_name), '') <> ''))[1] AS applicant_name,
+              MIN(created_at) AS at
+       FROM funding.participants
+       WHERE project_id = $1 AND payment_status IN ('reserved', 'completed')
+       GROUP BY member_id
+       ORDER BY at
+       LIMIT 200`,
       [id]
     )
     const cards = await memberCards(db(), rows.map((r) => r.member_id))
-    return rows.map((r) => cards.get(r.member_id) ?? { id: r.member_id, name: "회원", avatarUrl: "" })
+    return rows.map((r) => {
+      const card = cards.get(r.member_id)
+      const nickname = card?.name || "회원"
+      const applicantName = String(r.applicant_name || "").trim()
+      return {
+        id: r.member_id,
+        name: applicantName || nickname,
+        nickname,
+        avatarUrl: card?.avatarUrl || "",
+      }
+    })
   },
 }
 
