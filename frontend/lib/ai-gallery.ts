@@ -280,6 +280,11 @@ export const fetchAdminAiGalleryArtworks = () =>
 export const saveAiGalleryArtwork = (slot: number, input: AiGalleryArtworkInput) =>
   request<{ artwork: AiGalleryArtwork }>(`/api/notices/admin/ai-gallery/${slot}`, { method: "PUT", json: input }).then((d) => d.artwork)
 export const deleteAiGalleryArtwork = (slot: number) => request(`/api/notices/admin/ai-gallery/${slot}`, { method: "DELETE" })
+export const swapAiGallerySlots = (fromSlot: number, toSlot: number) =>
+  request<{ artworks: AiGalleryArtwork[] }>("/api/notices/admin/ai-gallery/swap", {
+    method: "POST",
+    json: { fromSlot, toSlot },
+  }).then((d) => resolveArtworkList(d.artworks))
 
 // 공개 화면: 등록 작품을 받아 21자리 전체를 채운 목록 (서버 오류면 샘플로 전부 채움)
 export function useAiGalleryArtworks() {

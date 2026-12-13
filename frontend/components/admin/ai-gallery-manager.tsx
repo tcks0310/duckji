@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { useEffect, useState } from "react"
-import { ExternalLink, Pencil, Trash2 } from "lucide-react"
+import { ArrowLeftRight, ExternalLink, GripVertical, Pencil, Trash2, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { ImageUploadField } from "@/components/admin/image-upload-field"
 import {
@@ -13,6 +13,7 @@ import {
   isShowcaseSlot,
   sampleArtwork,
   saveAiGalleryArtwork,
+  swapAiGallerySlots,
   viewpointFor,
   zoneOf,
   type AiGalleryArtwork,
@@ -92,6 +93,33 @@ export function AiGalleryManager() {
   const [errors, setErrors] = useState<string[]>([])
   const [saving, setSaving] = useState(false)
   const [notice, setNotice] = useState("")
+  const [movingFrom, setMovingFrom] = useState<number | null>(null)
+  const [dragFrom, setDragFrom] = useState<number | null>(null)
+  const [dragOver, setDragOver] = useState<number | null>(null)
+  const [swapping, setSwapping] = useState(false)
+
+  const handleSwap = async (fromSlot: number, toSlot: number) => {
+    if (fromSlot === toSlot || swapping) {
+      setMovingFrom(null)
+      return
+    }
+    setSwapping(true)
+    setLoadError("")
+    try {
+      const updated = await swapAiGallerySlots(fromSlot, toSlot)
+      setArtworks(updated)
+      if (editing === fromSlot) setEditing(toSlot)
+      else if (editing === toSlot) setEditing(fromSlot)
+      setNotice(`${slotName(fromSlot)} ↔ ${slotName(toSlot)} 자리를 바꿨어요. 전시장에는 1분 안에 반영돼요.`)
+    } catch (e) {
+      setLoadError(e instanceof Error ? e.message : "자리를 바꾸지 못했습니다.")
+    } finally {
+      setSwapping(false)
+      setMovingFrom(null)
+      setDragFrom(null)
+      setDragOver(null)
+    }
+  }
 
   const load = () =>
     fetchAdminAiGalleryArtworks()
@@ -152,16 +180,61 @@ export function AiGalleryManager() {
     const a = bySlot(spot.slot)
     const preview = editing === spot.slot ? form : a
     const isShowcase = spot.kind === "showcase"
+    const isMovingSource = movingFrom === spot.slot
+    const isMoveTarget = movingFrom !== null && movingFrom !== spot.slot
+    const isDropTarget = dragOver === spot.slot && dragFrom !== null && dragFrom !== spot.slot
     return (
       <div
         key={spot.slot}
-        className={`rounded-2xl border bg-zinc-900/40 p-2.5 space-y-2 ${
-          editing === spot.slot ? "border-sky-600" : isShowcase ? "border-amber-500/35" : "border-zinc-800"
-        }`}
+        draggable={Boolean(a) && !swapping}
+        onDragStart={(e) => {
+          if (!a) return
+          setDragFrom(spot.slot)
+          e.dataTransfer.effectAllowed = "move"
+          e.dataTransfer.setData("text/plain", String(spot.slot))
+        }}
+        onDragOver={(e) => {
+          if (dragFrom === null || dragFrom === spot.slot) return
+          e.preventDefault()
+          e.dataTransfer.dropEffect = "move"
+          if (dragOver !== spot.slot) setDragOver(spot.slot)
+        }}
+        onDragLeave={() => {
+          if (dragOver === spot.slot) setDragOver(null)
+        }}
+        onDrop={(e) => {
+          e.preventDefault()
+          const from = dragFrom ?? Number(e.dataTransfer.getData("text/plain"))
+          if (from && from !== spot.slot) handleSwap(from, spot.slot)
+          else {
+            setDragFrom(null)
+            setDragOver(null)
+          }
+        }}
+        onDragEnd={() => {
+          setDragFrom(null)
+          setDragOver(null)
+        }}
+        onClick={() => {
+          if (isMoveTarget) handleSwap(movingFrom, spot.slot)
+        }}
+        className={`rounded-2xl border bg-zinc-900/40 p-2.5 space-y-2 transition-all ${
+          isMovingSource
+            ? "border-emerald-400 ring-2 ring-emerald-400/40 bg-emerald-500/10"
+            : isDropTarget
+              ? "border-sky-400 ring-2 ring-sky-400/50 bg-sky-500/10 scale-[1.02]"
+              : isMoveTarget
+                ? "border-emerald-500/50 hover:border-emerald-400 hover:bg-emerald-500/10 cursor-pointer"
+                : editing === spot.slot
+                  ? "border-sky-600"
+                  : isShowcase
+                    ? "border-amber-500/35"
+                    : "border-zinc-800"
+        } ${a && !movingFrom ? "cursor-grab active:cursor-grabbing" : ""}`}
       >
         <div className="relative aspect-[4/5] rounded-lg bg-zinc-950 border border-zinc-800 overflow-hidden flex items-center justify-center">
           {preview?.imageUrl ? (
-            <img src={preview.imageUrl} alt="" className="max-w-full max-h-full object-contain" />
+            <img src={preview.imageUrl} alt="" draggable={false} className="max-w-full max-h-full object-contain pointer-events-none" />
           ) : (
             <span className="text-[11px] text-zinc-600 px-2 text-center">
               {isShowcase ? "진열장 샘플" : "샘플 작품"}
@@ -175,14 +248,43 @@ export function AiGalleryManager() {
           >
             {isShowcase ? `진열장 0${spot.slot - 21}` : String(spot.slot).padStart(2, "0")}
           </span>
+          {a && !movingFrom && (
+            <span
+              title="드래그해서 다른 자리로 이동"
+              className="absolute top-1.5 right-1.5 p-0.5 rounded bg-black/60 text-zinc-400"
+            >
+              <GripVertical className="w-3 h-3" />
+            </span>
+          )}
+          {isMoveTarget && (
+            <div className="absolute inset-0 bg-emerald-950/60 flex items-center justify-center">
+              <span className="px-2.5 py-1 rounded-full bg-emerald-400 text-zinc-950 text-[11px] font-extrabold shadow">
+                여기로 {a ? "맞바꾸기" : "이동"}
+              </span>
+            </div>
+          )}
         </div>
         <div className="text-xs font-semibold text-white truncate">{preview?.title || "비어 있음"}</div>
         <div className="text-[10px] text-zinc-500 truncate">{spotLabel(spot.slot)}</div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 flex-wrap" onClick={(e) => e.stopPropagation()}>
           <Button size="sm" variant="outline" className="h-7 text-[11px] px-2" onClick={() => startEdit(spot.slot)}>
             <Pencil className="w-3 h-3 mr-1" />
-            {a ? "교체" : "등록"}
+            {a ? "수정" : "등록"}
           </Button>
+          {a && (
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={swapping}
+              className={`h-7 text-[11px] px-2 ${
+                isMovingSource ? "border-emerald-400 text-emerald-300 bg-emerald-500/15" : ""
+              }`}
+              onClick={() => setMovingFrom((cur) => (cur === spot.slot ? null : spot.slot))}
+            >
+              <ArrowLeftRight className="w-3 h-3 mr-1" />
+              {isMovingSource ? "취소" : "이동"}
+            </Button>
+          )}
           {a && (
             <button type="button" onClick={() => remove(spot.slot)} className="ml-auto inline-flex items-center gap-1 text-[11px] text-zinc-500 hover:text-red-400">
               <Trash2 className="w-3 h-3" /> 내리기
@@ -212,6 +314,20 @@ export function AiGalleryManager() {
 
       {loadError && <p className="text-sm text-red-400">{loadError}</p>}
       {notice && <p className="text-sm text-emerald-400">{notice}</p>}
+      {movingFrom !== null && (
+        <div className="flex items-center justify-between gap-3 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-2.5 text-xs text-emerald-200">
+          <span>
+            <strong className="text-white">{slotName(movingFrom)}</strong> 작품을 옮길 자리를 클릭해 주세요. (다른 작품이 있으면 서로 맞바뀝니다)
+          </span>
+          <button
+            type="button"
+            onClick={() => setMovingFrom(null)}
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-zinc-900/80 hover:bg-zinc-800 text-zinc-200 shrink-0"
+          >
+            <X className="w-3.5 h-3.5" /> 취소
+          </button>
+        </div>
+      )}
 
       {/* 미니어처 유리 진열장 (7~15cm 소형 2D 작품 3점) */}
       <div className="rounded-2xl border border-amber-500/30 bg-amber-500/[0.04] p-4 space-y-3">

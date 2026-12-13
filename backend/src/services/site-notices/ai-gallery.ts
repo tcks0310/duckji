@@ -136,6 +136,69 @@ export function mountPublicAiGallery(route: Hono) {
 export function mountAdminAiGallery(route: Hono, adminId: (c: Context) => string) {
   route.get("/admin/ai-gallery", async (c) => c.json({ success: true, artworks: await list() }))
 
+  // 두 자리의 작품을 맞바꾸거나 빈 자리로 이동 (사진 재업로드 없이 DB 트랜잭션으로 즉시 교체)
+  route.post("/admin/ai-gallery/swap", async (c) => {
+    const body = await c.req.json<Record<string, unknown>>().catch(() => null)
+    const fromSlot = Number(body?.fromSlot)
+    const toSlot = Number(body?.toSlot)
+    const valid = (n: number) => Number.isInteger(n) && n >= 1 && n <= AI_GALLERY_SLOTS
+    if (!valid(fromSlot) || !valid(toSlot)) {
+      return c.json({ success: false, error: SLOT_ERROR }, 400)
+    }
+    if (fromSlot === toSlot) {
+      return c.json({ success: true, artworks: await list() })
+    }
+    await ensureSchema()
+    const actor = adminId(c)
+    const client = await db().connect()
+    try {
+      await client.query("BEGIN")
+      const { rows } = await client.query(
+        `SELECT slot, title, artist, description, image_url FROM notices.ai_gallery_artworks WHERE slot IN ($1, $2) FOR UPDATE`,
+        [fromSlot, toSlot]
+      )
+      const a = rows.find((r) => Number(r.slot) === fromSlot)
+      const b = rows.find((r) => Number(r.slot) === toSlot)
+
+      if (a && b) {
+        await client.query(
+          `UPDATE notices.ai_gallery_artworks
+           SET title = $2, artist = $3, description = $4, image_url = $5, updated_by = $6, updated_at = NOW()
+           WHERE slot = $1`,
+          [fromSlot, b.title, b.artist, b.description, b.image_url, actor]
+        )
+        await client.query(
+          `UPDATE notices.ai_gallery_artworks
+           SET title = $2, artist = $3, description = $4, image_url = $5, updated_by = $6, updated_at = NOW()
+           WHERE slot = $1`,
+          [toSlot, a.title, a.artist, a.description, a.image_url, actor]
+        )
+      } else if (a && !b) {
+        await client.query(
+          `INSERT INTO notices.ai_gallery_artworks (slot, title, artist, description, image_url, updated_by, updated_at)
+           VALUES ($1, $2, $3, $4, $5, $6, NOW())`,
+          [toSlot, a.title, a.artist, a.description, a.image_url, actor]
+        )
+        await client.query(`DELETE FROM notices.ai_gallery_artworks WHERE slot = $1`, [fromSlot])
+      } else if (!a && b) {
+        await client.query(
+          `INSERT INTO notices.ai_gallery_artworks (slot, title, artist, description, image_url, updated_by, updated_at)
+           VALUES ($1, $2, $3, $4, $5, $6, NOW())`,
+          [fromSlot, b.title, b.artist, b.description, b.image_url, actor]
+        )
+        await client.query(`DELETE FROM notices.ai_gallery_artworks WHERE slot = $1`, [toSlot])
+      }
+      await client.query("COMMIT")
+    } catch (err) {
+      await client.query("ROLLBACK").catch(() => {})
+      throw err
+    } finally {
+      client.release()
+    }
+    await logAction(toSlot, "update", actor)
+    return c.json({ success: true, artworks: await list() })
+  })
+
   route.put("/admin/ai-gallery/:slot", async (c) => {
     const slot = slotParam(c)
     if (!slot) return c.json({ success: false, error: SLOT_ERROR }, 400)
