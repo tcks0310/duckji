@@ -121,6 +121,27 @@ export function mountPublicAiGallery(route: Hono) {
     return c.json({ success: true, artworks: await list() })
   })
 
+  // 슬롯별 고화질 이미지 다건 배치 조회 (?slots=1,2,3,4 — 최대 6개씩 묶어 동시 연결 폭주 방지)
+  route.get("/ai-gallery/images-batch", async (c) => {
+    const raw = (c.req.query("slots") || "")
+      .split(",")
+      .map((s) => Number(s.trim()))
+      .filter((n) => Number.isInteger(n) && n >= 1 && n <= AI_GALLERY_SLOTS)
+      .slice(0, 6)
+    if (!raw.length) return c.json({ success: true, images: {} })
+    await ensureSchema()
+    const { rows } = await db().query<{ slot: number; image_url: string }>(
+      `SELECT slot, image_url FROM notices.ai_gallery_artworks WHERE slot = ANY($1::smallint[])`,
+      [raw]
+    )
+    const images: Record<string, string> = {}
+    for (const r of rows) {
+      if (r.image_url) images[String(r.slot)] = r.image_url
+    }
+    c.header("Cache-Control", c.req.query("v") ? "public, max-age=31536000, immutable" : "public, max-age=60")
+    return c.json({ success: true, images })
+  })
+
   // 슬롯별 고화질 이미지 단건 조회 (목록 응답 용량 제한 회피 + 브라우저 캐시 활용)
   route.get("/ai-gallery/:slot/image-data", async (c) => {
     const slot = slotParam(c)

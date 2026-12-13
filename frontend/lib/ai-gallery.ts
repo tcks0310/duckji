@@ -264,7 +264,7 @@ export function buildDisplayArtworks(registered: AiGalleryArtwork[] | null): Dis
   return FRAME_SPOTS.map((spot) => {
     const a = registered?.find((r) => r.slot === spot.slot)
     return a
-      ? { slot: a.slot, title: a.title, artist: a.artist, description: a.description, imageUrl: a.imageUrl, sample: false }
+      ? { slot: a.slot, title: a.title, artist: a.artist, description: a.description, imageUrl: a.imageUrl || null, sample: false }
       : sampleArtwork(spot.slot)
   })
 }
@@ -292,30 +292,97 @@ async function request<T>(path: string, init?: RequestInit & { json?: unknown })
 
 const inlineImageCache = new Map<string, string>()
 
-async function resolveInlineImage(url: string): Promise<string> {
-  if (!url.startsWith("/api/notices/ai-gallery/") || !url.includes("/image-data")) return url
+const isInlineImageRef = (url: string) =>
+  url.startsWith("/api/notices/ai-gallery/") && url.includes("/image-data")
+
+async function fetchSingleWithRetry(url: string, retries = 3): Promise<string | null> {
   const cached = inlineImageCache.get(url)
   if (cached) return cached
-  try {
-    const res = await apiFetch(url, { cache: "force-cache" })
-    const data = await res.json().catch(() => ({}))
-    if (res.ok && typeof data.dataUrl === "string") {
-      inlineImageCache.set(url, data.dataUrl)
-      return data.dataUrl
+  for (let attempt = 0; attempt < retries; attempt++) {
+    try {
+      const res = await apiFetch(url, { cache: "force-cache" })
+      const data = await res.json().catch(() => ({}))
+      if (res.ok && typeof data.dataUrl === "string" && data.dataUrl.length > 0) {
+        inlineImageCache.set(url, data.dataUrl)
+        return data.dataUrl
+      }
+    } catch {
+      // retry
     }
-  } catch {
-    // 단건 이미지 로딩 실패 시 원래 경로 유지
+    if (attempt < retries - 1) {
+      await new Promise((r) => setTimeout(r, 250 * (attempt + 1)))
+    }
   }
-  return url
+  return null
 }
 
+// 27개 슬롯을 한꺼번에 27개 요청으로 쏘면 Lambda/연결 풀에 부하가 걸려 일부가 엑박이 나므로,
+// 4개씩 배치 요청(/images-batch) + 실패 시 단건 재시도로 100% 안정적으로 불러옴
 async function resolveArtworkList(list: AiGalleryArtwork[]): Promise<AiGalleryArtwork[]> {
-  return Promise.all(
-    list.map(async (item) => ({
-      ...item,
-      imageUrl: await resolveInlineImage(item.imageUrl),
-    }))
-  )
+  const resolved = new Map<number, string>()
+  const pending: AiGalleryArtwork[] = []
+
+  for (const item of list) {
+    if (!isInlineImageRef(item.imageUrl)) {
+      resolved.set(item.slot, item.imageUrl)
+    } else {
+      const cached = inlineImageCache.get(item.imageUrl)
+      if (cached) resolved.set(item.slot, cached)
+      else pending.push(item)
+    }
+  }
+
+  // 4개씩 묶어 순차 배치 조회 (동시 2개 배치 이하로 제한해 안정성 확보)
+  const BATCH_SIZE = 4
+  const batches: AiGalleryArtwork[][] = []
+  for (let i = 0; i < pending.length; i += BATCH_SIZE) {
+    batches.push(pending.slice(i, i + BATCH_SIZE))
+  }
+
+  const runBatch = async (batch: AiGalleryArtwork[]) => {
+    const slotsParam = batch.map((b) => b.slot).join(",")
+    const vParam = encodeURIComponent(batch.map((b) => b.updatedAt).join("|"))
+    let batchOk = false
+    for (let attempt = 0; attempt < 2 && !batchOk; attempt++) {
+      try {
+        const res = await apiFetch(`/api/notices/ai-gallery/images-batch?slots=${slotsParam}&v=${vParam}`, {
+          cache: "force-cache",
+        })
+        const data = await res.json().catch(() => ({}))
+        if (res.ok && data?.success && data.images && typeof data.images === "object") {
+          for (const b of batch) {
+            const img = data.images[String(b.slot)]
+            if (typeof img === "string" && img.length > 0) {
+              inlineImageCache.set(b.imageUrl, img)
+              resolved.set(b.slot, img)
+            }
+          }
+          batchOk = true
+        }
+      } catch {
+        // fallback below
+      }
+      if (!batchOk && attempt === 0) await new Promise((r) => setTimeout(r, 200))
+    }
+
+    // 배치에서 빠진 슬롯은 단건 재시도로 확실히 복구
+    for (const b of batch) {
+      if (!resolved.has(b.slot)) {
+        const single = await fetchSingleWithRetry(b.imageUrl, 3)
+        if (single) resolved.set(b.slot, single)
+      }
+    }
+  }
+
+  // 최대 동시 2개 배치씩 실행
+  for (let i = 0; i < batches.length; i += 2) {
+    await Promise.all(batches.slice(i, i + 2).map(runBatch))
+  }
+
+  return list.map((item) => ({
+    ...item,
+    imageUrl: resolved.get(item.slot) ?? "",
+  }))
 }
 
 export const fetchAiGalleryArtworks = () =>
