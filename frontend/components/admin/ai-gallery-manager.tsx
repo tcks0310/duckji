@@ -1,0 +1,195 @@
+"use client"
+
+import * as React from "react"
+import { useEffect, useState } from "react"
+import { ExternalLink, Pencil, Trash2 } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { ImageUploadField } from "@/components/admin/image-upload-field"
+import { uploadNoticeImage } from "@/lib/site-notices"
+import {
+  FRAME_SPOTS,
+  ZONE_NAMES,
+  deleteAiGalleryArtwork,
+  fetchAdminAiGalleryArtworks,
+  sampleArtwork,
+  saveAiGalleryArtwork,
+  viewpointFor,
+  zoneOf,
+  type AiGalleryArtwork,
+  type AiGalleryArtworkInput,
+} from "@/lib/ai-gallery"
+
+// 관리자 > 컨텐츠 > AI 갤러리 작품: /ai-gallery/ 3D 전시장 액자 1~21 자리에 거는 작품을 자리별로 교체
+// 비워 둔 자리는 전시장에 샘플 작품이 걸림
+
+const inputClass =
+  "w-full bg-zinc-950 border border-zinc-800 rounded-xl p-3 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-sky-600"
+
+const EMPTY: AiGalleryArtworkInput = { title: "", artist: "", description: "", imageUrl: "" }
+
+const spotLabel = (slot: number) => {
+  const spot = FRAME_SPOTS.find((s) => s.slot === slot)!
+  return `${ZONE_NAMES[zoneOf(viewpointFor(spot).z)]}${spot.featured ? " · 메인 대표작(대형)" : ""}`
+}
+
+export function AiGalleryManager() {
+  const [artworks, setArtworks] = useState<AiGalleryArtwork[] | null>(null)
+  const [loadError, setLoadError] = useState("")
+  const [editing, setEditing] = useState<number | null>(null)
+  const [form, setForm] = useState<AiGalleryArtworkInput>(EMPTY)
+  const [errors, setErrors] = useState<string[]>([])
+  const [saving, setSaving] = useState(false)
+  const [notice, setNotice] = useState("")
+
+  const load = () =>
+    fetchAdminAiGalleryArtworks()
+      .then((a) => {
+        setArtworks(a)
+        setLoadError("")
+      })
+      .catch((e) => setLoadError(e instanceof Error ? e.message : "목록을 불러오지 못했습니다."))
+
+  useEffect(() => {
+    load()
+  }, [])
+
+  const bySlot = (slot: number) => artworks?.find((a) => a.slot === slot) || null
+  const set = <K extends keyof AiGalleryArtworkInput>(k: K, v: AiGalleryArtworkInput[K]) => setForm((f) => ({ ...f, [k]: v }))
+
+  const startEdit = (slot: number) => {
+    const a = bySlot(slot)
+    setForm(a ? { title: a.title, artist: a.artist, description: a.description, imageUrl: a.imageUrl } : EMPTY)
+    setEditing(slot)
+    setErrors([])
+    setNotice("")
+    requestAnimationFrame(() => document.getElementById("ai-gallery-form")?.scrollIntoView({ behavior: "smooth", block: "center" }))
+  }
+
+  const save = async () => {
+    if (editing === null) return
+    setSaving(true)
+    try {
+      await saveAiGalleryArtwork(editing, form)
+      setNotice(`${editing}번 액자를 교체했어요. 전시장에는 1분 안에 반영돼요.`)
+      setEditing(null)
+      load()
+    } catch (e) {
+      setErrors([e instanceof Error ? e.message : "저장하지 못했습니다."])
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const remove = async (slot: number) => {
+    if (!confirm(`${slot}번 액자의 작품을 내릴까요? 그 자리에는 샘플 작품이 걸려요.`)) return
+    try {
+      await deleteAiGalleryArtwork(slot)
+      if (editing === slot) setEditing(null)
+      setNotice(`${slot}번 액자를 비웠어요.`)
+      load()
+    } catch (e) {
+      alert(e instanceof Error ? e.message : "지우지 못했습니다.")
+    }
+  }
+
+  const registered = artworks?.length ?? 0
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 className="text-lg font-semibold text-white">AI 갤러리 작품</h2>
+          <p className="text-sm text-zinc-400 mt-1">
+            AI 덕지 갤러리 3D 전시장(약 100평)의 액자 {FRAME_SPOTS.length}개에 걸 작품을 자리별로 언제든 바꿔요. 번호는 관람 동선 순서이고, 비어 있는 자리에는 샘플 작품이 걸려요.
+          </p>
+          <p className="text-xs text-zinc-500 mt-1">
+            등록 {registered} / {FRAME_SPOTS.length} · 16번은 메인 홀 정면의 대형 액자예요. 가로·세로 비율은 이미지에 맞춰 액자가 자동으로 맞춰져요.
+          </p>
+        </div>
+        <a href="/ai-gallery/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs font-semibold text-sky-400 hover:text-sky-300">
+          <ExternalLink className="w-3.5 h-3.5" /> 전시장 열기
+        </a>
+      </div>
+
+      {loadError && <p className="text-sm text-red-400">{loadError}</p>}
+      {notice && <p className="text-sm text-emerald-400">{notice}</p>}
+
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-7 gap-3">
+        {FRAME_SPOTS.map((spot) => {
+          const a = bySlot(spot.slot)
+          const preview = editing === spot.slot ? form : a
+          return (
+            <div key={spot.slot} className={`rounded-2xl border bg-zinc-900/40 p-2.5 space-y-2 ${editing === spot.slot ? "border-sky-600" : "border-zinc-800"}`}>
+              <div className="relative aspect-[4/5] rounded-lg bg-zinc-950 border border-zinc-800 overflow-hidden flex items-center justify-center">
+                {preview?.imageUrl ? (
+                  <img src={preview.imageUrl} alt="" className="max-w-full max-h-full object-contain" />
+                ) : (
+                  <span className="text-[11px] text-zinc-600 px-2 text-center">샘플 작품
+                    <br />「{sampleArtwork(spot.slot).title}」</span>
+                )}
+                <span className="absolute top-1.5 left-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded bg-black/70 text-zinc-200">
+                  {String(spot.slot).padStart(2, "0")}
+                </span>
+              </div>
+              <div className="text-xs font-semibold text-white truncate">{preview?.title || "비어 있음"}</div>
+              <div className="text-[10px] text-zinc-500 truncate">{spotLabel(spot.slot)}</div>
+              <div className="flex items-center gap-2">
+                <Button size="sm" variant="outline" className="h-7 text-[11px] px-2" onClick={() => startEdit(spot.slot)}>
+                  <Pencil className="w-3 h-3 mr-1" />
+                  {a ? "교체" : "등록"}
+                </Button>
+                {a && (
+                  <button type="button" onClick={() => remove(spot.slot)} className="ml-auto inline-flex items-center gap-1 text-[11px] text-zinc-500 hover:text-red-400">
+                    <Trash2 className="w-3 h-3" /> 내리기
+                  </button>
+                )}
+              </div>
+            </div>
+          )
+        })}
+      </div>
+
+      {editing !== null && (
+        <div id="ai-gallery-form" className="rounded-2xl border border-zinc-800 bg-zinc-900/40 p-4 sm:p-5 space-y-4 max-w-2xl">
+          <div className="text-sm font-semibold text-white">
+            {editing}번 액자 {bySlot(editing) ? "작품 교체" : "작품 등록"} <span className="text-zinc-500 font-normal">· {spotLabel(editing)}</span>
+          </div>
+          <ImageUploadField
+            label="작품 이미지 (JPG·PNG·WEBP, 5MB 이하 · 긴 변 2000px 안팎 권장)"
+            target="notices"
+            upload={uploadNoticeImage}
+            value={form.imageUrl}
+            onChange={(v) => set("imageUrl", v)}
+          />
+          <label className="block space-y-1.5">
+            <span className="text-xs font-bold text-zinc-400">작품명</span>
+            <input className={inputClass} value={form.title} maxLength={80} onChange={(e) => set("title", e.target.value)} placeholder="예: 새벽의 파동" />
+          </label>
+          <label className="block space-y-1.5">
+            <span className="text-xs font-bold text-zinc-400">작가 · AI 모델 (선택)</span>
+            <input className={inputClass} value={form.artist} maxLength={60} onChange={(e) => set("artist", e.target.value)} placeholder="예: 덕지 AI Lab · Midjourney v7" />
+          </label>
+          <label className="block space-y-1.5">
+            <span className="text-xs font-bold text-zinc-400">작품 설명 (선택)</span>
+            <textarea className={`${inputClass} min-h-[96px]`} value={form.description} maxLength={600} onChange={(e) => set("description", e.target.value)} placeholder="관람객에게 보여 줄 작품 소개" />
+          </label>
+          {errors.length > 0 && (
+            <ul className="text-sm text-red-400 space-y-0.5">
+              {errors.map((e) => (
+                <li key={e}>{e}</li>
+              ))}
+            </ul>
+          )}
+          <div className="flex gap-2">
+            <Button onClick={save} disabled={saving} className="h-9">
+              {saving ? "저장 중..." : "저장"}
+            </Button>
+            <Button variant="outline" onClick={() => setEditing(null)} className="h-9">
+              취소
+            </Button>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}

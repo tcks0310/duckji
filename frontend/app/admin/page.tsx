@@ -38,6 +38,7 @@ import {
   LayoutDashboard,
   HelpCircle,
   PlayCircle,
+  Palette,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { PopupManager } from "@/components/admin/popup-manager"
@@ -52,6 +53,7 @@ import { NotificationBell } from "@/components/notifications/notification-bell"
 import { RewardsManager } from "@/components/admin/rewards-manager"
 import { QuizManager } from "@/components/admin/quiz-manager"
 import { HotClipManager } from "@/components/admin/hot-clip-manager"
+import { AiGalleryManager } from "@/components/admin/ai-gallery-manager"
 import { PilgrimageManager } from "@/components/admin/pilgrimage-manager"
 import { GoodsShopManager } from "@/components/admin/goods-shop-manager"
 import { MallManager } from "@/components/admin/mall-manager"
@@ -67,7 +69,7 @@ import { fetchAdminSession, refreshAdminFromMember } from "@/lib/admin-access"
 import { fetchB2bApplications } from "@/lib/b2b-service"
 
 export default function AdminPage() {
-  type AdminTab = "dashboard" | "members" | "popups" | "gallery" | "waiting" | "partners" | "funding" | "party" | "notices" | "rewards" | "quiz" | "pilgrimage" | "goodsShop" | "mall" | "adMessages" | "hotClips" | "notifications"
+  type AdminTab = "dashboard" | "members" | "popups" | "gallery" | "waiting" | "partners" | "funding" | "party" | "notices" | "rewards" | "quiz" | "pilgrimage" | "goodsShop" | "mall" | "adMessages" | "hotClips" | "aiGallery" | "notifications"
   const [activeTab, setActiveTabState] = useState<AdminTab>("dashboard")
   const [isAdminMenuOpen, setIsAdminMenuOpen] = useState(false)
   // 스쿼드 관리에서 '회원 정보'를 누르면 회원 관리 탭에서 그 회원을 바로 엶
@@ -79,7 +81,7 @@ export default function AdminPage() {
   }
   const [searchQuery, setSearchQuery] = useState("")
   // 관리자 알림 링크(/admin/?tab=goodsShop)와 주소의 ?tab= 로 바로 그 탭을 엶
-  const ADMIN_TABS: AdminTab[] = ["dashboard", "members", "popups", "gallery", "waiting", "partners", "funding", "party", "notices", "rewards", "quiz", "pilgrimage", "goodsShop", "mall", "adMessages", "hotClips", "notifications"]
+  const ADMIN_TABS: AdminTab[] = ["dashboard", "members", "popups", "gallery", "waiting", "partners", "funding", "party", "notices", "rewards", "quiz", "pilgrimage", "goodsShop", "mall", "adMessages", "hotClips", "aiGallery", "notifications"]
   const tabFromLink = (link: string) => {
     const m = /^\/admin\/?\?(?:.*&)?tab=([A-Za-z]+)/.exec(link)
     return m && (ADMIN_TABS as string[]).includes(m[1]) ? (m[1] as AdminTab) : null
@@ -342,6 +344,7 @@ export default function AdminPage() {
         { id: "quiz", label: "덕력 퀴즈", icon: HelpCircle },
         { id: "rewards", label: "보상 코드", icon: Gift },
         { id: "hotClips", label: "핫클립", icon: PlayCircle },
+        { id: "aiGallery", label: "AI 갤러리 작품", icon: Palette },
       ],
     },
     {
@@ -497,6 +500,7 @@ export default function AdminPage() {
         {activeTab === "quiz" && <QuizManager />}
 
         {activeTab === "hotClips" && <HotClipManager />}
+        {activeTab === "aiGallery" && <AiGalleryManager />}
 
         {activeTab === "pilgrimage" && <PilgrimageManager />}
 

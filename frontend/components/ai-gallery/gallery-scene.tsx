@@ -1,0 +1,852 @@
+"use client"
+
+// AI 덕지 갤러리 3D 전시장 (three.js + @react-three/fiber)
+// 흰 벽 · 주광색(6500K) 조명 · 액자 21점 · 바닥 화살표 동선 · 드래그로 둘러보기
+
+import * as React from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
+import * as THREE from "three"
+import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber"
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js"
+import {
+  FRAME_SPOTS,
+  PARTITIONS,
+  ROOM,
+  STATIONS,
+  routeBetween,
+  viewpointFor,
+  zoneOf,
+  type DisplayArtwork,
+  type FrameSpot,
+} from "@/lib/ai-gallery"
+import { drawSampleArt } from "./sample-art"
+
+// 재질 JSX 요소: @react-three/fiber 는 저장소 루트에, @types/three 는 frontend 에만 설치돼 있어
+// fiber 의 기본 재질 타입이 비어 보이므로 frontend 의 three 타입으로 직접 지정 (실행 시에는 같은 문자열 요소)
+const StdMat = "meshStandardMaterial" as unknown as React.ForwardRefExoticComponent<
+  THREE.MeshStandardMaterialParameters & React.RefAttributes<THREE.MeshStandardMaterial>
+>
+const BasicMat = "meshBasicMaterial" as unknown as React.ForwardRefExoticComponent<
+  THREE.MeshBasicMaterialParameters & React.RefAttributes<THREE.MeshBasicMaterial>
+>
+
+const DAYLIGHT = "#f4f8ff" // 주광색
+const WALL = "#f6f6f4"
+const ARROW = "#f0a020"
+
+export interface GalleryState {
+  station: number | null
+  focus: number | null
+  moving: boolean
+}
+
+export interface GalleryController {
+  goToStation: (id: number) => void
+  focusSlot: (slot: number) => void
+}
+
+export interface GalleryPose {
+  x: number
+  z: number
+  yaw: number
+}
+
+// ---------------- 캔버스 텍스처 도우미 ----------------
+function canvasTexture(canvas: HTMLCanvasElement) {
+  const t = new THREE.CanvasTexture(canvas)
+  t.colorSpace = THREE.SRGBColorSpace
+  t.anisotropy = 8
+  return t
+}
+
+function textTexture(draw: (ctx: CanvasRenderingContext2D, w: number, h: number) => void, w: number, h: number) {
+  const c = document.createElement("canvas")
+  c.width = w
+  c.height = h
+  draw(c.getContext("2d")!, w, h)
+  return canvasTexture(c)
+}
+
+const FONT = `"Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif`
+
+function radialTexture(inner: string, outer: string) {
+  const c = document.createElement("canvas")
+  c.width = c.height = 256
+  const ctx = c.getContext("2d")!
+  const g = ctx.createRadialGradient(128, 110, 0, 128, 128, 128)
+  g.addColorStop(0, inner)
+  g.addColorStop(1, outer)
+  ctx.fillStyle = g
+  ctx.fillRect(0, 0, 256, 256)
+  return canvasTexture(c)
+}
+
+function floorTexture() {
+  const size = 1024
+  const c = document.createElement("canvas")
+  c.width = c.height = size
+  const ctx = c.getContext("2d")!
+  ctx.fillStyle = "#dcdad5"
+  ctx.fillRect(0, 0, size, size)
+  // 미세한 콘크리트 결
+  const img = ctx.getImageData(0, 0, size, size)
+  for (let i = 0; i < img.data.length; i += 4) {
+    const n = (Math.random() - 0.5) * 10
+    img.data[i] += n
+    img.data[i + 1] += n
+    img.data[i + 2] += n
+  }
+  ctx.putImageData(img, 0, 0)
+  // 1.2m 타일 줄눈 (텍스처 한 장 = 2.4m → 4칸 중 2칸)
+  ctx.strokeStyle = "rgba(120,116,110,0.22)"
+  ctx.lineWidth = 2
+  for (let i = 0; i <= 2; i++) {
+    const p = (i / 2) * size
+    ctx.beginPath()
+    ctx.moveTo(p, 0)
+    ctx.lineTo(p, size)
+    ctx.moveTo(0, p)
+    ctx.lineTo(size, p)
+    ctx.stroke()
+  }
+  const t = canvasTexture(c)
+  t.wrapS = t.wrapT = THREE.RepeatWrapping
+  t.repeat.set(ROOM.width / 2.4, ROOM.depth / 2.4)
+  return t
+}
+
+// ---------------- 환경광 ----------------
+function Environment() {
+  const { gl, scene } = useThree()
+  useEffect(() => {
+    const pmrem = new THREE.PMREMGenerator(gl)
+    const env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture
+    scene.environment = env
+    return () => {
+      scene.environment = null
+      env.dispose()
+      pmrem.dispose()
+    }
+  }, [gl, scene])
+  return null
+}
+
+// ---------------- 공간 ----------------
+function Room() {
+  const floorTex = useMemo(() => floorTexture(), [])
+  const aoTex = useMemo(() => radialTexture("rgba(0,0,0,0.28)", "rgba(0,0,0,0)"), [])
+  useEffect(() => () => {
+    floorTex.dispose()
+    aoTex.dispose()
+  }, [floorTex, aoTex])
+
+  const hw = ROOM.width / 2
+  const hd = ROOM.depth / 2
+  const H = ROOM.height
+  const t = 0.3
+
+  const wallMat = <StdMat color={WALL} roughness={0.93} metalness={0} envMapIntensity={0.55} />
+
+  return (
+    <group>
+      {/* 바닥 · 천장 */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[ROOM.width, ROOM.depth]} />
+        <StdMat map={floorTex} roughness={0.32} metalness={0.02} envMapIntensity={0.45} />
+      </mesh>
+      <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, H, 0]}>
+        <planeGeometry args={[ROOM.width, ROOM.depth]} />
+        {/* 천장은 아래로 향해 빛을 거의 못 받으므로 밝은 무광 단색으로 */}
+        <BasicMat color="#e4e4e2" />
+      </mesh>
+
+      {/* 바깥 벽 4면 */}
+      <mesh position={[-hw - t / 2, H / 2, 0]}>
+        <boxGeometry args={[t, H, ROOM.depth + t * 2]} />
+        {wallMat}
+      </mesh>
+      <mesh position={[hw + t / 2, H / 2, 0]}>
+        <boxGeometry args={[t, H, ROOM.depth + t * 2]} />
+        {wallMat}
+      </mesh>
+      <mesh position={[0, H / 2, -hd - t / 2]}>
+        <boxGeometry args={[ROOM.width, H, t]} />
+        {wallMat}
+      </mesh>
+      <mesh position={[0, H / 2, hd + t / 2]}>
+        <boxGeometry args={[ROOM.width, H, t]} />
+        {wallMat}
+      </mesh>
+      {/* 입구 문 */}
+      <mesh position={[0, 1.35, hd - 0.01]} rotation={[0, Math.PI, 0]}>
+        <planeGeometry args={[2.2, 2.7]} />
+        <StdMat color="#2b2b2e" roughness={0.6} />
+      </mesh>
+
+      {/* 걸레받이 그림자 줄눈 */}
+      {[
+        { p: [-hw + 0.005, 0.04, 0] as const, r: Math.PI / 2, w: ROOM.depth },
+        { p: [hw - 0.005, 0.04, 0] as const, r: -Math.PI / 2, w: ROOM.depth },
+        { p: [0, 0.04, -hd + 0.005] as const, r: 0, w: ROOM.width },
+        { p: [0, 0.04, hd - 0.005] as const, r: Math.PI, w: ROOM.width },
+      ].map((b, i) => (
+        <mesh key={i} position={b.p as unknown as [number, number, number]} rotation={[0, b.r, 0]}>
+          <planeGeometry args={[b.w, 0.08]} />
+          <StdMat color="#d2d1cd" roughness={0.9} />
+        </mesh>
+      ))}
+
+      {/* 가벽 */}
+      {PARTITIONS.map((p) => {
+        const len = p.x2 - p.x1
+        const cx = (p.x1 + p.x2) / 2
+        return (
+          <group key={p.id}>
+            <mesh position={[cx, ROOM.partitionHeight / 2, p.z]}>
+              <boxGeometry args={[len, ROOM.partitionHeight, ROOM.partitionThickness]} />
+              {wallMat}
+            </mesh>
+            {/* 가벽 아래 은은한 그림자 */}
+            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[cx, 0.003, p.z]}>
+              <planeGeometry args={[len + 0.6, 1.3]} />
+              <BasicMat map={aoTex} transparent depthWrite={false} />
+            </mesh>
+          </group>
+        )
+      })}
+
+      <CeilingLights />
+      <Bench position={[0, 0, -10.1]} />
+      <Signage />
+    </group>
+  )
+}
+
+// 천장 주광색 LED 라인 조명
+function CeilingLights() {
+  const rows = [-4.2, 0, 4.2]
+  const segments = [
+    { z: 8, len: 7 },
+    { z: 0, len: 6.6 },
+    { z: -8, len: 7 },
+  ]
+  return (
+    <group>
+      {rows.flatMap((x) =>
+        segments.map((s) => (
+          <mesh key={`${x}:${s.z}`} position={[x, ROOM.height - 0.02, s.z]} rotation={[Math.PI / 2, 0, 0]}>
+            <planeGeometry args={[0.16, s.len]} />
+            <BasicMat color={DAYLIGHT} toneMapped={false} />
+          </mesh>
+        ))
+      )}
+      {/* 벽 쪽 레일 */}
+      {[-ROOM.width / 2 + 1.5, ROOM.width / 2 - 1.5].map((x) => (
+        <mesh key={x} position={[x, ROOM.height - 0.03, 0]}>
+          <boxGeometry args={[0.04, 0.04, ROOM.depth - 1]} />
+          <StdMat color="#1f1f22" roughness={0.5} />
+        </mesh>
+      ))}
+    </group>
+  )
+}
+
+function Bench({ position }: { position: [number, number, number] }) {
+  return (
+    <group position={position}>
+      <mesh position={[0, 0.43, 0]}>
+        <boxGeometry args={[2.4, 0.06, 0.5]} />
+        <StdMat color="#c9a477" roughness={0.55} />
+      </mesh>
+      {[-1.05, 1.05].map((x) => (
+        <mesh key={x} position={[x, 0.2, 0]}>
+          <boxGeometry args={[0.06, 0.4, 0.44]} />
+          <StdMat color="#2a2a2d" roughness={0.6} />
+        </mesh>
+      ))}
+    </group>
+  )
+}
+
+// 벽 글씨 (입구 가벽 · 메인 홀)
+function Signage() {
+  const title = useMemo(
+    () =>
+      textTexture(
+        (ctx, w, h) => {
+          ctx.clearRect(0, 0, w, h)
+          ctx.fillStyle = "#1f1f22"
+          ctx.textBaseline = "middle"
+          ctx.font = `800 132px ${FONT}`
+          ctx.fillText("AI DUCKJI GALLERY", 10, h * 0.36)
+          ctx.font = `500 58px ${FONT}`
+          ctx.fillStyle = "#6b6b70"
+          ctx.fillText("AI 덕지 갤러리 — 바닥의 화살표를 눌러 안쪽으로 이동하세요", 14, h * 0.8)
+        },
+        2048,
+        320
+      ),
+    []
+  )
+  const hall = useMemo(
+    () =>
+      textTexture(
+        (ctx, w, h) => {
+          ctx.clearRect(0, 0, w, h)
+          ctx.fillStyle = "#2a2a2d"
+          ctx.textAlign = "center"
+          ctx.textBaseline = "middle"
+          ctx.font = `700 96px ${FONT}`
+          ctx.fillText("MAIN HALL", w / 2, h / 2)
+        },
+        1024,
+        160
+      ),
+    []
+  )
+  useEffect(() => () => {
+    title.dispose()
+    hall.dispose()
+  }, [title, hall])
+  const P = ROOM.partitionThickness / 2 + 0.02
+  return (
+    <group>
+      <mesh position={[-3.0, 3.0, 4 + P]}>
+        <planeGeometry args={[4.8, 0.75]} />
+        <BasicMat map={title} transparent toneMapped={false} />
+      </mesh>
+      <mesh position={[0, 3.75, -ROOM.depth / 2 + 0.02]}>
+        <planeGeometry args={[2.4, 0.375]} />
+        <BasicMat map={hall} transparent toneMapped={false} />
+      </mesh>
+    </group>
+  )
+}
+
+// ---------------- 액자 ----------------
+function useArtworkTexture(art: DisplayArtwork) {
+  const [state, setState] = useState<{ tex: THREE.Texture; aspect: number; failed: boolean } | null>(null)
+  useEffect(() => {
+    let alive = true
+    let made: THREE.Texture | null = null
+    if (!art.imageUrl) {
+      const c = drawSampleArt(art.slot)
+      made = canvasTexture(c)
+      setState({ tex: made, aspect: c.width / c.height, failed: false })
+    } else {
+      const loader = new THREE.TextureLoader()
+      loader.setCrossOrigin("anonymous")
+      loader.load(
+        art.imageUrl,
+        (tex) => {
+          if (!alive) return tex.dispose()
+          tex.colorSpace = THREE.SRGBColorSpace
+          tex.anisotropy = 8
+          made = tex
+          const img = tex.image as HTMLImageElement
+          setState({ tex, aspect: img.width / img.height || 1, failed: false })
+        },
+        undefined,
+        () => {
+          // 이미지 서버가 CORS 를 허용하지 않으면 3D 텍스처로 못 씀 → 안내 그림 (클릭하면 HTML 로 원본을 보여 줌)
+          const c = document.createElement("canvas")
+          c.width = 768
+          c.height = 960
+          const ctx = c.getContext("2d")!
+          ctx.fillStyle = "#efeee9"
+          ctx.fillRect(0, 0, c.width, c.height)
+          ctx.fillStyle = "#3a3a3e"
+          ctx.textAlign = "center"
+          ctx.font = `700 52px ${FONT}`
+          ctx.fillText(art.title.slice(0, 14), c.width / 2, c.height / 2 - 20)
+          ctx.font = `400 34px ${FONT}`
+          ctx.fillStyle = "#77777c"
+          ctx.fillText("액자를 눌러 작품 보기", c.width / 2, c.height / 2 + 50)
+          made = canvasTexture(c)
+          if (alive) setState({ tex: made, aspect: c.width / c.height, failed: true })
+        }
+      )
+    }
+    return () => {
+      alive = false
+      made?.dispose()
+    }
+  }, [art.slot, art.imageUrl, art.title])
+  return state
+}
+
+function fitSize(aspect: number, maxW: number, maxH: number) {
+  let w = maxW
+  let h = w / aspect
+  if (h > maxH) {
+    h = maxH
+    w = h * aspect
+  }
+  return { w, h }
+}
+
+function ArtFrame({
+  spot,
+  art,
+  active,
+  onSelect,
+}: {
+  spot: FrameSpot
+  art: DisplayArtwork
+  active: boolean
+  onSelect: (slot: number) => void
+}) {
+  const tex = useArtworkTexture(art)
+  const washTex = useMemo(() => radialTexture("rgba(255,255,255,0.95)", "rgba(255,255,255,0)"), [])
+  const label = useMemo(
+    () =>
+      textTexture(
+        (ctx, w, h) => {
+          ctx.fillStyle = "#fbfbf9"
+          ctx.fillRect(0, 0, w, h)
+          ctx.fillStyle = "#9a9aa0"
+          ctx.font = `600 34px ${FONT}`
+          ctx.fillText(`No. ${String(art.slot).padStart(2, "0")}`, 28, 52)
+          ctx.fillStyle = "#1f1f22"
+          ctx.font = `700 44px ${FONT}`
+          ctx.fillText(art.title.length > 13 ? `${art.title.slice(0, 13)}…` : art.title, 28, 112)
+          ctx.fillStyle = "#6b6b70"
+          ctx.font = `400 30px ${FONT}`
+          ctx.fillText(art.artist.length > 20 ? `${art.artist.slice(0, 20)}…` : art.artist, 28, 162)
+        },
+        512,
+        200
+      ),
+    [art.slot, art.title, art.artist]
+  )
+  useEffect(() => () => washTex.dispose(), [washTex])
+  useEffect(() => () => label.dispose(), [label])
+
+  const mat = spot.featured ? 0.16 : 0.11
+  const border = 0.035
+  const inner = fitSize(tex?.aspect ?? 0.75, spot.maxW - 2 * (mat + border), spot.maxH - 2 * (mat + border))
+  const fw = inner.w + 2 * (mat + border)
+  const fh = inner.h + 2 * (mat + border)
+  const [hover, setHover] = useState(false)
+
+  const click = (e: ThreeEvent<MouseEvent>) => {
+    e.stopPropagation()
+    if (e.delta > 6) return // 드래그로 둘러본 것은 클릭이 아님
+    onSelect(spot.slot)
+  }
+
+  return (
+    <group position={[spot.x, spot.y, spot.z]} rotation={[0, spot.rotY, 0]}>
+      {/* 주광색 스폿 조명이 벽에 번지는 빛 */}
+      <mesh position={[0, 0.3, 0.005]}>
+        <planeGeometry args={[fw * 1.7, fh * 1.6]} />
+        <BasicMat
+          map={washTex}
+          color={DAYLIGHT}
+          transparent
+          opacity={active ? 0.2 : 0.11}
+          blending={THREE.AdditiveBlending}
+          depthWrite={false}
+        />
+      </mesh>
+      <group
+        onClick={click}
+        onPointerOver={(e) => {
+          e.stopPropagation()
+          setHover(true)
+          document.body.style.cursor = "pointer"
+        }}
+        onPointerOut={() => {
+          setHover(false)
+          document.body.style.cursor = ""
+        }}
+      >
+        {/* 액자 틀 */}
+        <mesh position={[0, 0, 0.025]}>
+          <boxGeometry args={[fw, fh, 0.05]} />
+          <StdMat color={hover || active ? "#2d2d31" : "#1b1b1e"} roughness={0.45} metalness={0.1} />
+        </mesh>
+        {/* 매트(여백) */}
+        <mesh position={[0, 0, 0.0505]}>
+          <planeGeometry args={[fw - border * 2, fh - border * 2]} />
+          <StdMat color="#fbfbf9" roughness={0.95} />
+        </mesh>
+        {/* 작품 */}
+        {tex && (
+          <mesh position={[0, 0, 0.052]}>
+            <planeGeometry args={[inner.w, inner.h]} />
+            <StdMat map={tex.tex} roughness={0.7} metalness={0} envMapIntensity={0.4} />
+          </mesh>
+        )}
+      </group>
+      {/* 작품 캡션 */}
+      <mesh position={[fw / 2 + 0.28, -Math.min(0.55, fh / 2 - 0.1), 0.004]}>
+        <planeGeometry args={[0.36, 0.14]} />
+        <StdMat map={label} roughness={0.9} />
+      </mesh>
+      {/* 천장 스폿 조명 기구 */}
+      <mesh position={[0, ROOM.height - spot.y - 0.18, 1.35]} rotation={[0.6, 0, 0]}>
+        <cylinderGeometry args={[0.05, 0.065, 0.22, 16]} />
+        <StdMat color="#1f1f22" roughness={0.5} />
+      </mesh>
+    </group>
+  )
+}
+
+// ---------------- 바닥 화살표 ----------------
+const arrowShape = (() => {
+  const s = new THREE.Shape()
+  s.moveTo(0, 0.5)
+  s.lineTo(0.42, 0.04)
+  s.lineTo(0.17, 0.04)
+  s.lineTo(0.17, -0.5)
+  s.lineTo(-0.17, -0.5)
+  s.lineTo(-0.17, 0.04)
+  s.lineTo(-0.42, 0.04)
+  s.closePath()
+  return s
+})()
+const chevronShape = (() => {
+  const s = new THREE.Shape()
+  s.moveTo(0, 0.22)
+  s.lineTo(0.3, -0.08)
+  s.lineTo(0.2, -0.18)
+  s.lineTo(0, 0.02)
+  s.lineTo(-0.2, -0.18)
+  s.lineTo(-0.3, -0.08)
+  s.closePath()
+  return s
+})()
+
+const headingYaw = (dx: number, dz: number) => Math.atan2(-dx, -dz)
+
+function FloorArrow({
+  x,
+  z,
+  yaw,
+  big,
+  highlight,
+  onClick,
+}: {
+  x: number
+  z: number
+  yaw: number
+  big: boolean
+  highlight: boolean
+  onClick: () => void
+}) {
+  const matRef = useRef<THREE.MeshBasicMaterial>(null)
+  const groupRef = useRef<THREE.Group>(null)
+  const [hover, setHover] = useState(false)
+  useFrame(({ clock }) => {
+    const pulse = highlight ? 0.5 + 0.5 * Math.sin(clock.elapsedTime * 4) : 0
+    if (matRef.current) matRef.current.opacity = hover ? 1 : highlight ? 0.7 + pulse * 0.3 : big ? 0.55 : 0.35
+    if (groupRef.current) {
+      const s = (big ? 1 : 0.8) * (hover ? 1.12 : 1 + pulse * 0.08)
+      groupRef.current.scale.setScalar(s)
+    }
+  })
+  return (
+    <group position={[x, 0.006, z]} rotation={[0, yaw, 0]}>
+      <group ref={groupRef}>
+        <mesh rotation={[-Math.PI / 2, 0, 0]}>
+          <shapeGeometry args={[big ? arrowShape : chevronShape]} />
+          <BasicMat ref={matRef} color={ARROW} transparent depthWrite={false} toneMapped={false} />
+        </mesh>
+      </group>
+      {/* 누르기 쉬운 넓은 영역 */}
+      <mesh
+        rotation={[-Math.PI / 2, 0, 0]}
+        position={[0, 0.002, 0]}
+        onClick={(e) => {
+          e.stopPropagation()
+          if (e.delta > 6) return
+          onClick()
+        }}
+        onPointerOver={(e) => {
+          e.stopPropagation()
+          setHover(true)
+          document.body.style.cursor = "pointer"
+        }}
+        onPointerOut={() => {
+          setHover(false)
+          document.body.style.cursor = ""
+        }}
+      >
+        <circleGeometry args={[big ? 0.75 : 0.45, 24]} />
+        <BasicMat transparent opacity={0} depthWrite={false} />
+      </mesh>
+    </group>
+  )
+}
+
+function RouteArrows({ current, onGo }: { current: number; onGo: (id: number) => void }) {
+  const items = useMemo(() => {
+    const list: { key: string; x: number; z: number; yaw: number; big: boolean; to: number }[] = []
+    for (let i = 0; i < STATIONS.length - 1; i++) {
+      const a = STATIONS[i]
+      const b = STATIONS[i + 1]
+      const path = routeBetween(a, b)
+      // 경로를 따라 0.9m 마다 화살표 (출발점에서 2.4m 앞 = 서 있을 때 화면에 보이는 첫 자리는 큰 화살표)
+      let first = true
+      for (let k = 0; k < path.length - 1; k++) {
+        const p = path[k]
+        const q = path[k + 1]
+        const dx = q.x - p.x
+        const dz = q.z - p.z
+        const len = Math.hypot(dx, dz)
+        const yaw = headingYaw(dx, dz)
+        for (let d = k === 0 ? 2.4 : 0.45; d < len - (k === path.length - 2 ? 0.7 : 0.2); d += 0.9) {
+          list.push({ key: `${i}-${k}-${d.toFixed(2)}`, x: p.x + (dx / len) * d, z: p.z + (dz / len) * d, yaw, big: first, to: b.id })
+          first = false
+        }
+      }
+    }
+    return list
+  }, [])
+  return (
+    <group>
+      {items.map((it) => (
+        <FloorArrow
+          key={it.key}
+          x={it.x}
+          z={it.z}
+          yaw={it.yaw}
+          big={it.big}
+          highlight={it.to === current + 1}
+          onClick={() => onGo(it.to)}
+        />
+      ))}
+    </group>
+  )
+}
+
+// ---------------- 카메라 이동 ----------------
+interface Nav {
+  x: number
+  z: number
+  yaw: number
+  pitch: number
+  path: { x: number; z: number }[]
+  finalYaw: number | null
+  finalPitch: number
+  dragging: boolean
+  lastInput: number
+}
+
+const wrapAngle = (a: number) => Math.atan2(Math.sin(a), Math.cos(a))
+
+function CameraRig({
+  controllerRef,
+  onState,
+  onPose,
+  autoLook,
+}: {
+  controllerRef: React.MutableRefObject<GalleryController | null>
+  onState: (s: GalleryState) => void
+  onPose: (p: GalleryPose) => void
+  autoLook: boolean
+}) {
+  const { camera, gl, size } = useThree()
+  const start = STATIONS[0]
+  const nav = useRef<Nav>({ x: start.x, z: start.z, yaw: start.yaw, pitch: -0.14, path: [], finalYaw: null, finalPitch: -0.14, dragging: false, lastInput: 0 })
+  const stateRef = useRef<GalleryState>({ station: 0, focus: null, moving: false })
+  const poseClock = useRef(0)
+  const pendingState = useRef<GalleryState | null>(null)
+
+  const emit = (patch: Partial<GalleryState>) => {
+    stateRef.current = { ...stateRef.current, ...patch }
+    pendingState.current = stateRef.current
+  }
+
+  useEffect(() => {
+    const persp = camera as THREE.PerspectiveCamera
+    persp.fov = size.width < 640 ? 72 : 62
+    persp.updateProjectionMatrix()
+  }, [camera, size.width])
+
+  useEffect(() => {
+    controllerRef.current = {
+      goToStation: (id) => {
+        const st = STATIONS.find((s) => s.id === id)
+        if (!st) return
+        const n = nav.current
+        n.path = routeBetween(n, st).slice(1)
+        n.finalYaw = st.yaw
+        // 다음 화살표가 보이게 살짝 아래를 봄. 마지막 메인 홀은 정면 대표작을 똑바로
+        n.finalPitch = id === STATIONS[STATIONS.length - 1].id ? 0.04 : -0.14
+        emit({ station: id, focus: null, moving: true })
+      },
+      focusSlot: (slot) => {
+        const spot = FRAME_SPOTS.find((s) => s.slot === slot)
+        if (!spot) return
+        const v = viewpointFor(spot)
+        const n = nav.current
+        n.path = routeBetween(n, v).slice(1)
+        n.finalYaw = v.yaw
+        n.finalPitch = 0
+        emit({ focus: slot, station: null, moving: true })
+      },
+    }
+    return () => {
+      controllerRef.current = null
+    }
+  })
+
+  // 드래그(마우스·터치)로 고개 돌리기
+  useEffect(() => {
+    const el = gl.domElement
+    el.style.touchAction = "none"
+    let px = 0
+    let py = 0
+    let down = false
+    const onDown = (e: PointerEvent) => {
+      down = true
+      px = e.clientX
+      py = e.clientY
+    }
+    const onMove = (e: PointerEvent) => {
+      if (!down) return
+      const n = nav.current
+      const dx = e.clientX - px
+      const dy = e.clientY - py
+      px = e.clientX
+      py = e.clientY
+      if (Math.abs(dx) + Math.abs(dy) > 0) {
+        n.dragging = true
+        n.lastInput = performance.now()
+        n.finalYaw = n.path.length ? n.finalYaw : null
+        n.yaw += dx * 0.0042
+        n.pitch = THREE.MathUtils.clamp(n.pitch + dy * 0.0032, -0.6, 0.5)
+      }
+    }
+    const onUp = () => {
+      down = false
+      nav.current.dragging = false
+    }
+    el.addEventListener("pointerdown", onDown)
+    window.addEventListener("pointermove", onMove)
+    window.addEventListener("pointerup", onUp)
+    window.addEventListener("pointercancel", onUp)
+    return () => {
+      el.removeEventListener("pointerdown", onDown)
+      window.removeEventListener("pointermove", onMove)
+      window.removeEventListener("pointerup", onUp)
+      window.removeEventListener("pointercancel", onUp)
+    }
+  }, [gl])
+
+  useFrame((frame, rawDt) => {
+    const dt = Math.min(rawDt, 0.05)
+    const n = nav.current
+    let moving = false
+    if (n.path.length) {
+      moving = true
+      const target = n.path[0]
+      const dx = target.x - n.x
+      const dz = target.z - n.z
+      const dist = Math.hypot(dx, dz)
+      // 남은 전체 거리로 속도를 줄여 부드럽게 멈춤
+      let remaining = dist
+      for (let i = 1; i < n.path.length; i++) remaining += Math.hypot(n.path[i].x - n.path[i - 1].x, n.path[i].z - n.path[i - 1].z)
+      const speed = Math.min(3.4, 0.6 + remaining * 1.6)
+      const step = speed * dt
+      if (dist <= step || dist < 0.01) {
+        n.x = target.x
+        n.z = target.z
+        n.path.shift()
+      } else {
+        n.x += (dx / dist) * step
+        n.z += (dz / dist) * step
+      }
+      // 이동 중에는 진행 방향을, 거의 다 오면 도착 시선을 바라봄
+      if (!n.dragging) {
+        const want = remaining < 1.6 && n.finalYaw !== null ? n.finalYaw : dist > 0.05 ? headingYaw(dx, dz) : n.yaw
+        n.yaw += wrapAngle(want - n.yaw) * Math.min(1, dt * 4.5)
+        n.pitch += ((remaining < 1.6 ? n.finalPitch : -0.06) - n.pitch) * Math.min(1, dt * 3)
+      }
+    } else if (n.finalYaw !== null && !n.dragging) {
+      const diff = wrapAngle(n.finalYaw - n.yaw)
+      n.yaw += diff * Math.min(1, dt * 5)
+      n.pitch += (n.finalPitch - n.pitch) * Math.min(1, dt * 4)
+      if (Math.abs(diff) < 0.002) n.finalYaw = null
+    } else if (autoLook && !n.dragging && performance.now() - n.lastInput > 6000) {
+      // 가만히 있으면 아주 천천히 둘러봄
+      n.yaw += Math.sin(frame.clock.elapsedTime * 0.25) * dt * 0.05
+    }
+
+    if (moving !== stateRef.current.moving) emit({ moving })
+
+    const bob = moving ? Math.sin(frame.clock.elapsedTime * 9) * 0.012 : 0
+    camera.position.set(n.x, ROOM.eye + bob, n.z)
+    camera.rotation.set(n.pitch, n.yaw, 0, "YXZ")
+
+    if (pendingState.current) {
+      onState(pendingState.current)
+      pendingState.current = null
+    }
+    poseClock.current += dt
+    if (poseClock.current > 0.1) {
+      poseClock.current = 0
+      onPose({ x: n.x, z: n.z, yaw: n.yaw })
+    }
+  })
+
+  return null
+}
+
+// ---------------- 장면 ----------------
+export function GalleryScene({
+  artworks,
+  controllerRef,
+  state,
+  onState,
+  onPose,
+  onPickSlot,
+  onPickStation,
+  autoLook,
+}: {
+  artworks: DisplayArtwork[]
+  controllerRef: React.MutableRefObject<GalleryController | null>
+  state: GalleryState
+  onState: (s: GalleryState) => void
+  onPose: (p: GalleryPose) => void
+  onPickSlot: (slot: number) => void // 액자를 누름
+  onPickStation: (id: number) => void // 바닥 화살표를 누름
+  autoLook: boolean
+}) {
+  // 다음으로 누를 화살표: 마지막으로 간 지점, 작품을 보는 중이면 그 전시실 가운데 지점 기준
+  const lastStation = useRef(0)
+  if (state.station !== null) lastStation.current = state.station
+  else if (state.focus !== null) {
+    const spot = FRAME_SPOTS.find((s) => s.slot === state.focus)
+    if (spot) lastStation.current = ({ 1: 1, 2: 4, 3: 7 } as const)[zoneOf(viewpointFor(spot).z)]
+  }
+
+  return (
+    <>
+      <color attach="background" args={["#f2f2f0"]} />
+      <Environment />
+      <hemisphereLight args={[DAYLIGHT, "#c9c5bd", 0.7]} />
+      <directionalLight position={[3, 10, 6]} intensity={0.45} color={DAYLIGHT} />
+      <directionalLight position={[-4, 9, -8]} intensity={0.3} color={DAYLIGHT} />
+
+      <Room />
+      {FRAME_SPOTS.map((spot) => {
+        const art = artworks.find((a) => a.slot === spot.slot)
+        if (!art) return null
+        return (
+          <ArtFrame
+            key={`${spot.slot}:${art.imageUrl ?? "sample"}`}
+            spot={spot}
+            art={art}
+            active={state.focus === spot.slot}
+            onSelect={onPickSlot}
+          />
+        )
+      })}
+      <RouteArrows current={lastStation.current} onGo={onPickStation} />
+      <CameraRig controllerRef={controllerRef} onState={onState} onPose={onPose} autoLook={autoLook} />
+    </>
+  )
+}

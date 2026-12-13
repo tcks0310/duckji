@@ -10,6 +10,7 @@ import { mountImageUploads } from "../../shared/uploads/image-uploads"
 import { noticeImages } from "./storage"
 import { validateSiteNoticeInput } from "./validation"
 import { mountAdminHotClips, mountPublicHotClips } from "./hot-clips"
+import { mountAdminAiGallery, mountPublicAiGallery } from "./ai-gallery"
 
 // 사이트 공지 팝업·배너: 사이트 접속 시 뜨는 레이어 팝업·띠 배너를 관리자가 정함
 // 관리자 API 는 /api/notices/admin/... (docs/planning/관리자센터-기능정의서.md)
@@ -36,6 +37,9 @@ siteNoticesRoute.get("/live", async (c) => {
 // 홈 'SNS 핫클립' 자리 1~4 (hot-clips.ts)
 mountPublicHotClips(siteNoticesRoute)
 
+// AI 덕지 갤러리 3D 전시장 액자 1~21 (ai-gallery.ts)
+mountPublicAiGallery(siteNoticesRoute)
+
 // 노출·클릭 기록 { type: "view" | "click" }
 siteNoticesRoute.post("/:id/events", async (c) => {
   const id = idParam(c)
@@ -61,6 +65,7 @@ mountImageUploads(siteNoticesRoute, noticeImages, {
 })
 
 mountAdminHotClips(siteNoticesRoute, adminId)
+mountAdminAiGallery(siteNoticesRoute, adminId)
 
 siteNoticesRoute.get("/admin/items", async (c) => {
   return c.json({ success: true, notices: await siteNoticesRepository.listAll() })
