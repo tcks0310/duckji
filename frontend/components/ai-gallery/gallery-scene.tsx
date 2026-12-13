@@ -214,6 +214,7 @@ function Room() {
       })}
 
       <CeilingLights />
+      <ViolinSculpturePedestal position={[0, 0, -1.65]} />
       <Bench position={[0, 0, -10.1]} />
       <Signage />
     </group>
@@ -479,6 +480,288 @@ function CeilingLights() {
           { r: 0.46, y: 3.48, bulbs: 6 },
         ]}
       />
+    </group>
+  )
+}
+
+// 2전시실 중앙 조소박스 + 크레모나 바이올린 조형 전시 (사진 레퍼런스 기반)
+function ViolinSculpturePedestal({ position }: { position: [number, number, number] }) {
+  // 바이올린 본체 8자 곡선(ExtrudeGeometry)
+  const bodyGeo = useMemo(() => {
+    const s = new THREE.Shape()
+    // 하단 중앙에서 시작해 오른쪽 반쪽을 따라 상단까지 그린 뒤 왼쪽 반쪽으로 닫음
+    s.moveTo(0, -0.18)
+    s.bezierCurveTo(0.085, -0.18, 0.115, -0.13, 0.108, -0.065)
+    // 오른쪽 C-bout 허리 잘록한 부분
+    s.bezierCurveTo(0.102, -0.025, 0.068, -0.022, 0.066, 0.01)
+    s.bezierCurveTo(0.064, 0.042, 0.095, 0.052, 0.092, 0.098)
+    // 상단 어깨
+    s.bezierCurveTo(0.088, 0.148, 0.052, 0.178, 0, 0.18)
+    // 왼쪽 대칭
+    s.bezierCurveTo(-0.052, 0.178, -0.088, 0.148, -0.092, 0.098)
+    s.bezierCurveTo(-0.095, 0.052, -0.064, 0.042, -0.066, 0.01)
+    s.bezierCurveTo(-0.068, -0.022, -0.102, -0.025, -0.108, -0.065)
+    s.bezierCurveTo(-0.115, -0.13, -0.085, -0.18, 0, -0.18)
+
+    const g = new THREE.ExtrudeGeometry(s, {
+      depth: 0.042,
+      bevelEnabled: true,
+      bevelThickness: 0.008,
+      bevelSize: 0.007,
+      bevelSegments: 4,
+      curveSegments: 24,
+    })
+    g.center()
+    return g
+  }, [])
+
+  // 바이올린 앞판 f-홀 + 목재 결 텍스처
+  const topTex = useMemo(() => {
+    const c = document.createElement("canvas")
+    c.width = 512
+    c.height = 768
+    const ctx = c.getContext("2d")!
+    const grad = ctx.createRadialGradient(256, 360, 40, 256, 384, 380)
+    grad.addColorStop(0, "#c45b18")
+    grad.addColorStop(0.55, "#9c3e0e")
+    grad.addColorStop(1, "#5c1f06")
+    ctx.fillStyle = grad
+    ctx.fillRect(0, 0, c.width, c.height)
+    // 미세한 스프루스 나뭇결
+    ctx.strokeStyle = "rgba(45, 14, 2, 0.16)"
+    ctx.lineWidth = 1.5
+    for (let x = 8; x < c.width; x += 7) {
+      ctx.beginPath()
+      ctx.moveTo(x, 0)
+      ctx.lineTo(x, c.height)
+      ctx.stroke()
+    }
+    return canvasTexture(c)
+  }, [])
+
+  // 골드 아크릴 작품 명판 (사진 앞쪽 금빛 명판)
+  const plaqueTex = useMemo(
+    () =>
+      textTexture(
+        (ctx, w, h) => {
+          const g = ctx.createLinearGradient(0, 0, 0, h)
+          g.addColorStop(0, "#f5e3a8")
+          g.addColorStop(0.75, "#efe2b8")
+          g.addColorStop(1, "#caa03b")
+          ctx.fillStyle = g
+          ctx.fillRect(0, 0, w, h)
+          ctx.strokeStyle = "#b88922"
+          ctx.lineWidth = 6
+          ctx.strokeRect(3, 3, w - 6, h - 6)
+          ctx.fillStyle = "#4b3914"
+          ctx.textAlign = "center"
+          ctx.font = `700 34px ${FONT}`
+          ctx.fillText("Violin", w / 2, 46)
+          ctx.fillStyle = "#5c4a22"
+          ctx.font = `500 20px ${FONT}`
+          ctx.fillText("제작지 : 이탈리아 크레모나", w / 2, 86)
+          ctx.fillText("제작 연도 : 1900년", w / 2, 116)
+          ctx.fillText("DUCKJI SPECIAL COLLECTION", w / 2, 150)
+        },
+        360,
+        180
+      ),
+    []
+  )
+
+  // 우측 화이트 해설지 (사진 오른쪽 종이 설명서)
+  const sheetTex = useMemo(
+    () =>
+      textTexture(
+        (ctx, w, h) => {
+          ctx.fillStyle = "#fafaf8"
+          ctx.fillRect(0, 0, w, h)
+          ctx.strokeStyle = "#e4e4e0"
+          ctx.lineWidth = 3
+          ctx.strokeRect(2, 2, w - 4, h - 4)
+          ctx.fillStyle = "#52525b"
+          ctx.textAlign = "center"
+          ctx.font = `600 18px ${FONT}`
+          const lines = [
+            "ITALIAN CREMONA VIOLIN",
+            "────────────────",
+            "고전 이탈리아 현악기 제작 기법과",
+            "깊은 호박빛 바니시 마감이 돋보이는",
+            "덕지 갤러리 특별 소장품입니다.",
+            "",
+            "화이트 조소대 위 핀 스폿 조명 아래에서",
+            "우아한 곡선과 울림의 미학을 감상하세요.",
+          ]
+          lines.forEach((ln, i) => ctx.fillText(ln, w / 2, 54 + i * 32))
+        },
+        360,
+        360
+      ),
+    []
+  )
+
+  // 조소대 상단 은은한 그림자 텍스처
+  const shadowTex = useMemo(() => radialTexture("rgba(0,0,0,0.38)", "rgba(0,0,0,0)"), [])
+
+  useEffect(
+    () => () => {
+      bodyGeo.dispose()
+      topTex.dispose()
+      plaqueTex.dispose()
+      sheetTex.dispose()
+      shadowTex.dispose()
+    },
+    [bodyGeo, topTex, plaqueTex, sheetTex, shadowTex]
+  )
+
+  const PW = 0.88 // 조소박스 폭
+  const PD = 0.88 // 조소박스 깊이
+  const PH = 0.92 // 조소박스 높이
+
+  return (
+    <group position={position}>
+      {/* 화이트 조소박스 (매트 화이트 큐브 좌대) */}
+      <mesh position={[0, PH / 2, 0]}>
+        <boxGeometry args={[PW, PH, PD]} />
+        <StdMat color="#f3f3f1" roughness={0.86} metalness={0.02} />
+      </mesh>
+      {/* 조소대 바닥 접지 그림자 */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.004, 0]}>
+        <planeGeometry args={[PW + 0.55, PD + 0.55]} />
+        <BasicMat map={shadowTex} transparent depthWrite={false} />
+      </mesh>
+      {/* 조소대 상단 바이올린 그림자 */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-0.08, PH + 0.002, -0.06]}>
+        <planeGeometry args={[0.52, 0.52]} />
+        <BasicMat map={shadowTex} transparent depthWrite={false} />
+      </mesh>
+
+      {/* 메탈 바이올린 거치대 (다크 스틸 스탠드) */}
+      <group position={[0, PH, -0.02]}>
+        {/* 좌·우 다리 프레임 */}
+        {[-0.12, 0.12].map((lx, i) => (
+          <group key={i} position={[lx, 0, 0]}>
+            <mesh position={[0, 0.022, 0]}>
+              <boxGeometry args={[0.024, 0.024, 0.24]} />
+              <StdMat color="#232327" roughness={0.45} metalness={0.7} />
+            </mesh>
+            {/* 고무 발판 */}
+            {[-0.11, 0.11].map((lz, j) => (
+              <mesh key={j} position={[0, 0.012, lz]}>
+                <cylinderGeometry args={[0.016, 0.018, 0.024, 12]} />
+                <StdMat color="#141416" roughness={0.8} />
+              </mesh>
+            ))}
+            {/* 앞쪽 U자 받침 고리 */}
+            <mesh position={[0, 0.075, 0.095]} rotation={[0.35, 0, 0]}>
+              <cylinderGeometry args={[0.008, 0.008, 0.12, 10]} />
+              <StdMat color="#2c2c31" roughness={0.4} metalness={0.75} />
+            </mesh>
+          </group>
+        ))}
+        {/* 중앙 가로 지지대 */}
+        <mesh position={[0, 0.025, 0]}>
+          <boxGeometry args={[0.24, 0.016, 0.07]} />
+          <StdMat color="#3f3f46" roughness={0.35} metalness={0.8} />
+        </mesh>
+        {/* 뒤쪽 등받이 지지대 */}
+        <mesh position={[0, 0.14, -0.07]} rotation={[-0.22, 0, 0]}>
+          <boxGeometry args={[0.16, 0.24, 0.014]} />
+          <StdMat color="#27272c" roughness={0.45} metalness={0.7} />
+        </mesh>
+      </group>
+
+      {/* 3D 크레모나 바이올린 (거치대 위에 자연스럽게 기댄 각도) */}
+      <group position={[0, PH + 0.255, -0.01]} rotation={[-0.22, -0.22, 0.08]}>
+        {/* 바이올린 본체 */}
+        <mesh geometry={bodyGeo}>
+          <StdMat map={topTex} color="#b55218" roughness={0.22} metalness={0.08} envMapIntensity={0.9} />
+        </mesh>
+
+        {/* 좌·우 f-홀 */}
+        {[-0.044, 0.044].map((fx, i) => (
+          <mesh key={i} position={[fx, -0.015, 0.03]} rotation={[0, 0, i === 0 ? -0.14 : 0.14]}>
+            <planeGeometry args={[0.011, 0.082]} />
+            <StdMat color="#160904" roughness={0.9} />
+          </mesh>
+        ))}
+
+        {/* 브리지 (밝은 메이플 우드) */}
+        <mesh position={[0, -0.02, 0.036]}>
+          <boxGeometry args={[0.046, 0.007, 0.022]} />
+          <StdMat color="#e2c391" roughness={0.65} />
+        </mesh>
+
+        {/* 에보니 테일피스 + 골드 미세조정기 */}
+        <mesh position={[0, -0.115, 0.033]} rotation={[0.04, 0, 0]}>
+          <boxGeometry args={[0.032, 0.105, 0.01]} />
+          <StdMat color="#121215" roughness={0.35} metalness={0.15} />
+        </mesh>
+        <mesh position={[0.012, -0.072, 0.04]}>
+          <cylinderGeometry args={[0.0045, 0.0045, 0.008, 10]} />
+          <StdMat color="#e6be5a" roughness={0.25} metalness={0.85} />
+        </mesh>
+
+        {/* 에보니 턱받침 (Chinrest) */}
+        <mesh position={[0.052, -0.14, 0.042]} rotation={[0.15, 0.1, -0.2]}>
+          <sphereGeometry args={[0.044, 18, 14]} />
+          <StdMat color="#141418" roughness={0.32} metalness={0.12} />
+        </mesh>
+
+        {/* 넥 (단풍나무 목) */}
+        <mesh position={[0, 0.255, 0.006]}>
+          <boxGeometry args={[0.028, 0.19, 0.022]} />
+          <StdMat color="#a6521e" roughness={0.38} />
+        </mesh>
+
+        {/* 에보니 지판 (Fingerboard) */}
+        <mesh position={[0, 0.175, 0.034]}>
+          <boxGeometry args={[0.034, 0.27, 0.009]} />
+          <StdMat color="#111114" roughness={0.28} metalness={0.15} />
+        </mesh>
+
+        {/* 4줄 금속 현 (G·D·A·E) */}
+        {[-0.009, -0.003, 0.003, 0.009].map((sx, i) => (
+          <mesh key={i} position={[sx, 0.12, 0.043]}>
+            <cylinderGeometry args={[0.0009, 0.0009, 0.44, 6]} />
+            <StdMat color="#e4e4e7" roughness={0.2} metalness={0.95} />
+          </mesh>
+        ))}
+
+        {/* 페그박스 & 스크롤 (달팽이 머리) */}
+        <mesh position={[0, 0.375, 0.002]} rotation={[0.16, 0, 0]}>
+          <boxGeometry args={[0.026, 0.078, 0.024]} />
+          <StdMat color="#8c370c" roughness={0.28} />
+        </mesh>
+        <mesh position={[0, 0.425, 0.006]} rotation={[0, Math.PI / 2, 0]}>
+          <torusGeometry args={[0.018, 0.011, 12, 20]} />
+          <StdMat color="#8c370c" roughness={0.25} />
+        </mesh>
+        {/* 4개 에보니 줄감개 페그 */}
+        {[
+          [-0.026, 0.356],
+          [-0.026, 0.388],
+          [0.026, 0.368],
+          [0.026, 0.398],
+        ].map(([px, py], i) => (
+          <mesh key={i} position={[px, py, 0.003]} rotation={[0, 0, Math.PI / 2]}>
+            <cylinderGeometry args={[0.005, 0.009, 0.036, 10]} />
+            <StdMat color="#141416" roughness={0.35} />
+          </mesh>
+        ))}
+      </group>
+
+      {/* 앞쪽 골드 작품 명판 스탠드 */}
+      <mesh position={[0.02, PH + 0.048, 0.25]} rotation={[-0.28, 0, 0]}>
+        <boxGeometry args={[0.17, 0.095, 0.008]} />
+        <StdMat map={plaqueTex} roughness={0.3} metalness={0.35} />
+      </mesh>
+
+      {/* 우측 상단 작품 해설지 */}
+      <mesh position={[0.25, PH + 0.003, 0.23]} rotation={[-Math.PI / 2, 0, -0.04]}>
+        <planeGeometry args={[0.19, 0.22]} />
+        <StdMat map={sheetTex} roughness={0.85} />
+      </mesh>
     </group>
   )
 }
