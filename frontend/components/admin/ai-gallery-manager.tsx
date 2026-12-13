@@ -5,7 +5,6 @@ import { useEffect, useState } from "react"
 import { ExternalLink, Pencil, Trash2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { ImageUploadField } from "@/components/admin/image-upload-field"
-import { uploadNoticeImage } from "@/lib/site-notices"
 import {
   FRAME_SPOTS,
   ZONE_NAMES,
@@ -18,6 +17,55 @@ import {
   type AiGalleryArtwork,
   type AiGalleryArtworkInput,
 } from "@/lib/ai-gallery"
+
+// AWS S3/CloudFront CORS 없이 3D WebGL 텍스처로 바로 쓸 수 있도록
+// 고용량 원본 파일도 브라우저에서 2K(2048px) 고화질 WebP/JPEG로 자동 최적화해 DB에 저장
+const MAX_ARTWORK_SIDE = 2048
+const MAX_DATA_URL_CHARS = 3_400_000
+
+async function encodeGalleryArtworkImage(file: File): Promise<string> {
+  if (!file.type.startsWith("image/")) throw new Error("이미지 파일만 올릴 수 있습니다.")
+
+  const objectUrl = URL.createObjectURL(file)
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image()
+      el.onload = () => resolve(el)
+      el.onerror = () => reject(new Error("이미지를 읽지 못했습니다."))
+      el.src = objectUrl
+    })
+
+    const w0 = img.naturalWidth || img.width
+    const h0 = img.naturalHeight || img.height
+    const scale = Math.min(1, MAX_ARTWORK_SIDE / Math.max(w0, h0, 1))
+    const canvas = document.createElement("canvas")
+    canvas.width = Math.max(1, Math.round(w0 * scale))
+    canvas.height = Math.max(1, Math.round(h0 * scale))
+    const ctx = canvas.getContext("2d")
+    if (!ctx) throw new Error("이미지 변환을 지원하지 않는 브라우저입니다.")
+    ctx.imageSmoothingEnabled = true
+    ctx.imageSmoothingQuality = "high"
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
+
+    // WebP 우선 시도 (미지원 시 JPEG), 고화질을 유지하면서 저장 상한(약 2.5MB) 안에 맞춤
+    const tryEncode = (mime: string, qualities: number[]) => {
+      for (const q of qualities) {
+        const dataUrl = canvas.toDataURL(mime, q)
+        if (!dataUrl.startsWith(`data:${mime};base64,`)) return null
+        if (dataUrl.length <= MAX_DATA_URL_CHARS) return dataUrl
+      }
+      return canvas.toDataURL(mime, 0.7)
+    }
+
+    const encoded = tryEncode("image/webp", [0.92, 0.85, 0.78]) || tryEncode("image/jpeg", [0.9, 0.82, 0.72])
+    if (!encoded || encoded.length > 3_900_000) {
+      throw new Error("이미지 변환 용량이 너무 큽니다. 해상도를 조금 줄여 다시 올려 주세요.")
+    }
+    return encoded
+  } finally {
+    URL.revokeObjectURL(objectUrl)
+  }
+}
 
 // 관리자 > 컨텐츠 > AI 갤러리 작품: /ai-gallery/ 3D 전시장 액자 1~21 자리에 거는 작품을 자리별로 교체
 // 비워 둔 자리는 전시장에 샘플 작품이 걸림
@@ -155,11 +203,12 @@ export function AiGalleryManager() {
             {editing}번 액자 {bySlot(editing) ? "작품 교체" : "작품 등록"} <span className="text-zinc-500 font-normal">· {spotLabel(editing)}</span>
           </div>
           <ImageUploadField
-            label="작품 이미지 (JPG·PNG·WEBP, 5MB 이하 · 긴 변 2000px 안팎 권장)"
+            label="작품 이미지 (JPG·PNG·WEBP · 올리면 3D 전시장용으로 자동 최적화되어 바로 적용됩니다)"
             target="notices"
-            upload={uploadNoticeImage}
+            upload={encodeGalleryArtworkImage}
             value={form.imageUrl}
             onChange={(v) => set("imageUrl", v)}
+            hint="이미지를 고르거나 끌어다 놓으면 AWS 설정 없이 3D 액자에 바로 표시됩니다."
           />
           <label className="block space-y-1.5">
             <span className="text-xs font-bold text-zinc-400">작품명</span>

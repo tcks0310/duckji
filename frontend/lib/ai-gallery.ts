@@ -222,10 +222,38 @@ async function request<T>(path: string, init?: RequestInit & { json?: unknown })
   return data as T
 }
 
+const inlineImageCache = new Map<string, string>()
+
+async function resolveInlineImage(url: string): Promise<string> {
+  if (!url.startsWith("/api/notices/ai-gallery/") || !url.includes("/image-data")) return url
+  const cached = inlineImageCache.get(url)
+  if (cached) return cached
+  try {
+    const res = await apiFetch(url, { cache: "force-cache" })
+    const data = await res.json().catch(() => ({}))
+    if (res.ok && typeof data.dataUrl === "string") {
+      inlineImageCache.set(url, data.dataUrl)
+      return data.dataUrl
+    }
+  } catch {
+    // 단건 이미지 로딩 실패 시 원래 경로 유지
+  }
+  return url
+}
+
+async function resolveArtworkList(list: AiGalleryArtwork[]): Promise<AiGalleryArtwork[]> {
+  return Promise.all(
+    list.map(async (item) => ({
+      ...item,
+      imageUrl: await resolveInlineImage(item.imageUrl),
+    }))
+  )
+}
+
 export const fetchAiGalleryArtworks = () =>
-  request<{ artworks: AiGalleryArtwork[] }>("/api/notices/ai-gallery").then((d) => d.artworks)
+  request<{ artworks: AiGalleryArtwork[] }>("/api/notices/ai-gallery").then((d) => resolveArtworkList(d.artworks))
 export const fetchAdminAiGalleryArtworks = () =>
-  request<{ artworks: AiGalleryArtwork[] }>("/api/notices/admin/ai-gallery").then((d) => d.artworks)
+  request<{ artworks: AiGalleryArtwork[] }>("/api/notices/admin/ai-gallery").then((d) => resolveArtworkList(d.artworks))
 export const saveAiGalleryArtwork = (slot: number, input: AiGalleryArtworkInput) =>
   request<{ artwork: AiGalleryArtwork }>(`/api/notices/admin/ai-gallery/${slot}`, { method: "PUT", json: input }).then((d) => d.artwork)
 export const deleteAiGalleryArtwork = (slot: number) => request(`/api/notices/admin/ai-gallery/${slot}`, { method: "DELETE" })

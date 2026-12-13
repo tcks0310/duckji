@@ -41,18 +41,34 @@ function ensureSchema() {
   return schemaReady
 }
 
-const fromRow = (r: any): AiGalleryArtwork => ({
-  slot: Number(r.slot),
-  title: r.title,
-  artist: r.artist,
-  description: r.description,
-  imageUrl: r.image_url,
-  updatedAt: r.updated_at.toISOString(),
-})
+const inlineImagePath = (slot: number, updatedAt: string) =>
+  `/api/notices/ai-gallery/${slot}/image-data?v=${encodeURIComponent(updatedAt)}`
+
+const fromRow = (r: any): AiGalleryArtwork => {
+  const slot = Number(r.slot)
+  const updatedAt = r.updated_at.toISOString()
+  const rawUrl = String(r.image_url || "")
+  return {
+    slot,
+    title: r.title,
+    artist: r.artist,
+    description: r.description,
+    // DB에 직접 저장한 data:image 는 목록 응답을 가볍게 유지하기 위해 슬롯별 이미지 엔드포인트 경로로 내려줌
+    imageUrl: rawUrl.startsWith("data:image/") ? inlineImagePath(slot, updatedAt) : rawUrl,
+    updatedAt,
+  }
+}
 
 const str = (v: unknown) => (typeof v === "string" ? v.trim() : "")
-// 이미지: https 주소 또는 사이트 안 경로, 로컬 개발 업로드는 http://localhost
+// 이미지: data:image(DB 직접 저장, 최대 약 3MB 고화질 · CloudFront CORS 불필요) 또는 https 주소·사이트 안 경로·로컬 개발 업로드
 const IMAGE_URL_RE = /^(https:\/\/|\/(?!\/)|http:\/\/localhost[:/])/
+const DATA_IMAGE_RE = /^data:image\/(webp|jpeg|png|gif);base64,[A-Za-z0-9+/=]+$/
+const MAX_DATA_IMAGE_CHARS = 4_000_000
+
+function isValidImageUrl(url: string) {
+  if (DATA_IMAGE_RE.test(url)) return url.length <= MAX_DATA_IMAGE_CHARS
+  return IMAGE_URL_RE.test(url) && url.length <= 1000
+}
 
 function validate(body: Record<string, unknown>) {
   const value = {
@@ -65,7 +81,7 @@ function validate(body: Record<string, unknown>) {
   if (!value.title || value.title.length > 80) errors.push("작품명은 1~80자여야 합니다.")
   if (value.artist.length > 60) errors.push("작가·AI 모델 이름은 60자 이하여야 합니다.")
   if (value.description.length > 600) errors.push("작품 설명은 600자 이하여야 합니다.")
-  if (!IMAGE_URL_RE.test(value.imageUrl) || value.imageUrl.length > 1000) errors.push("작품 이미지를 올려 주세요.")
+  if (!isValidImageUrl(value.imageUrl)) errors.push("작품 이미지를 올려 주세요. (이미지 용량이 크면 자동으로 줄여 다시 올려 주세요)")
   return errors.length ? { ok: false as const, errors } : { ok: true as const, value }
 }
 
@@ -98,6 +114,17 @@ export function mountPublicAiGallery(route: Hono) {
     c.header("Cache-Control", "public, max-age=60")
     return c.json({ success: true, artworks: await list() })
   })
+
+  // 슬롯별 고화질 이미지 단건 조회 (목록 응답 용량 제한 회피 + 브라우저 캐시 활용)
+  route.get("/ai-gallery/:slot/image-data", async (c) => {
+    const slot = slotParam(c)
+    if (!slot) return c.json({ success: false, error: SLOT_ERROR }, 400)
+    await ensureSchema()
+    const { rows } = await db().query(`SELECT image_url FROM notices.ai_gallery_artworks WHERE slot = $1`, [slot])
+    if (!rows[0]?.image_url) return c.json({ success: false, error: "Not Found" }, 404)
+    c.header("Cache-Control", c.req.query("v") ? "public, max-age=31536000, immutable" : "public, max-age=60")
+    return c.json({ success: true, dataUrl: rows[0].image_url })
+  })
 }
 
 export function mountAdminAiGallery(route: Hono, adminId: (c: Context) => string) {
@@ -112,13 +139,19 @@ export function mountAdminAiGallery(route: Hono, adminId: (c: Context) => string
     if (!result.ok) return c.json({ success: false, errors: result.errors }, 400)
     const v = result.value
     await ensureSchema()
+    // 이미지를 바꾸지 않고 제목·설명만 수정할 때 기존 DB 이미지를 그대로 유지
+    let storedImageUrl = v.imageUrl
+    if (storedImageUrl.startsWith(`/api/notices/ai-gallery/${slot}/image-data`)) {
+      const existing = await db().query(`SELECT image_url FROM notices.ai_gallery_artworks WHERE slot = $1`, [slot])
+      if (existing.rows[0]?.image_url) storedImageUrl = existing.rows[0].image_url
+    }
     const { rows } = await db().query(
       `INSERT INTO notices.ai_gallery_artworks (slot, title, artist, description, image_url, updated_by)
        VALUES ($1, $2, $3, $4, $5, $6)
        ON CONFLICT (slot) DO UPDATE SET title = $2, artist = $3, description = $4, image_url = $5,
          updated_by = $6, updated_at = NOW()
        RETURNING *`,
-      [slot, v.title, v.artist, v.description, v.imageUrl, adminId(c)]
+      [slot, v.title, v.artist, v.description, storedImageUrl, adminId(c)]
     )
     await logAction(slot, "update", adminId(c))
     return c.json({ success: true, artwork: fromRow(rows[0]) })
