@@ -1,12 +1,12 @@
 import type { Context, Hono } from "hono"
 import { db } from "../../shared/db/require-database"
 
-// AI 덕지 갤러리(/ai-gallery/) 3D 전시장 액자 자리 1~21 + 미니어처 유리 진열장 22~24 (관리자 센터 › 컨텐츠 › AI 갤러리 작품)
+// AI 덕지 갤러리(/ai-gallery/) 3D 전시장 액자 자리 1~21 + 미니어처 유리 진열장 A(22~24)·B(25~27)
 // 공개: GET /api/notices/ai-gallery, 관리자: GET /admin/ai-gallery, PUT·DELETE /admin/ai-gallery/:slot
 // 표 notices.ai_gallery_artworks 는 처음 부를 때 만듦 (gallery/ecard.ts 와 같은 방식)
 // 비어 있는 자리는 프론트가 기본 샘플 작품을 걸어 둠
 
-export const AI_GALLERY_SLOTS = 24
+export const AI_GALLERY_SLOTS = 27
 
 export interface AiGalleryArtwork {
   slot: number

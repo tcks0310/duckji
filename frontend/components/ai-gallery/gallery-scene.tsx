@@ -9,7 +9,7 @@ import * as THREE from "three"
 import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber"
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js"
 import {
-  DISPLAY_CASE,
+  DISPLAY_CASES,
   FRAME_SPOTS,
   PARTITIONS,
   ROOM,
@@ -178,11 +178,8 @@ function Room() {
         <boxGeometry args={[ROOM.width, H, t]} />
         {wallMat}
       </mesh>
-      {/* 입구 문 */}
-      <mesh position={[0, 1.35, hd - 0.01]} rotation={[0, Math.PI, 0]}>
-        <planeGeometry args={[2.2, 2.7]} />
-        <StdMat color="#2b2b2e" roughness={0.6} />
-      </mesh>
+      {/* 입구 대문 (크리스마스 에디션 포털) */}
+      <ChristmasDoor z={hd - 0.015} />
 
       {/* 걸레받이 그림자 줄눈 */}
       {[
@@ -223,7 +220,215 @@ function Room() {
   )
 }
 
-// 천장 주광색 LED 라인 조명
+// 크리스마스 분위기 입구 대문
+function ChristmasDoor({ z }: { z: number }) {
+  const doorTex = useMemo(() => {
+    const c = document.createElement("canvas")
+    c.width = 1024
+    c.height = 1280
+    const ctx = c.getContext("2d")!
+
+    // 깊은 홀리데이 버건디-크림슨 배경 그라데이션
+    const bg = ctx.createLinearGradient(0, 0, 0, c.height)
+    bg.addColorStop(0, "#4a0e1b")
+    bg.addColorStop(0.5, "#6b1426")
+    bg.addColorStop(1, "#330811")
+    ctx.fillStyle = bg
+    ctx.fillRect(0, 0, c.width, c.height)
+
+    // 양문 패널 몰딩 (브러시드 골드 라인)
+    ctx.strokeStyle = "rgba(245, 208, 97, 0.55)"
+    ctx.lineWidth = 6
+    ctx.strokeRect(36, 36, c.width - 72, c.height - 72)
+    ctx.lineWidth = 3
+    ctx.strokeStyle = "rgba(245, 208, 97, 0.32)"
+    ctx.strokeRect(72, 92, 405, 520)
+    ctx.strokeRect(547, 92, 405, 520)
+    ctx.strokeRect(72, 665, 405, 520)
+    ctx.strokeRect(547, 665, 405, 520)
+
+    // 중앙 문틈
+    ctx.fillStyle = "rgba(18, 4, 8, 0.72)"
+    ctx.fillRect(508, 36, 8, c.height - 72)
+
+    // 황금 손잡이 2개
+    ctx.fillStyle = "#e6be5a"
+    ctx.fillRect(468, 610, 18, 120)
+    ctx.fillRect(538, 610, 18, 120)
+
+    // 상단 따뜻한 크리스마스 페어리 전구 아치
+    const bulbs = 13
+    ctx.strokeStyle = "rgba(245, 208, 97, 0.45)"
+    ctx.lineWidth = 3
+    ctx.beginPath()
+    ctx.moveTo(60, 125)
+    ctx.quadraticCurveTo(512, 230, 964, 125)
+    ctx.stroke()
+    for (let i = 0; i < bulbs; i++) {
+      const t = i / (bulbs - 1)
+      const bx = 60 + (964 - 60) * t
+      const by = (1 - t) * (1 - t) * 125 + 2 * (1 - t) * t * 230 + t * t * 125
+      const glow = ctx.createRadialGradient(bx, by, 2, bx, by, 34)
+      glow.addColorStop(0, "rgba(255, 244, 196, 0.95)")
+      glow.addColorStop(0.4, "rgba(251, 191, 36, 0.35)")
+      glow.addColorStop(1, "rgba(251, 191, 36, 0)")
+      ctx.fillStyle = glow
+      ctx.beginPath()
+      ctx.arc(bx, by, 34, 0, Math.PI * 2)
+      ctx.fill()
+      ctx.fillStyle = "#fff8dc"
+      ctx.beginPath()
+      ctx.arc(bx, by, 8, 0, Math.PI * 2)
+      ctx.fill()
+    }
+
+    // 중앙 크리스마스 솔잎 리스(Wreath)
+    const wx = 512
+    const wy = 510
+    const wr = 185
+    for (let i = 0; i < 42; i++) {
+      const ang = (i / 42) * Math.PI * 2
+      const lx = wx + Math.cos(ang) * wr
+      const ly = wy + Math.sin(ang) * wr
+      ctx.save()
+      ctx.translate(lx, ly)
+      ctx.rotate(ang + Math.PI / 2)
+      ctx.fillStyle = i % 2 === 0 ? "#165b33" : "#1f7a44"
+      ctx.beginPath()
+      ctx.ellipse(0, 0, 42, 19, 0.3, 0, Math.PI * 2)
+      ctx.fill()
+      ctx.restore()
+    }
+    // 리스 장식 오너먼트 (골드 & 루비 볼)
+    for (let i = 0; i < 12; i++) {
+      const ang = (i / 12) * Math.PI * 2
+      const ox = wx + Math.cos(ang) * (wr - 4)
+      const oy = wy + Math.sin(ang) * (wr - 4)
+      ctx.fillStyle = i % 2 === 0 ? "#f5d061" : "#e11d48"
+      ctx.beginPath()
+      ctx.arc(ox, oy, 14, 0, Math.PI * 2)
+      ctx.fill()
+      ctx.fillStyle = "rgba(255,255,255,0.65)"
+      ctx.beginPath()
+      ctx.arc(ox - 4, oy - 4, 4, 0, Math.PI * 2)
+      ctx.fill()
+    }
+    // 리스 상단 벨벳 레드 리본
+    ctx.fillStyle = "#c81e3a"
+    ctx.beginPath()
+    ctx.ellipse(wx - 46, wy - wr + 6, 48, 22, -0.35, 0, Math.PI * 2)
+    ctx.ellipse(wx + 46, wy - wr + 6, 48, 22, 0.35, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.fillStyle = "#f5d061"
+    ctx.beginPath()
+    ctx.arc(wx, wy - wr + 10, 16, 0, Math.PI * 2)
+    ctx.fill()
+
+    // 은은한 눈송이 점
+    ctx.fillStyle = "rgba(255, 250, 235, 0.72)"
+    for (let i = 0; i < 45; i++) {
+      const sx = (i * 197 + 83) % (c.width - 100) + 50
+      const sy = (i * 263 + 119) % (c.height - 140) + 70
+      ctx.beginPath()
+      ctx.arc(sx, sy, (i % 3) + 2, 0, Math.PI * 2)
+      ctx.fill()
+    }
+
+    // 크리스마스 골드 타이포
+    ctx.textAlign = "center"
+    ctx.fillStyle = "#f7e8bf"
+    ctx.font = `700 44px ${FONT}`
+    ctx.fillText("MERRY CHRISTMAS", 512, 845)
+    ctx.fillStyle = "rgba(245, 208, 97, 0.85)"
+    ctx.font = `600 26px ${FONT}`
+    ctx.fillText("DUCKJI WINTER GALLERY", 512, 895)
+
+    return canvasTexture(c)
+  }, [])
+
+  useEffect(() => () => doorTex.dispose(), [doorTex])
+
+  return (
+    <group position={[0, 0, z]} rotation={[0, Math.PI, 0]}>
+      {/* 다크 골드 문틀 */}
+      <mesh position={[0, 1.38, -0.02]}>
+        <boxGeometry args={[2.38, 2.78, 0.04]} />
+        <StdMat color="#2a1e16" roughness={0.4} metalness={0.55} />
+      </mesh>
+      {/* 크리스마스 양문 패널 */}
+      <mesh position={[0, 1.36, 0.005]}>
+        <planeGeometry args={[2.22, 2.7]} />
+        <StdMat map={doorTex} roughness={0.48} metalness={0.12} envMapIntensity={0.55} />
+      </mesh>
+    </group>
+  )
+}
+
+// 모던 아키텍처 링 샹들리에 (전시실 1·2·메인 홀 천장 조명)
+function RingChandelier({
+  x,
+  z,
+  rings,
+}: {
+  x: number
+  z: number
+  rings: { r: number; y: number; bulbs: number }[]
+}) {
+  return (
+    <group position={[x, 0, z]}>
+      {/* 천장 캐노피 */}
+      <mesh position={[0, ROOM.height - 0.03, 0]}>
+        <cylinderGeometry args={[0.22, 0.22, 0.05, 24]} />
+        <StdMat color="#26262a" roughness={0.35} metalness={0.7} />
+      </mesh>
+      {rings.map((ring, idx) => {
+        const dropLen = ROOM.height - ring.y
+        return (
+          <group key={idx}>
+            {/* 슬림 서스펜션 와이어 3줄 */}
+            {[0, 1, 2].map((w) => {
+              const a = (w / 3) * Math.PI * 2 + idx * 0.5
+              return (
+                <mesh
+                  key={w}
+                  position={[Math.cos(a) * ring.r, ring.y + dropLen / 2, Math.sin(a) * ring.r]}
+                >
+                  <cylinderGeometry args={[0.004, 0.004, dropLen, 6]} />
+                  <StdMat color="#3a3a40" metalness={0.6} roughness={0.4} />
+                </mesh>
+              )
+            })}
+            {/* 샴페인 골드 메탈 링 */}
+            <mesh position={[0, ring.y, 0]} rotation={[Math.PI / 2, 0, 0]}>
+              <torusGeometry args={[ring.r, 0.024, 12, 48]} />
+              <StdMat color="#d8b668" roughness={0.28} metalness={0.82} />
+            </mesh>
+            {/* 하단 발광 LED 링 */}
+            <mesh position={[0, ring.y - 0.018, 0]} rotation={[Math.PI / 2, 0, 0]}>
+              <torusGeometry args={[ring.r, 0.012, 8, 48]} />
+              <BasicMat color="#fff8e6" toneMapped={false} />
+            </mesh>
+            {/* 크리스털 글로우 전구 장식 */}
+            {Array.from({ length: ring.bulbs }).map((_, bi) => {
+              const a = (bi / ring.bulbs) * Math.PI * 2
+              return (
+                <mesh
+                  key={bi}
+                  position={[Math.cos(a) * ring.r, ring.y - 0.055, Math.sin(a) * ring.r]}
+                >
+                  <sphereGeometry args={[0.026, 10, 10]} />
+                  <BasicMat color="#fff4d2" toneMapped={false} />
+                </mesh>
+              )
+            })}
+          </group>
+        )
+      })}
+    </group>
+  )
+}
+
+// 천장 주광색 LED 라인 조명 + 모던 링 샹들리에
 function CeilingLights() {
   const rows = [-4.2, 0, 4.2]
   const segments = [
@@ -236,7 +441,7 @@ function CeilingLights() {
       {rows.flatMap((x) =>
         segments.map((s) => (
           <mesh key={`${x}:${s.z}`} position={[x, ROOM.height - 0.02, s.z]} rotation={[Math.PI / 2, 0, 0]}>
-            <planeGeometry args={[0.16, s.len]} />
+            <planeGeometry args={[0.14, s.len]} />
             <BasicMat color={DAYLIGHT} toneMapped={false} />
           </mesh>
         ))
@@ -248,6 +453,32 @@ function CeilingLights() {
           <StdMat color="#1f1f22" roughness={0.5} />
         </mesh>
       ))}
+      {/* 1전시실 · 2전시실 · 3전시실(메인 홀) 천장 링 샹들리에 */}
+      <RingChandelier
+        x={0}
+        z={8.0}
+        rings={[
+          { r: 0.9, y: 3.92, bulbs: 8 },
+          { r: 0.52, y: 3.66, bulbs: 6 },
+        ]}
+      />
+      <RingChandelier
+        x={0}
+        z={0}
+        rings={[
+          { r: 0.95, y: 3.92, bulbs: 8 },
+          { r: 0.56, y: 3.66, bulbs: 6 },
+        ]}
+      />
+      <RingChandelier
+        x={0}
+        z={-8.2}
+        rings={[
+          { r: 1.25, y: 4.02, bulbs: 12 },
+          { r: 0.85, y: 3.74, bulbs: 8 },
+          { r: 0.46, y: 3.48, bulbs: 6 },
+        ]}
+      />
     </group>
   )
 }
@@ -494,14 +725,18 @@ function ArtFrame({
   )
 }
 
-// ---------------- 미니어처 유리 진열장 (7~15cm 소형 2D 작품 3점) ----------------
+// ---------------- 미니어처 유리 진열장 (7~15cm 소형 2D 작품 3점 × 2대) ----------------
+type DisplayCaseDef = (typeof DISPLAY_CASES)[number]
+
 function ShowcaseItem({
+  caseDef,
   spot,
   index,
   art,
   active,
   onSelect,
 }: {
+  caseDef: DisplayCaseDef
   spot: FrameSpot
   index: number
   art: DisplayArtwork
@@ -510,8 +745,8 @@ function ShowcaseItem({
 }) {
   const tex = useArtworkTexture(art)
   const [hover, setHover] = useState(false)
-  const localX = DISPLAY_CASE.slotOffsets[index] ?? 0
-  const deckY = DISPLAY_CASE.baseHeight + 0.015
+  const localX = caseDef.slotOffsets[index] ?? 0
+  const deckY = caseDef.baseHeight + 0.015
 
   const inner = fitSize(tex?.aspect ?? 0.85, spot.maxW, spot.maxH)
   const label = useMemo(
@@ -522,7 +757,7 @@ function ShowcaseItem({
           ctx.fillRect(0, 0, w, h)
           ctx.fillStyle = "#a1a1aa"
           ctx.font = `600 26px ${FONT}`
-          ctx.fillText(`SHOWCASE 0${index + 1}`, 18, 36)
+          ctx.fillText(`SHOWCASE ${caseDef.id}-0${index + 1}`, 18, 36)
           ctx.fillStyle = "#f4f4f5"
           ctx.font = `700 34px ${FONT}`
           ctx.fillText(art.title.length > 11 ? `${art.title.slice(0, 11)}…` : art.title, 18, 80)
@@ -530,7 +765,7 @@ function ShowcaseItem({
         384,
         104
       ),
-    [index, art.title]
+    [caseDef.id, index, art.title]
   )
   useEffect(() => () => label.dispose(), [label])
 
@@ -583,17 +818,19 @@ function ShowcaseItem({
 }
 
 function MiniatureDisplayCase({
+  caseDef,
   spots,
   artworks,
   focusSlot,
   onSelect,
 }: {
+  caseDef: DisplayCaseDef
   spots: FrameSpot[]
   artworks: DisplayArtwork[]
   focusSlot: number | null
   onSelect: (slot: number) => void
 }) {
-  const { width: W, depth: D, baseHeight: BH, glassHeight: GH } = DISPLAY_CASE
+  const { width: W, depth: D, baseHeight: BH, glassHeight: GH } = caseDef
   const plaque = useMemo(
     () =>
       textTexture(
@@ -603,7 +840,7 @@ function MiniatureDisplayCase({
           ctx.fillStyle = "#d4af37"
           ctx.font = `700 22px ${FONT}`
           ctx.textAlign = "center"
-          ctx.fillText("MINIATURE SHOWCASE", w / 2, 34)
+          ctx.fillText(caseDef.plaqueTitle, w / 2, 34)
           ctx.fillStyle = "#e4e4e7"
           ctx.font = `500 20px ${FONT}`
           ctx.fillText("7~15cm 소형 작품 진열장 · 클릭해서 확대", w / 2, 66)
@@ -611,7 +848,7 @@ function MiniatureDisplayCase({
         512,
         88
       ),
-    []
+    [caseDef.plaqueTitle]
   )
   useEffect(() => () => plaque.dispose(), [plaque])
 
@@ -625,7 +862,7 @@ function MiniatureDisplayCase({
   ]
 
   return (
-    <group position={[DISPLAY_CASE.x, 0, DISPLAY_CASE.z]} rotation={[0, DISPLAY_CASE.rotY, 0]}>
+    <group position={[caseDef.x, 0, caseDef.z]} rotation={[0, caseDef.rotY, 0]}>
       {/* 하단 리세스 걸레받이 */}
       <mesh position={[0, 0.04, 0]}>
         <boxGeometry args={[W - 0.06, 0.08, D - 0.06]} />
@@ -654,6 +891,7 @@ function MiniatureDisplayCase({
         return (
           <ShowcaseItem
             key={`${spot.slot}:${art.imageUrl ?? "sample"}`}
+            caseDef={caseDef}
             spot={spot}
             index={idx}
             art={art}
@@ -1053,12 +1291,16 @@ export function GalleryScene({
           />
         )
       })}
-      <MiniatureDisplayCase
-        spots={FRAME_SPOTS.filter((s) => s.kind === "showcase")}
-        artworks={artworks}
-        focusSlot={state.focus}
-        onSelect={onPickSlot}
-      />
+      {DISPLAY_CASES.map((caseDef) => (
+        <MiniatureDisplayCase
+          key={caseDef.id}
+          caseDef={caseDef}
+          spots={FRAME_SPOTS.filter((s) => s.kind === "showcase" && s.caseId === caseDef.id)}
+          artworks={artworks}
+          focusSlot={state.focus}
+          onSelect={onPickSlot}
+        />
+      ))}
       <RouteArrows current={lastStation.current} onGo={onPickStation} />
       <CameraRig controllerRef={controllerRef} onState={onState} onPose={onPose} autoLook={autoLook} />
     </>

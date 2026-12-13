@@ -77,11 +77,18 @@ const inputClass =
 
 const EMPTY: AiGalleryArtworkInput = { title: "", artist: "", description: "", imageUrl: "" }
 
-const slotName = (slot: number) => (isShowcaseSlot(slot) ? `진열장 ${slot - 21}번` : `${slot}번 액자`)
+const slotName = (slot: number) => {
+  if (!isShowcaseSlot(slot)) return `${slot}번 액자`
+  return slot <= 24 ? `쇼케이스 A-${slot - 21}번` : `쇼케이스 B-${slot - 24}번`
+}
 
 const spotLabel = (slot: number) => {
   const spot = FRAME_SPOTS.find((s) => s.slot === slot)!
-  if (spot.kind === "showcase") return `1전시실 · 유리 진열장 ${slot - 21}번 (7~15cm 2D)`
+  if (spot.kind === "showcase") {
+    return slot <= 24
+      ? `입구 좌측 쇼케이스 A · ${slot - 21}번 (7~15cm 2D)`
+      : `입구 우측 쇼케이스 B · ${slot - 24}번 (7~15cm 2D)`
+  }
   return `${ZONE_NAMES[zoneOf(viewpointFor(spot).z)]}${spot.featured ? " · 메인 대표작(대형)" : ""}`
 }
 
@@ -246,7 +253,11 @@ export function AiGalleryManager() {
               isShowcase ? "bg-amber-400 text-zinc-950" : "bg-black/70 text-zinc-200"
             }`}
           >
-            {isShowcase ? `진열장 0${spot.slot - 21}` : String(spot.slot).padStart(2, "0")}
+            {isShowcase
+              ? spot.slot <= 24
+                ? `A-0${spot.slot - 21}`
+                : `B-0${spot.slot - 24}`
+              : String(spot.slot).padStart(2, "0")}
           </span>
           {a && !movingFrom && (
             <span
@@ -329,16 +340,27 @@ export function AiGalleryManager() {
         </div>
       )}
 
-      {/* 미니어처 유리 진열장 (7~15cm 소형 2D 작품 3점) */}
-      <div className="rounded-2xl border border-amber-500/30 bg-amber-500/[0.04] p-4 space-y-3">
+      {/* 미니어처 유리 진열장 A·B (7~15cm 소형 2D 작품 각 3점, 총 6점) */}
+      <div className="rounded-2xl border border-amber-500/30 bg-amber-500/[0.04] p-4 space-y-4">
         <div>
-          <h3 className="text-sm font-bold text-amber-300">미니어처 유리 진열장 (7~15cm 소형 2D 작품 3점)</h3>
+          <h3 className="text-sm font-bold text-amber-300">미니어처 유리 진열장 A · B (7~15cm 소형 2D 작품 총 6점)</h3>
           <p className="text-xs text-zinc-400 mt-0.5">
-            1전시실 입구 오른쪽 유리 진열장에 2D 스탠드 형태로 진열되는 소형 작품 자리입니다. 배경을 투명(PNG)으로 올리거나 일반 사진을 올려도 깔끔하게 진열됩니다.
+            크리스마스 입구 대문 좌·우 벽 쪽에 이동 동선과 겹치지 않게 대칭 배치된 유리 진열장 2대입니다. 드래그 또는 「이동」 버튼으로 자리도 바꿀 수 있습니다.
           </p>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-2xl">
-          {showcaseSpots.map(renderSlotCard)}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div className="space-y-2">
+            <p className="text-xs font-semibold text-amber-200">쇼케이스 A (입구 좌측 · 3점)</p>
+            <div className="grid grid-cols-3 gap-2.5">
+              {showcaseSpots.filter((s) => s.caseId === "A").map(renderSlotCard)}
+            </div>
+          </div>
+          <div className="space-y-2">
+            <p className="text-xs font-semibold text-amber-200">쇼케이스 B (입구 우측 · 3점)</p>
+            <div className="grid grid-cols-3 gap-2.5">
+              {showcaseSpots.filter((s) => s.caseId === "B").map(renderSlotCard)}
+            </div>
+          </div>
         </div>
       </div>
 
