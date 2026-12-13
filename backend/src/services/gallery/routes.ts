@@ -31,6 +31,7 @@ import {
 } from "./posts"
 import { AUTO_HIDE_REPORTS, REPORT_REASONS, createReport, listReports, openReportCount, resolveReports } from "./reports"
 import { galleryRequestRoute } from "./requests"
+import { duckroomRoute } from "./duckroom"
 import { ecardRoute } from "./ecard"
 import { gameRankingsRoute } from "./game-rankings"
 import { mbtiStatsRoute } from "./mbti-stats"
@@ -95,6 +96,8 @@ const visit = (c: Context, galleryId: number) =>
 
 // 개설 요청 (/requests, /admin/requests)
 galleryRoute.route("/", galleryRequestRoute)
+// 덕룸 v4 회원별 진열장 쇼룸 (/api/galleries/duckroom/*)
+galleryRoute.route("/duckroom", duckroomRoute)
 // DUCKJI E-CARD 12회전 랭킹 대시보드 (/api/galleries/ecard/*)
 galleryRoute.route("/ecard", ecardRoute)
 // 덕지 미니게임 통합 리더보드 (/api/galleries/games/*)

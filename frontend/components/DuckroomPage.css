@@ -1,0 +1,1051 @@
+/* =====================================================================
+   덕룸 DUCKROOM — 스타일
+   · 모든 규칙이 .duckroom-root 아래로 스코프 (사이트 전역 스타일과 충돌 없음)
+   · 색은 CSS 변수로만. 미니홈피 스킨(skin-*)은 틀·탭·강조색만 바꿉니다.
+   · 폰트(선택): Jua(제목), Galmuri11(도트 라벨). 없으면 시스템 폰트로 대체.
+   ===================================================================== */
+
+/* ------------------------------ 토큰 ------------------------------ */
+/* 색은 스킨 데이터(HOMPY_SKINS.tokens)가 루트 style로 넣습니다. 아래는 스킨과 무관한 값 + 기본값. */
+.duckroom-root{
+  --bg:#f6efe5; --bg-img:none; --bg-size:auto;
+  --paper:#fffdf8; --paper-2:#f7f0e6; --paper-3:#f7f0e6; --line:#e6d8c4; --line-2:#e6d8c4;
+  --ink:#2b1a1e; --ink-2:#6a585b; --ink-3:#9a8a8b;
+  --brand:#631221; --brand-2:#3d0a14; --brand-ink:#fff3d6;
+  --accent:var(--brand); --accent-ink:var(--brand-ink);
+  --accent-soft:color-mix(in srgb,var(--brand) 9%,var(--paper));
+  --gold:#c9a24a; --gold-ink:#2b1c00; --gold-deep:color-mix(in srgb,var(--gold) 70%,#000); --gold-soft:color-mix(in srgb,var(--gold) 18%,var(--paper));
+  --ok:#22865a; --danger:#d63c3c;
+  --r-l:16px; --r-m:10px; --r-s:6px;
+  --shadow:0 14px 34px -18px rgba(40,5,15,.45);
+  --safe-b:env(safe-area-inset-bottom,0px);
+  --font:'Pretendard','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',-apple-system,BlinkMacSystemFont,sans-serif;
+  --font-display:'Noto Serif KR','AppleMyungjo','Nanum Myeongjo','Batang',serif;
+  --font-title:var(--font);
+  --font-px:'Galmuri11',ui-monospace,monospace;
+}
+
+/* ------------------------------ 기본 ------------------------------ */
+.duckroom-root, .duckroom-root *, .duckroom-root *::before, .duckroom-root *::after{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+.duckroom-root{position:relative;min-height:100vh;margin:0;overflow-x:hidden;color:var(--ink);font-family:var(--font);font-size:14px;line-height:1.55;
+  background-color:var(--bg);background-image:var(--bg-img);background-size:var(--bg-size);}
+.duckroom-root button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;}
+.duckroom-root button:disabled{cursor:not-allowed;}
+.duckroom-root input, .duckroom-root textarea, .duckroom-root select{font:inherit;color:var(--ink);}
+.duckroom-root img{display:block;max-width:100%;}
+.duckroom-root p{margin:0;}
+.duckroom-root h1, .duckroom-root h2, .duckroom-root h3, .duckroom-root h4{margin:0;font-weight:700;}
+.duckroom-root ul, .duckroom-root ol{margin:0;padding:0;list-style:none;}
+.duckroom-root :focus-visible{outline:2px solid var(--gold);outline-offset:2px;}
+.duckroom-root .tiny{font-size:12px;color:var(--ink-3);}
+.duckroom-root .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+.duckroom-root .pixelated{image-rendering:pixelated;}
+.duckroom-root .dk-coin{flex:none;display:inline-block;vertical-align:-3px;}
+.duckroom-root .grow{flex:1;}
+
+/* 작은 버튼 · 글자 링크 */
+.duckroom-root .dk-mini-btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:30px;padding:4px 11px;border:1px solid var(--line);border-radius:999px;
+  background:var(--paper);color:var(--ink);font-size:12.5px;font-weight:600;line-height:1.2;white-space:nowrap;}
+.duckroom-root .dk-mini-btn:hover:not(:disabled){border-color:var(--brand);}
+.duckroom-root .dk-mini-btn:disabled{opacity:.45;}
+.duckroom-root .dk-mini-btn.main{background:var(--brand);border-color:var(--brand);color:var(--brand-ink);}
+.duckroom-root .dk-mini-btn.warn{color:var(--danger);}
+.duckroom-root .dk-mini-btn.ghost{border-color:transparent;background:none;color:var(--ink-3);}
+.duckroom-root .dk-textlink{font-size:12.5px;color:var(--ink-3);text-decoration:underline;text-underline-offset:3px;}
+.duckroom-root .dk-textlink:hover{color:var(--brand);}
+.duckroom-root .dk-textlink.strong{font-weight:700;color:var(--ink);text-decoration:none;}
+.duckroom-root .dk-textlink em{font-style:normal;margin-left:6px;padding:1px 7px;border-radius:999px;background:var(--brand);color:var(--brand-ink);font-size:11.5px;}
+.duckroom-root .dk-new{display:inline-grid;place-items:center;flex:none;width:16px;height:16px;margin-left:4px;border-radius:4px;background:var(--gold);color:var(--gold-ink);font:800 11px/1 var(--font);font-style:normal;}
+.duckroom-root .dk-row.end{justify-content:flex-end;}
+.duckroom-root .dk-subhead{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0 6px;border-bottom:1px solid var(--line);margin-bottom:8px;}
+.duckroom-root .dk-subhead b{font-size:14px;}
+
+/* 공통 제목 */
+.duckroom-root .dk-h3{display:flex;align-items:baseline;gap:8px;margin:0 0 12px;font:700 17px/1.3 var(--font-display);color:var(--ink);letter-spacing:-.01em;}
+.duckroom-root .dk-h3 small{font:600 12.5px var(--font);color:var(--ink-3);}
+.duckroom-root .dk-h3:not(:first-child){margin-top:20px;}
+.duckroom-root .dk-pane-head{display:flex;flex-direction:column;gap:4px;margin:0 0 14px;}
+.duckroom-root .dk-pane-head.row{flex-direction:row;align-items:center;justify-content:space-between;}
+.duckroom-root .dk-pane-head h2{display:flex;align-items:baseline;gap:8px;font:700 20px/1.3 var(--font-display);color:var(--ink);}
+.duckroom-root .dk-pane-head h2 small{font:600 12.5px var(--font);color:var(--ink-3);}
+.duckroom-root .dk-pane-head p{font-size:13px;color:var(--ink-2);max-width:62ch;}
+
+/* ------------------------------ 헤더 ------------------------------ */
+.duckroom-root .dk-skin-art{position:absolute;right:max(1%,calc(50% - 820px));bottom:0;height:min(42vh,400px);width:auto;z-index:0;pointer-events:none;user-select:none;filter:drop-shadow(0 8px 12px rgba(0,0,0,.2));}
+.duckroom-root .dk-top{position:relative;z-index:3;background:linear-gradient(120deg,var(--brand),var(--brand-2));color:var(--brand-ink);border-bottom:3px solid var(--gold);
+  box-shadow:0 10px 24px -16px rgba(0,0,0,.6);}
+.duckroom-root .dk-top::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.12;
+  background:repeating-linear-gradient(90deg,transparent 0 22px,rgba(255,255,255,.5) 22px 23px);mask:linear-gradient(90deg,transparent,#000 30%,#000 70%,transparent);}
+.duckroom-root .dk-top-in{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+.duckroom-root .dk-brandmark{display:flex;align-items:center;gap:9px;}
+.duckroom-root .dk-brandmark .mk{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#fff0b8,var(--gold) 58%,color-mix(in srgb,var(--gold) 55%,#000));color:var(--brand-2);font:900 19px/1 var(--font-display);
+  box-shadow:0 0 0 2px rgba(255,255,255,.22),0 3px 8px rgba(0,0,0,.35);}
+.duckroom-root .dk-brandmark .wd{display:flex;flex-direction:column;font:800 17px/1.1 var(--font-display);letter-spacing:-.01em;}
+.duckroom-root .dk-brandmark .wd small{font:700 11px/1.4 var(--font);letter-spacing:.22em;opacity:.7;}
+.duckroom-root .dk-top-title{flex:1;min-width:200px;}
+.duckroom-root .dk-top-title h1{font:700 19px/1.25 var(--font-display);letter-spacing:-.01em;}
+.duckroom-root .dk-top-title p{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;opacity:.85;}
+.duckroom-root .dk-top-title .visits b{color:var(--gold);font-family:var(--font-px);font-weight:400;}
+.duckroom-root .dk-top-bgm{display:flex;align-items:center;gap:6px;padding:4px;border-radius:999px;background:rgba(0,0,0,.24);border:1px solid rgba(255,255,255,.12);}
+.duckroom-root .dk-top-bgm .ctl{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.14);font-size:11px;}
+.duckroom-root .dk-top-bgm .ctl:disabled{opacity:.4;}
+.duckroom-root .dk-top-bgm .t{width:180px;overflow:hidden;white-space:nowrap;font-size:12.5px;}
+.duckroom-root .dk-top-bgm .run{display:inline-block;}
+.duckroom-root .dk-top-bgm.playing .run{animation:dk-marquee 10s linear infinite;padding-left:100%;}
+@keyframes dk-marquee{to{transform:translateX(-100%);}}
+.duckroom-root .dk-top-actions{display:flex;align-items:center;gap:8px;}
+.duckroom-root .dk-wallet{display:inline-flex;align-items:center;gap:6px;padding:6px 6px 6px 12px;border-radius:999px;background:rgba(0,0,0,.26);border:1px solid rgba(255,255,255,.16);color:var(--brand-ink);font-weight:800;}
+.duckroom-root .dk-wallet .plus{padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.16);font-size:12px;font-weight:700;}
+.duckroom-root .dk-shopbtn{position:relative;display:inline-flex;align-items:center;gap:4px;padding:9px 15px;border-radius:999px;background:linear-gradient(#ffe7a4,var(--gold));color:var(--gold-ink);font-weight:800;box-shadow:0 2px 0 rgba(0,0,0,.28);}
+.duckroom-root .dk-shopbtn:hover{filter:brightness(1.05);}
+.duckroom-root .dk-shopbtn em{position:absolute;top:-6px;right:-4px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#ff3b5c;color:#fff;font:800 11px/18px var(--font);font-style:normal;text-align:center;}
+.duckroom-root .dk-ghostbtn{padding:8px 13px;border-radius:999px;border:1px solid rgba(255,255,255,.32);color:var(--brand-ink);font-weight:700;}
+.duckroom-root .dk-ghostbtn.icon{display:grid;place-items:center;width:34px;height:34px;padding:0;font-weight:800;}
+.duckroom-root .dk-demo-toggle{position:fixed;left:14px;bottom:calc(14px + var(--safe-b));z-index:60;padding:9px 14px;border-radius:999px;background:#1d1d22;color:#fff;font-size:12.5px;font-weight:700;box-shadow:0 6px 16px rgba(0,0,0,.3);}
+
+/* ------------------------------ 본문 틀 ------------------------------ */
+.duckroom-root .dk-stage{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:0 20px 30px;}
+.duckroom-root .dk-visitor-banner{margin:12px 0 0;padding:9px 14px;border-radius:12px;background:var(--gold-soft);border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);color:var(--ink);font-size:13px;}
+.duckroom-root .dk-nav{position:sticky;top:0;z-index:20;display:flex;gap:6px;overflow-x:auto;padding:12px 0 10px;scrollbar-width:none;
+  background:linear-gradient(var(--bg) 75%,color-mix(in srgb,var(--bg) 0%,transparent));}
+.duckroom-root .dk-nav::-webkit-scrollbar{display:none;}
+.duckroom-root .dk-nav button{position:relative;flex:none;display:inline-flex;align-items:center;gap:6px;padding:8px 15px;border-radius:999px;background:var(--paper);border:1px solid var(--line);color:var(--ink-2);font-weight:700;font-size:13.5px;}
+.duckroom-root .dk-nav button:hover{color:var(--ink);border-color:color-mix(in srgb,var(--brand) 40%,var(--line));}
+.duckroom-root .dk-nav button.on{background:var(--brand);border-color:var(--brand);color:var(--brand-ink);box-shadow:0 6px 14px -8px color-mix(in srgb,var(--brand) 80%,transparent);}
+.duckroom-root .dk-nav em{min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--gold);color:var(--gold-ink);font:800 11px/18px var(--font);font-style:normal;}
+.duckroom-root .dk-cols{display:grid;grid-template-columns:290px minmax(0,1fr);gap:18px;align-items:start;}
+.duckroom-root .dk-side{position:sticky;top:64px;}
+.duckroom-root .dk-content{min-width:0;display:flex;flex-direction:column;gap:16px;}
+.duckroom-root .dk-card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-l);padding:18px;box-shadow:var(--shadow);}
+.duckroom-root .dk-footer{margin-top:22px;text-align:center;font-size:12px;color:var(--ink-3);}
+
+/* ------------------------------ 진열장 쇼룸 ------------------------------ */
+.duckroom-root .dk-hero{margin:4px 0 18px;}
+.duckroom-root .dk-hero-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px;}
+.duckroom-root .dk-hero-head h2{font:700 24px/1.2 var(--font-display);letter-spacing:-.02em;}
+.duckroom-root .dk-hero-head p{font-size:13px;color:var(--ink-2);}
+.duckroom-root .dk-hero-head p b{color:var(--brand);}
+.duckroom-root .dk-hero-actions{display:flex;gap:8px;flex-wrap:wrap;}
+.duckroom-root .dk-editing-badge{padding:6px 12px;border-radius:999px;background:var(--gold);color:var(--gold-ink);font-weight:800;font-size:12.5px;}
+
+.duckroom-root .dk-show{--floor-h:16%;position:relative;border-radius:18px;overflow-x:auto;overflow-y:hidden;background:#140a0d;
+  box-shadow:0 24px 50px -24px rgba(30,0,10,.7),0 0 0 1px rgba(0,0,0,.12);scrollbar-width:thin;user-select:none;-webkit-user-select:none;}
+.duckroom-root .dk-show-track{--col:236px;--gap:26px;--pl:30px;--pr:max(110px,10%);position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(var(--col),1fr);column-gap:var(--gap);
+  width:max(100%,calc(var(--bays,3) * var(--col) + (var(--bays,3) - 1) * var(--gap) + var(--pl) + var(--pr)));
+  height:clamp(400px,46vw,560px);padding:40px var(--pr) 0 var(--pl);}
+.duckroom-root .dk-show-wall{position:absolute;left:0;right:0;top:0;bottom:var(--floor-h);}
+.duckroom-root .dk-show-floor{position:absolute;left:0;right:0;bottom:0;height:var(--floor-h);}
+.duckroom-root .dk-show-floor::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.45),transparent 55%);}
+.duckroom-root .dk-show-dim{position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:radial-gradient(ellipse 70% 80% at 50% 35%,rgba(10,4,8,calc(var(--ambient) * .7)),rgba(6,2,5,calc(var(--ambient) * 1.1)));}
+.duckroom-root .dk-show-plaque{position:absolute;left:16px;top:12px;z-index:6;padding:4px 12px;border-radius:999px;background:rgba(0,0,0,.5);color:#fff;font-size:12.5px;}
+
+/* 칸 */
+.duckroom-root .dk-bay{position:relative;z-index:2;height:100%;}
+.duckroom-root .dk-bay.active .dk-cab{outline:2px dashed var(--gold);outline-offset:6px;}
+.duckroom-root .dk-bay-tag{position:absolute;left:50%;top:-30px;transform:translateX(-50%);z-index:6;max-width:100%;padding:3px 10px;border-radius:999px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.duckroom-root .dk-bay-tag[aria-pressed="true"]{background:var(--gold);color:var(--gold-ink);font-weight:700;}
+
+/* 진열장 공통 */
+.duckroom-root .dk-cab{position:absolute;left:0;right:0;top:0;bottom:calc(var(--floor-h) * .55);display:flex;flex-direction:column;}
+.duckroom-root .dk-cab::after{content:"";position:absolute;left:2%;right:2%;bottom:-12px;height:20px;z-index:-1;background:radial-gradient(closest-side,rgba(0,0,0,.55),transparent);}
+.duckroom-root .dk-cab-in{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;}
+.duckroom-root .dk-shelf{position:relative;flex:1 1 0;min-height:0;display:flex;align-items:flex-end;gap:3%;padding:8px 6% 10px;}
+.duckroom-root .dk-shelf .board{position:absolute;left:0;right:0;bottom:0;height:10px;z-index:1;pointer-events:none;}
+.duckroom-root .dk-slot{position:relative;z-index:2;flex:1 1 0;min-width:0;height:100%;display:flex;align-items:flex-end;justify-content:center;padding:0;border:0;background:none;border-radius:8px;}
+.duckroom-root .dk-slot img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;filter:drop-shadow(0 5px 4px rgba(0,0,0,.4));transition:transform .15s;}
+.duckroom-root button.dk-slot:hover img{transform:translateY(-2px);}
+
+/* 원목 오픈 선반 */
+.duckroom-root .cab-wood{padding:11px 11px 14px;border-radius:5px 5px 2px 2px;
+  background:linear-gradient(90deg,#7a4b26,#b27b46 10%,#a06d3c 50%,#b27b46 90%,#7a4b26);box-shadow:inset 0 2px 0 rgba(255,255,255,.2),0 3px 0 #4e2e14;}
+.duckroom-root .cab-wood .dk-cab-in{background:linear-gradient(rgba(0,0,0,calc(.22 + var(--ambient) * .4)),rgba(0,0,0,calc(.12 + var(--ambient) * .4))),linear-gradient(90deg,#5a361b,#6e4424 50%,#5a361b);}
+.duckroom-root .cab-wood .board{left:-11px;right:-11px;height:11px;background:linear-gradient(#c9925a,#8a5a30);box-shadow:0 4px 5px rgba(0,0,0,.4);filter:brightness(calc(1 - var(--ambient) * .45));}
+
+/* 유리 장식장 */
+.duckroom-root .cab-glass{padding:7px;border-radius:4px;background:linear-gradient(90deg,#24160f,#3e2a1d 50%,#24160f);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 3px 0 #160c07;}
+.duckroom-root .cab-glass::before{content:"";position:absolute;left:-6px;right:-6px;top:-10px;height:12px;border-radius:3px;background:linear-gradient(#5a3e2a,#2d1d12);box-shadow:0 2px 3px rgba(0,0,0,.4);}
+.duckroom-root .cab-glass .dk-cab-in{background:linear-gradient(rgba(0,0,0,calc(var(--ambient) * .5)),rgba(0,0,0,calc(var(--ambient) * .5))),linear-gradient(180deg,#efe6da,#d9cbb8);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25),inset 0 18px 24px -18px rgba(0,0,0,.45);}
+.duckroom-root .cab-glass .dk-cab-in::after{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;
+  background:linear-gradient(112deg,transparent 26%,rgba(255,255,255,.22) 32%,transparent 40%,transparent 60%,rgba(255,255,255,.12) 64%,transparent 70%);}
+.duckroom-root .cab-glass .board{left:2%;right:2%;height:6px;background:linear-gradient(rgba(235,248,255,.85),rgba(170,205,225,.45));border-top:1px solid #fff;box-shadow:0 5px 7px rgba(0,0,0,.25);}
+
+/* 블랙 미러 진열장 */
+.duckroom-root .cab-black{padding:9px;border-radius:4px;background:linear-gradient(90deg,#0b0b0d,#1d1d22 50%,#0b0b0d);box-shadow:inset 0 0 0 1px #2d2d33,0 3px 0 #000;}
+.duckroom-root .cab-black .dk-cab-in{background:linear-gradient(160deg,#3a3a42,#101014 45%,#26262d 70%,#0c0c0f);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);}
+.duckroom-root .cab-black .dk-cab-in::after{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.08) 36%,transparent 44%);}
+.duckroom-root .cab-black .board{left:-9px;right:-9px;height:8px;background:#121215;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 5px 6px rgba(0,0,0,.5);}
+
+/* 아크릴 벽선반 */
+.duckroom-root .cab-acrylic{bottom:calc(var(--floor-h) + 8%);top:4%;}
+.duckroom-root .cab-acrylic::after{display:none;}
+.duckroom-root .cab-acrylic .dk-shelf{padding:6px 4% 6px;}
+.duckroom-root .cab-acrylic .board{left:0;right:0;height:5px;background:rgba(225,242,255,.55);border-top:1px solid rgba(255,255,255,.9);box-shadow:0 6px 8px rgba(0,0,0,.3);}
+.duckroom-root .cab-acrylic .board::before, .duckroom-root .cab-acrylic .board::after{content:"";position:absolute;bottom:-5px;width:4px;height:9px;background:#b9c3cc;border-radius:0 0 2px 2px;}
+.duckroom-root .cab-acrylic .board::before{left:10%;}
+.duckroom-root .cab-acrylic .board::after{right:10%;}
+
+/* 뮤지엄 좌대 + 유리돔 */
+.duckroom-root .cab-pedestal .plinth{position:absolute;left:20%;right:20%;bottom:0;height:30%;border-radius:2px;
+  background:linear-gradient(90deg,#cfc8be,#f7f4ef 28%,#ece7df 70%,#c9c2b7);box-shadow:0 -1px 0 #fff inset;}
+.duckroom-root .cab-pedestal .plinth::before{content:"";position:absolute;left:-6%;right:-6%;top:-10px;height:12px;border-radius:2px;background:linear-gradient(#fbf9f5,#d9d3ca);box-shadow:0 2px 3px rgba(0,0,0,.25);}
+.duckroom-root .cab-pedestal .plinth::after{content:"";position:absolute;left:24%;right:24%;top:36%;height:18%;border-radius:2px;background:linear-gradient(var(--gold),color-mix(in srgb,var(--gold) 60%,#000));opacity:.9;}
+.duckroom-root .cab-pedestal .dk-cab-in{position:absolute;left:14%;right:14%;top:2%;bottom:calc(30% + 10px);
+  border-radius:46% 46% 6px 6px / 26% 26% 6px 6px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.45),inset 0 -26px 34px rgba(255,255,255,.06);}
+.duckroom-root .cab-pedestal .dk-cab-in::after{content:"";position:absolute;inset:0;border-radius:inherit;z-index:4;pointer-events:none;background:linear-gradient(110deg,transparent 18%,rgba(255,255,255,.28) 24%,transparent 32%);}
+.duckroom-root .cab-pedestal .dk-shelf{padding:10% 12% 8px;}
+.duckroom-root .cab-pedestal .board{left:-4%;right:-4%;height:6px;background:linear-gradient(#3a2a20,#1d140e);}
+
+/* 대형 피규어 스테이지 */
+.duckroom-root .cab-stage .dk-cab-in{justify-content:flex-end;border-radius:48% 48% 0 0 / 14% 14% 0 0;
+  background:linear-gradient(rgba(0,0,0,calc(.25 + var(--ambient) * .4)),rgba(0,0,0,calc(.1 + var(--ambient) * .4))),repeating-linear-gradient(90deg,rgba(0,0,0,.18) 0 3px,transparent 3px 26px),linear-gradient(color-mix(in srgb,var(--brand) 70%,#000),var(--brand-2));
+  box-shadow:inset 0 0 0 3px color-mix(in srgb,var(--gold) 70%,#000),inset 0 30px 40px -20px rgba(0,0,0,.5);}
+.duckroom-root .cab-stage .dk-shelf.s0{flex:1.25 1 0;padding:0 22% 26px;}
+.duckroom-root .cab-stage .dk-shelf.s1{flex:1 1 0;padding:0 4% 34px;}
+.duckroom-root .cab-stage .board{border-top:3px solid var(--gold);background:linear-gradient(color-mix(in srgb,var(--brand) 85%,#fff 0%),var(--brand-2));box-shadow:0 6px 8px rgba(0,0,0,.4);filter:brightness(calc(1 - var(--ambient) * .35));}
+.duckroom-root .cab-stage .s0 .board{left:18%;right:18%;height:26px;}
+.duckroom-root .cab-stage .s1 .board{left:0;right:0;height:34px;}
+
+/* 꾸미기 모드 자리 */
+.duckroom-root .mode-edit .dk-slot{cursor:pointer;touch-action:none;}
+.duckroom-root .mode-edit .dk-slot.empty{outline:1.5px dashed rgba(255,255,255,.5);outline-offset:-5px;}
+.duckroom-root .mode-edit .cab-glass .dk-slot.empty, .duckroom-root .mode-edit .cab-pedestal .dk-slot.empty{outline-color:rgba(60,30,20,.45);}
+.duckroom-root .mode-edit .dk-slot .plus{align-self:center;color:rgba(255,255,255,.75);font-size:22px;font-weight:300;line-height:1;}
+.duckroom-root .mode-edit .cab-glass .dk-slot .plus{color:rgba(60,30,20,.55);}
+.duckroom-root .mode-edit .dk-slot:hover{background:rgba(255,255,255,.08);}
+.duckroom-root .mode-edit .dk-slot.selected{outline:2.5px solid var(--gold);outline-offset:-3px;background:rgba(255,209,92,.18);}
+.duckroom-root .mode-edit .dk-slot.armed{outline:2.5px dashed var(--gold);outline-offset:-4px;background:rgba(255,209,92,.12);}
+.duckroom-root .mode-edit .dk-slot.drop{outline:3px solid #fff;outline-offset:-3px;background:rgba(255,255,255,.18);}
+
+/* 이름표 */
+.duckroom-root .dk-show.labels .dk-slot .tag{position:absolute;left:50%;bottom:-9px;z-index:5;transform:translateX(-50%);max-width:118%;padding:1px 7px;border-radius:2px;
+  background:linear-gradient(#f6e2a0,#c9a24a);color:#3a2600;font-size:11px;font-weight:700;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 1px 3px rgba(0,0,0,.45);}
+
+/* 조명 */
+.duckroom-root .downlight{position:absolute;left:-14%;right:-14%;top:-40px;height:78%;z-index:3;pointer-events:none;mix-blend-mode:screen;
+  background:radial-gradient(ellipse 48% 62% at 50% 0%,rgba(255,214,150,.62),rgba(255,196,120,.2) 46%,transparent 72%);}
+.duckroom-root .downlight::before{content:"";position:absolute;left:50%;top:0;width:34px;height:7px;transform:translateX(-50%);border-radius:0 0 18px 18px;background:#1a1110;box-shadow:0 2px 8px rgba(255,220,160,.8);}
+.duckroom-root .light-warm .dk-slot img{filter:drop-shadow(0 5px 4px rgba(0,0,0,.45)) drop-shadow(0 0 12px rgba(255,200,120,.28));}
+.duckroom-root .led{position:absolute;left:4%;right:4%;top:2px;height:3px;z-index:3;border-radius:2px;background:var(--led);
+  box-shadow:0 0 6px 1px var(--led),0 0 20px 4px color-mix(in srgb,var(--led) 55%,transparent);}
+.duckroom-root .light-led .dk-shelf::before, .duckroom-root .light-rgb .dk-shelf::before{content:"";position:absolute;left:0;right:0;top:0;height:88%;z-index:1;pointer-events:none;mix-blend-mode:screen;
+  background:linear-gradient(color-mix(in srgb,var(--led) 42%,transparent),color-mix(in srgb,var(--led) 8%,transparent) 60%,transparent);}
+.duckroom-root .light-led .dk-slot img, .duckroom-root .light-rgb .dk-slot img{filter:drop-shadow(0 5px 4px rgba(0,0,0,.5)) drop-shadow(0 0 12px color-mix(in srgb,var(--led) 45%,transparent));}
+.duckroom-root .beam{position:absolute;left:4%;right:4%;top:-40px;bottom:calc(var(--floor-h) * .2);z-index:3;pointer-events:none;mix-blend-mode:screen;
+  clip-path:polygon(43% 0,57% 0,100% 100%,0 100%);background:linear-gradient(rgba(255,248,228,.5),rgba(255,244,220,.16) 72%,rgba(255,244,220,.04));}
+.duckroom-root .light-spot .dk-bay::after{content:"";position:absolute;left:-6%;right:-6%;bottom:calc(var(--floor-h) * -.1);height:16%;z-index:1;pointer-events:none;background:radial-gradient(closest-side,rgba(255,240,210,.42),transparent);}
+.duckroom-root .light-spot .dk-slot img{filter:drop-shadow(0 5px 4px rgba(0,0,0,.6)) drop-shadow(0 0 16px rgba(255,240,210,.35)) brightness(1.06);}
+.duckroom-root .light-spot .dk-cab-in{box-shadow:inset 0 0 50px rgba(0,0,0,.55);}
+.duckroom-root .light-rgb .dk-cab::before{content:"";position:absolute;inset:-4px;z-index:0;border-radius:7px;pointer-events:none;
+  box-shadow:0 0 0 2px color-mix(in srgb,var(--led) 75%,#fff),0 0 22px 4px var(--led);animation:dk-hue 9s linear infinite;}
+.duckroom-root .light-rgb .led, .duckroom-root .light-rgb .dk-shelf::before{animation:dk-hue 9s linear infinite;}
+.duckroom-root .light-rgb .dk-show-floor::after{content:"";position:absolute;left:10%;right:10%;top:0;height:60%;background:radial-gradient(closest-side,color-mix(in srgb,var(--led) 45%,transparent),transparent);animation:dk-hue 9s linear infinite;}
+@keyframes dk-hue{to{filter:hue-rotate(360deg);}}
+
+/* 덕캐 (진열실 큐레이터) */
+.duckroom-root .dk-show-avatar{position:absolute;right:max(14px,2.4%);bottom:2%;z-index:5;height:25%;aspect-ratio:.8;padding:0;border:0;background:none;line-height:1.4;}
+.duckroom-root .dk-show-avatar .fig{display:block;width:100%;height:100%;}
+.duckroom-root .dk-show-avatar .fig .minimi{width:100%;height:100%;filter:drop-shadow(0 6px 6px rgba(0,0,0,.45));}
+.duckroom-root .dk-show-avatar .fig.hop{animation:dk-hop .6s cubic-bezier(.3,1.6,.6,1);}
+@keyframes dk-hop{40%{transform:translateY(-14%);}}
+.duckroom-root .dk-show-avatar .dk-bubble{position:absolute;bottom:100%;right:20%;max-width:200px;font-size:12.5px;}
+.duckroom-root .mode-edit .dk-show-avatar{opacity:.55;pointer-events:none;}
+
+/* 진열실 벽 */
+.duckroom-root .sw-burgundy{background:
+  linear-gradient(var(--gold),var(--gold)) 0 26px/100% 3px no-repeat,
+  linear-gradient(#2a0710,#2a0710) 0 0/100% 26px no-repeat,
+  repeating-linear-gradient(90deg,rgba(0,0,0,.14) 0 2px,transparent 2px 72px),
+  radial-gradient(ellipse 80% 90% at 50% 20%,#8d2036,#631221 55%,#3a0912);}
+.duckroom-root .sw-gallery{background:radial-gradient(ellipse 90% 90% at 50% 20%,#fbfaf7,#e9e6df 70%,#d6d1c7);}
+.duckroom-root .sw-concrete{background:
+  radial-gradient(circle,rgba(0,0,0,.22) 0 2.5px,transparent 3px) 60px 45px/120px 90px,
+  repeating-linear-gradient(90deg,transparent 0 238px,rgba(0,0,0,.12) 238px 240px),
+  repeating-linear-gradient(0deg,transparent 0 178px,rgba(0,0,0,.1) 178px 180px),
+  radial-gradient(ellipse at 30% 20%,#cfccc6,#aaa69f 70%,#96928b);}
+.duckroom-root .sw-walnut{background:
+  linear-gradient(90deg,rgba(255,255,255,.05),transparent 30%),
+  repeating-linear-gradient(90deg,#4a2b19 0 54px,#2e190e 54px 57px,#55321e 57px 111px,#2e190e 111px 114px),
+  #3d2414;}
+.duckroom-root .sw-night{background:
+  linear-gradient(90deg,#15131a 0 2%,transparent 2% 32.3%,#15131a 32.3% 34.3%,transparent 34.3% 65.7%,#15131a 65.7% 67.7%,transparent 67.7% 98%,#15131a 98%),
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='160' viewBox='0 0 300 160'%3E%3Cg fill='%23161a38'%3E%3Crect x='0' y='70' width='34' height='90'/%3E%3Crect x='38' y='40' width='26' height='120'/%3E%3Crect x='68' y='90' width='40' height='70'/%3E%3Crect x='112' y='20' width='30' height='140'/%3E%3Crect x='146' y='60' width='44' height='100'/%3E%3Crect x='194' y='35' width='24' height='125'/%3E%3Crect x='222' y='80' width='38' height='80'/%3E%3Crect x='264' y='50' width='36' height='110'/%3E%3C/g%3E%3Cg fill='%23ffd66b'%3E%3Crect x='44' y='52' width='4' height='4'/%3E%3Crect x='54' y='70' width='4' height='4'/%3E%3Crect x='118' y='34' width='4' height='4'/%3E%3Crect x='128' y='58' width='4' height='4'/%3E%3Crect x='154' y='76' width='4' height='4'/%3E%3Crect x='170' y='96' width='4' height='4'/%3E%3Crect x='200' y='50' width='4' height='4'/%3E%3Crect x='232' y='96' width='4' height='4'/%3E%3Crect x='272' y='66' width='4' height='4'/%3E%3Crect x='286' y='88' width='4' height='4'/%3E%3Crect x='78' y='104' width='4' height='4'/%3E%3C/g%3E%3C/svg%3E") 0 100%/300px 160px repeat-x,
+  linear-gradient(#0a0f2a,#1e2552 60%,#3a3f7a);}
+.duckroom-root .sw-space{background:
+  radial-gradient(circle at 78% 26%,#f6b36b 0 34px,#c46a3a 35px 46px,transparent 47px),
+  radial-gradient(ellipse 60px 12px at 78% 26%,transparent 50px,rgba(255,220,170,.55) 51px,transparent 54px),
+  radial-gradient(circle,rgba(255,255,255,.85) 0 1px,transparent 1.6px) 0 0/44px 44px,
+  radial-gradient(circle,rgba(255,220,140,.7) 0 1.2px,transparent 2px) 22px 18px/70px 70px,
+  radial-gradient(ellipse at 30% 70%,#3c1d6e,#1a0e38 60%,#0b0620);}
+/* 진열실 바닥 */
+.duckroom-root .sf-oak{background:linear-gradient(90deg,rgba(0,0,0,.08),transparent 50%,rgba(0,0,0,.08)),repeating-linear-gradient(45deg,#b47c45 0 16px,#9d6939 16px 17px,#a7713f 17px 33px,#8d5d31 33px 34px),#a26e3e;}
+.duckroom-root .sf-marble{background:linear-gradient(170deg,transparent 40%,rgba(120,110,100,.25) 41%,transparent 43%),linear-gradient(20deg,transparent 60%,rgba(120,110,100,.18) 61%,transparent 62%),linear-gradient(#f2efe9,#d9d4cb);}
+.duckroom-root .sf-black{background:linear-gradient(transparent 30%,rgba(255,255,255,.07) 34%,transparent 40%),linear-gradient(#18181d,#050507);}
+.duckroom-root .sf-carpet{background:repeating-linear-gradient(90deg,rgba(0,0,0,.08) 0 2px,transparent 2px 6px),linear-gradient(#a3162b,#6e0b1b);}
+
+/* ------------------------------ 꾸미기 서랍 ------------------------------ */
+.duckroom-root .dk-drawer{margin-top:12px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r-l);overflow:hidden;box-shadow:var(--shadow);}
+.duckroom-root .dk-drawer-sel{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;min-height:46px;padding:8px 14px;background:var(--gold-soft);border-bottom:1px solid var(--line);font-size:13px;color:var(--ink-2);}
+.duckroom-root .dk-drawer-sel b{color:var(--ink);}
+.duckroom-root .dk-drawer-tabs{display:flex;gap:4px;padding:10px 12px 0;overflow-x:auto;scrollbar-width:none;}
+.duckroom-root .dk-drawer-tabs button{flex:none;padding:7px 14px;border-radius:10px 10px 0 0;font-weight:700;color:var(--ink-3);border:1px solid transparent;border-bottom:0;}
+.duckroom-root .dk-drawer-tabs button.on{background:var(--paper-2);color:var(--ink);border-color:var(--line);}
+.duckroom-root .dk-drawer-body{padding:12px 14px;max-height:340px;overflow:auto;background:var(--paper-2);border-top:1px solid var(--line);}
+.duckroom-root .dk-drawer-tools{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:10px;}
+.duckroom-root .dk-drawer-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;border-top:1px solid var(--line);}
+.duckroom-root .dk-tray{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;}
+.duckroom-root .dk-tray-item{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 6px 6px;border:1px solid var(--line);border-radius:12px;background:var(--paper);touch-action:none;cursor:grab;}
+.duckroom-root .dk-tray-item:hover{border-color:var(--brand);}
+.duckroom-root .dk-tray-item .art{display:grid;place-items:center;height:72px;width:100%;}
+.duckroom-root .dk-tray-item .art img{max-height:72px;max-width:100%;object-fit:contain;}
+.duckroom-root .dk-tray-item .nm{width:100%;font-size:12px;line-height:1.3;text-align:center;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
+.duckroom-root .dk-drag-ghost{position:fixed;z-index:100;width:90px;pointer-events:none;transform:translate(-50%,-70%) rotate(-4deg);filter:drop-shadow(0 10px 12px rgba(0,0,0,.45));opacity:.92;}
+.duckroom-root .dk-drag-ghost img{width:100%;}
+.duckroom-root .dk-chips.bays{margin-bottom:10px;}
+.duckroom-root .dk-shopgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;}
+.duckroom-root .dk-shopgrid.small{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));margin-bottom:8px;}
+.duckroom-root .dk-scard2{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:8px 8px 10px;border:1.5px solid var(--line);border-radius:12px;background:var(--paper);text-align:left;}
+.duckroom-root .dk-scard2:hover{border-color:color-mix(in srgb,var(--brand) 50%,var(--line));}
+.duckroom-root .dk-scard2.on{border-color:var(--brand);background:var(--accent-soft);}
+.duckroom-root .dk-scard2.locked .pv{filter:saturate(.75);}
+.duckroom-root .dk-scard2 b{font-size:13px;}
+.duckroom-root .dk-scard2 small{font-size:12px;color:var(--ink-3);line-height:1.4;}
+.duckroom-root .dk-scard2 .st{margin-top:auto;font-size:12.5px;font-weight:700;color:var(--brand);}
+.duckroom-root .dk-scard2 .badge{left:auto;right:12px;top:12px;}
+.duckroom-root .dk-scard2 .pv{display:block;width:100%;height:84px;border-radius:8px;overflow:hidden;margin-bottom:4px;}
+.duckroom-root .dk-scard2.expand .pv{display:grid;place-items:center;font-size:30px;color:var(--brand);border:2px dashed var(--line);background:var(--paper-2);}
+.duckroom-root .dk-led-colors{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;font-size:13px;font-weight:700;}
+.duckroom-root .dk-led-colors button{width:28px;height:28px;border-radius:50%;background:var(--c);border:2px solid var(--paper);box-shadow:0 0 0 1px var(--line),0 0 10px var(--c);}
+.duckroom-root .dk-led-colors button.on{box-shadow:0 0 0 2px var(--brand),0 0 12px var(--c);}
+.duckroom-root .dk-led-colors .custom{position:relative;width:28px;height:28px;border-radius:50%;overflow:hidden;background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red);box-shadow:0 0 0 1px var(--line);}
+.duckroom-root .dk-led-colors .custom input{position:absolute;inset:0;opacity:0;cursor:pointer;}
+
+/* 미리보기 (진열장 · 조명 · 벽 · 바닥 · 스킨) */
+.duckroom-root .cab-pv{display:grid;place-items:center;background:linear-gradient(#3a1a22,#1d0c11);}
+.duckroom-root .cab-pv i{display:block;width:42%;height:82%;border-radius:3px;}
+.duckroom-root .cab-pv.cab-wood i{border:5px solid #a06d3c;background:repeating-linear-gradient(#5a361b 0 18px,#b27b46 18px 21px);}
+.duckroom-root .cab-pv.cab-glass i{border:3px solid #3e2a1d;background:linear-gradient(112deg,transparent 30%,rgba(255,255,255,.4) 36%,transparent 42%),repeating-linear-gradient(#e7dccd 0 14px,#b9d4e4 14px 16px);}
+.duckroom-root .cab-pv.cab-black i{border:4px solid #0b0b0d;background:repeating-linear-gradient(#26262d 0 14px,#000 14px 16px);}
+.duckroom-root .cab-pv.cab-acrylic i{background:repeating-linear-gradient(transparent 0 11px,rgba(225,242,255,.8) 11px 13px);}
+.duckroom-root .cab-pv.cab-pedestal i{width:34%;background:linear-gradient(transparent 60%,#efeae3 60%);border-radius:40% 40% 3px 3px / 24% 24% 3px 3px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.55);}
+.duckroom-root .cab-pv.cab-stage i{width:70%;height:50%;align-self:end;background:linear-gradient(90deg,transparent 22%,#631221 22% 78%,transparent 78%) top/100% 45% no-repeat,linear-gradient(#631221,#3d0a14) bottom/100% 55% no-repeat;border-top:2px solid #c9a24a;}
+.duckroom-root .light-pv{position:relative;display:block;background:#140a0d;}
+.duckroom-root .light-pv i{position:absolute;inset:0;}
+.duckroom-root .light-pv.light-basic{background:linear-gradient(#f4ede2,#d9cdbb);}
+.duckroom-root .light-pv.light-warm i:first-child{background:radial-gradient(ellipse 40% 80% at 50% 0,rgba(255,214,150,.8),transparent 70%);}
+.duckroom-root .light-pv.light-led i:first-child, .duckroom-root .light-pv.light-rgb i:first-child{background:linear-gradient(var(--led),var(--led)) 50% 30%/70% 3px no-repeat,linear-gradient(var(--led),var(--led)) 50% 65%/70% 3px no-repeat;filter:drop-shadow(0 0 6px var(--led));}
+.duckroom-root .light-pv.light-led i:last-child, .duckroom-root .light-pv.light-rgb i:last-child{background:linear-gradient(color-mix(in srgb,var(--led) 35%,transparent),transparent) 50% 32%/70% 30% no-repeat,linear-gradient(color-mix(in srgb,var(--led) 35%,transparent),transparent) 50% 67%/70% 30% no-repeat;}
+.duckroom-root .light-pv.light-rgb i{animation:dk-hue 6s linear infinite;}
+.duckroom-root .light-pv.light-spot i:first-child{background:linear-gradient(rgba(255,248,228,.7),rgba(255,244,220,.12));clip-path:polygon(44% 0,56% 0,80% 100%,20% 100%);}
+.duckroom-root .wall-pv, .duckroom-root .floor-pv{display:block;}
+.duckroom-root .dk-pv-wall{width:100%;height:100%;}
+.duckroom-root .dk-pv-cab{display:grid;place-items:stretch;}
+.duckroom-root .dk-pv-cab .pv{display:grid;height:100%;}
+.duckroom-root .dk-pv-cab .pv.plus{place-items:center;font-size:34px;color:var(--brand);background:var(--paper-2);}
+.duckroom-root .dk-pv.dk-pv-skin{display:flex;flex-direction:column;place-items:stretch;gap:6px;padding:8px;}
+.duckroom-root .dk-pv-skin .hd{display:flex;align-items:center;height:22%;border-radius:4px;padding:0 6px;}
+.duckroom-root .dk-pv-skin .hd i{display:block;width:12px;height:12px;border-radius:50%;}
+.duckroom-root .dk-pv-skin .cards{flex:1;display:grid;grid-template-columns:1fr 2fr;gap:6px;}
+.duckroom-root .dk-pv-skin .cards i{display:block;border:1px solid;border-radius:4px;}
+
+/* ------------------------------ 프로필 카드 ------------------------------ */
+.duckroom-root .dk-profile{display:flex;flex-direction:column;gap:12px;}
+.duckroom-root .dk-frame{position:relative;aspect-ratio:1/1;padding:9px;border-radius:14px;
+  background:linear-gradient(135deg,#f7e3a2,var(--gold) 38%,color-mix(in srgb,var(--gold) 55%,#000) 70%,#f0d58a);box-shadow:0 8px 18px -10px rgba(0,0,0,.5);}
+.duckroom-root .dk-frame .minimi{width:100%;height:100%;padding:14px 18px 8px;border-radius:9px;background:radial-gradient(circle at 50% 38%,var(--paper),var(--paper-2));box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);}
+.duckroom-root .dk-frame .edit{position:absolute;right:14px;bottom:14px;padding:5px 11px;border-radius:999px;background:var(--brand);color:var(--brand-ink);font-size:12px;font-weight:700;box-shadow:0 3px 8px rgba(0,0,0,.25);}
+.duckroom-root .dk-id{display:flex;align-items:center;gap:8px;}
+.duckroom-root .dk-id b{font:700 20px/1.2 var(--font-display);}
+.duckroom-root .dk-id .lv{padding:2px 8px;border-radius:999px;background:var(--gold);color:var(--gold-ink);font-size:12px;font-weight:800;}
+.duckroom-root .dk-say{margin-top:-6px;font-size:13.5px;color:var(--brand);font-weight:600;}
+.duckroom-root .dk-mood{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:10px;background:var(--paper-2);font-size:13px;}
+.duckroom-root .dk-mood span{flex:none;color:var(--ink-3);font-size:12px;font-weight:700;}
+.duckroom-root .dk-mood select{flex:1;min-width:0;border:0;background:transparent;font-size:13px;font-weight:600;cursor:pointer;}
+.duckroom-root .dk-intro{display:flex;flex-direction:column;gap:4px;}
+.duckroom-root .dk-intro p{white-space:pre-line;color:var(--ink-2);font-size:13px;word-break:keep-all;}
+.duckroom-root .dk-intro .dk-textlink{align-self:flex-end;}
+.duckroom-root .dk-stats{display:flex;flex-direction:column;gap:5px;padding:10px 12px;border-radius:12px;background:var(--paper-2);}
+.duckroom-root .dk-stats li{display:grid;grid-template-columns:50px 1fr 26px;align-items:center;gap:8px;}
+.duckroom-root .dk-stats .nm{font-size:12px;font-weight:700;color:var(--ink-2);}
+.duckroom-root .dk-stats .bar{height:7px;border-radius:4px;background:color-mix(in srgb,var(--ink) 8%,transparent);overflow:hidden;}
+.duckroom-root .dk-stats .bar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,var(--brand),var(--gold));}
+.duckroom-root .dk-stats b{font-size:12px;text-align:right;}
+.duckroom-root .dk-history .hd{display:flex;width:100%;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;color:var(--ink);}
+.duckroom-root .dk-history .hd i{font-style:normal;font-size:12px;color:var(--ink-3);font-weight:600;}
+.duckroom-root .dk-history ol{margin-top:6px;max-height:160px;overflow:auto;}
+.duckroom-root .dk-history li{display:flex;gap:8px;font-size:12.5px;color:var(--ink-2);padding:3px 0;}
+.duckroom-root .dk-history time{flex:none;width:58px;color:var(--ink-3);font-size:12px;}
+.duckroom-root .dk-mates{display:flex;flex-direction:column;gap:8px;padding-top:10px;border-top:1px solid var(--line);}
+.duckroom-root .dk-tour{display:flex;gap:6px;}
+.duckroom-root .dk-tour select{flex:1;min-width:0;height:34px;padding:0 8px;border:1px solid var(--line);border-radius:10px;background:var(--paper);font-size:13px;}
+
+/* ------------------------------ 진열장 아래 (홈) ------------------------------ */
+.duckroom-root .dk-home{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;align-items:start;}
+.duckroom-root .dk-counts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;}
+.duckroom-root .dk-counts button{position:relative;display:flex;flex-direction:column;align-items:flex-start;padding:10px 12px;border-radius:12px;background:var(--paper-2);border:1px solid transparent;text-align:left;}
+.duckroom-root .dk-counts button:hover{border-color:var(--line);}
+.duckroom-root .dk-counts .n{font:700 22px/1.1 var(--font-display);color:var(--ink);}
+.duckroom-root .dk-counts .nm{font-size:12px;color:var(--ink-3);font-weight:600;}
+.duckroom-root .dk-counts em{position:absolute;right:8px;top:8px;padding:1px 6px;border-radius:999px;background:var(--gold);color:var(--gold-ink);font-size:11px;font-weight:800;font-style:normal;}
+.duckroom-root .dk-news li button{display:flex;align-items:center;gap:8px;width:100%;padding:9px 0;border-bottom:1px solid var(--line);text-align:left;}
+.duckroom-root .dk-news li:last-child button{border-bottom:0;}
+.duckroom-root .dk-news .lb{flex:none;padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--brand);font-size:11.5px;font-weight:700;}
+.duckroom-root .dk-news .t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.5px;}
+.duckroom-root .dk-news li button:hover .t{color:var(--brand);}
+.duckroom-root .dk-review-form{display:flex;align-items:center;gap:6px;margin-bottom:10px;}
+.duckroom-root .dk-review-form .who{flex:none;font-size:12px;font-weight:800;color:var(--brand);}
+.duckroom-root .dk-review-form input{flex:1;min-width:0;height:36px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:var(--paper);font-size:13px;}
+.duckroom-root .dk-reviews li{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 0;border-bottom:1px solid var(--line);}
+.duckroom-root .dk-reviews li:last-child{border-bottom:0;}
+.duckroom-root .dk-reviews .t{grid-column:1 / -1;font-size:13.5px;}
+.duckroom-root .dk-reviews .by{font-size:12px;color:var(--ink-3);}
+.duckroom-root .dk-reviews .by b{color:var(--brand);}
+.duckroom-root .dk-reviews time{font-size:12px;color:var(--ink-3);text-align:right;}
+.duckroom-root .dk-reviews .del{grid-column:2;justify-self:end;color:var(--ink-3);font-size:12px;}
+.duckroom-root .dk-reviews .del:hover{color:var(--danger);}
+
+/* ------------------------------ 덕캐 꾸미기 ------------------------------ */
+.duckroom-root .dk-av-layout{display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px;align-items:start;}
+.duckroom-root .dk-av-stage{position:sticky;top:64px;display:flex;flex-direction:column;gap:10px;}
+.duckroom-root .stage-box{position:relative;padding:40px 18px 12px;border-radius:16px;background:radial-gradient(circle at 50% 40%,var(--paper),var(--paper-2));border:1px solid var(--line);}
+.duckroom-root .stage-box .stage-bubble{position:absolute;left:50%;top:10px;transform:translateX(-50%);max-width:88%;}
+.duckroom-root .stage-box .stage{position:relative;width:100%;max-width:250px;aspect-ratio:120/150;margin:0 auto;}
+.duckroom-root .stage-box .stage .minimi{display:block;width:100%;height:100%;}
+.duckroom-root .dk-st-handle{position:absolute;aspect-ratio:1/1;transform:translate(-50%,-50%);border-radius:50%;border:1.5px dashed color-mix(in srgb,var(--brand) 55%,transparent);background:rgba(255,255,255,.08);touch-action:none;cursor:grab;}
+.duckroom-root .dk-st-handle.on{border:2px solid var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 30%,transparent);}
+.duckroom-root .stage-tools{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;}
+.duckroom-root .dk-av-side{min-width:0;display:flex;flex-direction:column;gap:12px;}
+.duckroom-root .dk-seg.wide{display:flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:12px;background:var(--paper-2);}
+.duckroom-root .dk-seg.wide button{flex:1 1 auto;padding:8px 10px;border-radius:9px;font-weight:700;font-size:13px;color:var(--ink-2);}
+.duckroom-root .dk-seg.wide button.on{background:var(--paper);color:var(--brand);box-shadow:0 1px 4px rgba(0,0,0,.12);}
+.duckroom-root .dk-colorer{display:flex;flex-direction:column;gap:10px;}
+.duckroom-root .dk-chips .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;box-shadow:0 0 0 1px rgba(0,0,0,.15);}
+.duckroom-root .dk-palette{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
+.duckroom-root .dk-palette button{width:34px;height:34px;border-radius:50%;border:3px solid var(--paper);box-shadow:0 0 0 1px var(--line);}
+.duckroom-root .dk-palette button.on{box-shadow:0 0 0 2.5px var(--brand);}
+.duckroom-root .dk-palette button.orig{width:auto;height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--paper);font-size:12.5px;font-weight:700;box-shadow:none;}
+.duckroom-root .dk-palette button.orig.on{border-color:var(--brand);color:var(--brand);}
+.duckroom-root .dk-palette .custom{position:relative;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px 0 40px;border-radius:999px;border:1px solid var(--line);font-size:12.5px;font-weight:700;cursor:pointer;}
+.duckroom-root .dk-palette .custom::before{content:"";position:absolute;left:5px;top:5px;width:24px;height:24px;border-radius:50%;background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red);}
+.duckroom-root .dk-palette .custom input{position:absolute;inset:0;opacity:0;cursor:pointer;}
+.duckroom-root .dk-sticker-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;}
+.duckroom-root .dk-sticker{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px 6px;border:1px solid var(--line);border-radius:12px;background:var(--paper);}
+.duckroom-root .dk-sticker:hover:not(:disabled){border-color:var(--brand);}
+.duckroom-root .dk-sticker .pv{display:grid;place-items:center;width:44px;height:44px;}
+.duckroom-root .dk-sticker .pv svg{width:100%;height:100%;}
+.duckroom-root .dk-sticker .nm{font-size:12px;font-weight:600;}
+.duckroom-root .dk-sticker .pr{font-size:11.5px;color:var(--ink-3);}
+.duckroom-root .dk-sticker.locked .pv{opacity:.85;}
+.duckroom-root .dk-sticker .badge{left:auto;right:4px;top:4px;}
+.duckroom-root .dk-sticker-ctl{display:grid;grid-template-columns:1fr 1fr auto;align-items:end;gap:10px;margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--paper-2);font-size:12.5px;}
+.duckroom-root .dk-sticker-ctl b{grid-column:1 / -1;}
+.duckroom-root .dk-sticker-ctl label{display:flex;flex-direction:column;gap:4px;font-weight:600;color:var(--ink-2);}
+.duckroom-root .dk-sticker-ctl input[type=range]{width:100%;accent-color:var(--brand);}
+.duckroom-root .dk-pv-av.slot-sticker{display:grid;place-items:center;}
+.duckroom-root .dk-pv-av.slot-sticker svg{width:56%;height:56%;}
+
+/* ------------------------------ 관리 · 표 · 작은 탭 ------------------------------ */
+.duckroom-root .dk-admin-quick{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px;padding:10px 12px;border-radius:12px;background:var(--gold-soft);}
+.duckroom-root .dk-subtabs{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 12px;}
+.duckroom-root .dk-subtabs button{position:relative;padding:7px 14px;border-radius:999px;border:1px solid var(--line);font-size:13px;font-weight:700;color:var(--ink-2);}
+.duckroom-root .dk-subtabs button.on{background:var(--brand);border-color:var(--brand);color:var(--brand-ink);}
+.duckroom-root .dk-subtabs em{font-style:normal;margin-left:4px;padding:0 6px;border-radius:8px;background:var(--gold);color:var(--gold-ink);font-size:11px;}
+.duckroom-root .dk-table{width:100%;border-collapse:collapse;font-size:13px;}
+.duckroom-root .dk-table th{padding:6px 8px;border-bottom:2px solid var(--brand);font-weight:700;color:var(--ink-2);text-align:left;}
+.duckroom-root .dk-table td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle;}
+.duckroom-root .dk-table .no{width:40px;color:var(--ink-3);text-align:center;}
+.duckroom-root .dk-table .dim{color:var(--ink-3);}
+.duckroom-root .dk-table .act{text-align:right;width:110px;}
+.duckroom-root .dk-table tr.on td{background:var(--accent-soft);}
+.duckroom-root .dk-table .now{color:var(--brand);font-size:12px;margin-right:4px;}
+.duckroom-root .dk-prof-top{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;align-items:start;}
+.duckroom-root .dk-prof-mini{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px;border-radius:12px;background:var(--paper-2);}
+.duckroom-root .dk-prof-mini .minimi{height:150px;width:auto;}
+.duckroom-root .dk-prof-mini .mood{font-size:12.5px;color:var(--ink-2);}
+.duckroom-root .dk-prof-facts{margin:0;border-top:2px solid var(--brand);}
+.duckroom-root .dk-prof-facts > div{display:grid;grid-template-columns:84px minmax(0,1fr);border-bottom:1px solid var(--line);}
+.duckroom-root .dk-prof-facts dt{padding:7px 10px;background:var(--paper-2);color:var(--ink-2);font-size:12.5px;}
+.duckroom-root .dk-prof-facts dd{margin:0;padding:7px 10px;font-size:13px;overflow-wrap:anywhere;}
+.duckroom-root .dk-prof-intro, .duckroom-root .dk-prof-history{margin-top:16px;}
+.duckroom-root .dk-prof-text{white-space:pre-line;color:var(--ink-2);line-height:1.7;}
+.duckroom-root .dk-prof-intro textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--paper);font-size:13px;resize:vertical;}
+.duckroom-root .dk-prof-history ol li{display:flex;gap:10px;padding:5px 0;border-bottom:1px solid var(--line);font-size:13px;}
+.duckroom-root .dk-prof-history time{flex:none;width:66px;font-size:12px;color:var(--ink-3);padding-top:1px;}
+.duckroom-root .dk-skin-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;}
+.duckroom-root .dk-skin-card{display:flex;flex-direction:column;gap:4px;padding:8px;border:1.5px solid var(--line);border-radius:12px;background:var(--paper);}
+.duckroom-root .dk-skin-card.on{border-color:var(--brand);background:var(--accent-soft);}
+.duckroom-root .dk-skin-card b{font-size:13.5px;}
+.duckroom-root .dk-skin-card small{font-size:12px;color:var(--ink-3);min-height:2.6em;}
+.duckroom-root .dk-skin-card .st{font-size:12.5px;color:var(--brand);font-weight:800;}
+.duckroom-root .dk-skin-card .dk-mini-btn{align-self:flex-start;}
+.duckroom-root .dk-skin-card .dk-pv{height:96px;border-radius:8px;overflow:hidden;}
+.duckroom-root .dk-admin-card{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:14px;border-radius:12px;background:var(--paper-2);font-size:13.5px;}
+.duckroom-root .dk-admin-card b.hot{color:var(--brand);}
+
+/* 어두운 스킨 보정 */
+.duckroom-root.skin-dark .dk-mini-btn:not(.main){background:var(--paper-2);}
+.duckroom-root.skin-dark .dk-show{box-shadow:0 24px 50px -24px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.06);}
+
+/* ------------------------------ 버튼 · 입력 ------------------------------ */
+.duckroom-root .dk-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:38px;padding:8px 14px;border-radius:10px;
+  border:1px solid var(--line);background:var(--paper);color:var(--ink);font-weight:600;font-size:13.5px;line-height:1.2;white-space:nowrap;
+  transition:background .15s, border-color .15s, transform .08s;}
+.duckroom-root .dk-btn:hover:not(:disabled){border-color:var(--ink-3);}
+.duckroom-root .dk-btn:active:not(:disabled){transform:translateY(1px);}
+.duckroom-root .dk-btn:disabled{opacity:.45;}
+.duckroom-root .dk-btn.sm{min-height:32px;padding:5px 11px;font-size:12.5px;border-radius:8px;}
+.duckroom-root .dk-btn.main{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);}
+.duckroom-root .dk-btn.main:hover:not(:disabled){filter:brightness(1.08);border-color:var(--accent);}
+.duckroom-root .dk-btn.gold{background:var(--gold);border-color:var(--gold-deep);color:var(--gold-ink);}
+.duckroom-root .dk-btn.danger{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 40%,var(--line));}
+.duckroom-root .dk-btn.block{width:100%;}
+.duckroom-root .dk-btn.file{position:relative;overflow:hidden;}
+.duckroom-root .dk-btn.file input{position:absolute;inset:0;opacity:0;cursor:pointer;}
+.duckroom-root .dk-icon-btn{width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--paper);display:grid;place-items:center;font-size:15px;}
+.duckroom-root .dk-icon-btn:hover{border-color:var(--ink-3);}
+.duckroom-root .dk-link{color:var(--accent);font-size:12.5px;font-weight:600;text-decoration:underline;text-underline-offset:3px;}
+.duckroom-root.skin-midnight .dk-link{color:#7fd8f2;}
+.duckroom-root .dk-row{display:flex;align-items:center;gap:8px;margin-top:12px;}
+.duckroom-root .dk-row > .dk-btn:not(.sm){flex:1;}
+.duckroom-root .dk-row.wrap{flex-wrap:wrap;}
+.duckroom-root .dk-field{display:flex;flex-direction:column;gap:5px;margin-top:12px;}
+.duckroom-root .dk-field > span{font-size:12.5px;color:var(--ink-2);font-weight:600;}
+.duckroom-root .dk-field.inline{margin-top:0;}
+.duckroom-root .dk-field.grow{flex:1;min-width:160px;}
+.duckroom-root .dk-field input, .duckroom-root .dk-field textarea, .duckroom-root .dk-field select, .duckroom-root .dk-reply-form input,
+.duckroom-root .dk-gb-write textarea, .duckroom-root .dk-diary-form textarea, .duckroom-root .dk-shop-filters select{
+  width:100%;min-height:38px;padding:8px 10px;border-radius:9px;border:1px solid var(--line);background:var(--paper);resize:vertical;}
+.duckroom-root .dk-field input:focus, .duckroom-root .dk-field textarea:focus, .duckroom-root .dk-review-form input:focus, .duckroom-root .dk-gb-write textarea:focus, .duckroom-root .dk-diary-form textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);}
+.duckroom-root .dk-check, .duckroom-root .dk-toggle{display:flex;align-items:flex-start;gap:7px;font-size:13px;color:var(--ink-2);margin-top:10px;cursor:pointer;}
+.duckroom-root .dk-check input, .duckroom-root .dk-toggle input{width:17px;height:17px;margin:1px 0 0;accent-color:var(--accent);flex:none;}
+.duckroom-root .dk-check.must{color:var(--ink);font-weight:600;}
+.duckroom-root .dk-toggle{margin-top:0;align-items:center;}
+.duckroom-root .dk-range{display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--ink-2);}
+.duckroom-root .dk-range input{accent-color:var(--accent);width:100%;}
+.duckroom-root .dk-label{font-size:12.5px;font-weight:700;color:var(--ink-2);margin:14px 0 7px;}
+.duckroom-root .dk-lead{color:var(--ink-2);margin-bottom:6px;}
+.duckroom-root .dk-hint{font-size:12.5px;color:var(--ink-3);margin-top:8px;}
+.duckroom-root .dk-empty{padding:18px;text-align:center;color:var(--ink-3);font-size:13px;border:1.5px dashed var(--line);border-radius:var(--r-m);}
+.duckroom-root .dk-error{margin-top:10px;padding:9px 11px;border-radius:9px;background:color-mix(in srgb,var(--danger) 12%,var(--paper));color:var(--danger);font-size:13px;font-weight:600;}
+.duckroom-root .dk-warn{margin:8px 0 4px;padding:9px 11px;border-radius:9px;background:var(--gold-soft);color:var(--gold-ink);font-size:13px;}
+.duckroom-root[data-theme="dark"] .dk-warn, .duckroom-root.skin-midnight .dk-warn{color:var(--gold);}
+.duckroom-root .dk-legal{margin-top:14px;font-size:12px;color:var(--ink-3);line-height:1.6;}
+.duckroom-root .dk-fineprint{margin:14px 0 0;padding-left:18px;font-size:12px;color:var(--ink-3);line-height:1.7;}
+.duckroom-root .dk-chips{display:flex;flex-wrap:wrap;gap:6px;}
+.duckroom-root .dk-chips.scroll{flex-wrap:nowrap;overflow-x:auto;padding-bottom:3px;scrollbar-width:none;}
+.duckroom-root .dk-chips.scroll::-webkit-scrollbar{display:none;}
+.duckroom-root .dk-chips button{flex:none;padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:var(--paper);font-size:13px;color:var(--ink-2);}
+.duckroom-root .dk-chips button small{color:var(--ink-3);}
+.duckroom-root .dk-chips button.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);}
+.duckroom-root .dk-chips button.on small{color:inherit;opacity:.8;}
+.duckroom-root .dk-seg{display:inline-flex;gap:3px;padding:3px;border-radius:11px;background:var(--paper-3);}
+.duckroom-root .dk-seg.wide{display:flex;width:100%;}
+.duckroom-root .dk-seg button{flex:1;padding:7px 12px;border-radius:8px;font-size:13px;font-weight:600;color:var(--ink-2);white-space:nowrap;position:relative;}
+.duckroom-root .dk-seg button.on{background:var(--paper);color:var(--ink);box-shadow:0 1px 3px rgba(42,15,66,.15);}
+.duckroom-root .dk-seg .dot{font-style:normal;display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--danger);color:#fff;font-size:11px;margin-left:3px;}
+.duckroom-root .dk-pills{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px;}
+.duckroom-root .dk-pills span{padding:5px 11px;border-radius:999px;background:var(--paper-2);border:1px solid var(--line-2);font-size:12.5px;color:var(--ink-2);}
+.duckroom-root .dk-pills b{color:var(--ink);}
+.duckroom-root .dk-dp{display:inline-flex;align-items:center;gap:3px;font-weight:600;color:var(--gold-deep);white-space:nowrap;}
+.duckroom-root .dk-dp b{font-weight:800;}
+.duckroom-root .dk-dp.free{color:var(--ok);font-size:12.5px;}
+.duckroom-root[data-theme="dark"] .dk-dp, .duckroom-root.skin-midnight .dk-dp{color:var(--gold);}
+@media (prefers-color-scheme: dark){ .duckroom-root:not([data-theme="light"]) .dk-dp{color:var(--gold);} }
+
+/* 말풍선 */
+.duckroom-root .dk-bubble{position:relative;width:max-content;max-width:min(220px,40vw);padding:6px 10px;border-radius:12px;background:#fff;color:#2b2140;border:1.5px solid #2b2140;
+  font-size:12.5px;font-weight:600;line-height:1.35;text-align:center;word-break:keep-all;box-shadow:0 3px 0 rgba(0,0,0,.12);}
+.duckroom-root .dk-bubble::after{content:"";position:absolute;left:60%;top:100%;width:9px;height:9px;background:inherit;border-right:1.5px solid #2b2140;border-bottom:1.5px solid #2b2140;transform:translate(-50%,-45%) rotate(45deg);}
+.duckroom-root .dk-bubble.static::after{display:none;}
+.duckroom-root .dk-bubble.pop{animation:dk-pop .35s ease-out;}
+@keyframes dk-pop{0%{transform:translateX(-62%) scale(.7);}70%{transform:translateX(-62%) scale(1.08);}100%{transform:translateX(-62%) scale(1);}}
+.duckroom-root .bb-cloud{border-radius:20px;border-color:#9fb6e6;background:#f3f8ff;box-shadow:0 0 0 3px #fff, 0 0 0 4.5px #9fb6e6;}
+.duckroom-root .bb-cloud::after{border-color:#9fb6e6;}
+.duckroom-root .bb-heart{background:#ffe1ec;border-color:#e2467f;color:#8a1d47;}
+.duckroom-root .bb-heart::after{border-color:#e2467f;}
+.duckroom-root .bb-heart::before{content:"♥";position:absolute;right:-6px;top:-9px;color:#e2467f;font-size:14px;}
+.duckroom-root .bb-pixel{border-radius:0;font-family:var(--font-px);font-weight:400;box-shadow:3px 3px 0 #2b2140;}
+.duckroom-root .bb-gold{background:linear-gradient(180deg,#fff6d6,#f6cf6a);border-color:#8a5c0a;color:#4a3200;}
+.duckroom-root .bb-gold::after{border-color:#8a5c0a;}
+
+/* 덕캐 SVG 움직임 */
+.duckroom-root .minimi{display:block;overflow:visible;}
+.duckroom-root .minimi.anim .mm-bob{animation:mm-bob 2.6s ease-in-out infinite;}
+.duckroom-root .minimi.anim .mm-twinkle{animation:mm-twinkle 1.8s ease-in-out infinite;transform-box:fill-box;transform-origin:center;}
+.duckroom-root .minimi.anim .mm-float{animation:mm-float 2.4s ease-in-out infinite;}
+.duckroom-root .minimi.anim .mm-float-slow{animation:mm-float 3.4s ease-in-out infinite;}
+.duckroom-root .minimi.anim .mm-pulse{animation:mm-pulse 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center;}
+.duckroom-root .minimi.anim .mm-flicker{animation:mm-flicker .9s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%;}
+.duckroom-root .minimi.anim .mm-flap{animation:mm-flap 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center 60%;}
+.duckroom-root .minimi.anim .mm-wave{animation:mm-wave 1.2s ease-in-out infinite;transform-box:fill-box;transform-origin:0 50%;}
+@keyframes mm-bob{50%{transform:translateY(-2.5px);}}
+@keyframes mm-twinkle{50%{transform:scale(.45);opacity:.55;}}
+@keyframes mm-float{50%{transform:translateY(-4px);}}
+@keyframes mm-pulse{50%{transform:scale(1.12);opacity:.65;}}
+@keyframes mm-flicker{to{transform:scaleY(1.06) scaleX(.97);}}
+@keyframes mm-flap{50%{transform:scaleX(1.06) translateY(-1.5px);}}
+@keyframes mm-wave{50%{transform:skewY(-6deg);}}
+
+/* ------------------------------ 덕캐 꾸미기 (공통) ------------------------------ */
+.duckroom-root .dk-minimi-layout{display:grid;grid-template-columns:300px minmax(0,1fr);gap:18px;align-items:start;}
+.duckroom-root .dk-minimi-stage{position:sticky;top:70px;display:flex;flex-direction:column;gap:10px;}
+.duckroom-root .dk-minimi-stage .stage{position:relative;aspect-ratio:1/1.05;border-radius:var(--r-l);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:14px 26px 10px;
+  background:linear-gradient(180deg,transparent 72%,rgba(0,0,0,.06) 72%),radial-gradient(circle at 50% 35%,#fff,transparent 65%),repeating-linear-gradient(135deg,var(--accent-soft) 0 14px,var(--paper-2) 14px 28px);border:1px solid var(--line);}
+.duckroom-root .dk-minimi-stage .stage .minimi{width:82%;height:auto;}
+.duckroom-root .dk-minimi-stage .stage-bubble{margin-bottom:6px;}
+.duckroom-root .stage-tools{display:flex;gap:6px;justify-content:center;}
+.duckroom-root .dk-tryon{padding:10px;border-radius:12px;background:var(--paper-2);border:1px solid var(--line-2);}
+.duckroom-root .dk-tryon.has-unowned{background:var(--gold-soft);border-color:var(--gold-deep);}
+.duckroom-root .dk-tryon p{font-size:13px;margin-bottom:8px;display:flex;align-items:center;gap:5px;flex-wrap:wrap;}
+.duckroom-root .dk-slot-tabs{display:flex;gap:4px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin;}
+.duckroom-root .dk-slot-tabs button{flex:none;display:flex;align-items:center;gap:4px;padding:7px 11px;border-radius:999px;border:1px solid var(--line);background:var(--paper);font-size:13px;color:var(--ink-2);}
+.duckroom-root .dk-slot-tabs button.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);}
+.duckroom-root .dk-minimi-parts .dk-toggle{margin:8px 0;}
+.duckroom-root .dk-part-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px;}
+.duckroom-root .dk-part{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 5px 8px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);text-align:center;}
+.duckroom-root .dk-part:hover{border-color:var(--ink-3);}
+.duckroom-root .dk-part .pv{width:100%;aspect-ratio:1/1;display:grid;place-items:end center;border-radius:9px;background:var(--paper-2);overflow:hidden;}
+.duckroom-root .dk-part .pv .minimi{width:84%;height:auto;}
+.duckroom-root .dk-part .nm{font-size:12px;line-height:1.3;color:var(--ink);margin-top:3px;}
+.duckroom-root .dk-part .pr{font-size:12px;}
+.duckroom-root .dk-part .have{font-size:11.5px;font-weight:700;color:var(--ok);}
+.duckroom-root .dk-part.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft);}
+.duckroom-root .dk-part.locked .pv{background:var(--gold-soft);}
+.duckroom-root .badge{position:absolute;left:5px;top:5px;z-index:2;font-style:normal;font-size:10.5px;font-weight:800;padding:1px 6px;border-radius:5px;color:#fff;background:var(--ink-2);}
+.duckroom-root .badge.b-HOT{background:#e8453c;}
+.duckroom-root .badge.b-NEW{background:#2f8fdb;}
+.duckroom-root .badge.b-한정{background:linear-gradient(90deg,#b8862a,#f2c14e);color:#3a2500;}
+.duckroom-root .badge.b-기간제{background:#6b5f83;}
+.duckroom-root .dk-minimi-extra{margin-top:6px;}
+.duckroom-root .dk-bubble-picks{display:flex;gap:8px;flex-wrap:wrap;}
+.duckroom-root .dk-bubble-picks button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 8px 7px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper-2);min-width:92px;}
+.duckroom-root .dk-bubble-picks button small{font-size:11.5px;color:var(--ink-3);}
+.duckroom-root .dk-bubble-picks button.on{border-color:var(--accent);}
+@media (max-width:820px){
+  .duckroom-root .dk-minimi-layout{grid-template-columns:minmax(0,1fr);}
+  .duckroom-root .dk-minimi-stage{position:static;display:grid;grid-template-columns:150px minmax(0,1fr);align-items:center;}
+  .duckroom-root .dk-minimi-stage .stage{grid-row:span 2;padding:10px;}
+  .duckroom-root .stage-tools{flex-wrap:wrap;justify-content:flex-start;}
+}
+
+/* ------------------------------ 굿즈 ------------------------------ */
+.duckroom-root .dk-goods-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;}
+.duckroom-root .dk-gcard{display:flex;flex-direction:column;border-radius:var(--r-m);border:1px solid var(--line);background:var(--paper);overflow:hidden;}
+.duckroom-root .dk-gcard .thumb{position:relative;aspect-ratio:1/1;display:grid;place-items:center;padding:12px;background:radial-gradient(circle at 1px 1px,var(--line) 1px,transparent 0) 0 0/10px 10px,var(--paper-2);}
+.duckroom-root .dk-gcard .thumb img{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 4px 4px rgba(0,0,0,.2));}
+.duckroom-root .dk-gcard .state{position:absolute;left:7px;top:7px;font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;background:var(--accent);color:var(--accent-ink);}
+.duckroom-root .dk-gcard .state.off{background:var(--ink-3);color:#fff;}
+.duckroom-root .dk-gcard .seal{position:absolute;right:7px;top:7px;font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;background:#fff6d6;color:#6b4a00;border:1px solid #c99a26;}
+.duckroom-root .dk-gcard .seal.mine{background:#e8f4ff;color:#1e5c99;border-color:#7fb2e3;}
+.duckroom-root .dk-gcard .body{display:flex;flex-direction:column;gap:3px;padding:9px 10px 10px;flex:1;}
+.duckroom-root .dk-gcard .nm{font-size:13px;font-weight:600;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.duckroom-root .dk-gcard small{font-size:12px;color:var(--ink-3);}
+.duckroom-root .dk-gcard .dk-btn{margin-top:auto;}
+.duckroom-root .dk-gcard .body .dk-btn{margin-top:6px;}
+.duckroom-root .dk-gcard.add{align-items:center;justify-content:center;gap:6px;padding:18px 12px;border:2px dashed var(--line);background:var(--paper-2);text-align:center;min-height:240px;}
+.duckroom-root .dk-gcard.add:hover{border-color:var(--accent);}
+.duckroom-root .dk-gcard.add .ic{width:46px;height:46px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:24px;display:grid;place-items:center;}
+.duckroom-root .dk-gcard.add b{font-size:14px;}
+.duckroom-root .dk-dex{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;}
+.duckroom-root .dk-dcard{display:flex;flex-direction:column;gap:3px;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--paper-2);text-align:center;}
+.duckroom-root .dk-dcard .box{aspect-ratio:1/1;display:grid;place-items:center;font-family:var(--font-px);font-size:22px;color:var(--ink-3);}
+.duckroom-root .dk-dcard .box img{max-width:100%;max-height:100%;object-fit:contain;}
+.duckroom-root .dk-dcard b{font-size:12px;font-weight:600;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.duckroom-root .dk-dcard small{font-size:11.5px;color:var(--ink-3);}
+.duckroom-root .dk-dcard.locked{opacity:.7;border-style:dashed;}
+.duckroom-root .dk-badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px;}
+.duckroom-root .dk-badge{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 4px 8px;border-radius:10px;border:1px solid var(--line);background:var(--paper-2);text-align:center;}
+.duckroom-root .dk-badge .img{width:100%;aspect-ratio:1/1;display:grid;place-items:center;}
+.duckroom-root .dk-badge .img img{max-width:100%;max-height:100%;object-fit:contain;}
+.duckroom-root .dk-badge b{font-size:12px;font-weight:600;}
+.duckroom-root .dk-badge small{font-size:11px;color:var(--gold-deep);}
+.duckroom-root .dk-badge.got{border-color:var(--gold-deep);background:var(--gold-soft);}
+.duckroom-root .dk-badge.locked .img img{filter:grayscale(1) brightness(.55) blur(1.5px);opacity:.6;}
+.duckroom-root .dk-progress{height:10px;border-radius:6px;background:var(--paper-3);overflow:hidden;}
+.duckroom-root .dk-progress i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold-deep));}
+.duckroom-root .dk-stamps{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 8px;}
+.duckroom-root .dk-stamps span{font-size:12px;padding:4px 9px;border-radius:7px;border:1px dashed var(--line);color:var(--ink-3);}
+.duckroom-root .dk-stamps span.on{border-style:solid;border-color:var(--gold-deep);background:var(--gold-soft);color:var(--gold-deep);font-weight:700;}
+
+/* ------------------------------ 미니어처 공방 ------------------------------ */
+.duckroom-root .dk-studio{border:1px solid var(--line);border-radius:var(--r-l);padding:14px;background:var(--paper-2);}
+.duckroom-root .dk-steps{display:flex;gap:4px;list-style:none;margin:0 0 14px;padding:0;}
+.duckroom-root .dk-steps li{flex:1;display:flex;align-items:center;gap:6px;padding:7px 8px;border-radius:9px;background:var(--paper);font-size:12.5px;color:var(--ink-3);white-space:nowrap;overflow:hidden;}
+.duckroom-root .dk-steps li i{font-style:normal;width:20px;height:20px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:800;background:var(--paper-3);}
+.duckroom-root .dk-steps li.on{color:var(--ink);font-weight:700;box-shadow:inset 0 0 0 1.5px var(--accent);}
+.duckroom-root .dk-steps li.on i{background:var(--accent);color:var(--accent-ink);}
+.duckroom-root .dk-steps li.done i{background:var(--ok);color:#fff;}
+.duckroom-root .dk-studio-pick{display:flex;flex-direction:column;gap:10px;}
+.duckroom-root .dk-upload{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:28px 14px;border:2px dashed var(--accent);border-radius:var(--r-l);background:var(--paper);text-align:center;cursor:pointer;}
+.duckroom-root .dk-upload:hover{background:var(--accent-soft);}
+.duckroom-root .dk-upload input{position:absolute;inset:0;opacity:0;cursor:pointer;}
+.duckroom-root .dk-upload .ic{font-size:30px;}
+.duckroom-root .dk-upload b{font-family:var(--font-title);font-weight:400;font-size:18px;}
+.duckroom-root .dk-upload small{font-size:12.5px;color:var(--ink-3);}
+.duckroom-root .dk-album-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:6px;}
+.duckroom-root .dk-album-pick button{aspect-ratio:1/1;border-radius:9px;overflow:hidden;border:1.5px solid var(--line);background:var(--paper);padding:4px;}
+.duckroom-root .dk-album-pick button:hover{border-color:var(--accent);}
+.duckroom-root .dk-album-pick img{width:100%;height:100%;object-fit:contain;}
+.duckroom-root .dk-mask-canvas{display:grid;place-items:center;border-radius:12px;background:var(--paper);border:1px solid var(--line);padding:8px;}
+.duckroom-root .dk-mask-canvas canvas{max-width:100%;max-height:440px;width:auto;height:auto;border-radius:6px;touch-action:none;cursor:crosshair;}
+.duckroom-root .dk-mask-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:10px;}
+.duckroom-root .dk-mask-tools .dk-range{flex:1 1 150px;min-width:140px;}
+.duckroom-root .dk-mask-tools .dk-range span{white-space:nowrap;}
+
+.duckroom-root .dk-style-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;}
+@media (max-width:720px){ .duckroom-root .dk-style-grid{grid-template-columns:repeat(2,minmax(0,1fr));} }
+.duckroom-root .dk-style{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 8px 10px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);text-align:center;}
+.duckroom-root .dk-style .pv{width:100%;aspect-ratio:1/1;display:grid;place-items:center;border-radius:9px;background:radial-gradient(circle at 1px 1px,var(--line) 1px,transparent 0) 0 0/10px 10px,var(--paper-2);padding:8px;}
+.duckroom-root .dk-style .pv img{max-width:100%;max-height:100%;object-fit:contain;}
+.duckroom-root .dk-style .soon{font-family:var(--font-px);font-size:22px;color:var(--ink-3);}
+.duckroom-root .dk-style b{font-size:13.5px;}
+.duckroom-root .dk-style small{font-size:11.5px;color:var(--ink-3);line-height:1.35;}
+.duckroom-root .dk-style.on{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);}
+.duckroom-root .dk-style.off{opacity:.55;}
+.duckroom-root .dk-style-form{margin-top:6px;}
+.duckroom-root .dk-studio-done{display:flex;flex-direction:column;align-items:center;gap:8px;padding:20px 10px;text-align:center;}
+.duckroom-root .dk-studio-done .burst, .duckroom-root .dk-done .burst{font-size:42px;}
+.duckroom-root .dk-studio-done .dk-row{width:100%;max-width:420px;}
+
+/* ------------------------------ 다이어리 ------------------------------ */
+.duckroom-root .dk-diary{display:grid;grid-template-columns:260px minmax(0,1fr);gap:16px;align-items:start;}
+@media (max-width:760px){ .duckroom-root .dk-diary{grid-template-columns:minmax(0,1fr);} }
+.duckroom-root .dk-cal{padding:10px;border-radius:var(--r-l);border:1px solid var(--line);background:var(--paper-2);display:flex;flex-direction:column;gap:8px;}
+.duckroom-root .dk-cal-head{display:flex;align-items:center;justify-content:space-between;}
+.duckroom-root .dk-cal-head b{font-family:var(--font-px);font-weight:400;font-size:15px;}
+.duckroom-root .dk-cal-head button{width:32px;height:32px;border-radius:8px;font-size:18px;}
+.duckroom-root .dk-cal-head button:hover{background:var(--paper-3);}
+.duckroom-root .dk-cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;}
+.duckroom-root .dk-cal-grid .dow{font-size:11.5px;color:var(--ink-3);padding:2px 0;}
+.duckroom-root .dk-cal-grid .sun{color:var(--danger);}
+.duckroom-root .dk-cal-grid .sat{color:#3d7fd9;}
+.duckroom-root .dk-cal-grid .d{position:relative;aspect-ratio:1/1;border-radius:8px;font-family:var(--font-px);font-size:12px;color:var(--ink-2);}
+.duckroom-root .dk-cal-grid .d:hover{background:var(--paper-3);}
+.duckroom-root .dk-cal-grid .d.has{color:var(--ink);font-weight:700;}
+.duckroom-root .dk-cal-grid .d.has::after{content:"";position:absolute;left:50%;bottom:3px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--accent);}
+.duckroom-root .dk-cal-grid .d.today{box-shadow:inset 0 0 0 1.5px var(--gold-deep);}
+.duckroom-root .dk-cal-grid .d.on{background:var(--accent);color:var(--accent-ink);}
+.duckroom-root .dk-cal-grid .d.on::after{background:var(--accent-ink);}
+.duckroom-root .dk-diary-list{display:flex;flex-direction:column;gap:10px;}
+.duckroom-root .dk-diary-entry{padding:12px 14px;border-radius:var(--r-m);border:1px solid var(--line);background:var(--paper);background-image:repeating-linear-gradient(180deg,transparent 0 25px,var(--line-2) 25px 26px);background-position:0 36px;}
+.duckroom-root .dk-diary-entry header{display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap;}
+.duckroom-root .dk-diary-entry header b{font-family:var(--font-px);font-weight:400;font-size:13px;}
+.duckroom-root .dk-diary-entry .mw{font-size:15px;}
+.duckroom-root .dk-diary-entry .vis{font-style:normal;font-size:11px;font-weight:700;padding:1px 7px;border-radius:6px;}
+.duckroom-root .v-all{background:#e4f5ea;color:#1e7a4c;}
+.duckroom-root .v-ilchon{background:#e8f0ff;color:#2c5fb3;}
+.duckroom-root .v-me{background:var(--paper-3);color:var(--ink-3);}
+.duckroom-root .dk-diary-entry .del{margin-left:auto;font-size:12px;color:var(--ink-3);}
+.duckroom-root .dk-diary-entry .del:hover{color:var(--danger);}
+.duckroom-root .dk-diary-entry p{font-size:14px;line-height:26px;white-space:pre-wrap;word-break:keep-all;}
+.duckroom-root .dk-diary-form{padding:12px;border-radius:var(--r-l);border:1.5px dashed var(--accent);background:var(--paper-2);margin-bottom:14px;}
+.duckroom-root .dk-diary-form textarea{margin-top:10px;}
+.duckroom-root .dk-emoji-pick{display:flex;gap:2px;padding:3px;border-radius:10px;background:var(--paper);border:1px solid var(--line);}
+.duckroom-root .dk-emoji-pick button{width:32px;height:32px;border-radius:7px;font-size:17px;}
+.duckroom-root .dk-emoji-pick button.on{background:var(--accent-soft);box-shadow:inset 0 0 0 1.5px var(--accent);}
+
+/* ------------------------------ 사진첩 ------------------------------ */
+.duckroom-root .dk-upload-form{padding:12px;border-radius:var(--r-l);border:1.5px dashed var(--accent);background:var(--paper-2);margin-bottom:12px;}
+.duckroom-root .dk-pane .dk-chips.scroll{margin-bottom:12px;}
+.duckroom-root .dk-photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;}
+.duckroom-root .dk-photo{display:flex;flex-direction:column;gap:3px;padding:7px 7px 9px;border-radius:4px;background:#fff;color:#2b2140;text-align:left;box-shadow:0 1px 2px rgba(0,0,0,.12), 0 6px 14px -8px rgba(42,15,66,.45);transition:transform .15s;}
+.duckroom-root .dk-photo:nth-child(3n+1){transform:rotate(-1deg);}
+.duckroom-root .dk-photo:nth-child(3n+2){transform:rotate(.8deg);}
+.duckroom-root .dk-photo:hover{transform:rotate(0) translateY(-2px);}
+.duckroom-root .dk-photo .img{aspect-ratio:1/1;display:grid;place-items:center;background:#f1edf7;overflow:hidden;}
+.duckroom-root .dk-photo .img img{max-width:100%;max-height:100%;object-fit:contain;}
+.duckroom-root .dk-photo b{font-size:13px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.duckroom-root .dk-photo small{font-size:11.5px;color:#8c82a6;}
+.duckroom-root .dk-photo-full{display:grid;place-items:center;padding:10px;border-radius:12px;background:var(--paper-2);}
+.duckroom-root .dk-photo-full img{max-height:56vh;object-fit:contain;}
+.duckroom-root .dk-photo-cap{margin-top:10px;font-size:14px;display:flex;flex-direction:column;gap:3px;}
+.duckroom-root .dk-photo-cap small{font-size:12px;color:var(--ink-3);}
+.duckroom-root .dk-comments{list-style:none;margin:0;padding:0;}
+.duckroom-root .dk-comments li{padding:7px 0;border-bottom:1px dotted var(--line);font-size:13.5px;display:flex;gap:6px;align-items:baseline;}
+.duckroom-root .dk-comments time{margin-left:auto;font-size:11.5px;color:var(--ink-3);}
+
+/* ------------------------------ 방명록 ------------------------------ */
+.duckroom-root .dk-gb-write{display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px;padding:10px;border-radius:var(--r-l);border:1.5px solid var(--accent);background:var(--paper-2);margin-bottom:14px;}
+.duckroom-root .dk-gb-write .av{border-radius:10px;background:var(--paper);display:grid;place-items:end center;padding:4px;}
+.duckroom-root .dk-gb-write .av .minimi{width:100%;height:auto;}
+.duckroom-root .dk-gb-write .dk-row{margin-top:6px;}
+.duckroom-root .dk-gb-write .dk-check{margin-top:0;}
+.duckroom-root .dk-gb-write .tiny{margin-left:auto;}
+.duckroom-root .dk-gb-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;}
+.duckroom-root .dk-gb{border:1px solid var(--line);border-radius:var(--r-m);overflow:hidden;background:var(--paper);}
+.duckroom-root .dk-gb header{display:flex;align-items:center;gap:6px;padding:7px 10px;background:var(--paper-3);font-size:13px;flex-wrap:wrap;}
+.duckroom-root .dk-gb header .no{font-family:var(--font-px);font-size:12px;color:var(--ink-3);}
+.duckroom-root .dk-gb header small{color:var(--ink-3);}
+.duckroom-root .dk-gb header .lock{font-style:normal;font-size:11.5px;font-weight:700;color:var(--danger);}
+.duckroom-root .dk-gb header time{margin-left:auto;font-size:12px;color:var(--ink-3);}
+.duckroom-root .dk-gb header .del{font-size:12px;color:var(--ink-3);}
+.duckroom-root .dk-gb header .del:hover{color:var(--danger);}
+.duckroom-root .dk-gb .body{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;padding:10px;}
+.duckroom-root .dk-gb .av{aspect-ratio:1/1;border-radius:10px;background:var(--paper-2);border:1px solid var(--line-2);display:grid;place-items:end center;padding:3px;overflow:hidden;}
+.duckroom-root .dk-gb .av .minimi{width:100%;height:auto;}
+.duckroom-root .dk-gb .av img{width:100%;height:100%;object-fit:contain;}
+.duckroom-root .dk-gb .av span{place-self:center;font-family:var(--font-title);font-size:22px;color:var(--accent);}
+.duckroom-root .dk-gb .tx p{font-size:14px;white-space:pre-wrap;word-break:break-word;}
+.duckroom-root .dk-gb .tx p.secret{color:var(--ink-3);font-style:italic;}
+.duckroom-root .dk-gb .reply{margin-top:8px;padding:7px 10px;border-radius:9px;background:var(--accent-soft);font-size:13px;color:var(--ink-2);}
+.duckroom-root .dk-gb .reply b{color:var(--accent);}
+.duckroom-root.skin-midnight .dk-gb .reply b{color:var(--tab-ink);}
+.duckroom-root .dk-gb .dk-link{margin-top:6px;display:inline-block;}
+.duckroom-root .dk-reply-form{display:flex;gap:6px;margin-top:8px;}
+.duckroom-root .dk-reply-form input{flex:1;min-width:0;}
+@media (max-width:520px){
+  .duckroom-root .dk-gb .body, .duckroom-root .dk-gb-write{grid-template-columns:60px minmax(0,1fr);}
+}
+
+/* ------------------------------ 선물가게 ------------------------------ */
+.duckroom-root .dk-wallet-card{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 16px;margin-bottom:12px;border-radius:var(--r-l);
+  background:linear-gradient(135deg,var(--frame),var(--frame-deep));color:#fff;}
+.duckroom-root .dk-wallet-card .bal{display:flex;align-items:center;gap:10px;}
+.duckroom-root .dk-wallet-card .bal span{display:block;font-size:12.5px;opacity:.8;}
+.duckroom-root .dk-wallet-card .bal b{font-family:var(--font-px);font-weight:400;font-size:26px;line-height:1.1;color:var(--gold);}
+.duckroom-root .dk-wallet-card .bal small{font-size:14px;margin-left:2px;}
+.duckroom-root .dk-wallet-card .meta{display:flex;align-items:center;gap:10px;font-size:12.5px;}
+.duckroom-root .dk-wallet-card .meta span{opacity:.8;}
+.duckroom-root .dk-shop-filters{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:12px 0;}
+.duckroom-root .dk-shop-filters .dk-chips{flex:1;min-width:0;}
+.duckroom-root .dk-shop-filters .dk-row{margin:0;}
+.duckroom-root .dk-shop-filters select{width:auto;min-height:34px;padding:4px 8px;font-size:13px;}
+.duckroom-root .dk-shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:10px;}
+.duckroom-root .dk-scard{position:relative;display:flex;flex-direction:column;border-radius:var(--r-m);border:1px solid var(--line);background:var(--paper);overflow:hidden;}
+.duckroom-root .dk-scard .pv-wrap{position:relative;}
+.duckroom-root .dk-scard .listen{position:absolute;right:7px;bottom:7px;padding:4px 9px;border-radius:999px;background:rgba(0,0,0,.65);color:#fff;font-size:11.5px;font-weight:700;}
+.duckroom-root .dk-scard .info{display:flex;flex-direction:column;gap:2px;padding:9px 10px 4px;flex:1;}
+.duckroom-root .dk-scard .info b{font-size:13.5px;line-height:1.3;}
+.duckroom-root .dk-scard .info small{font-size:11.5px;color:var(--ink-3);line-height:1.35;}
+.duckroom-root .dk-scard .info .dk-dp{margin-top:4px;}
+.duckroom-root .dk-scard .acts{display:flex;align-items:center;gap:5px;padding:6px 10px 10px;}
+.duckroom-root .dk-scard .acts .dk-btn{flex:1;}
+.duckroom-root .dk-scard.have .info .dk-dp{opacity:.5;}
+/* 상점 미리보기 */
+.duckroom-root .dk-pv{position:relative;width:100%;aspect-ratio:4/3;display:grid;place-items:center;background:var(--paper-2);overflow:hidden;}
+.duckroom-root .dk-pv-av{place-items:end center;background:radial-gradient(circle at 50% 30%,#fff,transparent 60%),var(--accent-soft);}
+.duckroom-root .dk-pv-av .minimi{height:96%;width:auto;}
+.duckroom-root .dk-pv-room .w{position:absolute;left:0;right:0;top:0;bottom:38%;}
+.duckroom-root .dk-pv-room .f{position:absolute;left:0;right:0;top:62%;bottom:0;}
+.duckroom-root .dk-pv-art{padding:10px;}
+.duckroom-root .dk-pv-art img, .duckroom-root .dk-pv-art svg{max-width:100%;max-height:100%;object-fit:contain;}
+.duckroom-root .dk-pv-art svg{width:72%;height:auto;}
+.duckroom-root .dk-pv-bgm{background:linear-gradient(160deg,#2a1640,#4b1f6f);gap:4px;align-content:center;}
+.duckroom-root .dk-pv-bgm .lp{width:58%;max-width:92px;aspect-ratio:1/1;border-radius:50%;background:radial-gradient(circle,var(--gold) 0 18%,#120a1c 19% 22%,#2a1a3a 23% 40%,#120a1c 41% 43%,#2a1a3a 44% 70%,#120a1c 71%);box-shadow:0 4px 10px rgba(0,0,0,.4);}
+.duckroom-root .dk-pv-bgm small{color:#e6d6ff;font-size:11px;}
+.duckroom-root .dk-pv-skin .frame{width:70%;height:64%;border:7px solid;border-radius:12px;background:#fff;display:flex;flex-direction:column;align-items:flex-end;justify-content:flex-start;gap:3px;padding:6px 0;position:relative;}
+.duckroom-root .dk-pv-skin .frame i{width:22%;height:12px;border-radius:0 5px 5px 0;margin-right:-24%;}
+.duckroom-root .dk-pv-bubble{background:radial-gradient(circle at 1px 1px,var(--line) 1px,transparent 0) 0 0/10px 10px,var(--paper-2);}
+/* 선물함 · 내역 */
+.duckroom-root .dk-giftbox .dk-h3:first-child{margin-top:4px;}
+.duckroom-root .dk-gift-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;}
+.duckroom-root .dk-gift-list li{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px;border-radius:var(--r-m);border:1px solid var(--line);background:var(--paper);}
+.duckroom-root .dk-gift-list li .dk-pv{aspect-ratio:1/1;border-radius:8px;}
+.duckroom-root .dk-gift-list .tx b{font-size:13.5px;}
+.duckroom-root .dk-gift-list .tx p{font-size:13px;color:var(--ink-2);}
+.duckroom-root .dk-gift-list .tx small{font-size:11.5px;color:var(--ink-3);}
+.duckroom-root .dk-gift-list .acts{display:flex;flex-direction:column;gap:5px;}
+.duckroom-root .dk-gift-list .st{font-style:normal;font-size:12px;font-weight:700;color:var(--ink-3);}
+.duckroom-root .dk-gift-list .st.s-gifted{color:var(--ok);}
+.duckroom-root .dk-gift-list.compact li{grid-template-columns:32px minmax(0,1fr);padding:7px 10px;}
+.duckroom-root .dk-gift-list.compact .ic{font-size:18px;text-align:center;}
+.duckroom-root .dk-ledger{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r-m);}
+.duckroom-root .dk-ledger table{width:100%;border-collapse:collapse;font-size:13px;min-width:520px;}
+.duckroom-root .dk-ledger th{text-align:left;padding:8px 10px;background:var(--paper-3);font-size:12px;color:var(--ink-2);font-weight:700;}
+.duckroom-root .dk-ledger td{padding:8px 10px;border-top:1px solid var(--line-2);white-space:nowrap;}
+.duckroom-root .dk-ledger td.memo{white-space:normal;}
+.duckroom-root .dk-ledger .r{text-align:right;font-variant-numeric:tabular-nums;}
+.duckroom-root .dk-ledger .plus{color:var(--ok);font-weight:700;}
+.duckroom-root .dk-ledger .minus{color:var(--danger);font-weight:700;}
+.duckroom-root .dk-ledger .lt{font-style:normal;font-size:11.5px;font-weight:700;padding:1px 7px;border-radius:6px;background:var(--paper-3);color:var(--ink-2);}
+.duckroom-root .dk-ledger .t-charge, .duckroom-root .dk-ledger .t-bonus{background:#e4f5ea;color:#1e7a4c;}
+.duckroom-root .dk-ledger .t-gift_send, .duckroom-root .dk-ledger .t-gift_receive{background:#ffe6f0;color:#b23d6c;}
+.duckroom-root .dk-ledger .t-convert{background:#e8f0ff;color:#2c5fb3;}
+
+/* ------------------------------ 시트 ------------------------------ */
+.duckroom-root .dk-backdrop{position:fixed;inset:0;z-index:80;display:flex;align-items:flex-end;justify-content:center;background:rgba(20,8,32,.5);backdrop-filter:blur(2px);animation:dk-fade .15s ease-out;}
+@media (min-width:700px){ .duckroom-root .dk-backdrop{align-items:center;padding:24px;} }
+.duckroom-root .dk-sheet{width:100%;max-width:520px;max-height:90vh;display:flex;flex-direction:column;background:var(--paper);color:var(--ink);border-radius:20px 20px 0 0;box-shadow:0 -10px 34px rgba(0,0,0,.3);animation:dk-up .2s ease-out;}
+.duckroom-root .dk-sheet.lg{max-width:680px;}
+@media (min-width:700px){ .duckroom-root .dk-sheet{border-radius:18px;max-height:86vh;} .duckroom-root .dk-sheet-grab{display:none;} }
+.duckroom-root .dk-sheet-grab{width:40px;height:4px;border-radius:3px;background:var(--line);margin:8px auto 0;flex:none;}
+.duckroom-root .dk-sheet-head{display:flex;align-items:center;gap:8px;padding:12px 16px 10px;border-bottom:2px dotted var(--line);flex:none;}
+.duckroom-root .dk-sheet-head h3{font-family:var(--font-title);font-size:18px;}
+.duckroom-root .dk-x{margin-left:auto;width:34px;height:34px;flex:none;border-radius:50%;background:var(--paper-3);color:var(--ink-2);font-size:14px;}
+.duckroom-root .dk-x:hover{color:var(--ink);}
+.duckroom-root .dk-sheet-body{padding:14px 16px 18px;overflow:auto;flex:1;}
+.duckroom-root .dk-sheet-foot{padding:10px 16px calc(12px + var(--safe-b));border-top:1px solid var(--line-2);flex:none;}
+.duckroom-root .dk-sheet-foot .dk-row{margin:0;}
+@keyframes dk-fade{from{opacity:0;}}
+@keyframes dk-up{from{transform:translateY(24px);opacity:.5;}}
+.duckroom-root .dk-detail-img{position:relative;display:grid;place-items:center;padding:16px;border-radius:14px;border:1px solid var(--line);background:radial-gradient(circle at 1px 1px,var(--line) 1px,transparent 0) 0 0/12px 12px,var(--paper-2);}
+.duckroom-root .dk-detail-img img{max-height:220px;object-fit:contain;filter:drop-shadow(0 8px 8px rgba(0,0,0,.22));}
+.duckroom-root .dk-detail-img.small{max-height:200px;}
+.duckroom-root .dk-detail-img.small img, .duckroom-root .dk-detail-img.small svg{max-height:160px;width:auto;max-width:60%;}
+.duckroom-root .dk-detail-img .seal{position:absolute;right:9px;top:9px;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:#fff6d6;color:#6b4a00;border:1px solid #c99a26;}
+.duckroom-root .dk-detail-img .seal.mine{background:#e8f4ff;color:#1e5c99;border-color:#7fb2e3;}
+.duckroom-root .dk-detail-name{font-family:var(--font-title);font-size:19px;line-height:1.35;margin:12px 0 6px;}
+.duckroom-root .dk-tags{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 10px;}
+.duckroom-root .dk-tags span{font-size:12px;padding:2px 8px;border-radius:6px;background:var(--paper-3);color:var(--ink-2);}
+.duckroom-root .dk-tags span.gold{background:var(--gold-soft);color:var(--gold-deep);font-weight:700;}
+.duckroom-root .dk-facts{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 4px;}
+.duckroom-root .dk-facts div{padding:7px 10px;border-radius:9px;background:var(--paper-2);}
+.duckroom-root .dk-facts dt{font-size:11.5px;color:var(--ink-3);}
+.duckroom-root .dk-facts dd{margin:0;font-size:13.5px;font-weight:700;}
+.duckroom-root .dk-facts dd.mono{font-variant-numeric:tabular-nums;font-size:12.5px;}
+.duckroom-root .dk-facts dd.ok{color:var(--ok);}
+.duckroom-root .dk-facts dd.warn{color:var(--danger);}
+.duckroom-root .dk-quote{margin:12px 0 0;padding:10px 12px;border-left:3px solid var(--gold);background:var(--paper-2);border-radius:0 9px 9px 0;font-size:14px;}
+.duckroom-root .dk-likes{display:flex;gap:8px;margin-top:12px;}
+.duckroom-root .dk-likes button{flex:1;padding:10px;border-radius:11px;border:1.5px solid var(--line);background:var(--paper);font-size:13.5px;font-weight:600;}
+.duckroom-root .dk-likes button b{color:var(--accent);margin-left:2px;}
+.duckroom-root .dk-likes button.on{background:var(--gold-soft);border-color:var(--gold-deep);}
+.duckroom-root .dk-pick-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;margin-top:8px;}
+.duckroom-root .dk-pick{display:flex;flex-direction:column;align-items:center;gap:4px;padding:7px;border-radius:11px;border:1.5px solid var(--line);background:var(--paper-2);}
+.duckroom-root .dk-pick:hover{border-color:var(--accent);}
+.duckroom-root .dk-pick .art{width:100%;aspect-ratio:1/1;display:grid;place-items:center;}
+.duckroom-root .dk-pick .art img, .duckroom-root .dk-pick .art svg{max-width:100%;max-height:100%;object-fit:contain;}
+.duckroom-root .dk-pick .nm{font-size:12px;text-align:center;line-height:1.3;}
+.duckroom-root .dk-request{display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px;padding:10px;border-radius:12px;border:1.5px solid var(--gold-deep);background:var(--gold-soft);margin-bottom:8px;}
+.duckroom-root .dk-request .av{border-radius:10px;background:var(--paper);display:grid;place-items:end center;padding:3px;align-self:start;}
+.duckroom-root .dk-request .av .minimi{width:100%;height:auto;}
+.duckroom-root .dk-request b small{font-weight:400;color:var(--ink-3);font-size:12px;}
+.duckroom-root .dk-request p{font-size:13.5px;margin:3px 0 8px;}
+.duckroom-root .dk-request .dk-row{margin-top:8px;}
+.duckroom-root .dk-friend-list{list-style:none;margin:0;padding:0;}
+.duckroom-root .dk-friend-list li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dotted var(--line);}
+.duckroom-root .dk-friend-list .av{width:48px;height:48px;flex:none;border-radius:10px;background:var(--paper-2);display:grid;place-items:end center;overflow:hidden;}
+.duckroom-root .dk-friend-list .av .minimi{width:100%;height:auto;}
+.duckroom-root .dk-friend-list .tx{flex:1;min-width:0;display:flex;flex-direction:column;}
+.duckroom-root .dk-friend-list .tx b small{font-weight:400;color:var(--ink-3);}
+.duckroom-root .dk-friend-list .tx > small{font-size:12px;color:var(--ink-3);}
+.duckroom-root .dk-guide{list-style:none;margin:8px 0 0;padding:0;}
+.duckroom-root .dk-guide li{display:flex;gap:10px;padding:10px 0;border-bottom:1px dotted var(--line);}
+.duckroom-root .dk-guide li:last-child{border-bottom:0;}
+.duckroom-root .dk-guide i{font-style:normal;width:26px;height:26px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:var(--gold-ink);font-weight:800;font-size:13px;}
+.duckroom-root .dk-guide b{display:block;font-size:14px;margin-bottom:2px;}
+.duckroom-root .dk-guide p{font-size:13px;color:var(--ink-2);}
+/* 결제 시트 */
+.duckroom-root .dk-wallet-now{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:11px;background:var(--paper-2);font-size:13px;color:var(--ink-2);}
+.duckroom-root .dk-packs{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:12px;}
+.duckroom-root .dk-pack{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);text-align:left;}
+.duckroom-root .dk-pack b{font-size:16px;}
+.duckroom-root .dk-pack em{position:absolute;right:8px;top:8px;font-style:normal;font-size:11px;font-weight:800;padding:1px 6px;border-radius:5px;background:var(--danger);color:#fff;}
+.duckroom-root .dk-pack.on{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);}
+.duckroom-root .dk-paymethods{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap;}
+.duckroom-root .dk-paymethods button{flex:1;min-width:70px;padding:9px 6px;border-radius:9px;border:1.5px solid var(--line);font-size:13px;font-weight:600;color:var(--ink-2);}
+.duckroom-root .dk-paymethods button.on{border-color:var(--accent);color:var(--ink);background:var(--accent-soft);}
+.duckroom-root .dk-checkout{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;}
+.duckroom-root .dk-checkout li{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px;border-radius:11px;border:1px solid var(--line);}
+.duckroom-root .dk-checkout li .dk-pv{aspect-ratio:1/1;border-radius:8px;}
+.duckroom-root .dk-checkout li .nm{display:flex;flex-direction:column;}
+.duckroom-root .dk-checkout li .nm b{font-size:13.5px;}
+.duckroom-root .dk-checkout li .nm small{font-size:11.5px;color:var(--ink-3);}
+.duckroom-root .dk-checkout li.owned{opacity:.55;}
+.duckroom-root .dk-checkout .tag{font-size:11.5px;font-weight:700;color:var(--ok);}
+.duckroom-root .dk-sum{margin:12px 0 0;display:flex;flex-direction:column;gap:5px;padding:10px 12px;border-radius:11px;background:var(--paper-2);}
+.duckroom-root .dk-sum div{display:flex;justify-content:space-between;font-size:13.5px;}
+.duckroom-root .dk-sum dt{color:var(--ink-2);}
+.duckroom-root .dk-sum dd{margin:0;font-weight:700;}
+.duckroom-root .dk-sum div:last-child{padding-top:6px;border-top:1px dashed var(--line);}
+.duckroom-root .dk-sum .neg dd{color:var(--danger);}
+.duckroom-root .dk-done{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:10px 0;}
+.duckroom-root .dk-gift-picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:7px;}
+.duckroom-root .dk-gift-picks button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 5px 8px;border-radius:11px;border:1.5px solid var(--line);background:var(--paper);font-size:12px;text-align:center;}
+.duckroom-root .dk-gift-picks button .dk-pv{border-radius:8px;}
+.duckroom-root .dk-gift-picks button.on{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);}
+.duckroom-root .dk-gift-item{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:center;}
+.duckroom-root .dk-gift-item .dk-pv{aspect-ratio:1/1;border-radius:10px;}
+.duckroom-root .dk-gift-item div{display:flex;flex-direction:column;gap:3px;}
+.duckroom-root .dk-gift-item small{font-size:12px;color:var(--ink-3);}
+
+/* ------------------------------ 덕룸 투어 ------------------------------ */
+.duckroom-root .dk-visit{position:fixed;inset:0;z-index:85;overflow:auto;padding:16px 12px calc(16px + var(--safe-b));background:rgba(20,8,32,.66);backdrop-filter:blur(2px);animation:dk-fade .15s ease-out;}
+.duckroom-root .dk-visit-card{max-width:680px;margin:0 auto;padding:12px;border-radius:20px;background:var(--paper);box-shadow:0 24px 60px rgba(0,0,0,.45);animation:dk-up .22s ease-out;}
+.duckroom-root .dk-visit-head{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.duckroom-root .dk-visit-head .wave{font-size:24px;}
+.duckroom-root .dk-visit-head b{display:block;font-family:var(--font-title);font-weight:400;font-size:19px;}
+.duckroom-root .dk-visit-head small{font-size:12px;color:var(--ink-3);}
+.duckroom-root .dk-visit-head .dk-btn{margin-left:auto;}
+.duckroom-root .dk-visit-head .dk-x{margin-left:0;}
+
+/* ------------------------------ 토스트 ------------------------------ */
+.duckroom-root .dk-toast{position:fixed;left:50%;bottom:calc(20px + var(--safe-b));z-index:120;transform:translate(-50%,14px);max-width:min(92vw,460px);
+  padding:10px 16px;border-radius:999px;background:#2b1840;color:#fff;font-size:13.5px;font-weight:600;text-align:center;
+  box-shadow:0 8px 22px rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:opacity .2s, transform .2s;}
+.duckroom-root .dk-toast.on{opacity:1;transform:translate(-50%,0);}
+
+/* ------------------------------ 움직임 줄이기 ------------------------------ */
+@media (prefers-reduced-motion: reduce){
+  .duckroom-root *, .duckroom-root *::before, .duckroom-root *::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;}
+  .duckroom-root .dk-jukebox.playing .marquee b{padding-left:0;}
+}
+@media (max-width:400px){ .duckroom-root .dk-wallet-chip .plus{display:none;} .duckroom-root .dk-wallet-chip{padding-right:10px;} }
+@media (max-width:560px){
+  .duckroom-root .dk-shop-grid, .duckroom-root .dk-goods-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+  .duckroom-root .dk-scard .info{padding:8px 8px 2px;}
+  .duckroom-root .dk-scard .acts{padding:6px 8px 8px;gap:4px;}
+  .duckroom-root .dk-scard .dk-icon-btn{width:30px;height:30px;}
+  .duckroom-root .dk-gcard .thumb{padding:8px;}
+  .duckroom-root .dk-gcard.add{min-height:0;}
+  .duckroom-root .dk-part-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;}
+  .duckroom-root .dk-egrid{grid-template-columns:repeat(3,minmax(0,1fr));}
+  .duckroom-root .dk-photo-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+.duckroom-root .dk-mask-canvas{position:relative;}
+.duckroom-root .dk-ai-wait{position:absolute;inset:8px;display:grid;place-content:center;justify-items:center;gap:6px;text-align:center;background:rgba(255,255,255,.78);border-radius:6px;font-weight:700;font-size:13px;color:var(--ink);}
+.duckroom-root .dk-ai-wait small{font-weight:400;font-size:12px;color:var(--muted);}
+.duckroom-root .dk-ai-wait .spin{width:26px;height:26px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--accent,#4b1f6f);animation:dk-spin .8s linear infinite;}
+@keyframes dk-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.duckroom-root .dk-ai-wait .spin{animation-duration:2.4s}}
+
+/* ------------------------------ 반응형 ------------------------------ */
+@media (max-width:1320px){ .duckroom-root .dk-skin-art{display:none;} }
+@media (max-width:1060px){
+  .duckroom-root .dk-cols{grid-template-columns:250px minmax(0,1fr);}
+  .duckroom-root .dk-av-layout{grid-template-columns:250px minmax(0,1fr);}
+  .duckroom-root .dk-top-bgm .t{width:130px;}
+}
+@media (max-width:860px){
+  .duckroom-root .dk-top-in{padding:10px 14px;gap:10px;}
+  .duckroom-root .dk-top-title{order:3;flex-basis:100%;}
+  .duckroom-root .dk-top-actions{margin-left:auto;}
+  .duckroom-root .dk-top-bgm{order:4;flex:1;}
+  .duckroom-root .dk-top-bgm .t{flex:1;width:auto;}
+  .duckroom-root .dk-stage{padding:0 12px 24px;}
+  .duckroom-root .dk-cols{grid-template-columns:minmax(0,1fr);}
+  .duckroom-root .dk-side{position:static;}
+  .duckroom-root .dk-profile{display:grid;grid-template-columns:120px minmax(0,1fr);gap:8px 14px;align-items:start;}
+  .duckroom-root .dk-frame{grid-row:1 / span 4;}
+  .duckroom-root .dk-stats, .duckroom-root .dk-history, .duckroom-root .dk-mates{grid-column:1 / -1;}
+  .duckroom-root .dk-av-layout{grid-template-columns:minmax(0,1fr);}
+  .duckroom-root .dk-av-stage{position:static;}
+  .duckroom-root .stage-box .stage{max-width:200px;}
+  .duckroom-root .dk-show-track{--col:210px;--gap:18px;--pl:18px;--pr:90px;height:420px;padding-top:36px;}
+  .duckroom-root .dk-hero-head h2{font-size:20px;}
+  .duckroom-root .dk-card{padding:14px;border-radius:14px;}
+  .duckroom-root .dk-prof-top{grid-template-columns:110px minmax(0,1fr);}
+  .duckroom-root .dk-prof-mini .minimi{height:110px;}
+}
+@media (max-width:520px){
+  .duckroom-root .dk-brandmark .wd{display:none;}
+  .duckroom-root .dk-wallet .plus{display:none;}
+  .duckroom-root .dk-shopbtn{padding:8px 12px;}
+  .duckroom-root .dk-show-track{--col:min(72vw,270px);--gap:16px;--pl:14px;--pr:84px;height:390px;padding-top:34px;}
+  .duckroom-root .dk-show-avatar{height:22%;}
+  .duckroom-root .dk-counts{grid-template-columns:repeat(3,1fr);}
+  .duckroom-root .dk-home{grid-template-columns:minmax(0,1fr);}
+  .duckroom-root .dk-profile{grid-template-columns:96px minmax(0,1fr);}
+  .duckroom-root .dk-shopgrid{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .duckroom-root .dk-tray{grid-template-columns:repeat(3,minmax(0,1fr));}
+  .duckroom-root .dk-sticker-ctl{grid-template-columns:1fr;}
+  .duckroom-root .dk-prof-top{grid-template-columns:minmax(0,1fr);}
+  .duckroom-root .dk-demo-toggle{padding:7px 11px;font-size:12px;}
+}
+@media (prefers-reduced-motion:reduce){
+  .duckroom-root .dk-top-bgm.playing .run{animation:none;padding-left:0;}
+  .duckroom-root .light-rgb .dk-cab::before, .duckroom-root .light-rgb .led, .duckroom-root .light-rgb .dk-shelf::before, .duckroom-root .light-rgb .dk-show-floor::after, .duckroom-root .light-pv.light-rgb i{animation:none;}
+  .duckroom-root .dk-show-avatar .fig.hop{animation:none;}
+  .duckroom-root button.dk-slot:hover img{transform:none;}
+}
