@@ -26,7 +26,7 @@ export default function SajuMbtiPage() {
   return (
     <SajuAppFrame
       activeId="saju-mbti"
-      src="/saju-apps/saju-mbti.html"
+      src="/saju-apps/mbti/index.html"
       title="덕지·덕순 사주 MBTI"
     />
   )

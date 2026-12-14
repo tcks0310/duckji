@@ -1013,29 +1013,27 @@
       inset 0 1px 0 rgba(245, 208, 97, 0.12);
   }
   .cover::before {
-    content: ""; position: absolute; inset: 6px; border: 1px solid rgba(232, 200, 119, 0.16);
+    content: ""; position: absolute; inset: 6px; border: none;
     border-radius: 19px; pointer-events: none; z-index: 7;
   }
-  .cover::after {
-    content: ""; position: absolute; left: 50%; top: -78px; width: 330px; height: 190px;
+    .cover::after {
+    content: ""; position: absolute; left: 50%; top: -78px; width: 330px; height: 190px; border: none !important; inset: auto;
     transform: translateX(-50%); pointer-events: none; z-index: 1;
     background: radial-gradient(circle, rgba(245, 208, 97, 0.20), rgba(245, 208, 97, 0) 70%);
   }
   .cover-stage { position: relative; background: #08070b; overflow: hidden; }
   .cover-art {
-    display: block; width: 100%; height: clamp(248px, 71vw, 376px);
-    object-fit: cover; object-position: 50% 5%;
-    filter: brightness(0.6) saturate(0.84) contrast(1.05);
+    display: block; width: 100%; height: clamp(290px, 76vw, 390px);
+    object-fit: cover; object-position: center center;
+    filter: brightness(1.05) saturate(1.08) contrast(1.06);
   }
   .cover-orbit {
     position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2;
-    pointer-events: none; opacity: 0.9; mix-blend-mode: screen;
+    pointer-events: none; display: none;
   }
   .stage-veil {
     position: absolute; inset: 0; pointer-events: none; z-index: 3;
-    background:
-      radial-gradient(74% 54% at 50% 22%, rgba(8, 7, 11, 0) 46%, rgba(8, 7, 11, 0.62) 100%),
-      linear-gradient(180deg, rgba(8, 7, 11, 0.46) 0%, rgba(8, 7, 11, 0) 24%, rgba(8, 7, 11, 0.30) 66%, #0d0c11 100%);
+    background: linear-gradient(180deg, rgba(8, 7, 11, 0.15) 0%, rgba(8, 7, 11, 0) 40%, rgba(13, 12, 17, 0.4) 82%, #0d0c11 100%);
   }
   .stage-caption {
     position: absolute; left: 0; right: 0; top: 15px; z-index: 3;
@@ -1451,7 +1449,7 @@
     flex: 0 0 44px; width: 44px; min-height: 44px; border: 1.5px solid rgba(226, 192, 107, 0.66);
     border-radius: 6px; display: grid; place-items: center; color: #f3d489;
     background: linear-gradient(160deg, rgba(226, 192, 107, 0.16), rgba(226, 192, 107, 0.03));
-    transform: rotate(-3deg); letter-spacing: 0.01em; padding: 3px 0;
+    transform: rotate(0deg); letter-spacing: 0.01em; padding: 3px 0;
   }
   .mx-ch-seal b { display: block; font-family: Hahmlet, serif; font-size: 16px; font-weight: 800; line-height: 1.05; }
   .mx-ch-seal span { display: block; font-family: var(--display-latin); font-size: 14px; letter-spacing: 0.1em; color: #c8a86a; text-align: center; margin-top: 2px; }
@@ -1604,7 +1602,7 @@
   .mx-tb-head { display: flex; align-items: center; gap: 7px; margin-bottom: 7px; }
   .mx-tb-stamp {
     font-family: Hahmlet, serif; font-size: 14px; letter-spacing: 0.1em; color: #f3d489;
-    border: 1px solid rgba(226, 192, 107, 0.6); border-radius: 3px; padding: 1px 6px; transform: rotate(-2deg);
+    border: 1px solid rgba(226, 192, 107, 0.6); border-radius: 3px; padding: 1px 6px; transform: rotate(0deg);
   }
   .mx-typebox.warn .mx-tb-stamp { color: #ff9c83; border-color: #c8452c; background: rgba(200, 69, 44, 0.12); }
   .mx-tb-title { font-size: 15px; font-weight: 800; color: #f5f2eb; letter-spacing: -0.01em; }
@@ -1709,7 +1707,7 @@
   .mx-seal {
     width: 68px; height: 68px; margin: 12px auto 0; border: 3px double rgba(176, 52, 30, 0.9);
     border-radius: 6px; display: grid; place-items: center; color: #b0341e;
-    background: rgba(176, 52, 30, 0.06); transform: rotate(-6deg); text-align: center;
+    background: rgba(176, 52, 30, 0.06); transform: rotate(0deg); text-align: center;
     font-family: Hahmlet, serif; line-height: 1.05;
   }
   .mx-seal b { display: block; font-size: 18px; letter-spacing: 0.02em; }
@@ -1739,7 +1737,7 @@
   .mx-decide .dr { margin-top: 3px; font-size: 14px; line-height: 1.55; color: #4a3c26; }
   .mx-decide .dseal {
     flex: 0 0 54px; width: 54px; height: 54px; margin-left: auto; border: 2.5px double #b0341e;
-    border-radius: 5px; color: #b0341e; display: grid; place-items: center; transform: rotate(-7deg);
+    border-radius: 5px; color: #b0341e; display: grid; place-items: center; transform: rotate(0deg);
     font-family: Hahmlet, serif; text-align: center; line-height: 1.05;
   }
   .mx-decide .dseal b { display: block; font-size: 15px; }
@@ -1835,7 +1833,7 @@
   .mx-hw-seal {
     position: absolute; top: 8px; right: 8px; width: 46px; height: 46px;
     border: 2.5px solid rgba(176, 52, 30, 0.82); border-radius: 4px; display: grid; place-items: center;
-    color: #b0341e; background: rgba(176, 52, 30, 0.05); transform: rotate(8deg);
+    color: #b0341e; background: rgba(176, 52, 30, 0.05); transform: rotate(0deg);
     font-family: Hahmlet, serif; font-size: 14px; line-height: 1.05; text-align: center;
     letter-spacing: -0.02em; opacity: 0.92;
   }
@@ -3262,7 +3260,229 @@
   /* ── 18. 결재서 날인은 58px (54~60 구간) ── */
   .mx-seal{ width: 58px; height: 58px; margin: 12px auto 0; }
 
+  /* ══ [UNIFY-20261213-BIRTHFORM] 14번 천운 룰렛 규격 생년월일시 폼 ══ */
+  .djb-date { display:grid; grid-template-columns:1.25fr .9fr .9fr; gap:6px; margin-bottom:10px; }
+  .djb-date input { width:100%; padding:13px 6px; border-radius:12px; border:1px solid var(--gold-line);
+    background:#fffdf6; color:#231c11; font-family:inherit; font-size:17px; font-weight:800; text-align:center;
+    box-sizing:border-box; -webkit-appearance:none; appearance:none; }
+  .djb-date input:focus { outline:none; border-color:var(--gold); box-shadow:0 0 0 3px rgba(176,138,68,.16); }
+  #timeInput { margin-bottom:12px; }
+  .cal-hint { margin:-4px 0 12px; font-size:14px; line-height:1.6; color:#8a6a2f; text-align:center; }
 </style>
+<script>
+/* ══════════════════════════════════════════════════════════════════
+   [UNIFY-20261213] 덕지 공통 명식 — 시각(hour) 규격 통일
+   앱마다 hour 를 지지 index(-1~11)로 저장하는 앱(01·05·08·09·11·12·13·14)과
+   "HH:MM"으로 저장하는 앱(03·04·06·07·10)이 달라, 앱을 넘나들면 시주가 틀어졌습니다.
+   이제 두 형식을 모두 읽고, 저장할 때는 hour(지지 index)와 time("HH:MM")을 함께 씁니다.
+   ══════════════════════════════════════════════════════════════════ */
+function duckjiHourIdx(o) {
+  if (!o) return -1;
+  if (o.unknownTime) return -1;
+  var h = o.hour;
+  if (h === null || h === undefined || h === "") {
+    if (typeof o.time === "string" && o.time) h = o.time; else return -1;
+  }
+  if (typeof h === "number") {
+    if (!isFinite(h)) return -1;
+    return (h >= 0 && h <= 11) ? Math.round(h) : Math.floor((((h * 60) + 30) % 1440) / 120);
+  }
+  var s = String(h).trim();
+  if (!s) return -1;
+  if (s.indexOf(":") >= 0) {
+    var hh = parseInt(s.split(":")[0], 10);
+    return isFinite(hh) ? Math.floor((((hh * 60) + 30) % 1440) / 120) : -1;
+  }
+  var n = parseInt(s, 10);
+  if (!isFinite(n)) return -1;
+  return (n >= 0 && n <= 11) ? n : Math.floor((((n * 60) + 30) % 1440) / 120);
+}
+function duckjiHourHM(idx) {
+  idx = Number(idx);
+  if (!(idx >= 0 && idx <= 11)) return "";
+  var c = [0.5, 2.5, 4.5, 6.5, 8.5, 10.5, 12.5, 14.5, 16.5, 18.5, 20.5, 22.5][idx];
+  var h = Math.floor(c), m = Math.round((c % 1) * 60);
+  return (h < 10 ? "0" : "") + h + ":" + (m < 10 ? "0" : "") + m;
+}
+/* 저장 직전에 한 번 통과시키면 hour·time·unknownTime 이 규격에 맞게 정리됩니다. */
+function duckjiBirthStamp(rec) {
+  if (!rec || typeof rec !== "object") return rec;
+  var idx = duckjiHourIdx(rec);
+  rec.hour = idx < 0 ? -1 : idx;
+  rec.time = idx < 0 ? "" : duckjiHourHM(idx);
+  rec.unknownTime = idx < 0;
+  if (rec.cal !== "lunar" && rec.cal !== "leap") rec.cal = "solar";
+  return rec;
+}
+
+</script>
+<script>
+/* [UNIFY-20261213-BIRTHFORM] 덕지 01~14 공통 생년월일시 입력 모듈 (14번 천운 룰렛 규격)
+   · 달력 [양력][음력][음력(윤달)] 3단 토글
+   · 성별 [여][남] 2단 토글
+   · 년·월·일 숫자 키패드 직접 입력
+   · 태어난 시간 12지지 드롭다운(+모름)
+   · 음력·음력(윤달) 선택 시 실시간 양력 변환 미리보기
+   이 블록은 앱의 기존 로직을 건드리지 않는 독립 도우미입니다. */
+var DJB = (function () {
+  var L = [[29,6,3366],[47,0,1319],[36,0,2647],[25,5,4790],[44,0,2778],[34,0,1748],[23,3,3753],[41,0,1865],[30,7,5779],[49,0,2707],[38,0,1323],[26,6,2651],[45,0,2413],[35,0,2922],[25,4,6996],[43,0,2980],[32,0,2889],[21,2,6803],[40,0,2709],[28,7,5419],[47,0,1325],[36,0,2733],[26,5,5482],[44,0,3506],[34,0,3492],[23,3,7497],[42,0,3402],[30,8,6805],[49,0,2710],[38,0,1366],[27,6,2741],[45,0,2773],[35,0,1746],[24,4,3749],[43,0,3749],[32,0,3658],[21,3,3222],[39,0,2715],[29,7,5462],[47,0,1386],[36,0,2905],[26,5,5970],[45,0,1874],[33,0,1829],[22,4,5707],[41,0,2635],[30,8,4779],[48,0,685],[37,0,1387],[27,6,2921],[46,0,3497],[35,0,3474],[24,4,6949],[43,0,3365],[32,10,6733],[50,0,2646],[39,0,694],[28,6,5549],[48,0,1748],[36,0,3497],[26,5,7570],[45,0,3730],[34,0,3366],[22,3,2646],[40,0,2647],[30,8,4790],[49,0,2906],[38,0,1748],[27,5,3785],[46,0,1865],[35,0,1683],[23,4,5415],[42,0,1323],[31,0,2651],[21,2,5466],[39,0,874],[28,7,6997],[48,0,2980],[37,0,2889],[25,5,6803],[44,0,2709],[33,0,1325],[22,3,2653],[40,0,2733],[30,9,5546],[49,0,1490],[38,0,3493],[27,5,7498],[46,0,3402],[35,0,2709],[24,4,5421],[42,0,1366],[31,0,2741],[21,2,5546],[40,0,1746],[28,6,3749],[47,0,3749],[37,0,3658],[26,5,3222],[43,0,3227],[33,0,1370],[22,3,2773],[41,0,2921],[30,11,5970],[49,0,1874],[38,0,2853],[27,6,5707],[45,0,2635],[34,0,1195],[23,5,1371],[42,0,1389]];
+  function pad2(n) { n = Number(n) || 0; return (n < 10 ? "0" : "") + n; }
+  function info(y) { return (y < 1930 || y > 2040) ? null : L[y - 1930]; }
+  function mlen(y, m, leap) {
+    var i = info(y); if (!i) return 0;
+    if (leap && i[1] !== m) return 0;
+    var bit = 0, cm;
+    for (cm = 1; cm < m; cm++) { bit++; if (i[1] === cm) bit++; }
+    if (leap) bit++;
+    return (i[2] & (1 << bit)) ? 30 : 29;
+  }
+  function toSolar(y, m, d, leap) {
+    var i = info(y); if (!i) return null;
+    var off = 0, bit = 0, cm;
+    for (cm = 1; cm < m; cm++) { off += (i[2] & (1 << bit)) ? 30 : 29; bit++; if (i[1] === cm) { off += (i[2] & (1 << bit)) ? 30 : 29; bit++; } }
+    if (leap) { if (i[1] !== m) return null; off += (i[2] & (1 << bit)) ? 30 : 29; }
+    var dt = new Date(Date.UTC(y, 0, 1) + (i[0] + off + d - 1) * 86400000);
+    if (isNaN(dt.getTime())) return null;
+    return { y: dt.getUTCFullYear(), m: dt.getUTCMonth() + 1, d: dt.getUTCDate(),
+      iso: dt.getUTCFullYear() + "-" + pad2(dt.getUTCMonth() + 1) + "-" + pad2(dt.getUTCDate()) };
+  }
+  function hourIdx(o) {
+    if (!o) return -1;
+    if (o.unknownTime) return -1;
+    var h = o.hour;
+    if (h === null || h === undefined || h === "") { if (typeof o.time === "string" && o.time) h = o.time; else return -1; }
+    if (typeof h === "number") { if (!isFinite(h)) return -1; return (h >= 0 && h <= 11) ? Math.round(h) : Math.floor((((h * 60) + 30) % 1440) / 120); }
+    var s = String(h).trim(); if (!s) return -1;
+    if (s.indexOf(":") >= 0) { var hh = parseInt(s.split(":")[0], 10); return isFinite(hh) ? Math.floor((((hh * 60) + 30) % 1440) / 120) : -1; }
+    var n = parseInt(s, 10); if (!isFinite(n)) return -1;
+    return (n >= 0 && n <= 11) ? n : Math.floor((((n * 60) + 30) % 1440) / 120);
+  }
+  function hourHM(i) {
+    i = Number(i); if (!(i >= 0 && i <= 11)) return "";
+    var c = [0.5,2.5,4.5,6.5,8.5,10.5,12.5,14.5,16.5,18.5,20.5,22.5][i];
+    return pad2(Math.floor(c)) + ":" + pad2(Math.round((c % 1) * 60));
+  }
+  function activeOf(seg, cls) {
+    if (!seg) return null;
+    var b = (cls && seg.querySelector("." + cls)) || seg.querySelector("[data-cal].on,[data-g].on,[data-cal].is-active,[data-g].is-active,[data-cal].active,[data-g].active");
+    return b || null;
+  }
+  function calOf(seg, cls) {
+    var b = activeOf(seg, cls);
+    return (b && b.dataset && b.dataset.cal) ? b.dataset.cal : "solar";
+  }
+  function genderOf(seg, cls) {
+    var b = activeOf(seg, cls);
+    return (b && b.dataset && b.dataset.g === "M") ? "M" : "F";
+  }
+  function probe(o) {
+    return {
+      y: Number(o.yEl && o.yEl.value) || 0,
+      m: Number(o.mEl && o.mEl.value) || 0,
+      d: Number(o.dEl && o.dEl.value) || 0,
+      cal: o.calSeg ? calOf(o.calSeg, o.calCls) : "solar"
+    };
+  }
+  function paint(o) {
+    var el = o.hintEl; if (!el) return "";
+    var p = probe(o), kind = p.cal === "leap" ? "음력(윤달)" : "음력", txt = "";
+    el.style.color = "";
+    if (p.cal === "solar") { el.hidden = true; el.textContent = ""; return ""; }
+    el.hidden = false;
+    if (!p.y || !p.m || !p.d) { txt = kind + "로 넣으면 양력으로 바꿔 계산합니다."; el.textContent = txt; return txt; }
+    var len = mlen(p.y, p.m, p.cal === "leap");
+    if (!len) {
+      el.style.color = o.badColor || "#ff9c83";
+      txt = (p.cal === "leap" && info(p.y)) ? (p.y + "년 음력 " + p.m + "월에는 윤달이 없어요. 평달로 넣어 주세요.") : "음력은 1930~2040년까지 됩니다.";
+      el.textContent = txt; return txt;
+    }
+    if (p.d > len) { el.style.color = o.badColor || "#ff9c83"; txt = "음력 " + p.m + "월은 " + len + "일까지입니다."; el.textContent = txt; return txt; }
+    var s = toSolar(p.y, p.m, p.d, p.cal === "leap");
+    if (!s) { el.style.color = o.badColor || "#ff9c83"; txt = "음력은 1930~2040년까지 됩니다."; el.textContent = txt; return txt; }
+    el.innerHTML = kind + " " + p.y + "." + pad2(p.m) + "." + pad2(p.d) + " → 양력 <b>" + s.iso + "</b>";
+    return el.textContent;
+  }
+  function bind(o) {
+    var run = function () { try { paint(o); } catch (e) {} };
+    [o.yEl, o.mEl, o.dEl].forEach(function (el) {
+      if (!el) return;
+      el.addEventListener("input", run);
+      el.addEventListener("change", run);
+    });
+    if (o.calSeg) o.calSeg.addEventListener("click", function () { setTimeout(run, 0); });
+    run();
+    return run;
+  }
+  function read(o) {
+    var p = probe(o), yMax = o.yMax || 2025;
+    if (!p.y || !p.m || !p.d) return { err: "date" };
+    if (p.y < 1930 || p.y > yMax) return { err: "year" };
+    if (p.m < 1 || p.m > 12) return { err: "month" };
+    if (p.cal === "solar") {
+      var last = new Date(p.y, p.m, 0).getDate();
+      if (p.d < 1 || p.d > last) return { err: "day", m: p.m, last: last };
+      return { ok: true, y: p.y, m: p.m, d: p.d, cal: "solar", solar: { y: p.y, m: p.m, d: p.d, iso: p.y + "-" + pad2(p.m) + "-" + pad2(p.d) } };
+    }
+    var len = mlen(p.y, p.m, p.cal === "leap");
+    if (!len) return { err: (p.cal === "leap" && info(p.y)) ? "noleap" : "range", y: p.y, m: p.m };
+    if (p.d < 1 || p.d > len) return { err: "lunarday", m: p.m, last: len };
+    var s = toSolar(p.y, p.m, p.d, p.cal === "leap");
+    if (!s) return { err: "range" };
+    return { ok: true, y: p.y, m: p.m, d: p.d, cal: p.cal, solar: s };
+  }
+  function readOr(o, toast) {
+    var r = read(o);
+    if (r.ok) return r;
+    var msg = {
+      date: "태어난 년·월·일을 넣어 주세요.",
+      year: "1930~" + (o.yMax || 2025) + "년 사이로 넣어 주세요.",
+      month: "월은 1~12 사이입니다.",
+      day: (r.m || "") + "월은 " + r.last + "일까지입니다.",
+      noleap: r.y + "년 음력 " + r.m + "월에는 윤달이 없어요. 평달로 넣어 주세요.",
+      range: "음력 변환은 1930~2040년까지 됩니다.",
+      lunarday: "음력 " + r.m + "월은 " + r.last + "일까지입니다."
+    }[r.err] || "날짜를 다시 확인해 주세요.";
+    if (typeof toast === "function") { try { toast(msg); } catch (e) {} }
+    return null;
+  }
+  function setCal(o, cal) {
+    if (!o.calSeg) return;
+    var cls = o.calCls || "on", bs = o.calSeg.querySelectorAll("[data-cal]"), i, on;
+    for (i = 0; i < bs.length; i++) {
+      on = bs[i].dataset.cal === cal;
+      bs[i].classList.remove("on"); bs[i].classList.remove("is-active"); bs[i].classList.remove("active");
+      if (on) bs[i].classList.add(cls);
+    }
+  }
+  function setGender(o, g) {
+    if (!o.gSeg) return;
+    var cls = o.gCls || o.calCls || "on", bs = o.gSeg.querySelectorAll("[data-g]"), i, on;
+    for (i = 0; i < bs.length; i++) {
+      on = bs[i].dataset.g === (g === "M" ? "M" : "F");
+      bs[i].classList.remove("on"); bs[i].classList.remove("is-active"); bs[i].classList.remove("active"); bs[i].classList.remove("is-on");
+      if (on) bs[i].classList.add(cls);
+    }
+  }
+  function fill(o, rec) {
+    if (!rec || !rec.year) return false;
+    var cal = (rec.cal === "leap" || rec.cal === "lunar") ? rec.cal : "solar";
+    if (o.yEl) o.yEl.value = String(Number(rec.year) || "");
+    if (o.mEl) o.mEl.value = String(Number(rec.month) || 1);
+    if (o.dEl) o.dEl.value = String(Number(rec.day) || 1);
+    setCal(o, cal);
+    setGender(o, rec.gender);
+    if (o.hhEl) { var idx = hourIdx(rec); o.hhEl.value = String(idx >= 0 ? idx : -1); }
+    try { paint(o); } catch (e) {}
+    return true;
+  }
+  return {
+    pad2: pad2, mlen: mlen, toSolar: toSolar, hourIdx: hourIdx, hourHM: hourHM,
+    calOf: calOf, genderOf: genderOf, bind: bind, paint: paint, read: read, readOr: readOr,
+    fill: fill, setCal: setCal, setGender: setGender
+  };
+})();
+
+</script>
 </head>
 <body>
 <div class="page">
@@ -3343,8 +3563,8 @@
 
     <span class="field-label">성별 (대운 순행·역행의 기준)</span>
     <div class="row-split">
-      <button class="seg-btn gender-active" id="genderF" type="button">👩 여성</button>
-      <button class="seg-btn" id="genderM" type="button">👨 남성</button>
+      <button class="seg-btn gender-active" id="genderF" type="button">여</button>
+      <button class="seg-btn" id="genderM" type="button">남</button>
     </div>
 
     <span class="field-label">지금의 고민 (선택 — 비워 두어도 바로 계산됩니다)</span>
@@ -3360,40 +3580,35 @@
 
     <div id="datePanel">
       <span class="field-label">달력 구분</span>
-      <div class="cal-type-row">
+      <div class="cal-type-row" role="group" aria-label="생년월일 달력 종류">
         <button class="seg-btn active" data-cal="solar" type="button">양력</button>
-        <button class="seg-btn" data-cal="lunar" type="button">음력(평달)</button>
+        <button class="seg-btn" data-cal="lunar" type="button">음력</button>
         <button class="seg-btn" data-cal="leap" type="button">음력(윤달)</button>
       </div>
-      <div class="input-row">
-        <div class="input-box">
-          <span class="field-label">생년월일</span>
-          <div class="date-row">
-            <select id="birthY" aria-label="출생 연도"></select>
-            <select id="birthM" aria-label="출생 월"></select>
-            <select id="birthD" aria-label="출생 일"></select>
-          </div>
-          <input type="hidden" id="birthInput" value="">
-        </div>
-        <div class="input-box">
-          <span class="field-label">태어난 시각</span>
-          <select id="timeInput" aria-label="태어난 시간">
-            <option value="-1">시간 모름</option>
-            <option value="0">자시 (23:30~01:29)</option>
-            <option value="1">축시 (01:30~03:29)</option>
-            <option value="2">인시 (03:30~05:29)</option>
-            <option value="3">묘시 (05:30~07:29)</option>
-            <option value="4">진시 (07:30~09:29)</option>
-            <option value="5">사시 (09:30~11:29)</option>
-            <option value="6">오시 (11:30~13:29)</option>
-            <option value="7">미시 (13:30~15:29)</option>
-            <option value="8">신시 (15:30~17:29)</option>
-            <option value="9">유시 (17:30~19:29)</option>
-            <option value="10">술시 (19:30~21:29)</option>
-            <option value="11">해시 (21:30~23:29)</option>
-          </select>
-        </div>
+      <span class="field-label">태어난 년 · 월 · 일</span>
+      <div class="date-row djb-date">
+        <input id="birthY" type="number" inputmode="numeric" min="1930" max="2025" autocomplete="off" placeholder="1995" aria-label="태어난 년">
+        <input id="birthM" type="number" inputmode="numeric" min="1" max="12" autocomplete="off" placeholder="05" aria-label="태어난 월">
+        <input id="birthD" type="number" inputmode="numeric" min="1" max="31" autocomplete="off" placeholder="15" aria-label="태어난 일">
       </div>
+      <input type="hidden" id="birthInput" value="">
+      <div class="cal-hint" id="calHint" hidden></div>
+      <span class="field-label">태어난 시간</span>
+      <select id="timeInput" aria-label="태어난 시간">
+          <option value="-1" selected>모름</option>
+          <option value="0">자시 23:30~01:30</option>
+          <option value="1">축시 01:30~03:30</option>
+          <option value="2">인시 03:30~05:30</option>
+          <option value="3">묘시 05:30~07:30</option>
+          <option value="4">진시 07:30~09:30</option>
+          <option value="5">사시 09:30~11:30</option>
+          <option value="6">오시 11:30~13:30</option>
+          <option value="7">미시 13:30~15:30</option>
+          <option value="8">신시 15:30~17:30</option>
+          <option value="9">유시 17:30~19:30</option>
+          <option value="10">술시 19:30~21:30</option>
+          <option value="11">해시 21:30~23:30</option>
+      </select>
       <button class="btn-primary" id="calcBtn" type="button">내 사주 · 대운 풀어보기</button>
       <div class="solar-hint" id="solarHint"></div>
     </div>
@@ -3625,6 +3840,26 @@
 <div class="toast" id="toast">적용되었어요!</div>
 
 <script>
+/* [UNIFY-20261213-BIRTHFORM] 14번 천운 룰렛 규격 폼 바인딩 (01 명식) */
+(function () {
+  function boot() {
+    var g = function (id) { return document.getElementById(id); };
+    var o = {
+      calSeg: document.querySelector(".cal-type-row"), calCls: "active",
+      gSeg: document.querySelector(".row-split"), gCls: "gender-active",
+      yEl: g("birthY"), mEl: g("birthM"), dEl: g("birthD"),
+      hhEl: g("timeInput"), hintEl: g("calHint"),
+      yMax: 2025, badColor: "#b4442f"
+    };
+    if (!o.yEl) return false;
+    window.DJB_FORM = o;
+    DJB.bind(o);
+    return true;
+  }
+  if (!boot()) window.addEventListener("DOMContentLoaded", boot);
+})();
+</script>
+<script>
 /* ══════════════════════════════════════════════════════════════════════
    DJV · 덕지 오리지널 바이럴 3종  (2026-12-12)
    ① 내 명식 1초 갭차이 해시태그 3개
@@ -3822,8 +4057,19 @@ const DJV = (function () {
     const counts = o.elCount || el;
     const tg = o.tgCount || { 비겁: 0, 식상: 0, 재성: 0, 관성: 0, 인성: 0 };
     const sinsal = (o.sinsal || []).map(s => String(s).replace(/×\d+$/, ""));
-    const cold = (el.수 + el.금) - (el.화 + el.목);
-    const temp = cold >= 2 ? "cold" : cold <= -2 ? "hot" : "base";
+    const branches = pillars.map(p => p.branch);
+    const mb = branches[1] || ""; // 월지 (계절)
+    let seasonHot = 0, seasonCold = 0;
+    if ("巳午未".indexOf(mb) >= 0) seasonHot += 2.5;
+    else if ("寅卯".indexOf(mb) >= 0) seasonHot += 1.0;
+    else if ("亥子丑".indexOf(mb) >= 0) seasonCold += 2.5;
+    else if ("申酉".indexOf(mb) >= 0) seasonCold += 1.0;
+    branches.forEach(b => {
+      if (b === "未" || b === "戌") seasonHot += 1.2; // 지장간 丁火 품은 뜨거운 조토
+      if (b === "辰" || b === "丑") seasonCold += 1.0; // 지장간 癸水 품은 습토/한토
+    });
+    const cold = (el.수 + el.금 * 0.7 + seasonCold) - (el.화 + el.목 * 0.7 + seasonHot);
+    const temp = cold >= 2.2 ? "cold" : cold <= -1.2 ? "hot" : "base";
     const st = String(o.strength || "");
     const s = st.indexOf("종") >= 0 ? "편중" : st.indexOf("강") >= 0 ? "강" : st.indexOf("약") >= 0 ? "약" : "중";
     return { pillars, ds: o.ds, el, counts, tg, sinsal, temp, s };
@@ -4499,7 +4745,7 @@ function buildSinsalReport(saju) {
   /* 공망 — 년주 기준 · 일주 기준 */
   const gongmangYear = getGongmang(ys, yb);
   const gongmangDay  = getGongmang(ds, db);
-  const gongmangAll  = Array.from(new Set([...gongmangYear, ...gongmangDay]));
+  const gongmangAll  = Array.from(new Set([...gongmangDay]));
 
   const cheonra = brs.includes(10) && brs.includes(11);   // 술·해 = 天羅
   const jimang  = brs.includes(4) && brs.includes(5);     // 진·사 = 地網
@@ -4581,11 +4827,9 @@ function buildSinsalReport(saju) {
     glossary.push({ n: v.n, k: v.k, pos: posText(v.keys), mean: SINSAL_MEANING[v.n] || "" });
   });
   const gongKeys = [...new Set(
-    cols.filter(c => c.p && (gongmangDay.includes(c.p.branch) || gongmangYear.includes(c.p.branch))).map(c => c.key)
+    cols.filter(c => c.p && gongmangDay.includes(c.p.branch)).map(c => c.key)
   )];
-  const gongSub = hjOf(gongmangDay) === hjOf(gongmangYear)
-    ? hjOf(gongmangDay)
-    : `일 ${hjOf(gongmangDay)} · 년 ${hjOf(gongmangYear)}`;
+  const gongSub = hjOf(gongmangDay);
   glossary.push({ n: "공망", k: "gong", pos: posText(gongKeys), sub: gongSub, mean: SINSAL_MEANING["공망"] });
   const rank = n => { const i = SINSAL_PRIORITY.indexOf(String(n).replace(/\(.*\)/, "")); return i < 0 ? 99 : i; };
   glossary.sort((x, y) => (SINSAL_KIND_ORDER[x.k] - SINSAL_KIND_ORDER[y.k]) || (rank(x.n) - rank(y.n)));
@@ -4637,7 +4881,7 @@ function renderSinsalSummary(saju, a) {
   const isYangYear = STEM_YY[saju.year.stem] === 1;
   const gmPos = posOf(sr.gongmangAll);
   return `
-    <div class="cs-row"><span class="cs-k">공망</span><span class="cs-v">[년] ${hjOf(sr.gongmangYear)} · [일] ${hjOf(sr.gongmangDay)}</span><span class="cs-hint">${gmPos ? `원국 ${gmPos}에 걸림` : "원국에는 걸린 글자 없음"}</span></div>
+    <div class="cs-row"><span class="cs-k">공망</span><span class="cs-v">${hjOf(sr.gongmangDay)} (일주 기준)</span><span class="cs-hint">${gmPos ? `원국 ${gmPos}에 걸림` : "원국에는 걸린 글자 없음"}</span></div>
     <div class="cs-row"><span class="cs-k">천을귀인</span><span class="cs-v">${ceTxt}</span><span class="cs-hint">${cePos ? `원국 ${cePos}에 있음` : "원국엔 없음 · 대운·세운에서 옴"}</span></div>
     <div class="cs-row"><span class="cs-k">태어난 달</span><span class="cs-v">${CHEONGAN_HANJA[yeogi]}<span class="cs-of">(${getTenGod(saju.day.stem, yeogi)})</span></span><span class="cs-hint">본기 ${CHEONGAN_HANJA[jeonggi]}(${getTenGod(saju.day.stem, jeonggi)}) · 숨은 글자 ${JIJANGGAN[mb].map(h => CHEONGAN_HANJA[h]).join("·")}</span></div>
     <div class="cs-row"><span class="cs-k">대운</span><span class="cs-v">${d0.age}세 ${ganji(d0.stem, d0.branch)}</span><span class="cs-hint">${CHEONGAN_HANJA[saju.year.stem]}(${isYangYear ? "양간" : "음간"})년 ${gender === "F" ? "여명" : "남명"} → ${a.daeun.forward ? "순행" : "역행"} · 대운 시작 ${a.daeun.startAge}세</span></div>`;
@@ -5391,12 +5635,20 @@ function analyzeSaju(saju, gender, birthYear) {
       ? "타고난 결을 그림으로 보면 금수(金水)의 차가운 물결이 강하게 흐르고 천간의 불(화)은 지지에 뿌리가 없어(무근), 묵직한 제방이자 불씨 창고(화고)인 토(술토·戌)가 나를 살리는 기운, 불씨를 살리는 화(火)가 도와주는 기운이에요."
       : "차가운 금수 기운이 크게 뭉쳐 있어 넘치는 물을 다스리는 제방 토(戌)가 나를 살리는 기운, 냉기를 데우는 화(火)가 도와주는 기운으로 작용해요.";
     johuNote = tempDesc;
-  } else if ([10, 11, 0, 1].includes(mb) && coldCount >= 3 && (elemCounts["화"] === 0 || hasFloatingFire)) {
+  } else if ([11, 0, 1].includes(mb) && (coldCount >= 3 || branches.filter(b=>[11,0,1].includes(b)).length >= 2) && (elemCounts["화"] === 0 || hasFloatingFire || elemCounts["화"] <= 1)) {
+    // [궁통보감 조후 비기] 한겨울(해·자·축월) 얼어붙은 한랭 판 -> 화(火) 조후용신 최우선!
+    yongsin = "화(火)"; heesin = "목(木)"; gisin = "수(水)·금(金)"; hansin = "토(土)";
+    tempDesc = "차가운 겨울철에 태어나 만물이 얼어붙기 쉬운 결이라, 대지를 따뜻하게 데우고 얼음을 녹여주는 화(火·열정·생기)가 계절의 생명을 살리는 조후용신, 불씨를 살리는 목(木)이 도와주는 기운입니다.";
+    johuNote = tempDesc;
     // 겨울/초봄 한랭 계절의 온도 (화가 없거나 지지에 뿌리 없는 무근일 때)
     yongsin = "화(火)"; heesin = "목(木)"; gisin = "수(水)·금(金)"; hansin = "토(土)";
     tempDesc = "차가운 계절에 태어난 결이라 대지를 데우고 얼음을 녹여주는 따뜻한 화(火·열정·빛)가 계절의 온도에서 고른 나를 살리는 기운, 불을 키우는 목(木)이 도와주는 기운이에요.";
     johuNote = tempDesc;
-  } else if ([4, 5, 6, 7].includes(mb) && hotCount >= 4 && elemCounts["수"] <= 1) {
+  } else if ([5, 6, 7].includes(mb) && (hotCount >= 3 || elemCounts["토"] >= 3 || branches.filter(b=>[5,6,7,10].includes(b)).length >= 2) && elemCounts["수"] <= 2) {
+    // [궁통보감 조후 비기] 한여름(사·오·미월) 또는 조토(미·술) 과다로 메마르고 뜨거운 판 -> 수(水) 조후용신 최우선!
+    yongsin = "수(水)"; heesin = "금(金)"; gisin = "화(火)·토(土)"; hansin = "목(木)";
+    tempDesc = "한여름(未월 등)의 열기와 메마른 조토(燥土)의 기운이 강한 결이라, 대지를 시원하게 적시고 생기를 불어넣는 수(水)가 계절을 살리는 최고의 조후용신, 물의 마르지 않는 샘이 되어주는 금(金)이 도와주는 기운입니다.";
+    johuNote = tempDesc;
     // 여름 조열 계절의 온도
     yongsin = "수(水)"; heesin = "금(金)"; gisin = "화(火)·목(木)"; hansin = "토(土)";
     tempDesc = "한여름 열기가 강한 결이라 갈증을 식히고 생기를 돌게 하는 시원한 수(水)가 계절의 온도에서 고른 나를 살리는 기운, 물을 생하는 금(金)이 도와주는 기운이에요.";
@@ -5862,9 +6114,9 @@ const GRID_ORDER = [0,1,2,3,"FINAL",4,5,6,7];
 
 let calType = "solar";
 let gender = "F";
-let savedBirth = "1990-01-01";
+let savedBirth = "";
 let userName = "";
-let savedTimeIdx = 6;
+let savedTimeIdx = -1;
 let coins = 50;
 let chatTier = "light";
 let currentSaju = null;
@@ -7232,8 +7484,8 @@ function mxLook(saju, a) {
   /* [UPGRADE] 체형은 물·쇠·흙·불을 함께 본 정밀 판정을 쓴다 */
   const _body = mxShapeOf(saju, a);
   if (_body) rows[2] = { k: "체형", v: _body.headline + " — " + _body.frame.split(". ")[0] + "." };
-  const cold = P.cold - P.hot;
-  const temp = cold > 0 ? "차가운 판" : (Number((a.elemCounts || {})["화"] || 0) >= 3 ? "뜨거운 판" : "고른 판");
+  const diff = P.hot - P.cold;
+  const temp = diff <= -2.0 ? "차가운 판" : diff >= 1.5 ? "따뜻하고 열기 있는 판" : "온기·냉기 균형 잡힌 판";
   const first = a.strength === "신강" ? "기가 세 보여 ‘무섭다’는 말을 듣는다"
     : a.strength === "신약" ? "순해 보이는데 알고 보면 선이 분명하다" : "첫인상과 실물이 크게 다르지 않다";
   const close = a.strength === "신강" ? "친해지면 내 사람에게 한없이 무른다"
@@ -10845,11 +11097,11 @@ function dhEyes(P) {
 function dhLookRows(P) {
   const E = P.E || {}, n = k => Number(E[k] || 0);
   const cold = Number(P.cold || 0), hot = Number(P.hot || 0);
-  const skin = cold >= 4 ? "얼굴은 흰데 입술이 창백 — 피곤하면 바로 티 난다."
-    : hot >= 4 ? "볼·코끝에 열 올라오는 타입 — 술 한 잔에 얼굴부터 빨개진다."
-    : (n("금") >= 3 && n("수") <= 1) ? "건조한 도자기 피부 — 세안 후 3분이 승부."
-    : (n("토") >= 3 && n("수") >= 2) ? "부드러운데 잘 붓는 살결 — 아침 얼굴이 하루를 말해준다."
-    : "번들거림과 건조가 번갈아 오는 반반 피부.";
+  const skin = (cold - hot) >= 2.0 ? "맑고 서늘한 피부톤 — 피곤하면 혈색이 빠지면서 바로 티가 납니다."
+    : (hot - cold) >= 1.5 && n("토") >= 3 ? "따뜻한 혈색의 건강한 웜톤 피부 — 생기가 돌고 윤기가 살아 있습니다."
+    : (hot - cold) >= 1.5 ? "볼·코끝에 열이 잘 오르는 생기형 — 감정이나 컨디션이 얼굴빛에 바로 비칩니다."
+    : (n("금") >= 3 && n("수") <= 1) ? "결이 고르고 탄탄한 피부 — 수분 관리만 챙기면 광이 돕니다."
+    : "번들거림과 건조가 균형을 이루는 탄탄한 피부.";
   const frame = n("금") >= 3 ? "뼈대 가늘고 어깨선 반듯 — 살보다 선이 먼저 보이는 몸."
     : n("목") >= 3 ? "키·팔다리가 길게 뻗은 체형 — 각이 살아 있다."
     : n("토") >= 3 ? "중심이 잡힌 단단한 몸 — 쉽게 안 무너진다."
@@ -11090,7 +11342,8 @@ function dhTenData(P) {
   const pair = DH_PAIR[pairKey] || DH_PAIR[[g1, g2].sort((a, b) => DH_GIDX.indexOf(a) - DH_GIDX.indexOf(b)).join("+")] || "";
   const cold = Number(P.cold || 0), hot = Number(P.hot || 0);
   const n = k => Number((P.E || {})[k] || 0);
-  const tp = cold >= 4 ? "cold" : hot >= 4 ? "hot" : (n("금") >= 3 && n("수") <= 1) ? "dry" : (n("토") >= 3 && n("수") >= 2) ? "damp" : "mid";
+  const diff = hot - cold;
+  const tp = diff <= -2.0 ? "cold" : diff >= 1.5 ? "hot" : (n("금") >= 3 && n("수") <= 1 && hot >= cold) ? "dry" : (n("토") >= 3 && n("수") >= 2 && cold > hot) ? "damp" : "mid";
   const rels = (P.rels || []).filter(r => DH_REL[r]);
   const rel = rels.length ? rels[0] : "합";
   return { top: top, pair: pair, pairKey: pairKey.replace("+", " + "), temp: DH_TEMP[tp], rel: DH_REL[rel], relKey: rel, g1: g1, g2: g2 };
@@ -11154,8 +11407,19 @@ function mxDhP(saju, a) {
     ["원진", "충", "형", "파", "해", "합"].forEach(t => { if (s.indexOf(t) >= 0 && rels.indexOf(t) < 0) rels.push(t); });
   });
   const gs = Object.keys(G).map(k => ({ k: k, n: Number(G[k] || 0) })).sort((x, y) => y.n - x.n);
-  const cold = Number(E["금"] || 0) + Number(E["수"] || 0);
-  const hot = Number(E["목"] || 0) + Number(E["화"] || 0);
+  const _bs = [saju.year && saju.year.branch, saju.month && saju.month.branch, saju.day && saju.day.branch, saju.hour && saju.hour.branch].filter(Boolean);
+  const _mb = (saju.month && saju.month.branch) || "";
+  let _sHot = 0, _sCold = 0;
+  if ("사오미巳午未".indexOf(_mb) >= 0) _sHot += 2.8;
+  else if ("인묘寅卯".indexOf(_mb) >= 0) _sHot += 1.0;
+  else if ("해자축亥子丑".indexOf(_mb) >= 0) _sCold += 2.8;
+  else if ("신유申酉".indexOf(_mb) >= 0) _sCold += 1.0;
+  _bs.forEach(b => {
+    if ("미술未戌".indexOf(b) >= 0) _sHot += 1.3;
+    if ("진축辰丑".indexOf(b) >= 0) _sCold += 1.0;
+  });
+  const cold = Number(E["수"] || 0) + Number(E["금"] || 0) * 0.65 + _sCold;
+  const hot = Number(E["화"] || 0) + Number(E["목"] || 0) * 0.65 + _sHot;
   const weak = ["목", "화", "토", "금", "수"].slice().sort((x, y) => Number(E[x] || 0) - Number(E[y] || 0))[0];
   return {
     E: E, G: G, T10: T, cold: cold, hot: hot, rels: rels, sals: (a.sals || []).join(" "),
@@ -13017,7 +13281,8 @@ ${chart ? chart.outerHTML : ""}
 <div class="mx-body mx-print-all">${allChapters}</div>
 <div class="mx-foot">덕지·덕순 아틀리에 · DUCKJI · DUCKSOON ATELIER</div>
 </div></section>
-</div></body></html>`;
+</div>
+</html>`;
   const blob = new Blob([html], { type: "text/html;charset=utf-8" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
@@ -13069,23 +13334,16 @@ function updateInputSummary() {
 }
 
 function applyFromDate() {
-  const val = document.getElementById("birthInput").value;
+  const r = DJB.readOr(window.DJB_FORM, showToast);
+  if (!r) return;
   const tVal = Number(document.getElementById("timeInput").value);
-  if (!val) return;
   userName = (document.getElementById("nameInput").value || "").replace(/\s+/g, " ").trim();
-  const [y, m, d] = val.split("-").map(Number);
-  let sy = y, sm = m, sd = d;
-  let hint = `양력 ${y}-${String(m).padStart(2,"0")}-${String(d).padStart(2,"0")} 기준`;
-  if (calType === "lunar" || calType === "leap") {
-    const conv = lunarToSolar(y, m, d, calType === "leap");
-    if (!conv) { showToast("음력 변환은 1930~2040년만 지원해요."); return; }
-    sy = conv.y; sm = conv.m; sd = conv.d;
-    hint = `음력(${calType === "leap" ? "윤" : "평"}) ${y}.${m}.${d} → 양력 ${conv.iso}`;
-  }
-  document.getElementById("solarHint").textContent = hint;
+  document.getElementById("solarHint").textContent = (r.cal === "solar")
+    ? `양력 ${r.solar.iso} 기준`
+    : `${r.cal === "leap" ? "음력(윤달)" : "음력(평달)"} ${r.y}.${r.m}.${r.d} → 양력 ${r.solar.iso}`;
 
-  currentSaju = calcSajuFromSolar(sy, sm, sd, tVal);
-  currentAnalysis = analyzeSaju(currentSaju, gender, y);
+  currentSaju = calcSajuFromSolar(r.solar.y, r.solar.m, r.solar.d, tVal);
+  currentAnalysis = analyzeSaju(currentSaju, gender, r.solar.y);
   syncManualDropdowns();
   updateInputSummary();
   setInputOpen(false);
@@ -13171,36 +13429,36 @@ function setResultsVisible(show) {
   });
 }
 
-const setBirthSelect = (function initBirthSelects(defaultIso) {
-  const ySel = document.getElementById("birthY");
-  const mSel = document.getElementById("birthM");
-  const dSel = document.getElementById("birthD");
+function setBirthSelect(iso) {
+  const yEl = document.getElementById("birthY");
+  const mEl = document.getElementById("birthM");
+  const dEl = document.getElementById("birthD");
   const hidden = document.getElementById("birthInput");
-  if (!ySel || !mSel || !dSel || !hidden) return () => {};
-  for (let y = 2026; y >= 1930; y--) {
-    const o = document.createElement("option"); o.value = String(y); o.textContent = y + "년"; ySel.appendChild(o);
-  }
-  for (let m = 1; m <= 12; m++) {
-    const o = document.createElement("option"); o.value = String(m).padStart(2, "0"); o.textContent = m + "월"; mSel.appendChild(o);
-  }
-  for (let d = 1; d <= 31; d++) {
-    const o = document.createElement("option"); o.value = String(d).padStart(2, "0"); o.textContent = d + "일"; dSel.appendChild(o);
-  }
-  function setFromIso(iso) {
-    const [yy, mm, dd] = (iso || "1990-01-01").split("-");
-    ySel.value = yy; mSel.value = mm; dSel.value = dd;
-    hidden.value = `${yy}-${mm}-${dd}`;
-  }
-  function sync() {
-    const maxD = new Date(Number(ySel.value), Number(mSel.value), 0).getDate();
-    if (Number(dSel.value) > maxD) dSel.value = String(maxD).padStart(2, "0");
-    hidden.value = `${ySel.value}-${mSel.value}-${dSel.value}`;
-    updateInputSummary();
-  }
-  [ySel, mSel, dSel].forEach(el => el.addEventListener("change", sync));
-  setFromIso(defaultIso);
-  return setFromIso;
-})("1990-01-01");
+  if (!yEl || !mEl || !dEl || !hidden) return;
+  const p = String(iso || "").split("-");
+  yEl.value = p[0] || "";
+  mEl.value = p[1] ? String(Number(p[1])) : "";
+  dEl.value = p[2] ? String(Number(p[2])) : "";
+  birthSyncHidden();
+}
+function birthSyncHidden() {
+  const yEl = document.getElementById("birthY");
+  const mEl = document.getElementById("birthM");
+  const dEl = document.getElementById("birthD");
+  const hidden = document.getElementById("birthInput");
+  if (!yEl || !mEl || !dEl || !hidden) return;
+  const y = String(yEl.value || "").trim(), m = String(mEl.value || "").trim(), d = String(dEl.value || "").trim();
+  hidden.value = (y && m && d) ? (y + "-" + DJB.pad2(Number(m)) + "-" + DJB.pad2(Number(d))) : "";
+  updateInputSummary();
+}
+(function bindBirthInputs() {
+  ["birthY", "birthM", "birthD"].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener("input", birthSyncHidden);
+    el.addEventListener("change", birthSyncHidden);
+  });
+})();
 
 function wipeAllRecords() {
   try {
@@ -13214,9 +13472,9 @@ function wipeAllRecords() {
   currentSaju = null;
   currentAnalysis = null;
   if (nameInputEl) nameInputEl.value = "";
-  setBirthSelect("1990-01-01");
+  setBirthSelect("");
   const ti = document.getElementById("timeInput");
-  if (ti) ti.value = "6";
+  if (ti) ti.value = "-1";
   document.getElementById("genderF").classList.add("gender-active");
   document.getElementById("genderM").classList.remove("gender-active");
   document.querySelectorAll(".cal-type-row .seg-btn").forEach(b => b.classList.toggle("active", b.dataset.cal === "solar"));
@@ -13344,18 +13602,18 @@ function duckjiBirthRead() {
 }
 function duckjiBirthPack(o) {
   if (!o || !o.year) return null;
-  var unknown = !!o.unknownTime || Number(o.hour) < 0;
-  return {
+  var idx = duckjiHourIdx(o);
+  return duckjiBirthStamp({
     name: String(o.name || ""),
     gender: o.gender === "M" ? "M" : "F",
     cal: o.cal === "leap" ? "leap" : (o.cal === "lunar" ? "lunar" : "solar"),
     year: Number(o.year),
     month: Number(o.month) || 1,
     day: Number(o.day) || 1,
-    hour: unknown ? -1 : Number(o.hour),
-    unknownTime: unknown,
+    hour: idx,
+    unknownTime: idx < 0,
     ts: Date.now()
-  };
+  });
 }
 function duckjiBirthSave(o) {
   try {
@@ -13389,8 +13647,9 @@ function duckjiBirthApply() {
   var mm = String(Math.max(1, Math.min(12, Number(o.month) || 1))).padStart(2, "0");
   var dd = String(Math.max(1, Math.min(31, Number(o.day) || 1))).padStart(2, "0");
   setBirthSelect(Number(o.year) + "-" + mm + "-" + dd);
+  try { DJB.paint(window.DJB_FORM); } catch (e) {}
   var ti = document.getElementById("timeInput");
-  if (ti) ti.value = (o.unknownTime || Number(o.hour) < 0) ? "-1" : String(Number(o.hour));
+  if (ti) ti.value = String(duckjiHourIdx(o));
   duckjiBirthBadge(o);
   return true;
 }
@@ -13400,12 +13659,19 @@ function duckjiBirthSaveForm() {
 }
 
 wipeAllRecords();
-if (duckjiBirthApply()) {
-  applyFromDate();
-  setResultsVisible(true);
-  setInputOpen(false);
-  showToast("⚡ 저장된 내 명식으로 바로 열었습니다.");
+/* [UNIFY-20261213] 저장된 명식 자동 열기를 DOMContentLoaded 로 미룹니다.
+   예전에는 이 자리에서 바로 applyFromDate() 를 불러, 아직 초기화되지 않은 const(MX_EL_WORD 등)를
+   건드려 "Cannot access 'MX_EL_WORD' before initialization" 오류가 나고 그 아래 스크립트가 통째로 멈췄습니다. */
+function duckjiBootSavedBirth() {
+  if (duckjiBirthApply()) {
+    applyFromDate();
+    setResultsVisible(true);
+    setInputOpen(false);
+    showToast("⚡ 저장된 내 명식으로 바로 열었습니다.");
+  }
 }
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", duckjiBootSavedBirth);
+else duckjiBootSavedBirth();
 window.addEventListener("pagehide", wipeAllRecords);
 window.addEventListener("pageshow", (e) => { if (e.persisted) wipeAllRecords(); });
 
@@ -13674,14 +13940,15 @@ window.addEventListener("pageshow", (e) => { if (e.persisted) wipeAllRecords(); 
     var add = function (slot, w, tag, line) { cand[slot].push({ w: w, tag: tag, line: line }); };
 
     /* ── 말의 속도 ── */
-    if (metal >= 3 && water >= 2) add("speed", 3.2, "팩트 직구", "말이 짧고 각이 셉니다. 감정 설명을 길게 붙이지 않고 결론부터 놓습니다 — “그건 아니에요”가 0.1초 만에 나옵니다.");
+    if (metal >= 3 && water >= 2 && sangGwan < 1.5) add("speed", 3.2, "팩트 직구", "말이 짧고 각이 셉니다. 감정 설명을 길게 붙이지 않고 결론부터 놓습니다 — “그건 아니에요”가 0.1초 만에 나옵니다.");
     if (water >= 3) add("speed", 3.0, "낮고 느린 화법", "말이 낮고 느립니다. 속으로 다 정리한 다음 결론만 꺼내서, 듣는 사람은 “언제 그렇게 생각했냐”고 되묻습니다.");
     if (fire >= 2.5 && foodAll >= 1.2) add("speed", 2.8, "빠른 반응", "표정과 목소리가 말보다 먼저 움직입니다. 재미있는 이야기엔 리액션이 크고, 지루하면 그게 얼굴에 그대로 씁니다.");
     if (D.temp <= -2) add("speed", 2.4, "낮은 톤", "목소리가 낮고 감정을 말로 잘 꺼내지 않습니다. 말로는 반, 글로 쓰면 두 배로 정확해지는 사람입니다.");
     if (D.temp >= 2) add("speed", 2.3, "빨리 뜨거움", "말이 빨리 뜨거워지고 빨리 식습니다. 뒤끝은 없는데, 옆에 있던 사람은 그 열기를 오래 기억합니다.");
     if (us === "제왕" || us === "건록") add("speed", 2.0, "확신 있는 톤", "말에 자신이 붙습니다. 확신이 반만 있어도 확신 있게 들려서, 사람들이 일을 맡깁니다.");
     if (["묘", "절"].indexOf(us) >= 0) add("speed", 1.9, "짧은 문장", "말수가 적고 문장이 짧습니다. 대신 결정적인 한마디를 남겨서, 그 말이 오래 회자됩니다.");
-    if (metal >= 3) add("speed", 2.2, "말을 아낌", "말을 아낍니다. 필요한 말만 남기고 감정 설명은 생략해서, 옆 사람이 “지금 기분이 어때”를 다시 묻습니다.");
+    if (foodAll >= 1.8 || sangGwan >= 1.5) add("speed", 3.6, "시원한 속사포 입담", "말문이 터지면 쉴 틈 없이 재치와 비유가 쏟아집니다. 할 말은 참지 않고 핵심을 유쾌하게 찔러서, 듣는 사람 속을 뻥 뚫어줍니다.");
+    else if (metal >= 3) add("speed", 2.2, "말을 아낌", "말을 아낍니다. 필요한 말만 남기고 감정 설명은 생략해서, 옆 사람이 “지금 기분이 어때”를 다시 묻습니다.");
     if (earth >= 3) add("speed", 2.1, "느린 무게", "말이 느리고 무게가 있습니다. 쉽게 안 바뀌고, 한 번 말하면 끝까지 갑니다.");
     if (!cand.speed.length) add("speed", 0.5, "중간 속도", "말의 속도는 중간입니다. 상대가 빠르면 같이 빨라지고, 느리면 기다려 줍니다 — 그래서 어디서든 튀지 않습니다.");
 
@@ -14408,28 +14675,484 @@ function mxSpaceJudge() {
 }
 
 </script>
+</body>
+<!-- sync-order 20261213 -->
+
+<!-- [DJ-HALMAEKASE-VIRAL-V2] -->
+<style>
+/* 할매카세급 큼직한 가독성 스케일 (돋보기 없이도 눈에 팍 꽂히는 크기) */
+.dj-hk-card{margin:18px 0;padding:18px 16px;border-radius:18px;background:linear-gradient(155deg,rgba(26,20,14,.97),rgba(12,15,24,.98));border:2px solid rgba(217,164,65,.6);box-shadow:0 12px 32px rgba(0,0,0,.5);position:relative;overflow:hidden;word-break:keep-all;font-family:-apple-system,BlinkMacSystemFont,Pretendard,sans-serif}
+.dj-hk-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.dj-hk-badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;background:rgba(217,164,65,.2);border:1px solid rgba(217,164,65,.55);color:#f4d692;font-size:12px;font-weight:900;letter-spacing:.03em}
+.dj-hk-wm{font-size:11px;font-weight:800;color:rgba(244,214,146,.6);letter-spacing:.08em}
+.dj-hk-title{margin:0 0 8px;font-size:20.5px;line-height:1.35;font-weight:900;color:#fff;letter-spacing:-.02em}
+.dj-hk-title em{font-style:normal;color:#f4d692}
+.dj-hk-body{margin:0 0 12px;font-size:16px;line-height:1.65;font-weight:700;color:#e8eef6}
+.dj-hk-meme{padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.05);border:1px dashed rgba(244,214,146,.45);font-size:15.5px;line-height:1.6;font-weight:800;color:#fde68a;margin-bottom:12px}
+.dj-hk-saju{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.dj-hk-pill{padding:5px 10px;border-radius:8px;background:rgba(217,164,65,.14);border:1px solid rgba(217,164,65,.35);font-size:13.5px;font-weight:800;color:#f4d692}
+.dj-hk-actions{display:flex;gap:8px;flex-wrap:wrap}
+.dj-hk-btn{flex:1;min-width:130px;padding:11px 12px;border-radius:10px;border:1px solid rgba(244,214,146,.5);background:linear-gradient(135deg,#d9a441,#f4d692);color:#0b0e17;font-size:14.5px;font-weight:900;cursor:pointer;text-align:center}
+.dj-hk-btn.sub{background:rgba(255,255,255,.08);color:#f4d692;border-color:rgba(244,214,146,.35)}
+/* 전체 본문 가독성 일괄 상향 (할매카세 돋보기 크기) */
+.card p, .box p, .desc, .txt, .chap p, .res-body p, .result p, li {
+  font-size: max(15.5px, 1em) !important;
+  line-height: 1.65 !important;
+  word-break: keep-all !important;
+}
+</style>
+<script>
+(function(){
+  if(window.__DJ_HK_INIT) return;
+  window.__DJ_HK_INIT = true;
+  const SECTOR_META = {"badge": "📜 01 · 실전사주 직구 짤", "title": "덕순 도사의 사주 팩트", "meme": "타고난 사주 뼈대는 못 바꿔도, 내 용신 타이밍만 알면 인생 난이도가 확 내려갑니다! 😎"};
+
+  const EL_ROAST = {
+    "목": {
+      tag: "목(木) 성장폭주형",
+      roast: "머릿속엔 이미 10년 치 계획이 다 잡혀 있는데, 누가 옆에서 갑자기 번복하면 영혼부터 가출하는 스타일! 😅",
+      tip: "한 번 꽂히면 끝까지 밀어붙이는 게 무기인데, 가끔은 '대충 해도 큰일 안 난다' 마음먹으면 숨통이 확 트입니다!"
+    },
+    "화": {
+      tag: "화(火) 열정직구형",
+      roast: "기분 좋으면 시원하게 쏘고, 필 꽂히면 밤새워서라도 판을 뒤집어놓는 직진 불도저! 🔥",
+      tip: "열이 확 올랐을 때 딱 10초만 숨 고르고 결제·답장하면 돈도 사람도 두 배로 지킵니다!"
+    },
+    "토": {
+      tag: "토(土) 실속부처형",
+      roast: "겉보기엔 세상 온화하고 다 품어주는 것 같은데, 속으로는 이미 손익 계산 다 끝낸 진짜 현실 실속파! 💰",
+      tip: "남 사정 다 봐주다 정작 내 몫 챙기는 걸 잊을 때가 많으니, 내 밥그릇부터 딱 챙기세요!"
+    },
+    "금": {
+      tag: "금(金) 칼각팩폭형",
+      roast: "생글생글 웃으면서도 속으로는 0.1초 만에 스캔 다 끝내는 프로 사회인! 말 바꾸는 거 제일 싫어함 ㅋㅋ 🚨",
+      tip: "기준이 칼 같아서 일 처리는 완벽한데, 스스로한테도 너무 엄격하게 채찍질하지 마세요!"
+    },
+    "수": {
+      tag: "수(水) 뇌섹은둔형",
+      roast: "머리 회전은 슈퍼컴퓨터인데, 내 맘 내킬 때만 움직이는 뚝심 1등! 남 챙기느라 바쁜데 정작 속마음은 철통보안 🔒",
+      tip: "생각이 너무 많아 밤에 혼자 앓기 쉬우니, 고민될 땐 잡생각 말고 몸부터 움직여 밖으로 나가세요!"
+    }
+  };
+
+  function getElKey(str){
+    const s = String(str || "");
+    if(s.indexOf("목") >= 0 || s.indexOf("木") >= 0) return "목";
+    if(s.indexOf("화") >= 0 || s.indexOf("火") >= 0) return "화";
+    if(s.indexOf("토") >= 0 || s.indexOf("土") >= 0) return "토";
+    if(s.indexOf("금") >= 0 || s.indexOf("金") >= 0) return "금";
+    if(s.indexOf("수") >= 0 || s.indexOf("水") >= 0) return "수";
+    return "토";
+  }
+
+  function extractSajuInfo(){
+    const txt = document.body ? document.body.innerText : "";
+    let myEl = "수";
+    const mEl = txt.match(/일간[^\n]*(목|화|토|금|수|木|火|土|金|水)/);
+    if(mEl) myEl = getElKey(mEl[1]);
+    else {
+      const stemMap = {"갑":"목","을":"목","병":"화","정":"화","무":"토","기":"토","경":"금","신":"금","임":"수","계":"수","甲":"목","乙":"목","丙":"화","丁":"화","戊":"토","己":"토","庚":"금","辛":"금","壬":"수","癸":"수"};
+      for(const k in stemMap){
+        if(txt.indexOf(k + "일간") >= 0 || txt.indexOf(k + " 일간") >= 0){ myEl = stemMap[k]; break; }
+      }
+    }
+    const yongM = txt.match(/용신[^\n:：]*[:：]?\s*([가-힣]+\([^)]+\)|목|화|토|금|수)/);
+    const yong = yongM ? yongM[1] : "";
+    const strM = txt.match(/(신강|신약|중화|종격)/);
+    const strength = strM ? strM[1] : "";
+    return { myEl, yong, strength };
+  }
+
+  function buildHkCard(){
+    const info = extractSajuInfo();
+    const elInfo = EL_ROAST[info.myEl] || EL_ROAST["토"];
+    const strNote = info.strength === "신강" ? "주관 뚜렷해서 남 말에 쉽게 안 흔들리는 타입 ㅋㅋ"
+                  : info.strength === "신약" ? "눈치 백단이라 분위기 맞추다 배터리 방전되는 타입 ㅋㅋ"
+                  : "상황 봐서 치고 빠질 줄 아는 눈치 100단 타입 ㅋㅋ";
+    const card = document.createElement("div");
+    card.className = "dj-hk-card";
+    card.id = "djHkViralCard";
+    card.innerHTML =
+      '<div class="dj-hk-top">' +
+        '<span class="dj-hk-badge">' + SECTOR_META.badge + '</span>' +
+        '<span class="dj-hk-wm">DUCKJI · DUCKSOON</span>' +
+      '</div>' +
+      '<h3 class="dj-hk-title">' + SECTOR_META.title + ' <em>유쾌한 직구 한 방!</em></h3>' +
+      '<p class="dj-hk-body">' + elInfo.roast + '<br>' + elInfo.tip + '</p>' +
+      '<div class="dj-hk-meme">😂 <b>[내 명식 짤 포인트]</b> ' + elInfo.tag + ' · ' + strNote + '<br>👉 ' + SECTOR_META.meme + '</div>' +
+      '<div class="dj-hk-saju">' +
+        '<span class="dj-hk-pill">타고난 기운: ' + info.myEl + '</span>' +
+        (info.strength ? '<span class="dj-hk-pill">에너지: ' + info.strength + '</span>' : '') +
+        (info.yong ? '<span class="dj-hk-pill">살리는 기운: ' + info.yong + '</span>' : '') +
+      '</div>' +
+      '<div class="dj-hk-actions">' +
+        '<button type="button" class="dj-hk-btn" id="djHkCopyBtn">📋 이 짤 멘트 복사해서 공유하기</button>' +
+        '<button type="button" class="dj-hk-btn sub" id="djHkShotTip">📸 화면 캡처 추천 영역</button>' +
+      '</div>';
+
+    card.querySelector("#djHkCopyBtn").addEventListener("click", function(){
+      const shareText = "[덕지·덕순 " + SECTOR_META.title + " 팩트 짤]\n" +
+        elInfo.roast + "\n(" + elInfo.tag + " / " + strNote + ")\n" +
+        "👉 " + SECTOR_META.meme + "\n#덕지 #덕순 #실전사주";
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(shareText).then(() => {
+          this.textContent = "✅ 복사 완료! 단톡방에 붙여넣기 하세요!";
+          setTimeout(() => { this.textContent = "📋 이 짤 멘트 복사해서 공유하기"; }, 2500);
+        }).catch(() => {});
+      }
+    });
+    card.querySelector("#djHkShotTip").addEventListener("click", function(){
+      card.style.boxShadow = "0 0 0 3px #f4d692, 0 14px 35px rgba(217,164,65,.35)";
+      this.textContent = "📸 지금 이 카드 그대로 캡처하세요!";
+      setTimeout(() => {
+        card.style.boxShadow = "";
+        this.textContent = "📸 화면 캡처 추천 영역";
+      }, 2500);
+    });
+    return card;
+  }
+
+  function tryMount(){
+    if(document.getElementById("djHkViralCard")) return;
+    const targets = ["#masterChapters", "#sajuPillars", "#resultSection", "#resultArea", "#screenResult", "#coreBody", "#resWrap", ".result-wrap", ".res-box", "#result", "#output", "main", ".page"];
+    for(const sel of targets){
+      const el = document.querySelector(sel);
+      if(el && el.offsetHeight > 100){
+        el.insertBefore(buildHkCard(), el.firstChild);
+        break;
+      }
+    }
+  }
+
+  const obs = new MutationObserver(() => { setTimeout(tryMount, 200); });
+  if(document.body){
+    obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "hidden", "style"] });
+  }
+  window.addEventListener("DOMContentLoaded", () => { setTimeout(tryMount, 300); });
+  setTimeout(tryMount, 600);
+})();
+</script>
+
+
+
+
+<!-- [DJ-GYEOLIN-V3-START] -->
+<style id="dj-gyeolin-v3-css">
+.dj-gyeolin-bar{
+  margin:10px auto 12px;padding:11px 14px;border-radius:12px;
+  background:linear-gradient(135deg,rgba(25,21,36,.96),rgba(15,13,22,.98));
+  border:1px solid rgba(235,198,116,.48);
+  box-shadow:0 6px 20px rgba(0,0,0,.38);
+  color:#f5ebd6;font-family:'Pretendard',-apple-system,sans-serif;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  max-width:760px;box-sizing:border-box;
+}
+.dj-gyeolin-bar .dj-gy-left{display:flex;align-items:center;gap:10px;min-width:0;flex:1;}
+.dj-gyeolin-bar .dj-gy-title{font-size:13px;font-weight:800;color:#f3cb72;letter-spacing:-0.01em;line-height:1.35;}
+.dj-gyeolin-bar .dj-gy-sub{font-size:11.5px;color:#d2c7b2;line-height:1.4;margin-top:2px;}
+.dj-gyeolin-bar .dj-gy-code{
+  font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;
+  padding:4px 9px;border-radius:999px;background:rgba(243,203,114,.14);
+  border:1px solid rgba(243,203,114,.45);color:#ffe4a0;white-space:nowrap;
+}
+.dj-preq-box{
+  margin:14px auto;padding:15px 14px;border-radius:14px;
+  background:linear-gradient(160deg,rgba(32,24,44,.95),rgba(18,14,26,.98));
+  border:1.5px solid rgba(243,203,114,.65);
+  box-shadow:0 8px 26px rgba(0,0,0,.45),0 0 0 1px rgba(243,203,114,.16) inset;
+  color:#f8f1e4;max-width:760px;box-sizing:border-box;text-align:left;
+}
+.dj-preq-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap;}
+.dj-preq-badge{
+  display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;
+  background:linear-gradient(90deg,#f3cb72,#d79b38);color:#1a1308;font-size:11.5px;font-weight:900;
+}
+.dj-preq-title{font-size:16px;font-weight:800;color:#ffe4a0;line-height:1.4;margin:4px 0 6px;}
+.dj-preq-desc{font-size:13px;color:#dfd4c0;line-height:1.5;margin-bottom:10px;}
+.dj-preq-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;}
+.dj-preq-chip{
+  padding:7px 11px;border-radius:999px;font-size:12.5px;font-weight:700;
+  background:rgba(255,255,255,.06);border:1px solid rgba(243,203,114,.35);
+  color:#f5ebd6;cursor:pointer;transition:all .15s;line-height:1.3;text-align:left;
+}
+.dj-preq-chip.active{
+  background:rgba(243,203,114,.22);border-color:#f3cb72;color:#ffe9b3;
+  box-shadow:0 0 0 1px rgba(243,203,114,.4);
+}
+.dj-preq-input{
+  width:100%;box-sizing:border-box;padding:11px 12px;border-radius:10px;
+  background:rgba(10,8,16,.85);border:1px solid rgba(243,203,114,.4);
+  color:#fff;font-size:14px;line-height:1.45;outline:none;font-family:inherit;
+}
+.dj-preq-input:focus{border-color:#f3cb72;box-shadow:0 0 0 2px rgba(243,203,114,.2);}
+.dj-preq-foot{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;
+  font-size:12px;color:#cbbd9e;flex-wrap:wrap;
+}
+.dj-qans-card{
+  margin:12px auto 16px;padding:16px 15px;border-radius:14px;
+  background:linear-gradient(155deg,rgba(36,24,38,.96),rgba(17,13,24,.98));
+  border:1.5px solid rgba(243,203,114,.72);
+  box-shadow:0 10px 28px rgba(0,0,0,.48);
+  color:#f9f2e6;max-width:760px;box-sizing:border-box;text-align:left;
+}
+.dj-qans-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap;}
+.dj-qans-tag{
+  padding:4px 10px;border-radius:999px;background:rgba(218,68,83,.22);
+  border:1px solid rgba(255,130,145,.55);color:#ffd0d5;font-size:12px;font-weight:800;
+}
+.dj-qans-q{font-size:15.5px;font-weight:800;color:#ffe39e;margin:4px 0 10px;line-height:1.45;}
+.dj-qans-body{
+  font-size:14.5px;line-height:1.68;color:#f3ead8;
+  padding:11px 12px;border-radius:10px;background:rgba(255,255,255,.04);
+  border-left:3px solid #f3cb72;
+}
+.dj-qans-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;}
+.dj-qans-btn{
+  padding:8px 13px;border-radius:10px;font-size:12.5px;font-weight:800;cursor:pointer;
+  border:1px solid rgba(243,203,114,.55);background:rgba(243,203,114,.15);color:#ffe6a8;
+}
+.dj-qans-btn.primary{background:linear-gradient(90deg,#f3cb72,#d69a36);color:#191206;border:none;}
+</style>
+<script id="dj-gyeolin-v3-js">
+(function(){
+  if(window.__DJ_GYEOLIN_V3__) return;
+  window.__DJ_GYEOLIN_V3__ = true;
+
+  var APP_NUM = "01";
+  var APP_KIND = "saju";
+  var APP_TITLE = "\uc2e4\uc804\uc0ac\uc8fc \uac10\uc815\uc11c";
+  var NEEDS_PRE_Q = true;
+  var NEEDS_PRO_Q = false;
+  var NEEDS_MBTI_Q = false;
+  var NEEDS_QA_UP = false;
+  var CHIPS = ["💰 돈이 크게 붙는 시기는 언제인가요?", "💼 이직·사업 승부수, 지금 움직여도 될까요?", "💘 올해 연애·인연 흐름은 어떤가요?", "🩺 꼭 조심해야 할 건강과 시기가 궁금해요"];
+  var STORAGE_KEY = 'duckji_pre_q_' + APP_NUM;
+  var SHARED_Q_KEY = 'duckji_shared_question';
+
+  function getGyeolinCode(){
+    var d = new Date();
+    var yy = String(d.getFullYear()).slice(-2);
+    var mm = String(d.getMonth()+1).padStart(2,'0');
+    var dd = String(d.getDate()).padStart(2,'0');
+    var seed = localStorage.getItem('duckji_gyeolin_id');
+    if(!seed){
+      seed = Math.random().toString(36).substring(2,6).toUpperCase();
+      try{ localStorage.setItem('duckji_gyeolin_id', seed); }catch(e){}
+    }
+    return 'DJ-' + yy + mm + dd + '-' + APP_NUM + seed;
+  }
+
+  function injectDesignerBar(){
+    var old = document.getElementById('djGyeolinBar');
+    if(old && old.parentNode) old.parentNode.removeChild(old);
+  }
+
+  function saveQuestion(q){
+    q = (q || '').trim();
+    try{
+      localStorage.setItem(STORAGE_KEY, q);
+      if(q) localStorage.setItem(SHARED_Q_KEY, q);
+    }catch(e){}
+  }
+
+  function readQuestion(){
+    try{
+      return (localStorage.getItem(STORAGE_KEY) || localStorage.getItem(SHARED_Q_KEY) || '').trim();
+    }catch(e){ return ''; }
+  }
+
+  function findSubmitTarget(){
+    var btns = Array.from(document.querySelectorAll('button'));
+    var keywords = ['열기','풀이','감정','시작','확인','펼치기','보기','작명'];
+    for(var i=0;i<btns.length;i++){
+      var b = btns[i];
+      if(b.closest('#djPreQBox') || b.closest('#djQAnsCard')) continue;
+      var t = (b.innerText || '').trim();
+      if(!t || t.length > 35) continue;
+      if(keywords.some(function(k){ return t.indexOf(k) !== -1; })){
+        return b;
+      }
+    }
+    return null;
+  }
+
+  function mountPreQBox(){
+    if(!NEEDS_PRE_Q || document.getElementById('djPreQBox')) return;
+    var targetBtn = findSubmitTarget();
+    var birthInput = document.querySelector('input[type="date"], input[id*="birth"], input[id*="year"], select[id*="hour"], select[id*="Hour"]');
+    if(!targetBtn && !birthInput) return;
+
+    var box = document.createElement('div');
+    box.id = 'djPreQBox';
+    box.className = 'dj-preq-box';
+    var saved = readQuestion();
+    var chipHtml = CHIPS.map(function(c, idx){
+      var act = saved === c ? ' active' : '';
+      return '<button type="button" class="dj-preq-chip' + act + '" data-idx="' + idx + '">' + c + '</button>';
+    }).join('');
+
+    box.innerHTML =
+      '<div class="dj-preq-head">' +
+        '<span class="dj-preq-badge">💬 필수 추천 · 무료 1문항 즉답</span>' +
+        '<span style="font-size:11.5px;color:#f3cb72;font-weight:700;">질문 1개 무료 즉답 + 심층 2~3문항 60분 Q&amp;A 연동</span>' +
+      '</div>' +
+      '<div class="dj-preq-title">덕냥이 교수님에게 딱 1가지 먼저 물어보고 결과 열기</div>' +
+      '<div class="dj-preq-desc">가장 궁금한 질문 하나를 고르거나 직접 적고 넘어가시면, 결과지 맨 위에서 바로 1:1 직답으로 먼저 짚어드려요.</div>' +
+      '<div class="dj-preq-chips">' + chipHtml + '</div>' +
+      '<input id="djPreQInput" class="dj-preq-input" type="text" maxlength="120" placeholder="예: 올해 말까지 이직할까요? / 이 사람과 계속 만나도 될까요?" value="' + saved.replace(/"/g, '&quot;') + '" />' +
+      '<div class="dj-preq-foot">' +
+        '<span>※ 비워두고 바로 넘어가셔도 기본 전체 감정서는 100% 열립니다.</span>' +
+        '<span id="djPreQStatus" style="color:#ffe4a0;font-weight:700;">' + (saved ? '✅ 질문 저장됨 — 결과지 최상단에 즉답 배치' : '👆 칩 선택 또는 직접 입력') + '</span>' +
+      '</div>';
+
+    var inp = box.querySelector('#djPreQInput');
+    var st = box.querySelector('#djPreQStatus');
+    box.querySelectorAll('.dj-preq-chip').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        box.querySelectorAll('.dj-preq-chip').forEach(function(x){ x.classList.remove('active'); });
+        btn.classList.add('active');
+        inp.value = btn.innerText.trim();
+        saveQuestion(inp.value);
+        st.textContent = '✅ 질문 저장됨 — 결과지 최상단에 즉답 배치';
+      });
+    });
+    inp.addEventListener('input', function(){
+      saveQuestion(inp.value);
+      st.textContent = inp.value.trim() ? '✅ 질문 저장됨 — 결과지 최상단에 즉답 배치' : '👆 칩 선택 또는 직접 입력';
+    });
+
+    if(targetBtn && targetBtn.parentNode){
+      targetBtn.parentNode.insertBefore(box, targetBtn);
+    }else if(birthInput && birthInput.parentNode){
+      birthInput.parentNode.appendChild(box);
+    }
+  }
+
+  function buildAnswerText(q){
+    var txt = (document.body.innerText || '');
+    var hasCold = /차가운|겨울|한랭|냉기|수 기운/.test(txt);
+    var hasHot = /뜨거운|여름|조열|열기|화 기운/.test(txt);
+    var tempHint = hasHot
+      ? '원국에 열기·조열이 강하게 돌고 있어 성급히 몰아붙이면 실수하기 쉬운 구간입니다. 한 템포 식히고 문서·현금 흐름을 확인한 뒤 움직이는 쪽이 유리합니다.'
+      : (hasCold
+        ? '원국에 차갑고 응축된 기운이 자리 잡아 혼자 끙끙대면 실행이 늦어지기 쉽습니다. 따뜻한 귀인·협업·밝은 환경에서 먼저 치고 나가야 문이 열립니다.'
+        : '원국의 계절 균형과 통관 흐름을 함께 보면, 지금 시기는 겉으로 크게 벌리기보다 내 실속과 주도권을 먼저 챙길수록 운이 붙는 판입니다.');
+
+    var topicHint = '';
+    if(/돈|재물|투자|사업|부자|부동산|문서/.test(q)){
+      topicHint = '재물·문서 흐름은 충동 결제나 보증·구두 약속을 끊어내고, 3개월 이상 남는 계약·현금성 자산으로 묶어둘 때 가장 크게 불어납니다.';
+    }else if(/이직|직업|진로|취업|적성|일/.test(q)){
+      topicHint = '직업·승부수는 남의 기준에 맞추기보다 내가 직접 기획·설계하고 결과를 손에 쥐는 자리에서 성과가 두 배로 터집니다.';
+    }else if(/연애|결혼|궁합|속궁합|이별|재회|인연|남자|여자/.test(q)){
+      topicHint = '인연·감정은 상대 말보다 행동과 생활 리듬이 내 계절과 맞물리는지를 보셔야 합니다. 서운함을 쌓지 말고 2주 안에 직접 확인하는 쪽이 깔끔합니다.';
+    }else if(/건강|아프|병|체력|조심/.test(q)){
+      topicHint = '건강은 순환·수면 리듬과 위장·염증 관리를 최우선으로 두고, 무리한 야간 일정만 끊어도 올해 컨디션 방어가 훨씬 쉬워집니다.';
+    }else{
+      topicHint = '핵심 결론은 "내 기준을 먼저 세우고, 문서·일정으로 못 박은 것만 믿는다"입니다. 애매한 제안은 이번 달 안에 정리하시는 편이 이득입니다.';
+    }
+    return topicHint + ' ' + tempHint;
+  }
+
+  function mountAnswerCard(){
+    if(!NEEDS_PRE_Q) return;
+    var q = readQuestion();
+    if(!q) return;
+    var txtLen = (document.body.innerText || '').length;
+    if(txtLen < 600) return;
+
+    var existing = document.getElementById('djQAnsCard');
+    if(existing){
+      var qEl = existing.querySelector('.dj-qans-q');
+      if(qEl && qEl.textContent.indexOf(q) !== -1) return;
+      existing.remove();
+    }
+
+    var card = document.createElement('div');
+    card.id = 'djQAnsCard';
+    card.className = 'dj-qans-card';
+    var code = getGyeolinCode();
+    var ans = buildAnswerText(q);
+    card.innerHTML =
+      '<div class="dj-qans-top">' +
+        '<span class="dj-qans-tag">📌 사전 질문 직답 (1/1 무료)</span>' +
+        '<span style="font-size:11.5px;color:#d6c6a5;font-weight:700;">DUCKJI · DUCKSOON ATELIER · 덕냥이 교수님</span>' +
+      '</div>' +
+      '<div class="dj-qans-q">Q. ' + q.replace(/</g,'&lt;') + '</div>' +
+      '<div class="dj-qans-body">' + ans + '</div>' +
+      '<div class="dj-qans-actions">' +
+        '<button type="button" class="dj-qans-btn primary" id="djCopyViralBtn">📋 1줄 판정 공유 복사</button>' +
+        '<button type="button" class="dj-qans-btn" id="djMoreQBtn">💬 추가 심층 질문 2~3개 더 이어가기 (60분 Q&amp;A)</button>' +
+      '</div>';
+
+    card.querySelector('#djCopyViralBtn').addEventListener('click', function(){
+      var shareTxt = '[DUCKJI · 덕냥이 교수님 판정]\n' +
+        '질문: ' + q + '\n' +
+        '핵심 답: ' + ans + '\n' +
+        '👉 내 사주 직접 보기: https://www.duckji.com/saju/';
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(shareTxt).then(function(){
+          card.querySelector('#djCopyViralBtn').textContent = '✅ 복사 완료! 카톡에 붙여넣기';
+        }).catch(function(){});
+      }
+    });
+    card.querySelector('#djMoreQBtn').addEventListener('click', function(){
+      window.open('https://www.duckji.com/saju/', '_blank');
+    });
+
+    var anchor = document.getElementById('djHkViralCard') || document.querySelector('#result, .result, .report, .viewer, main');
+    if(anchor && anchor.parentNode && anchor.id === 'djHkViralCard'){
+      anchor.parentNode.insertBefore(card, anchor);
+    }else if(anchor){
+      anchor.insertBefore(card, anchor.firstChild);
+    }
+  }
+
+  function mountProNotesBox(){
+    var old = document.getElementById('djProQBox');
+    if(old && old.parentNode) old.parentNode.removeChild(old);
+  }
+
+  function mountMbtiHook(){
+    if(!NEEDS_MBTI_Q || document.getElementById('djMbtiQBox')) return;
+    var resScreen = document.getElementById('screenResult') || document.querySelector('.result-wrap');
+    if(!resScreen || resScreen.offsetParent === null) return;
+    var box = document.createElement('div');
+    box.id = 'djMbtiQBox';
+    box.className = 'dj-preq-box';
+    box.innerHTML =
+      '<div class="dj-preq-head">' +
+        '<span class="dj-preq-badge">🔗 명리 MBTI × 01 실전사주 연결 질문</span>' +
+        '<span style="font-size:11.5px;color:#f3cb72;">덕냥이 교수님</span>' +
+      '</div>' +
+      '<div class="dj-preq-title">지금 나온 성향이 내 진짜 사주 팔자랑 얼마나 겹칠까요?</div>' +
+      '<div class="dj-preq-desc">궁금한 1가지를 적어두고 01 실전사주 감정서로 넘어가면, 바로 이어서 1:1 직답으로 풀어드립니다.</div>' +
+      '<input id="djMbtiQInp" class="dj-preq-input" placeholder="예: 돈 모으는 법 / 내 진짜 짝꿍 사주 / 올해 터지는 달" />' +
+      '<div class="dj-preq-foot"><span>※ 입력 내용은 자동 저장되어 01 실전사주에서 바로 이어집니다.</span></div>';
+    var inp = box.querySelector('#djMbtiQInp');
+    inp.value = readQuestion();
+    inp.addEventListener('input', function(){ saveQuestion(inp.value); });
+    resScreen.appendChild(box);
+  }
+
+  function boot(){
+    injectDesignerBar();
+    mountPreQBox();
+    mountAnswerCard();
+    mountProNotesBox();
+    mountMbtiHook();
+  }
+
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+  setInterval(boot, 1400);
+})();
+</script>
+<!-- [DJ-GYEOLIN-V3-END] -->
+
 
 <script>
 (function () {
-  document.addEventListener("click", function (e) {
-    var a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
-    if (!a) return;
-    var href = a.getAttribute("href") || "";
-    if (href.indexOf("prompt:") === 0) {
-      e.preventDefault();
-      var text = href.slice(7);
-      var targetUrl = "/play/ducknyang-saju/";
-      if (/결제|복채|단품|BIG\s*3|BIG\s*5|VIP|PASS|패스/i.test(text)) targetUrl = "/pay/";
-      else if (/실전사주|원국|궁합/i.test(text)) targetUrl = "/saju/";
-      else if (/관상/i.test(text)) targetUrl = "/gwansang/";
-      try { window.top.location.href = targetUrl; } catch (_) { window.location.href = targetUrl; }
-      return;
-    }
-    if (/^https?:\/\/(www\.)?duckji\.com/i.test(href)) {
-      a.setAttribute("target", "_top");
-    }
-  }, true);
-
   var unlockAudio = function () {
     try {
       var list = window.__duckjiAudioCtxs || [];
@@ -14509,7 +15232,9 @@ function mxSpaceJudge() {
         var changed = (typeof currentSaju !== "undefined") && pillarsDiffer(currentSaju, apiSaju);
         if (changed) {
           currentSaju = apiSaju;
-          currentAnalysis = analyzeSaju(currentSaju, g, y);
+          if (typeof analyzeSaju === "function") {
+            currentAnalysis = analyzeSaju(currentSaju, g, y);
+          }
         }
         if (data.analysis && typeof currentAnalysis === "object" && currentAnalysis) {
           if (data.analysis.gyeok) currentAnalysis.gyeok = data.analysis.gyeok;
@@ -14520,8 +15245,8 @@ function mxSpaceJudge() {
           currentAnalysis._duckjiApiVerified = true;
         }
         var hintEl = document.getElementById("solarHint");
-        if (hintEl && hintEl.textContent.indexOf("덕지 만세력 API") === -1) {
-          hintEl.textContent = hintEl.textContent + " · ✓ 덕지 만세력·명리 API 검증 완료";
+        if (hintEl && hintEl.textContent.indexOf("덕지 만세력") === -1) {
+          hintEl.textContent = hintEl.textContent + " · ✓ 덕지 만세력·명리 API 교차검증 완료";
         }
         if (changed) {
           if (typeof syncManualDropdowns === "function") syncManualDropdowns();
@@ -14543,5 +15268,5 @@ function mxSpaceJudge() {
   });
 })();
 </script>
-</body>
+
 </html>
