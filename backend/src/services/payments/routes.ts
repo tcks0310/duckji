@@ -56,6 +56,8 @@ paymentsRoute.get("/config", (c) => {
         ceo: "이예인",
         bizNo: "873-81-03909",
         mid: fp.mid,
+        pid: "fastorgi_01",
+        vancat: "12255108",
       },
       providers: {
         firstpay: { ready: fp.configured, mid: fp.mid, gatewayUrl: fp.gatewayUrl },

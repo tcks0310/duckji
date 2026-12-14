@@ -6,8 +6,15 @@ import Link from "next/link"
 import { CheckCircle2, Coins, CreditCard, ShieldCheck, Sparkles, ArrowRight } from "lucide-react"
 import { useMemberPoints } from "@/lib/member-points"
 import { useIsApp } from "@/lib/app-mode"
-import { chargeDp, confirmCharge, resumePendingCharges, type ChargeResult, type PayMethod } from "@/lib/dp-charge"
-import { DP_PACKAGES, SAJU_INSTANT_PRODUCTS, type FirstPayProductType } from "@/lib/firstpay"
+import {
+  DP_PACKAGES,
+  SAJU_INSTANT_PRODUCTS,
+  approveFirstPay,
+  prepareFirstPay,
+  submitFirstPayGatewayForm,
+  type FirstPayMethod,
+  type FirstPayProductType,
+} from "@/lib/firstpay"
 
 const NEXT_KEY = "dukji_charge_next"
 const safeNext = (n: string | null) => (n && n.startsWith("/") && !n.startsWith("//") ? n : "")
@@ -21,7 +28,7 @@ export function PaymentCenter({ defaultTab = "dp" }: { defaultTab?: CenterTab })
   const [tab, setTab] = useState<CenterTab>(defaultTab)
   const [dpAmount, setDpAmount] = useState<number>(DP_PACKAGES[2].amount) // 10,000 DP
   const [sajuProdId, setSajuProdId] = useState<Exclude<FirstPayProductType, "dp_charge">>("saju_deep")
-  const [method, setMethod] = useState<PayMethod>("CARD")
+  const [method, setMethod] = useState<FirstPayMethod>("CARD")
   const [agreed, setAgreed] = useState(false)
   const [notice, setNotice] = useState("")
   const [done, setDone] = useState("")
@@ -31,17 +38,6 @@ export function PaymentCenter({ defaultTab = "dp" }: { defaultTab?: CenterTab })
   const selectedSaju = SAJU_INSTANT_PRODUCTS.find((p) => p.id === sajuProdId) || SAJU_INSTANT_PRODUCTS[0]
   const payAmount = tab === "dp" ? dpAmount : selectedSaju.price
   const creditLabel = tab === "dp" ? `${dpAmount.toLocaleString()} DP` : `${selectedSaju.coins.toLocaleString()} 코인/DP`
-
-  const showPortOne = (r: ChargeResult) => {
-    if (r.status === "ok") {
-      setNotice("")
-      setDone(`${r.amount.toLocaleString()} DP 를 충전했어요. 보유 ${r.balance.toLocaleString()} DP`)
-    } else if (r.status === "pending") {
-      setNotice("결제 확인이 아직 안 됐어요. 잠시 뒤 이 페이지를 다시 열면 자동으로 확인해요.")
-    } else {
-      setNotice(r.status === "canceled" ? r.message : r.error)
-    }
-  }
 
   useEffect(() => {
     const q = new URLSearchParams(window.location.search)
@@ -60,15 +56,38 @@ export function PaymentCenter({ defaultTab = "dp" }: { defaultTab?: CenterTab })
     } catch {}
     setNext(back)
 
-    // PortOne V2 콜백 처리
-    const paymentId = q.get("paymentId")
-    if (paymentId && q.get("code")) return setNotice(q.get("message") || "결제가 취소됐어요.")
-    if (paymentId) {
+    // 한국결제네트웍스(FirstPay) 결제 완료 리턴 콜백 처리
+    const mxIssueNo = q.get("MxIssueNO") || q.get("mxIssueNo")
+    const replyCode = q.get("ReplyCode") || q.get("replyCode") || ""
+    const replyMessage = q.get("ReplyMessage") || q.get("replyMessage") || ""
+    const amountParam = Number(q.get("Amount") || q.get("amount") || 0)
+    const callHash = q.get("CallHash") || q.get("callHash") || ""
+    const txId = q.get("TxId") || q.get("txId") || mxIssueNo || ""
+    const payMethodParam = q.get("PayMethod") || q.get("payMethod") || "CARD"
+
+    if (mxIssueNo) {
       setBusy(true)
-      confirmCharge(paymentId).then(showPortOne).finally(() => setBusy(false))
-      return
+      approveFirstPay({
+        mxIssueNo,
+        replyCode,
+        replyMessage,
+        amount: amountParam,
+        callHash,
+        txId,
+        payMethod: payMethodParam,
+      })
+        .then((res) => {
+          if (res.status === "ok") {
+            setNotice("")
+            setDone(`${res.creditedDp.toLocaleString()} DP 결제가 완료됐어요! 보유 ${res.balance.toLocaleString()} DP`)
+          } else if (res.status === "login") {
+            setNotice("결제 승인 반영을 위해 다시 로그인해 주세요.")
+          } else if (res.status === "error") {
+            setNotice(res.error)
+          }
+        })
+        .finally(() => setBusy(false))
     }
-    resumePendingCharges().then((r) => r.count && setDone(`결제를 마친 ${r.amount.toLocaleString()} DP 를 충전했어요.`))
   }, [])
 
   const handlePay = async () => {
@@ -78,12 +97,24 @@ export function PaymentCenter({ defaultTab = "dp" }: { defaultTab?: CenterTab })
     setBusy(true)
 
     try {
-      // PortOne V2 통합 결제 (포트원 콘솔에 연결된 주식회사 시야 실연동 PG 채널로 결제)
-      const portOneAmount = tab === "dp" ? dpAmount : Math.max(1000, Math.ceil(selectedSaju.price / 100) * 100)
-      const res = await chargeDp(portOneAmount, method, {
-        redirectUrl: `${window.location.origin}${window.location.pathname}`,
+      const productType: FirstPayProductType = tab === "dp" ? "dp_charge" : sajuProdId
+      const prepared = await prepareFirstPay({
+        productType,
+        amount: tab === "dp" ? dpAmount : undefined,
+        payMethod: method,
+        returnUrl: `${window.location.origin}${window.location.pathname}`,
       })
-      showPortOne(res)
+      if (!prepared.ok) {
+        setNotice(prepared.error)
+        return
+      }
+      if (!prepared.data.configured) {
+        setNotice(
+          "한국결제네트웍스(KPN) 실결제 키(FIRSTPAY_PASSKEY)가 서버 환경변수에 아직 등록되지 않았습니다. AWS Lambda(duckji-users) 환경변수 등록 후 즉시 결제창이 열립니다."
+        )
+        return
+      }
+      submitFirstPayGatewayForm(prepared.data)
     } finally {
       setBusy(false)
     }
@@ -216,14 +247,15 @@ export function PaymentCenter({ defaultTab = "dp" }: { defaultTab?: CenterTab })
         </section>
       )}
 
-      {/* 결제 수단 선택 (PortOne V2 통합 결제) */}
+      {/* 결제 수단 선택 (한국결제네트웍스 KPN FirstPay 직접 연동) */}
       <section className="space-y-2">
-        <h3 className="text-sm font-bold text-zinc-200">결제 수단</h3>
-        <div className="grid grid-cols-2 gap-2">
+        <h3 className="text-sm font-bold text-zinc-200">결제 수단 (한국결제네트웍스 FirstPay)</h3>
+        <div className="grid grid-cols-3 gap-2">
           {(
             [
               ["CARD", "신용·체크카드"],
               ["TRANSFER", "실시간 계좌이체"],
+              ["VBANK", "가상계좌"],
             ] as const
           ).map(([id, label]) => (
             <button
