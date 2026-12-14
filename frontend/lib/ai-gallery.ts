@@ -216,7 +216,7 @@ const STATION_POINTS: Omit<Station, "yaw">[] = [
   { id: 6, label: "왼쪽 통로", x: -7.0, z: -5.0 },
   { id: 7, label: "3전시실 입구", x: -7.0, z: -12.5 },
   { id: 8, label: "3전시실 중앙", x: 0, z: -17.5 },
-  { id: 9, label: "메인 홀", x: 0, z: -22.5 },
+  { id: 9, label: "메인 홀 · 바이올린 조소대", x: 0, z: -21.0 },
 ]
 export const STATIONS: Station[] = STATION_POINTS.map((s, i) => {
   const next = STATION_POINTS[i + 1]

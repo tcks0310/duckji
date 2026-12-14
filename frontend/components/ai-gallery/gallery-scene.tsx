@@ -215,8 +215,8 @@ function Room() {
       })}
 
       <CeilingLights />
-      <ViolinSculpturePedestal position={[0, 0, 3.0]} />
-      <Bench position={[0, 0, -24.5]} />
+      <ViolinSculpturePedestal position={[0, 0, -24.2]} />
+      <Bench position={[0, 0, -14.2]} />
       <Signage />
       <AinovPartnerWall />
     </group>
