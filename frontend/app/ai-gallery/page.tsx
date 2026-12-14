@@ -5,14 +5,14 @@ import { Footer } from "@/components/footer"
 import { AiGalleryClient } from "@/components/ai-gallery/ai-gallery-client"
 
 export const metadata: Metadata = {
-  title: "덕지 갤러리 — 300평 3D 가상 전시장",
+  title: "덕지 갤러리 — 400평 3D 가상 전시장",
   description:
-    "약 300평(24m × 42m) 규모의 3D 가상 전시장에서 전시 작품, 미니어처 쇼케이스, IITERNITI 공식 MV 대형 미디어 월을 감상하세요. AINOV KOREA 공식 파트너.",
+    "약 400평(22m × 60m) 규모의 롱 홀 3D 가상 전시장에서 48개 전시 자리, 미니어처 쇼케이스, IITERNITI 공식 MV 대형 미디어 월을 감상하세요. AINOV KOREA 공식 파트너.",
   alternates: { canonical: "https://www.duckji.com/ai-gallery/" },
   openGraph: {
     type: "website",
-    title: "덕지 갤러리 — 300평 3D 가상 전시장 | DUCKJI × AINOV KOREA",
-    description: "약 300평 3D 가상 전시장 · 대형 미디어 월 · 쇼케이스 · AINOV KOREA 공식 파트너",
+    title: "덕지 갤러리 — 400평 3D 가상 전시장 | DUCKJI × AINOV KOREA",
+    description: "약 400평 3D 가상 전시장 · 48개 전시 자리 · 대형 미디어 월 · 쇼케이스 · AINOV KOREA 공식 파트너",
     url: "https://www.duckji.com/ai-gallery/",
   },
 }
@@ -29,7 +29,7 @@ export default function AiGalleryPage() {
           </div>
           <h1 className="text-2xl sm:text-3xl font-black text-white">덕지 갤러리</h1>
           <p className="text-sm text-zinc-300 break-keep">
-            약 300평(24m × 42m) 규모의 3D 전시장에서 전시 작품, 미니어처 쇼케이스, 중앙 바이올린 조소대, 그리고 작품 3개 분량의 대형 미디어 월(IITERNITI ‘영에서’ Official MV)을 감상하세요.
+            약 400평(22m × 60m) 규모의 롱 홀 3D 전시장에서 총 48개 전시 자리(벽면 액자 42점 · 미니어처 쇼케이스 6점), 중앙 바이올린 조소대, 그리고 작품 3개 분량의 대형 미디어 월(IITERNITI ‘영에서’ Official MV)을 감상하세요.
           </p>
         </header>
         <AiGalleryClient />

@@ -130,12 +130,12 @@ export const SITE_MENU: MenuGroup[] = [
     id: "ai-gallery",
     label: "덕지 갤러리",
     href: "/ai-gallery/",
-    title: "덕지 갤러리 (300평 3D 전시장)",
-    desc: "약 300평 3D 가상 전시장 · AINOV KOREA 공식 파트너",
+    title: "덕지 갤러리 (400평 3D 전시장)",
+    desc: "약 400평 3D 가상 전시장 · 48개 전시 자리 · AINOV KOREA 공식 파트너",
     icon: Palette,
     tone: "cyan",
     items: [
-      { id: "ai-gallery-3d", label: "덕지 갤러리", desc: "약 300평 3D 전시장 · 대형 미디어 월 · 쇼케이스 · 자동 관람", icon: Palette, href: "/ai-gallery/", badge: "3D", highlighted: true, iconBg: "bg-cyan-500/10 text-cyan-300 border-cyan-500/30" },
+      { id: "ai-gallery-3d", label: "덕지 갤러리", desc: "약 400평 3D 전시장 · 48개 전시 자리 · 대형 미디어 월 · 자동 관람", icon: Palette, href: "/ai-gallery/", badge: "3D", highlighted: true, iconBg: "bg-cyan-500/10 text-cyan-300 border-cyan-500/30" },
     ],
   },
   {

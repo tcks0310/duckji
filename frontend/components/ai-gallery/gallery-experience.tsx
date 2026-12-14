@@ -61,7 +61,7 @@ const MiniMap = React.forwardRef<MiniMapHandle, { current: number | null; focus:
   function MiniMap({ current, focus, onStation, onSlot }, ref) {
     const [pose, setPose] = useState<GalleryPose>({ x: STATIONS[0].x, z: STATIONS[0].z, yaw: 0 })
     useImperativeHandle(ref, () => ({ setPose }), [])
-    const S = 5.5 // px per m (300평 24m x 42m 스케일)
+    const S = 4.2 // px per m (400평 22m x 60m 스케일)
     const hw = ROOM.width / 2
     const hd = ROOM.depth / 2
     const px = (x: number) => (x + hw) * S
@@ -388,7 +388,7 @@ export default function GalleryExperience() {
           <Canvas
             dpr={[1, 1.75]}
             gl={{ antialias: true, powerPreference: "high-performance" }}
-            camera={{ fov: 62, near: 0.05, far: 100, position: [STATIONS[0].x, ROOM.eye, STATIONS[0].z] }}
+            camera={{ fov: 62, near: 0.05, far: 130, position: [STATIONS[0].x, ROOM.eye, STATIONS[0].z] }}
             onPointerMissed={() => {}}
             fallback={<div className="absolute inset-0 grid place-items-center text-sm text-zinc-600">이 브라우저는 3D(WebGL)를 지원하지 않아요. 아래 작품 목록에서 감상해 주세요.</div>}
           >

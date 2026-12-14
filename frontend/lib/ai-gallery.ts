@@ -9,31 +9,35 @@ import { apiFetch } from "@/lib/api"
 // (backend site-notices 서비스 ai-gallery.ts, 표 notices.ai_gallery_artworks)
 // 비어 있는 자리는 브라우저에서 그린 샘플 작품을 걸어 둠
 
-// ---------------- 전시장 치수 (미터, 약 300평 대형 3D 전시장) ----------------
+// ---------------- 전시장 치수 (미터, 약 400평 초대형 롱 홀 3D 전시장) ----------------
 // x: 왼쪽(-) ~ 오른쪽(+), z: 입구(+) ~ 안쪽(-), y: 위
 export const ROOM = {
-  width: 24, // x -12 ~ 12
-  depth: 42, // z -21 ~ 21
-  height: 5.6,
-  partitionHeight: 4.1,
+  width: 22, // x -11 ~ 11
+  depth: 60, // z -30 ~ 30 (길이를 대폭 늘려 작품이 최대한 많이 들어가도록 설계)
+  height: 5.8,
+  partitionHeight: 4.2,
   partitionThickness: 0.36,
   eye: 1.65,
 } as const
-export const ROOM_AREA_M2 = ROOM.width * ROOM.depth // 1,008㎡ ≈ 304.9평
+export const ROOM_AREA_M2 = ROOM.width * ROOM.depth // 1,320㎡ ≈ 399.3평
 export const ROOM_AREA_PYEONG = Math.round((ROOM_AREA_M2 / 3.3058) * 10) / 10
 
 // 가벽 2개로 3개 전시실을 지그재그로 이어 관람 동선을 만듦
-//   1전시실(입구, z 7~21) → 오른쪽 통로 → 2전시실(z -7~7) → 왼쪽 통로 → 3전시실(안쪽, z -21~-7)
+//   1전시실(입구, z 14~30) → 오른쪽 통로 → 2전시실(IITERNITI 홀, z -8~14) → 왼쪽 통로 → 3전시실(메인 홀, z -30~-8)
 export const PARTITIONS = [
-  { id: "A", z: 7, x1: -12, x2: 4 },
-  { id: "B", z: -7, x1: -4, x2: 12 },
+  { id: "A", z: 14, x1: -11, x2: 3 },
+  { id: "B", z: -8, x1: -3, x2: 11 },
 ] as const
 // 가벽 사이 통로 한가운데 (동선이 가벽을 뚫고 지나가지 않도록 경유)
-export const GAPS = { "12": { x: 8.0, z: 7 }, "23": { x: -8.0, z: -7 } } as const
+export const GAPS = { "12": { x: 7.0, z: 14 }, "23": { x: -7.0, z: -8 } } as const
 
 export type Zone = 1 | 2 | 3
-export const zoneOf = (z: number): Zone => (z > 7 ? 1 : z > -7 ? 2 : 3)
-export const ZONE_NAMES: Record<Zone, string> = { 1: "1전시실 · 입구 홀", 2: "2전시실 · 미디어·조소 홀", 3: "3전시실 · 메인 홀" }
+export const zoneOf = (z: number): Zone => (z > 14 ? 1 : z > -8 ? 2 : 3)
+export const ZONE_NAMES: Record<Zone, string> = {
+  1: "1전시실 · 입구 홀",
+  2: "2전시실 · IITERNITI 미디어 홀",
+  3: "3전시실 · 메인 홀",
+}
 
 // ---------------- 액자 자리 ----------------
 // rotY: 액자가 바라보는 방향 (0 = 입구 쪽(+z), π = 안쪽(-z), π/2 = 오른쪽(+x), -π/2 = 왼쪽(-x))
@@ -56,44 +60,45 @@ export const DISPLAY_CASES = [
     id: "A" as const,
     label: "쇼케이스 A (입구 좌측)",
     plaqueTitle: "MINIATURE SHOWCASE A",
-    x: -4.4,
-    z: 20.1,
+    x: -4.6,
+    z: 29.1,
     rotY: Math.PI, // 전시장 안쪽(-z)을 정면으로 바라봄
     width: 1.8,
     depth: 0.62,
     baseHeight: 0.94,
     glassHeight: 0.6,
     slotOffsets: [-0.52, 0, 0.52] as const,
-    slots: [22, 23, 24] as const,
+    slots: [43, 44, 45] as const,
   },
   {
     id: "B" as const,
     label: "쇼케이스 B (입구 우측)",
     plaqueTitle: "MINIATURE SHOWCASE B",
-    x: 4.4,
-    z: 20.1,
+    x: 4.6,
+    z: 29.1,
     rotY: Math.PI, // 전시장 안쪽(-z)을 정면으로 바라봄
     width: 1.8,
     depth: 0.62,
     baseHeight: 0.94,
     glassHeight: 0.6,
     slotOffsets: [-0.52, 0, 0.52] as const,
-    slots: [25, 26, 27] as const,
+    slots: [46, 47, 48] as const,
   },
 ] as const
 
 export const DISPLAY_CASE = DISPLAY_CASES[0]
-export const SHOWCASE_SLOTS = [22, 23, 24, 25, 26, 27] as const
-export const isShowcaseSlot = (slot: number) => slot >= 22 && slot <= 27
+export const SHOWCASE_SLOTS = [43, 44, 45, 46, 47, 48] as const
+export const isShowcaseSlot = (slot: number) => slot >= 43 && slot <= 48
+export const isIiternitiZoneSlot = (slot: number) => slot >= 8 && slot <= 21
 
 // 작품 3개 분량의 대형 미디어 전시 걸이 (2전시실 정면 가벽 — IITERNITI Official MV)
 export const LARGE_MEDIA_WALL = {
-  x: 3.2,
-  y: 2.1,
-  z: -7 + ROOM.partitionThickness / 2 + 0.06,
+  x: 4.0,
+  y: 2.15,
+  z: -8 + ROOM.partitionThickness / 2 + 0.06,
   rotY: 0,
-  width: 6.8,
-  height: 3.4,
+  width: 7.2,
+  height: 3.5,
   youtubeId: "2z-l2h6qZCQ",
   title: "IITERNITI (이터니티) — ‘영에서 (from zero)’ Official MV",
   subtitle: "클릭하면 공식 뮤직비디오가 재생됩니다 · 3작품 분량 대형 미디어 전시 걸이",
@@ -106,33 +111,57 @@ const PI = Math.PI
 const R = PI / 2
 const L = -PI / 2
 
-// 관람 순서대로 번호를 붙임 (자동 관람도 이 순서)
+// 관람 순서대로 번호를 붙임 (벽면 액자 42점 + 미니어처 쇼케이스 6점 = 총 48점)
 export const FRAME_SPOTS: FrameSpot[] = [
-  // 1전시실 (z 7~21)
-  { slot: 1, x: -W, y: 1.8, z: 16.0, rotY: R, maxW: 2.3, maxH: 2.5 },
-  { slot: 2, x: -W, y: 1.8, z: 10.8, rotY: R, maxW: 2.3, maxH: 2.5 },
-  { slot: 3, x: -8.6, y: 1.8, z: 7 + P, rotY: 0, maxW: 2.4, maxH: 2.2 },
-  { slot: 4, x: 1.6, y: 1.8, z: 7 + P, rotY: 0, maxW: 2.2, maxH: 2.2 },
-  { slot: 5, x: W, y: 1.8, z: 16.2, rotY: L, maxW: 2.3, maxH: 2.5 },
-  { slot: 6, x: W, y: 1.8, z: 11.0, rotY: L, maxW: 2.3, maxH: 2.5 },
-  // 2전시실 (z -7~7, 중앙에 대형 MV 스크린 + 조소박스 바이올린)
-  { slot: 7, x: W, y: 1.8, z: 0, rotY: L, maxW: 2.8, maxH: 2.5 },
-  { slot: 8, x: 9.6, y: 1.8, z: -7 + P, rotY: 0, maxW: 2.4, maxH: 2.2 },
-  { slot: 9, x: -2.2, y: 1.8, z: -7 + P, rotY: 0, maxW: 2.2, maxH: 2.2 },
-  { slot: 10, x: -1.6, y: 1.8, z: 7 - P, rotY: PI, maxW: 2.3, maxH: 2.2 },
-  { slot: 11, x: -7.8, y: 1.8, z: 7 - P, rotY: PI, maxW: 2.5, maxH: 2.2 },
-  { slot: 12, x: -W, y: 1.8, z: 0, rotY: R, maxW: 2.8, maxH: 2.5 },
-  // 3전시실 (메인 홀, z -21~-7)
-  { slot: 13, x: -W, y: 1.8, z: -11.2, rotY: R, maxW: 2.3, maxH: 2.5 },
-  { slot: 14, x: -W, y: 1.8, z: -16.4, rotY: R, maxW: 2.3, maxH: 2.5 },
-  { slot: 15, x: -7.2, y: 1.8, z: -D, rotY: 0, maxW: 2.4, maxH: 2.5 },
-  { slot: 16, x: 0, y: 2.1, z: -D, rotY: 0, maxW: 4.2, maxH: 3.0, featured: true },
-  { slot: 17, x: 7.2, y: 1.8, z: -D, rotY: 0, maxW: 2.4, maxH: 2.5 },
-  { slot: 18, x: W, y: 1.8, z: -16.4, rotY: L, maxW: 2.3, maxH: 2.5 },
-  { slot: 19, x: W, y: 1.8, z: -11.2, rotY: L, maxW: 2.3, maxH: 2.5 },
-  { slot: 20, x: 7.8, y: 1.8, z: -7 - P, rotY: PI, maxW: 2.5, maxH: 2.2 },
-  { slot: 21, x: 1.6, y: 1.8, z: -7 - P, rotY: PI, maxW: 2.3, maxH: 2.2 },
-  // 미니어처 유리 진열장 A (입구 좌측, 7~15cm 소형 2D 작품 3점)
+  // 1전시실 · 입구 홀 (z 14~30, 1~7번)
+  { slot: 1, x: -W, y: 1.8, z: 26.2, rotY: R, maxW: 2.3, maxH: 2.5 },
+  { slot: 2, x: -W, y: 1.8, z: 22.0, rotY: R, maxW: 2.3, maxH: 2.5 },
+  { slot: 3, x: -W, y: 1.8, z: 17.8, rotY: R, maxW: 2.3, maxH: 2.5 },
+  { slot: 4, x: -8.8, y: 1.8, z: 14 + P, rotY: 0, maxW: 2.3, maxH: 2.2 },
+  { slot: 5, x: 0.8, y: 1.8, z: 14 + P, rotY: 0, maxW: 2.2, maxH: 2.2 },
+  { slot: 6, x: W, y: 1.8, z: 24.5, rotY: L, maxW: 2.4, maxH: 2.5 },
+  { slot: 7, x: W, y: 1.8, z: 19.0, rotY: L, maxW: 2.4, maxH: 2.5 },
+
+  // 2전시실 · IITERNITI 미디어 홀 (z -8~14, 8~21번: 이터니티 멤버 사진 전용 14자리 + 대형 MV 스크린)
+  { slot: 8, x: W, y: 1.8, z: 11.0, rotY: L, maxW: 2.3, maxH: 2.5 },
+  { slot: 9, x: W, y: 1.8, z: 7.0, rotY: L, maxW: 2.3, maxH: 2.5 },
+  { slot: 10, x: W, y: 1.8, z: 3.0, rotY: L, maxW: 2.3, maxH: 2.5 },
+  { slot: 11, x: W, y: 1.8, z: -1.0, rotY: L, maxW: 2.3, maxH: 2.5 },
+  { slot: 12, x: W, y: 1.8, z: -5.0, rotY: L, maxW: 2.3, maxH: 2.5 },
+  { slot: 13, x: 9.3, y: 1.8, z: -8 + P, rotY: 0, maxW: 2.2, maxH: 2.2 },
+  { slot: 14, x: -1.3, y: 1.8, z: -8 + P, rotY: 0, maxW: 2.2, maxH: 2.2 },
+  { slot: 15, x: 0.6, y: 1.8, z: 14 - P, rotY: PI, maxW: 2.3, maxH: 2.2 },
+  { slot: 16, x: -3.8, y: 1.8, z: 14 - P, rotY: PI, maxW: 2.3, maxH: 2.2 },
+  { slot: 17, x: -8.2, y: 1.8, z: 14 - P, rotY: PI, maxW: 2.3, maxH: 2.2 },
+  { slot: 18, x: -W, y: 1.8, z: 10.0, rotY: R, maxW: 2.3, maxH: 2.5 },
+  { slot: 19, x: -W, y: 1.8, z: 6.0, rotY: R, maxW: 2.3, maxH: 2.5 },
+  { slot: 20, x: -W, y: 1.8, z: 2.0, rotY: R, maxW: 2.3, maxH: 2.5 },
+  { slot: 21, x: -W, y: 1.8, z: -2.0, rotY: R, maxW: 2.3, maxH: 2.5 },
+
+  // 3전시실 · 메인 홀 (z -30~-8, 22~42번: 이인수 명장님 작품 및 대형 전시 구역 21자리)
+  { slot: 22, x: -W, y: 1.8, z: -11.0, rotY: R, maxW: 2.2, maxH: 2.4 },
+  { slot: 23, x: -W, y: 1.8, z: -14.4, rotY: R, maxW: 2.2, maxH: 2.4 },
+  { slot: 24, x: -W, y: 1.8, z: -17.8, rotY: R, maxW: 2.2, maxH: 2.4 },
+  { slot: 25, x: -W, y: 1.8, z: -21.2, rotY: R, maxW: 2.2, maxH: 2.4 },
+  { slot: 26, x: -W, y: 1.8, z: -24.6, rotY: R, maxW: 2.2, maxH: 2.4 },
+  { slot: 27, x: -W, y: 1.8, z: -28.0, rotY: R, maxW: 2.2, maxH: 2.4 },
+  { slot: 28, x: -8.4, y: 1.8, z: -D, rotY: 0, maxW: 2.2, maxH: 2.4 },
+  { slot: 29, x: -4.6, y: 1.8, z: -D, rotY: 0, maxW: 2.2, maxH: 2.4 },
+  { slot: 30, x: 0, y: 2.1, z: -D, rotY: 0, maxW: 4.2, maxH: 3.0, featured: true },
+  { slot: 31, x: 4.6, y: 1.8, z: -D, rotY: 0, maxW: 2.2, maxH: 2.4 },
+  { slot: 32, x: 8.4, y: 1.8, z: -D, rotY: 0, maxW: 2.2, maxH: 2.4 },
+  { slot: 33, x: W, y: 1.8, z: -28.0, rotY: L, maxW: 2.2, maxH: 2.4 },
+  { slot: 34, x: W, y: 1.8, z: -24.6, rotY: L, maxW: 2.2, maxH: 2.4 },
+  { slot: 35, x: W, y: 1.8, z: -21.2, rotY: L, maxW: 2.2, maxH: 2.4 },
+  { slot: 36, x: W, y: 1.8, z: -17.8, rotY: L, maxW: 2.2, maxH: 2.4 },
+  { slot: 37, x: W, y: 1.8, z: -14.4, rotY: L, maxW: 2.2, maxH: 2.4 },
+  { slot: 38, x: W, y: 1.8, z: -11.0, rotY: L, maxW: 2.2, maxH: 2.4 },
+  { slot: 39, x: 9.0, y: 1.8, z: -8 - P, rotY: PI, maxW: 2.2, maxH: 2.2 },
+  { slot: 40, x: 5.6, y: 1.8, z: -8 - P, rotY: PI, maxW: 2.2, maxH: 2.2 },
+  { slot: 41, x: 2.2, y: 1.8, z: -8 - P, rotY: PI, maxW: 2.2, maxH: 2.2 },
+  { slot: 42, x: -1.2, y: 1.8, z: -8 - P, rotY: PI, maxW: 2.2, maxH: 2.2 },
+
+  // 미니어처 유리 진열장 A (입구 좌측, 43~45번)
   ...DISPLAY_CASES[0].slots.map((slot, i) => ({
     slot,
     x: DISPLAY_CASES[0].x - DISPLAY_CASES[0].slotOffsets[i],
@@ -144,7 +173,7 @@ export const FRAME_SPOTS: FrameSpot[] = [
     kind: "showcase" as const,
     caseId: "A" as const,
   })),
-  // 미니어처 유리 진열장 B (입구 우측, 7~15cm 소형 2D 작품 3점)
+  // 미니어처 유리 진열장 B (입구 우측, 46~48번)
   ...DISPLAY_CASES[1].slots.map((slot, i) => ({
     slot,
     x: DISPLAY_CASES[1].x - DISPLAY_CASES[1].slotOffsets[i],
@@ -178,14 +207,16 @@ export interface Station {
 
 // 지점에 도착하면 다음 화살표가 보이도록 다음 지점 쪽을 바라봄 (마지막 메인 홀은 정면 대표작)
 const STATION_POINTS: Omit<Station, "yaw">[] = [
-  { id: 0, label: "입구", x: 0, z: 19.6 },
-  { id: 1, label: "1전시실", x: 0, z: 12.2 },
-  { id: 2, label: "오른쪽 통로", x: 8.0, z: 9.8 },
-  { id: 3, label: "2전시실 입구", x: 8.0, z: 2.5 },
-  { id: 4, label: "2전시실", x: 0, z: 0 },
-  { id: 5, label: "왼쪽 통로", x: -8.0, z: -2.5 },
-  { id: 6, label: "3전시실 입구", x: -8.0, z: -10.5 },
-  { id: 7, label: "메인 홀", x: 0, z: -12.8 },
+  { id: 0, label: "입구", x: 0, z: 28.0 },
+  { id: 1, label: "1전시실", x: 0, z: 20.5 },
+  { id: 2, label: "오른쪽 통로", x: 7.0, z: 16.5 },
+  { id: 3, label: "2전시실 입구", x: 7.0, z: 9.5 },
+  { id: 4, label: "2전시실 · IITERNITI 홀", x: 0, z: 3.0 },
+  { id: 5, label: "대형 MV 스크린 앞", x: 2.0, z: -2.5 },
+  { id: 6, label: "왼쪽 통로", x: -7.0, z: -5.0 },
+  { id: 7, label: "3전시실 입구", x: -7.0, z: -12.5 },
+  { id: 8, label: "3전시실 중앙", x: 0, z: -17.5 },
+  { id: 9, label: "메인 홀", x: 0, z: -22.5 },
 ]
 export const STATIONS: Station[] = STATION_POINTS.map((s, i) => {
   const next = STATION_POINTS[i + 1]
@@ -262,6 +293,29 @@ const SAMPLE_INFO: { title: string; desc: string }[] = [
 ]
 
 export function sampleArtwork(slot: number): DisplayArtwork {
+  if (isIiternitiZoneSlot(slot)) {
+    const idx = slot - 7
+    return {
+      slot,
+      title: `IITERNITI 멤버 전시 자리 #${idx}`,
+      artist: "IITERNITI · 빈 전시 자리",
+      description: "이터니티(IITERNITI) 멤버 사진이 전시될 2전시실 중앙 미디어 홀 전용 빈 액자입니다. 관리자 센터에서 바로 등록할 수 있습니다.",
+      imageUrl: null,
+      sample: true,
+    }
+  }
+  if (isShowcaseSlot(slot)) {
+    const isA = slot <= 45
+    const idx = isA ? slot - 42 : slot - 45
+    return {
+      slot,
+      title: `쇼케이스 ${isA ? "A" : "B"} · ${["①", "②", "③"][idx - 1] ?? idx}`,
+      artist: "DUCKJI Showcase · 샘플",
+      description: `7~15cm 소형 작품을 2D로 진열하는 입구 ${isA ? "좌측" : "우측"} 유리 진열장 ${idx}번 자리`,
+      imageUrl: null,
+      sample: true,
+    }
+  }
   const info = SAMPLE_INFO[(slot - 1) % SAMPLE_INFO.length]
   return {
     slot,

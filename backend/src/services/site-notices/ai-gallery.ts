@@ -1,12 +1,12 @@
 import type { Context, Hono } from "hono"
 import { db } from "../../shared/db/require-database"
 
-// AI 덕지 갤러리(/ai-gallery/) 3D 전시장 액자 자리 1~21 + 미니어처 유리 진열장 A(22~24)·B(25~27)
+// 덕지 갤러리(/ai-gallery/) 400평 3D 전시장 액자 자리 1~42 + 미니어처 유리 진열장 A(43~45)·B(46~48)
 // 공개: GET /api/notices/ai-gallery, 관리자: GET /admin/ai-gallery, PUT·DELETE /admin/ai-gallery/:slot
 // 표 notices.ai_gallery_artworks 는 처음 부를 때 만듦 (gallery/ecard.ts 와 같은 방식)
 // 비어 있는 자리는 프론트가 기본 샘플 작품을 걸어 둠
 
-export const AI_GALLERY_SLOTS = 27
+export const AI_GALLERY_SLOTS = 48
 
 export interface AiGalleryArtwork {
   slot: number
@@ -32,10 +32,44 @@ function ensureSchema() {
            updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
          )`
       )
-      // 기존에 1~21 제약으로 만들어진 테이블도 1~24(진열장 3칸 포함)로 안전하게 확장
+      await db().query(
+        `CREATE TABLE IF NOT EXISTS notices.ai_gallery_migrations (
+           id TEXT PRIMARY KEY,
+           applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+         )`
+      )
+      // 제약 조건을 잠시 풀고 400평 확장 1회성 마이그레이션 실행:
+      // - 기존 8~21번(이인수 명장님 작품 등) → 22~35번으로 뒤로 이동
+      // - 기존 22~27번(미니어처 쇼케이스 A·B) → 43~48번으로 이동
+      // - 8~21번은 이터니티 멤버 사진 전용 빈칸으로 확보
       await db().query(
         `ALTER TABLE notices.ai_gallery_artworks DROP CONSTRAINT IF EXISTS ai_gallery_artworks_slot_check`
       )
+      const client = await db().connect()
+      try {
+        await client.query("BEGIN")
+        const mig = await client.query(
+          `INSERT INTO notices.ai_gallery_migrations (id) VALUES ('shift_400p_v1') ON CONFLICT DO NOTHING RETURNING id`
+        )
+        if (mig.rows.length > 0) {
+          // 임시 +100 오프셋으로 PK 충돌 없이 원자적으로 재배치
+          await client.query(
+            `UPDATE notices.ai_gallery_artworks SET slot = slot + 121 WHERE slot BETWEEN 22 AND 27`
+          )
+          await client.query(
+            `UPDATE notices.ai_gallery_artworks SET slot = slot + 114 WHERE slot BETWEEN 8 AND 21`
+          )
+          await client.query(
+            `UPDATE notices.ai_gallery_artworks SET slot = slot - 100 WHERE slot BETWEEN 122 AND 148`
+          )
+        }
+        await client.query("COMMIT")
+      } catch (err) {
+        await client.query("ROLLBACK").catch(() => {})
+        throw err
+      } finally {
+        client.release()
+      }
       await db().query(
         `ALTER TABLE notices.ai_gallery_artworks ADD CONSTRAINT ai_gallery_artworks_slot_check CHECK (slot BETWEEN 1 AND ${AI_GALLERY_SLOTS})`
       )

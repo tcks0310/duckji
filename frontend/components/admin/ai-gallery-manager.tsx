@@ -10,6 +10,7 @@ import {
   ZONE_NAMES,
   deleteAiGalleryArtwork,
   fetchAdminAiGalleryArtworks,
+  isIiternitiZoneSlot,
   isShowcaseSlot,
   sampleArtwork,
   saveAiGalleryArtwork,
@@ -79,17 +80,19 @@ const EMPTY: AiGalleryArtworkInput = { title: "", artist: "", description: "", i
 
 const slotName = (slot: number) => {
   if (!isShowcaseSlot(slot)) return `${slot}번 액자`
-  return slot <= 24 ? `쇼케이스 A-${slot - 21}번` : `쇼케이스 B-${slot - 24}번`
+  return slot <= 45 ? `쇼케이스 A-${slot - 42}번` : `쇼케이스 B-${slot - 45}번`
 }
 
 const spotLabel = (slot: number) => {
   const spot = FRAME_SPOTS.find((s) => s.slot === slot)!
   if (spot.kind === "showcase") {
-    return slot <= 24
-      ? `입구 좌측 쇼케이스 A · ${slot - 21}번 (7~15cm 2D)`
-      : `입구 우측 쇼케이스 B · ${slot - 24}번 (7~15cm 2D)`
+    return slot <= 45
+      ? `입구 좌측 쇼케이스 A · ${slot - 42}번 (7~15cm 2D)`
+      : `입구 우측 쇼케이스 B · ${slot - 45}번 (7~15cm 2D)`
   }
-  return `${ZONE_NAMES[zoneOf(viewpointFor(spot).z)]}${spot.featured ? " · 메인 대표작(대형)" : ""}`
+  const zoneTitle = ZONE_NAMES[zoneOf(viewpointFor(spot).z)]
+  if (isIiternitiZoneSlot(slot)) return `${zoneTitle} · 이터니티 멤버 자리`
+  return `${zoneTitle}${spot.featured ? " · 메인 대표작(대형)" : ""}`
 }
 
 export function AiGalleryManager() {
@@ -250,13 +253,17 @@ export function AiGalleryManager() {
           )}
           <span
             className={`absolute top-1.5 left-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded ${
-              isShowcase ? "bg-amber-400 text-zinc-950" : "bg-black/70 text-zinc-200"
+              isShowcase
+                ? "bg-amber-400 text-zinc-950"
+                : isIiternitiZoneSlot(spot.slot)
+                  ? "bg-indigo-500 text-white"
+                  : "bg-black/70 text-zinc-200"
             }`}
           >
             {isShowcase
-              ? spot.slot <= 24
-                ? `A-0${spot.slot - 21}`
-                : `B-0${spot.slot - 24}`
+              ? spot.slot <= 45
+                ? `A-0${spot.slot - 42}`
+                : `B-0${spot.slot - 45}`
               : String(spot.slot).padStart(2, "0")}
           </span>
           {a && !movingFrom && (
@@ -310,12 +317,12 @@ export function AiGalleryManager() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold text-white">AI 갤러리 작품</h2>
+          <h2 className="text-lg font-semibold text-white">덕지 갤러리 작품 (400평)</h2>
           <p className="text-sm text-zinc-400 mt-1">
-            AI 덕지 갤러리 3D 전시장의 벽면 액자 {wallSpots.length}개와 미니어처 유리 진열장 {showcaseSpots.length}자리를 자리별로 교체해요.
+            덕지 갤러리 400평 3D 전시장의 벽면 액자 {wallSpots.length}개와 미니어처 유리 진열장 {showcaseSpots.length}자리를 자리별로 교체해요.
           </p>
           <p className="text-xs text-zinc-500 mt-1">
-            전체 등록 {registered} / {FRAME_SPOTS.length} · 16번은 메인 홀 정면의 대형 액자예요.
+            전체 등록 {registered} / {FRAME_SPOTS.length} · 8~21번은 2전시실 이터니티(IITERNITI) 멤버 전용 빈 자리 · 30번은 메인 홀 정면의 대형 액자예요.
           </p>
         </div>
         <a href="/ai-gallery/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs font-semibold text-sky-400 hover:text-sky-300">
@@ -364,9 +371,9 @@ export function AiGalleryManager() {
         </div>
       </div>
 
-      {/* 벽면 액자 작품 (1~21번) */}
+      {/* 벽면 액자 작품 (1~42번) */}
       <div className="space-y-3">
-        <h3 className="text-sm font-bold text-zinc-200">벽면 액자 작품 (1~21번)</h3>
+        <h3 className="text-sm font-bold text-zinc-200">벽면 액자 작품 (1~42번 · 8~21번 이터니티 멤버 전용 구역)</h3>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-7 gap-3">
           {wallSpots.map(renderSlotCard)}
         </div>

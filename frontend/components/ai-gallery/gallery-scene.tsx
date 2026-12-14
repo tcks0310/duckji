@@ -215,8 +215,8 @@ function Room() {
       })}
 
       <CeilingLights />
-      <ViolinSculpturePedestal position={[0, 0, -2.5]} />
-      <Bench position={[0, 0, -17.2]} />
+      <ViolinSculpturePedestal position={[0, 0, 3.0]} />
+      <Bench position={[0, 0, -24.5]} />
       <Signage />
       <AinovPartnerWall />
     </group>
@@ -431,13 +431,14 @@ function RingChandelier({
   )
 }
 
-// 천장 주광색 LED 라인 조명 + 모던 링 샹들리에 (300평 스케일)
+// 천장 주광색 LED 라인 조명 + 모던 링 샹들리에 (400평 60m 롱 홀 스케일)
 function CeilingLights() {
-  const rows = [-7.5, 0, 7.5]
+  const rows = [-6.8, 0, 6.8]
   const segments = [
-    { z: 14, len: 12 },
-    { z: 0, len: 11.5 },
-    { z: -14, len: 12 },
+    { z: 22, len: 13 },
+    { z: 6, len: 14 },
+    { z: -6, len: 10 },
+    { z: -19, len: 18 },
   ]
   return (
     <group>
@@ -456,30 +457,38 @@ function CeilingLights() {
           <StdMat color="#1f1f22" roughness={0.5} />
         </mesh>
       ))}
-      {/* 1전시실 · 2전시실 · 3전시실(메인 홀) 천장 링 샹들리에 */}
+      {/* 1전시실 · 2전시실(전·후) · 3전시실(메인 홀) 천장 링 샹들리에 4대 */}
       <RingChandelier
         x={0}
-        z={14.0}
+        z={22.0}
         rings={[
-          { r: 1.25, y: 4.88, bulbs: 10 },
-          { r: 0.72, y: 4.56, bulbs: 6 },
+          { r: 1.25, y: 5.05, bulbs: 10 },
+          { r: 0.72, y: 4.72, bulbs: 6 },
         ]}
       />
       <RingChandelier
         x={0}
-        z={0}
+        z={7.5}
         rings={[
-          { r: 1.35, y: 4.88, bulbs: 10 },
-          { r: 0.78, y: 4.56, bulbs: 6 },
+          { r: 1.35, y: 5.05, bulbs: 10 },
+          { r: 0.78, y: 4.72, bulbs: 6 },
         ]}
       />
       <RingChandelier
         x={0}
-        z={-14.2}
+        z={-2.5}
         rings={[
-          { r: 1.75, y: 4.98, bulbs: 14 },
-          { r: 1.2, y: 4.66, bulbs: 10 },
-          { r: 0.65, y: 4.36, bulbs: 6 },
+          { r: 1.35, y: 5.05, bulbs: 10 },
+          { r: 0.78, y: 4.72, bulbs: 6 },
+        ]}
+      />
+      <RingChandelier
+        x={0}
+        z={-19.5}
+        rings={[
+          { r: 1.8, y: 5.15, bulbs: 14 },
+          { r: 1.22, y: 4.82, bulbs: 10 },
+          { r: 0.66, y: 4.5, bulbs: 6 },
         ]}
       />
     </group>
@@ -798,7 +807,7 @@ function Signage() {
           ctx.fillText("DUCKJI GALLERY", 10, h * 0.36)
           ctx.font = `500 54px ${FONT}`
           ctx.fillStyle = "#6b6b70"
-          ctx.fillText("덕지 갤러리 (300평 3D 전시장) — 바닥의 화살표를 눌러 안쪽으로 이동하세요", 14, h * 0.8)
+          ctx.fillText("덕지 갤러리 (400평 3D 전시장) — 바닥의 화살표를 눌러 안쪽으로 이동하세요", 14, h * 0.8)
         },
         2048,
         320
@@ -828,11 +837,11 @@ function Signage() {
   const P = ROOM.partitionThickness / 2 + 0.03
   return (
     <group>
-      <mesh position={[-3.6, 3.48, 7 + P]}>
+      <mesh position={[-4.0, 3.55, 14 + P]}>
         <planeGeometry args={[6.4, 0.95]} />
         <BasicMat map={title} transparent toneMapped={false} />
       </mesh>
-      <mesh position={[0, 4.45, -ROOM.depth / 2 + 0.03]}>
+      <mesh position={[0, 4.55, -ROOM.depth / 2 + 0.03]}>
         <planeGeometry args={[3.2, 0.5]} />
         <BasicMat map={hall} transparent toneMapped={false} />
       </mesh>
@@ -840,75 +849,145 @@ function Signage() {
   )
 }
 
-// 1전시실 가벽 AINOV KOREA 공식 파트너 로고 & 회사 소개 월
+// 1전시실 가벽 AINOV KOREA 공식 파트너 로고(첨부 골드 엠블럼) & 아이보리-골드 톤 맞춤 월
 function AinovPartnerWall() {
   const tex = useMemo(() => {
     const c = document.createElement("canvas")
     c.width = 1600
-    c.height = 560
+    c.height = 580
     const ctx = c.getContext("2d")!
 
-    // 고급 다크 네이비-차콜 파트너 월 배경
-    const g = ctx.createLinearGradient(0, 0, c.width, c.height)
-    g.addColorStop(0, "#101626")
-    g.addColorStop(0.55, "#161c2e")
-    g.addColorStop(1, "#0d111d")
-    ctx.fillStyle = g
-    ctx.fillRect(0, 0, c.width, c.height)
+    const paintWall = (logoImg?: HTMLImageElement) => {
+      // 첨부된 로고의 따뜻한 아이보리 스톤 질감에 완벽히 어우러지는 배경 그라데이션
+      const g = ctx.createLinearGradient(0, 0, c.width, c.height)
+      g.addColorStop(0, "#f7f5f0")
+      g.addColorStop(0.5, "#f4f1ea")
+      g.addColorStop(1, "#ede7dc")
+      ctx.fillStyle = g
+      ctx.fillRect(0, 0, c.width, c.height)
 
-    // 골드 테두리 라인
-    ctx.strokeStyle = "rgba(216, 182, 104, 0.65)"
-    ctx.lineWidth = 6
-    ctx.strokeRect(18, 18, c.width - 36, c.height - 36)
+      // 은은한 스톤/한지 결 질감
+      for (let i = 0; i < 420; i++) {
+        const rx = (i * 197) % c.width
+        const ry = (i * 131) % c.height
+        ctx.fillStyle = i % 2 === 0 ? "rgba(184, 152, 102, 0.035)" : "rgba(255, 255, 255, 0.08)"
+        ctx.fillRect(rx, ry, 28 + (i % 45), 14 + (i % 24))
+      }
 
-    // 상단 파트너 뱃지
-    ctx.fillStyle = "#d8b668"
-    ctx.font = `700 24px ${FONT}`
-    ctx.fillText("OFFICIAL ART-TECH & SPACE PARTNER", 76, 86)
+      // 이중 브러시드 골드 프레임 라인
+      ctx.strokeStyle = "#c29653"
+      ctx.lineWidth = 6
+      ctx.strokeRect(18, 18, c.width - 36, c.height - 36)
+      ctx.strokeStyle = "rgba(194, 150, 83, 0.35)"
+      ctx.lineWidth = 2
+      ctx.strokeRect(32, 32, c.width - 64, c.height - 64)
 
-    // AINOV KOREA 대형 로고 타이포
-    ctx.fillStyle = "#ffffff"
-    ctx.font = `900 104px ${FONT}`
-    ctx.fillText("AINOV", 72, 200)
-    ctx.fillStyle = "#38bdf8"
-    ctx.fillText("KOREA", 448, 200)
+      // 좌측: 첨부된 AINOV KOREA 골드 엠블럼 로고 배치
+      if (logoImg) {
+        const boxX = 56
+        const boxY = 54
+        const boxW = 452
+        const boxH = 472
+        const scale = Math.min(boxW / logoImg.naturalWidth, boxH / logoImg.naturalHeight)
+        const dw = logoImg.naturalWidth * scale
+        const dh = logoImg.naturalHeight * scale
+        const dx = boxX + (boxW - dw) / 2
+        const dy = boxY + (boxH - dh) / 2
+        ctx.drawImage(logoImg, dx, dy, dw, dh)
 
-    // 구분선
-    ctx.fillStyle = "rgba(216, 182, 104, 0.45)"
-    ctx.fillRect(76, 232, 1448, 3)
+        // 로고 테두리가 아이보리 벽면과 자연스럽게 이어지도록 부드러운 페더링
+        const fadeL = ctx.createLinearGradient(dx, 0, dx + 28, 0)
+        fadeL.addColorStop(0, "#f5f2eb")
+        fadeL.addColorStop(1, "rgba(245, 242, 235, 0)")
+        ctx.fillStyle = fadeL
+        ctx.fillRect(dx, dy, 28, dh)
 
-    // 간략 회사 소개
-    ctx.fillStyle = "#e4e4e7"
-    ctx.font = `600 32px ${FONT}`
-    ctx.fillText("주식회사 아이노브코리아 — AI(인공지능) · Innovation(혁신) · Vision(비전)", 76, 296)
-    ctx.fillStyle = "#a1a1aa"
-    ctx.font = `400 26px ${FONT}`
-    ctx.fillText("문화예술 IP와 첨단 AI 기술을 결합해 AI 3D 가상 도슨트 · 디지털 트윈 전시장 ·", 76, 352)
-    ctx.fillText("AI 시각콘텐츠(VFX) 및 오프라인 전시 공간을 기획·연출하는 아트테크 기업입니다.", 76, 396)
+        const fadeR = ctx.createLinearGradient(dx + dw - 28, 0, dx + dw, 0)
+        fadeR.addColorStop(0, "rgba(245, 242, 235, 0)")
+        fadeR.addColorStop(1, "#f4f0e8")
+        ctx.fillStyle = fadeR
+        ctx.fillRect(dx + dw - 28, dy, 28, dh)
+      } else {
+        ctx.fillStyle = "#a67837"
+        ctx.font = `900 72px ${FONT}`
+        ctx.fillText("AINOV", 110, 290)
+        ctx.font = `700 44px ${FONT}`
+        ctx.fillText("KOREA", 145, 355)
+      }
 
-    // 웹사이트 주소
-    ctx.fillStyle = "#f5d061"
-    ctx.font = `700 30px ${FONT}`
-    ctx.fillText("www.ainov.kr", 76, 480)
-    ctx.fillStyle = "#38bdf8"
-    ctx.font = `600 24px ${FONT}`
-    ctx.fillText("AI DOCENT  ·  3D DIGITAL TWIN  ·  ART-TECH VFX", 350, 480)
+      // 로고와 회사 소개 사이 수직 브러시드 골드 구분선
+      const divGrad = ctx.createLinearGradient(0, 72, 0, c.height - 72)
+      divGrad.addColorStop(0, "rgba(194, 150, 83, 0.1)")
+      divGrad.addColorStop(0.5, "rgba(194, 150, 83, 0.75)")
+      divGrad.addColorStop(1, "rgba(194, 150, 83, 0.1)")
+      ctx.fillStyle = divGrad
+      ctx.fillRect(542, 72, 3, c.height - 144)
 
-    return canvasTexture(c)
+      // 우측: 아이보리·골드 톤에 어울리는 딥 에스프레소 & 브론즈 타이포그래피
+      const tx = 594
+      ctx.fillStyle = "#9c6f31"
+      ctx.font = `800 22px ${FONT}`
+      ctx.fillText("OFFICIAL ART-TECH & SPACE PARTNER", tx, 114)
+
+      ctx.fillStyle = "#261e14"
+      ctx.font = `900 54px ${FONT}`
+      ctx.fillText("주식회사 아이노브코리아", tx, 186)
+
+      ctx.fillStyle = "#7c5b2c"
+      ctx.font = `700 26px ${FONT}`
+      ctx.fillText("AI(인공지능) · Innovation(혁신) · Vision(비전)", tx, 236)
+
+      // 가로 얇은 골드 라인
+      ctx.fillStyle = "rgba(194, 150, 83, 0.45)"
+      ctx.fillRect(tx, 264, 920, 2)
+
+      ctx.fillStyle = "#3f3529"
+      ctx.font = `500 26px ${FONT}`
+      ctx.fillText("문화예술 IP와 첨단 AI 기술을 결합해 AI 3D 가상 도슨트 ·", tx, 322)
+      ctx.fillText("디지털 트윈 전시장 · AI 시각콘텐츠(VFX) 및 전시 공간을", tx, 366)
+      ctx.fillText("기획·연출하는 차세대 아트테크(Art-Tech) 전문 기업입니다.", tx, 410)
+
+      // 하단 웹사이트 골드 배지 + 핵심 기술 키워드
+      ctx.fillStyle = "#b5863f"
+      ctx.beginPath()
+      ctx.roundRect(tx, 448, 250, 56, 28)
+      ctx.fill()
+      ctx.fillStyle = "#ffffff"
+      ctx.font = `800 26px ${FONT}`
+      ctx.fillText("www.ainov.kr", tx + 38, 485)
+
+      ctx.fillStyle = "#8a622a"
+      ctx.font = `700 22px ${FONT}`
+      ctx.fillText("AI DOCENT  ·  3D DIGITAL TWIN  ·  ART-TECH VFX", tx + 276, 484)
+    }
+
+    paintWall()
+    const texture = canvasTexture(c)
+
+    const img = new Image()
+    img.onload = () => {
+      paintWall(img)
+      texture.needsUpdate = true
+    }
+    img.src = "/images/ainov-korea-logo.jpg"
+
+    return texture
   }, [])
 
   useEffect(() => () => tex.dispose(), [tex])
   const P = ROOM.partitionThickness / 2 + 0.04
 
   return (
-    <group position={[-3.6, 1.85, 7 + P]}>
+    <group position={[-4.0, 1.9, 14 + P]}>
+      {/* 브러시드 샴페인 골드 메탈 외곽 프레임 */}
       <mesh position={[0, 0, -0.025]}>
-        <boxGeometry args={[5.5, 1.95, 0.05]} />
-        <StdMat color="#1a1a20" roughness={0.4} metalness={0.45} />
+        <boxGeometry args={[5.54, 2.02, 0.05]} />
+        <StdMat color="#c59c5f" roughness={0.28} metalness={0.78} />
       </mesh>
+      {/* 아이보리 스톤 파트너 월 패널 */}
       <mesh position={[0, 0, 0.004]}>
-        <planeGeometry args={[5.36, 1.84]} />
-        <StdMat map={tex} roughness={0.45} metalness={0.08} envMapIntensity={0.4} />
+        <planeGeometry args={[5.4, 1.9]} />
+        <StdMat map={tex} roughness={0.52} metalness={0.05} envMapIntensity={0.35} />
       </mesh>
     </group>
   )
