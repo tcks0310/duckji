@@ -1,14 +1,36 @@
 "use client"
 
-// AI 덕지 갤러리 화면: 3D 전시장 + 조작 버튼 + 평면도(로드맵) + 작품 설명 + 작품 목록
-// 아무것도 누르지 않고 잠시 두면 자동 관람이 시작되어 21점을 차례로 계속 보여 줌
+// 덕지 갤러리 화면: 300평 3D 전시장 + 대형 미디어 월(MV) + BGM + 조작 버튼 + 평면도 + 작품 목록 + AINOV KOREA 파트너 소개
+// 아무것도 누르지 않고 잠시 두면 자동 관람이 시작되어 작품을 차례로 계속 보여 줌
 
 import * as React from "react"
 import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react"
 import { Canvas } from "@react-three/fiber"
-import { ChevronLeft, ChevronRight, DoorOpen, Expand, Footprints, Maximize2, Minimize2, Pause, Play, X } from "lucide-react"
+import {
+  Award,
+  Building2,
+  ChevronLeft,
+  ChevronRight,
+  Cpu,
+  DoorOpen,
+  Expand,
+  ExternalLink,
+  Film,
+  Footprints,
+  Layers,
+  Maximize2,
+  Minimize2,
+  Music,
+  Pause,
+  Play,
+  Sparkles,
+  Volume2,
+  VolumeX,
+  X,
+} from "lucide-react"
 import {
   FRAME_SPOTS,
+  LARGE_MEDIA_WALL,
   PARTITIONS,
   ROOM,
   ROOM_AREA_M2,
@@ -39,7 +61,7 @@ const MiniMap = React.forwardRef<MiniMapHandle, { current: number | null; focus:
   function MiniMap({ current, focus, onStation, onSlot }, ref) {
     const [pose, setPose] = useState<GalleryPose>({ x: STATIONS[0].x, z: STATIONS[0].z, yaw: 0 })
     useImperativeHandle(ref, () => ({ setPose }), [])
-    const S = 9 // px per m
+    const S = 5.5 // px per m (300평 24m x 42m 스케일)
     const hw = ROOM.width / 2
     const hd = ROOM.depth / 2
     const px = (x: number) => (x + hw) * S
@@ -71,6 +93,17 @@ const MiniMap = React.forwardRef<MiniMapHandle, { current: number | null; focus:
         {PARTITIONS.map((p) => (
           <rect key={p.id} x={px(p.x1)} y={pz(p.z) - 1.8} width={(p.x2 - p.x1) * S} height={3.6} fill="#1f1f22" />
         ))}
+        {/* 대형 미디어 월 표시 */}
+        <rect
+          x={px(LARGE_MEDIA_WALL.x - LARGE_MEDIA_WALL.width / 2)}
+          y={pz(LARGE_MEDIA_WALL.z) - 2}
+          width={LARGE_MEDIA_WALL.width * S}
+          height={4}
+          rx={1.5}
+          fill="#6366f1"
+        >
+          <title>{LARGE_MEDIA_WALL.title}</title>
+        </rect>
         <polyline points={route} fill="none" stroke="#f0a020" strokeWidth={2.2} strokeDasharray="5 5" />
         {FRAME_SPOTS.map((f) => (
           <circle
@@ -130,6 +163,62 @@ function Lightbox({ art, onClose }: { art: DisplayArtwork; onClose: () => void }
   )
 }
 
+// ---------------- 대형 미디어 월 MV 플레이어 모달 ----------------
+function VideoModal({ onClose }: { onClose: () => void }) {
+  return (
+    <div
+      className="fixed inset-0 z-[90] bg-black/90 backdrop-blur-md flex items-center justify-center p-4"
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label={LARGE_MEDIA_WALL.title}
+    >
+      <button
+        type="button"
+        onClick={onClose}
+        className="absolute top-4 right-4 p-2.5 rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors"
+        aria-label="영상 닫기"
+      >
+        <X className="w-5 h-5" />
+      </button>
+      <div
+        className="w-full max-w-5xl rounded-2xl overflow-hidden border border-zinc-700/80 bg-zinc-950 shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-zinc-800 bg-zinc-900/90">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="inline-flex items-center gap-1 rounded-full bg-indigo-500/20 border border-indigo-400/40 px-2.5 py-0.5 text-[11px] font-extrabold text-indigo-300 shrink-0">
+              <Film className="w-3 h-3" /> LARGE MEDIA WALL
+            </span>
+            <h3 className="text-sm sm:text-base font-extrabold text-white truncate">{LARGE_MEDIA_WALL.title}</h3>
+          </div>
+          <a
+            href={`https://www.youtube.com/watch?v=${LARGE_MEDIA_WALL.youtubeId}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-zinc-400 hover:text-amber-300 shrink-0"
+          >
+            YouTube에서 보기 <ExternalLink className="w-3.5 h-3.5" />
+          </a>
+        </div>
+        <div className="relative w-full aspect-video bg-black">
+          <iframe
+            src={`https://www.youtube.com/embed/${LARGE_MEDIA_WALL.youtubeId}?autoplay=1&rel=0`}
+            title={LARGE_MEDIA_WALL.title}
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowFullScreen
+            className="absolute inset-0 w-full h-full border-0"
+          />
+        </div>
+        <div className="px-4 py-2.5 bg-zinc-950 text-xs text-zinc-400 flex items-center justify-between gap-2">
+          <span>덕지 갤러리 300평 중앙 대형 미디어 월 특별 상영작</span>
+          <span className="text-zinc-500">ESC 또는 바깥 클릭으로 닫기</span>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 // ---------------- 메인 ----------------
 export default function GalleryExperience() {
   const artworks = useAiGalleryArtworks()
@@ -141,6 +230,9 @@ export default function GalleryExperience() {
   const [auto, setAuto] = useState(false)
   const [touched, setTouched] = useState(false)
   const [lightbox, setLightbox] = useState<DisplayArtwork | null>(null)
+  const [mvOpen, setMvOpen] = useState(false)
+  const [bgmOn, setBgmOn] = useState(false)
+  const bgmMutedByUserRef = useRef(false)
   const [fullscreen, setFullscreen] = useState(false)
   const lastInput = useRef(Date.now())
 
@@ -210,6 +302,10 @@ export default function GalleryExperience() {
     const onKey = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName
       if (tag === "INPUT" || tag === "TEXTAREA") return
+      if (mvOpen) {
+        if (e.key === "Escape") setMvOpen(false)
+        return
+      }
       if (lightbox) {
         if (e.key === "Escape") setLightbox(null)
         return
@@ -229,7 +325,7 @@ export default function GalleryExperience() {
     }
     window.addEventListener("keydown", onKey)
     return () => window.removeEventListener("keydown", onKey)
-  }, [lightbox, state.station, focusSlot, goStation, stepSlot])
+  }, [lightbox, mvOpen, state.station, focusSlot, goStation, stepSlot])
 
   useEffect(() => {
     const onFs = () => setFullscreen(document.fullscreenElement === stageRef.current)
@@ -245,12 +341,41 @@ export default function GalleryExperience() {
   const zoneName = ZONE_NAMES[zone]
   const nextStation = state.station !== null && state.station < STATIONS.length - 1 ? state.station + 1 : null
 
+  const toggleBgm = useCallback(() => {
+    setBgmOn((prev) => {
+      const next = !prev
+      bgmMutedByUserRef.current = !next
+      return next
+    })
+  }, [])
+
+  const openMv = useCallback(() => {
+    userInput()
+    setMvOpen(true)
+  }, [userInput])
+
   return (
     <div className="space-y-8">
+      {/* 덕지 갤러리 배경음악 (IITERNITI - 영에서) — MV 모달 열릴 때는 자동 일시정지 */}
+      {bgmOn && !mvOpen && (
+        <iframe
+          src={`https://www.youtube.com/embed/${LARGE_MEDIA_WALL.youtubeId}?autoplay=1&loop=1&playlist=${LARGE_MEDIA_WALL.youtubeId}&controls=0&modestbranding=1`}
+          title="덕지 갤러리 BGM - IITERNITI 영에서 (from zero)"
+          allow="autoplay; encrypted-media"
+          className="fixed w-px h-px opacity-0 pointer-events-none -left-[9999px] -top-[9999px]"
+          aria-hidden="true"
+          tabIndex={-1}
+        />
+      )}
+
       <div
         ref={stageRef}
         className={`relative w-full overflow-hidden bg-[#f2f2f0] select-none ${fullscreen ? "h-screen" : "h-[72vh] min-h-[480px] max-h-[860px] rounded-2xl border border-zinc-800"}`}
         onPointerDown={(e) => {
+          // 첫 터치/클릭 시 사용자가 끄지 않았다면 배경음악(영에서) 자동 시작
+          if (!bgmOn && !bgmMutedByUserRef.current && !mvOpen) {
+            setBgmOn(true)
+          }
           // 3D 화면을 직접 끌거나 누르면 자동 관람을 멈춤 (아래 버튼들은 각자 처리)
           if (e.target instanceof HTMLCanvasElement) userInput()
           else {
@@ -263,7 +388,7 @@ export default function GalleryExperience() {
           <Canvas
             dpr={[1, 1.75]}
             gl={{ antialias: true, powerPreference: "high-performance" }}
-            camera={{ fov: 62, near: 0.05, far: 60, position: [STATIONS[0].x, ROOM.eye, STATIONS[0].z] }}
+            camera={{ fov: 62, near: 0.05, far: 100, position: [STATIONS[0].x, ROOM.eye, STATIONS[0].z] }}
             onPointerMissed={() => {}}
             fallback={<div className="absolute inset-0 grid place-items-center text-sm text-zinc-600">이 브라우저는 3D(WebGL)를 지원하지 않아요. 아래 작품 목록에서 감상해 주세요.</div>}
           >
@@ -278,6 +403,7 @@ export default function GalleryExperience() {
               onPose={onPose}
               onPickSlot={(slot) => focusSlot(slot)}
               onPickStation={(id) => goStation(id)}
+              onPlayVideo={openMv}
               autoLook={!auto}
             />
           </Canvas>
@@ -288,10 +414,18 @@ export default function GalleryExperience() {
         {/* 왼쪽 위: 전시장 이름 */}
         <div className="pointer-events-none absolute top-3 left-3 sm:top-4 sm:left-4 flex flex-col items-start gap-1">
           <div className="inline-flex items-center gap-1.5 rounded-full bg-zinc-900/85 text-white px-3 py-1 text-[11px] font-extrabold tracking-wide">
-            AI DUCKJI GALLERY
-            <span className="text-zinc-400 font-semibold">· {ROOM_AREA_M2}㎡ (약 {Math.round(ROOM_AREA_PYEONG)}평)</span>
+            DUCKJI GALLERY
+            <span className="text-zinc-400 font-semibold">· {ROOM_AREA_M2.toLocaleString()}㎡ (약 {Math.round(ROOM_AREA_PYEONG)}평)</span>
           </div>
-          <div className="inline-block rounded-full bg-white/85 px-2.5 py-0.5 text-[11px] font-bold text-zinc-700">{zoneName}</div>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <div className="inline-block rounded-full bg-white/85 px-2.5 py-0.5 text-[11px] font-bold text-zinc-700">{zoneName}</div>
+            {bgmOn && !mvOpen && (
+              <div className="inline-flex items-center gap-1 rounded-full bg-indigo-950/85 text-indigo-200 border border-indigo-400/30 px-2.5 py-0.5 text-[10px] font-bold">
+                <Music className="w-3 h-3 text-indigo-300 animate-pulse" />
+                BGM · IITERNITI - 영에서
+              </div>
+            )}
+          </div>
         </div>
 
         {/* 오른쪽 위: 평면도 · 전체 화면 */}
@@ -368,11 +502,36 @@ export default function GalleryExperience() {
             <CtrlButton label={nextStation !== null ? `${STATIONS[nextStation].label}(으)로 이동` : "안쪽으로 이동"} onClick={() => goStation(nextStation ?? Math.min(STATIONS.length - 1, 1 + (state.station ?? 0)))} disabled={state.station === STATIONS.length - 1}>
               <Footprints className="w-4 h-4" />
             </CtrlButton>
+            <div className="w-px h-5 bg-white/15 mx-0.5" aria-hidden="true" />
+            <button
+              type="button"
+              onClick={openMv}
+              title="대형 미디어 월 MV 재생 (IITERNITI - 영에서)"
+              className="inline-flex items-center gap-1 h-9 px-2.5 rounded-xl text-xs font-bold bg-indigo-500/25 text-indigo-200 hover:bg-indigo-500/40 border border-indigo-400/35 transition-colors"
+            >
+              <Film className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">MV 재생</span>
+            </button>
+            <button
+              type="button"
+              onClick={toggleBgm}
+              title={bgmOn ? "배경음악 끄기 (IITERNITI - 영에서)" : "배경음악 켜기 (IITERNITI - 영에서)"}
+              aria-label={bgmOn ? "배경음악 끄기" : "배경음악 켜기"}
+              className={`inline-flex items-center gap-1 h-9 px-2.5 rounded-xl text-xs font-bold transition-colors ${
+                bgmOn
+                  ? "bg-emerald-500/25 text-emerald-200 border border-emerald-400/40 hover:bg-emerald-500/35"
+                  : "text-zinc-200 hover:bg-white/10"
+              }`}
+            >
+              {bgmOn ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+              <span className="hidden md:inline">{bgmOn ? "BGM ON" : "BGM"}</span>
+            </button>
           </div>
         </div>
       </div>
 
       {lightbox && <Lightbox art={lightbox} onClose={() => setLightbox(null)} />}
+      {mvOpen && <VideoModal onClose={() => setMvOpen(false)} />}
 
       {/* 작품 목록 */}
       <section className="space-y-3">
@@ -392,6 +551,107 @@ export default function GalleryExperience() {
               }}
             />
           ))}
+        </div>
+      </section>
+
+      {/* 공식 파트너: 주식회사 아이노브코리아 (AINOV KOREA) & 보유 특허/핵심 기술 */}
+      <section className="rounded-2xl border border-zinc-800 bg-gradient-to-br from-zinc-950 via-zinc-900/95 to-indigo-950/40 p-6 sm:p-8 shadow-xl space-y-6">
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-zinc-800/80 pb-5">
+          <div className="space-y-2">
+            <div className="inline-flex items-center gap-2 rounded-full bg-amber-400/15 border border-amber-400/35 px-3 py-1 text-[11px] font-extrabold tracking-wider text-amber-300">
+              <Award className="w-3.5 h-3.5" />
+              OFFICIAL TECHNOLOGY PARTNER
+            </div>
+            <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight">
+              덕지(DUCKJI) × <span className="text-amber-300">주식회사 아이노브코리아 (AINOV KOREA)</span>
+            </h2>
+            <p className="text-sm text-zinc-300 max-w-3xl leading-relaxed break-keep">
+              덕지 갤러리는 AI(인공지능) · Innovation(혁신) · Vision(비전)을 결합한 아트테크 전문 기업{" "}
+              <strong className="text-white">아이노브코리아(AINOV KOREA)</strong>와의 공식 파트너십을 통해
+              차세대 3D 가상 전시와 AI 도슨트 경험을 제공합니다.
+            </p>
+          </div>
+          <a
+            href="https://www.ainov.kr"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-white text-zinc-950 hover:bg-amber-300 px-4 py-2.5 text-sm font-extrabold transition-colors shrink-0 self-start md:self-center"
+          >
+            AINOV KOREA 공식 홈페이지
+            <ExternalLink className="w-4 h-4" />
+          </a>
+        </div>
+
+        <div className="space-y-3">
+          <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-widest text-indigo-300">
+            <Sparkles className="w-4 h-4" />
+            AINOV KOREA 보유 특허 및 핵심 아트테크 기술
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="rounded-xl border border-amber-400/30 bg-zinc-900/80 p-4 sm:p-5 space-y-2">
+              <div className="flex items-center gap-2">
+                <div className="p-2 rounded-lg bg-amber-400/15 text-amber-300">
+                  <Sparkles className="w-4 h-4" />
+                </div>
+                <div>
+                  <span className="text-[10px] font-extrabold text-amber-300 uppercase tracking-wider">핵심 특허 기술</span>
+                  <h3 className="text-base font-extrabold text-white">AI 3D 가상 도슨트 (AI Docent)</h3>
+                </div>
+              </div>
+              <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed break-keep">
+                인공지능 기반 3D 가상 도슨트가 전시 작품의 배경 서사, 작가 의도, 기법을 시공간 제약 없이
+                지능형으로 해설하고 관람객과 인터랙티브하게 소통하는 특허 기반 전시 가이드 기술입니다.
+              </p>
+            </div>
+
+            <div className="rounded-xl border border-zinc-800 bg-zinc-900/70 p-4 sm:p-5 space-y-2">
+              <div className="flex items-center gap-2">
+                <div className="p-2 rounded-lg bg-indigo-500/15 text-indigo-300">
+                  <Layers className="w-4 h-4" />
+                </div>
+                <div>
+                  <span className="text-[10px] font-extrabold text-indigo-300 uppercase tracking-wider">공간 구축 기술</span>
+                  <h3 className="text-base font-extrabold text-white">3D 디지털 트윈 가상 전시장</h3>
+                </div>
+              </div>
+              <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed break-keep">
+                오프라인 미술관·갤러리·팝업 공간을 웹 환경의 실감형 3D 디지털 트윈으로 정밀 구현하고,
+                실시간 조명·동선·쇼케이스를 연동해 몰입도 높은 가상 관람 경험을 제공합니다.
+              </p>
+            </div>
+
+            <div className="rounded-xl border border-zinc-800 bg-zinc-900/70 p-4 sm:p-5 space-y-2">
+              <div className="flex items-center gap-2">
+                <div className="p-2 rounded-lg bg-sky-500/15 text-sky-300">
+                  <Cpu className="w-4 h-4" />
+                </div>
+                <div>
+                  <span className="text-[10px] font-extrabold text-sky-300 uppercase tracking-wider">AI 비전 · VFX</span>
+                  <h3 className="text-base font-extrabold text-white">AI 시각콘텐츠(VFX) &amp; 대형 미디어 연출</h3>
+                </div>
+              </div>
+              <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed break-keep">
+                AI 비전과 VFX 파이프라인을 결합해 대형 미디어 월, 버추얼 아티스트 콘텐츠, 인터랙티브
+                미디어 아트를 온·오프라인 전시 공간에 최적화하여 연출합니다.
+              </p>
+            </div>
+
+            <div className="rounded-xl border border-zinc-800 bg-zinc-900/70 p-4 sm:p-5 space-y-2">
+              <div className="flex items-center gap-2">
+                <div className="p-2 rounded-lg bg-emerald-500/15 text-emerald-300">
+                  <Building2 className="w-4 h-4" />
+                </div>
+                <div>
+                  <span className="text-[10px] font-extrabold text-emerald-300 uppercase tracking-wider">IP 비즈니스</span>
+                  <h3 className="text-base font-extrabold text-white">문화예술 · 콘텐츠 IP 공간 기획 및 브랜딩</h3>
+                </div>
+              </div>
+              <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed break-keep">
+                웹툰·애니메이션·현대미술·버추얼 아이돌 등 다양한 문화예술 IP를 전시·팝업·디지털
+                아카이브로 확장하는 온·오프라인 통합 공간 브랜딩 솔루션을 운영합니다.
+              </p>
+            </div>
+          </div>
         </div>
       </section>
     </div>

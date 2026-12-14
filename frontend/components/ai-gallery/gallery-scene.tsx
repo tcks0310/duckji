@@ -11,6 +11,7 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 import {
   DISPLAY_CASES,
   FRAME_SPOTS,
+  LARGE_MEDIA_WALL,
   PARTITIONS,
   ROOM,
   STATIONS,
@@ -214,9 +215,10 @@ function Room() {
       })}
 
       <CeilingLights />
-      <ViolinSculpturePedestal position={[0, 0, -1.65]} />
-      <Bench position={[0, 0, -10.1]} />
+      <ViolinSculpturePedestal position={[0, 0, -2.5]} />
+      <Bench position={[0, 0, -17.2]} />
       <Signage />
+      <AinovPartnerWall />
     </group>
   )
 }
@@ -429,55 +431,55 @@ function RingChandelier({
   )
 }
 
-// 천장 주광색 LED 라인 조명 + 모던 링 샹들리에
+// 천장 주광색 LED 라인 조명 + 모던 링 샹들리에 (300평 스케일)
 function CeilingLights() {
-  const rows = [-4.2, 0, 4.2]
+  const rows = [-7.5, 0, 7.5]
   const segments = [
-    { z: 8, len: 7 },
-    { z: 0, len: 6.6 },
-    { z: -8, len: 7 },
+    { z: 14, len: 12 },
+    { z: 0, len: 11.5 },
+    { z: -14, len: 12 },
   ]
   return (
     <group>
       {rows.flatMap((x) =>
         segments.map((s) => (
           <mesh key={`${x}:${s.z}`} position={[x, ROOM.height - 0.02, s.z]} rotation={[Math.PI / 2, 0, 0]}>
-            <planeGeometry args={[0.14, s.len]} />
+            <planeGeometry args={[0.18, s.len]} />
             <BasicMat color={DAYLIGHT} toneMapped={false} />
           </mesh>
         ))
       )}
       {/* 벽 쪽 레일 */}
-      {[-ROOM.width / 2 + 1.5, ROOM.width / 2 - 1.5].map((x) => (
+      {[-ROOM.width / 2 + 2.0, ROOM.width / 2 - 2.0].map((x) => (
         <mesh key={x} position={[x, ROOM.height - 0.03, 0]}>
-          <boxGeometry args={[0.04, 0.04, ROOM.depth - 1]} />
+          <boxGeometry args={[0.05, 0.05, ROOM.depth - 1.5]} />
           <StdMat color="#1f1f22" roughness={0.5} />
         </mesh>
       ))}
       {/* 1전시실 · 2전시실 · 3전시실(메인 홀) 천장 링 샹들리에 */}
       <RingChandelier
         x={0}
-        z={8.0}
+        z={14.0}
         rings={[
-          { r: 0.9, y: 3.92, bulbs: 8 },
-          { r: 0.52, y: 3.66, bulbs: 6 },
+          { r: 1.25, y: 4.88, bulbs: 10 },
+          { r: 0.72, y: 4.56, bulbs: 6 },
         ]}
       />
       <RingChandelier
         x={0}
         z={0}
         rings={[
-          { r: 0.95, y: 3.92, bulbs: 8 },
-          { r: 0.56, y: 3.66, bulbs: 6 },
+          { r: 1.35, y: 4.88, bulbs: 10 },
+          { r: 0.78, y: 4.56, bulbs: 6 },
         ]}
       />
       <RingChandelier
         x={0}
-        z={-8.2}
+        z={-14.2}
         rings={[
-          { r: 1.25, y: 4.02, bulbs: 12 },
-          { r: 0.85, y: 3.74, bulbs: 8 },
-          { r: 0.46, y: 3.48, bulbs: 6 },
+          { r: 1.75, y: 4.98, bulbs: 14 },
+          { r: 1.2, y: 4.66, bulbs: 10 },
+          { r: 0.65, y: 4.36, bulbs: 6 },
         ]}
       />
     </group>
@@ -792,11 +794,11 @@ function Signage() {
           ctx.clearRect(0, 0, w, h)
           ctx.fillStyle = "#1f1f22"
           ctx.textBaseline = "middle"
-          ctx.font = `800 132px ${FONT}`
-          ctx.fillText("AI DUCKJI GALLERY", 10, h * 0.36)
-          ctx.font = `500 58px ${FONT}`
+          ctx.font = `800 128px ${FONT}`
+          ctx.fillText("DUCKJI GALLERY", 10, h * 0.36)
+          ctx.font = `500 54px ${FONT}`
           ctx.fillStyle = "#6b6b70"
-          ctx.fillText("AI 덕지 갤러리 — 바닥의 화살표를 눌러 안쪽으로 이동하세요", 14, h * 0.8)
+          ctx.fillText("덕지 갤러리 (300평 3D 전시장) — 바닥의 화살표를 눌러 안쪽으로 이동하세요", 14, h * 0.8)
         },
         2048,
         320
@@ -823,16 +825,200 @@ function Signage() {
     title.dispose()
     hall.dispose()
   }, [title, hall])
-  const P = ROOM.partitionThickness / 2 + 0.02
+  const P = ROOM.partitionThickness / 2 + 0.03
   return (
     <group>
-      <mesh position={[-3.0, 3.0, 4 + P]}>
-        <planeGeometry args={[4.8, 0.75]} />
+      <mesh position={[-3.6, 3.48, 7 + P]}>
+        <planeGeometry args={[6.4, 0.95]} />
         <BasicMat map={title} transparent toneMapped={false} />
       </mesh>
-      <mesh position={[0, 3.75, -ROOM.depth / 2 + 0.02]}>
-        <planeGeometry args={[2.4, 0.375]} />
+      <mesh position={[0, 4.45, -ROOM.depth / 2 + 0.03]}>
+        <planeGeometry args={[3.2, 0.5]} />
         <BasicMat map={hall} transparent toneMapped={false} />
+      </mesh>
+    </group>
+  )
+}
+
+// 1전시실 가벽 AINOV KOREA 공식 파트너 로고 & 회사 소개 월
+function AinovPartnerWall() {
+  const tex = useMemo(() => {
+    const c = document.createElement("canvas")
+    c.width = 1600
+    c.height = 560
+    const ctx = c.getContext("2d")!
+
+    // 고급 다크 네이비-차콜 파트너 월 배경
+    const g = ctx.createLinearGradient(0, 0, c.width, c.height)
+    g.addColorStop(0, "#101626")
+    g.addColorStop(0.55, "#161c2e")
+    g.addColorStop(1, "#0d111d")
+    ctx.fillStyle = g
+    ctx.fillRect(0, 0, c.width, c.height)
+
+    // 골드 테두리 라인
+    ctx.strokeStyle = "rgba(216, 182, 104, 0.65)"
+    ctx.lineWidth = 6
+    ctx.strokeRect(18, 18, c.width - 36, c.height - 36)
+
+    // 상단 파트너 뱃지
+    ctx.fillStyle = "#d8b668"
+    ctx.font = `700 24px ${FONT}`
+    ctx.fillText("OFFICIAL ART-TECH & SPACE PARTNER", 76, 86)
+
+    // AINOV KOREA 대형 로고 타이포
+    ctx.fillStyle = "#ffffff"
+    ctx.font = `900 104px ${FONT}`
+    ctx.fillText("AINOV", 72, 200)
+    ctx.fillStyle = "#38bdf8"
+    ctx.fillText("KOREA", 448, 200)
+
+    // 구분선
+    ctx.fillStyle = "rgba(216, 182, 104, 0.45)"
+    ctx.fillRect(76, 232, 1448, 3)
+
+    // 간략 회사 소개
+    ctx.fillStyle = "#e4e4e7"
+    ctx.font = `600 32px ${FONT}`
+    ctx.fillText("주식회사 아이노브코리아 — AI(인공지능) · Innovation(혁신) · Vision(비전)", 76, 296)
+    ctx.fillStyle = "#a1a1aa"
+    ctx.font = `400 26px ${FONT}`
+    ctx.fillText("문화예술 IP와 첨단 AI 기술을 결합해 AI 3D 가상 도슨트 · 디지털 트윈 전시장 ·", 76, 352)
+    ctx.fillText("AI 시각콘텐츠(VFX) 및 오프라인 전시 공간을 기획·연출하는 아트테크 기업입니다.", 76, 396)
+
+    // 웹사이트 주소
+    ctx.fillStyle = "#f5d061"
+    ctx.font = `700 30px ${FONT}`
+    ctx.fillText("www.ainov.kr", 76, 480)
+    ctx.fillStyle = "#38bdf8"
+    ctx.font = `600 24px ${FONT}`
+    ctx.fillText("AI DOCENT  ·  3D DIGITAL TWIN  ·  ART-TECH VFX", 350, 480)
+
+    return canvasTexture(c)
+  }, [])
+
+  useEffect(() => () => tex.dispose(), [tex])
+  const P = ROOM.partitionThickness / 2 + 0.04
+
+  return (
+    <group position={[-3.6, 1.85, 7 + P]}>
+      <mesh position={[0, 0, -0.025]}>
+        <boxGeometry args={[5.5, 1.95, 0.05]} />
+        <StdMat color="#1a1a20" roughness={0.4} metalness={0.45} />
+      </mesh>
+      <mesh position={[0, 0, 0.004]}>
+        <planeGeometry args={[5.36, 1.84]} />
+        <StdMat map={tex} roughness={0.45} metalness={0.08} envMapIntensity={0.4} />
+      </mesh>
+    </group>
+  )
+}
+
+// 작품 3개 분량의 대형 미디어 전시 걸이 — IITERNITI '영에서 (from zero)' Official MV
+function LargeMediaWall({ onPlayVideo }: { onPlayVideo?: () => void }) {
+  const [hover, setHover] = useState(false)
+  const screenTex = useMemo(() => {
+    const c = document.createElement("canvas")
+    c.width = 1920
+    c.height = 960
+    const ctx = c.getContext("2d")!
+
+    // 시네마틱 다크 스테이지 배경
+    const g = ctx.createRadialGradient(960, 460, 80, 960, 480, 1080)
+    g.addColorStop(0, "#2f1545")
+    g.addColorStop(0.5, "#150c24")
+    g.addColorStop(1, "#07060c")
+    ctx.fillStyle = g
+    ctx.fillRect(0, 0, c.width, c.height)
+
+    // 은은한 빛줄기 링
+    ctx.strokeStyle = "rgba(245, 208, 97, 0.22)"
+    ctx.lineWidth = 3
+    ctx.beginPath()
+    ctx.arc(960, 440, 290, 0, Math.PI * 2)
+    ctx.stroke()
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.2)"
+    ctx.beginPath()
+    ctx.arc(960, 440, 390, 0, Math.PI * 2)
+    ctx.stroke()
+
+    // 상단 라벨
+    ctx.textAlign = "center"
+    ctx.fillStyle = "#f5d061"
+    ctx.font = `700 32px ${FONT}`
+    ctx.fillText("SPECIAL LARGE MEDIA EXHIBITION  ·  OFFICIAL MV", 960, 128)
+
+    // 중앙 재생 버튼 원
+    const btnGlow = ctx.createRadialGradient(960, 430, 20, 960, 430, 145)
+    btnGlow.addColorStop(0, "rgba(245, 208, 97, 0.55)")
+    btnGlow.addColorStop(1, "rgba(245, 208, 97, 0)")
+    ctx.fillStyle = btnGlow
+    ctx.beginPath()
+    ctx.arc(960, 430, 145, 0, Math.PI * 2)
+    ctx.fill()
+
+    ctx.fillStyle = "rgba(255, 255, 255, 0.94)"
+    ctx.beginPath()
+    ctx.arc(960, 430, 84, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.fillStyle = "#120a1f"
+    ctx.beginPath()
+    ctx.moveTo(936, 386)
+    ctx.lineTo(1008, 430)
+    ctx.lineTo(936, 474)
+    ctx.closePath()
+    ctx.fill()
+
+    // 아티스트 & 곡 제목
+    ctx.fillStyle = "#ffffff"
+    ctx.font = `900 80px ${FONT}`
+    ctx.fillText("IITERNITI (이터니티)", 960, 628)
+    ctx.fillStyle = "#fde68a"
+    ctx.font = `700 52px ${FONT}`
+    ctx.fillText("‘영에서 (from zero)’ Official MV", 960, 712)
+
+    ctx.fillStyle = "#cbd5e1"
+    ctx.font = `500 32px ${FONT}`
+    ctx.fillText("▶ 대형 스크린을 클릭하면 공식 뮤직비디오가 재생됩니다", 960, 822)
+
+    return canvasTexture(c)
+  }, [])
+
+  useEffect(() => () => screenTex.dispose(), [screenTex])
+
+  const { x, y, z, rotY, width: W, height: H } = LARGE_MEDIA_WALL
+  return (
+    <group position={[x, y, z]} rotation={[0, rotY, 0]}>
+      {/* 대형 메탈 전시 걸이 프레임 (작품 3개 분량) */}
+      <mesh position={[0, 0, 0.03]}>
+        <boxGeometry args={[W + 0.24, H + 0.24, 0.07]} />
+        <StdMat color={hover ? "#3a3228" : "#18181c"} roughness={0.35} metalness={0.55} />
+      </mesh>
+      {/* 상단 샴페인 골드 조명 바 */}
+      <mesh position={[0, H / 2 + 0.14, 0.14]}>
+        <boxGeometry args={[W * 0.85, 0.04, 0.06]} />
+        <BasicMat color="#fff7df" toneMapped={false} />
+      </mesh>
+      {/* 클릭 가능한 대형 MV 스크린 */}
+      <mesh
+        position={[0, 0, 0.07]}
+        onClick={(e) => {
+          e.stopPropagation()
+          if (e.delta > 6) return
+          onPlayVideo?.()
+        }}
+        onPointerOver={(e) => {
+          e.stopPropagation()
+          setHover(true)
+          document.body.style.cursor = "pointer"
+        }}
+        onPointerOut={() => {
+          setHover(false)
+          document.body.style.cursor = ""
+        }}
+      >
+        <planeGeometry args={[W, H]} />
+        <BasicMat map={screenTex} toneMapped={false} />
       </mesh>
     </group>
   )
@@ -1533,6 +1719,7 @@ export function GalleryScene({
   onPose,
   onPickSlot,
   onPickStation,
+  onPlayVideo,
   autoLook,
 }: {
   artworks: DisplayArtwork[]
@@ -1542,6 +1729,7 @@ export function GalleryScene({
   onPose: (p: GalleryPose) => void
   onPickSlot: (slot: number) => void // 액자를 누름
   onPickStation: (id: number) => void // 바닥 화살표를 누름
+  onPlayVideo?: () => void // 대형 미디어 전시 걸이(MV) 클릭
   autoLook: boolean
 }) {
   // 다음으로 누를 화살표: 마지막으로 간 지점, 작품을 보는 중이면 그 전시실 가운데 지점 기준
@@ -1561,6 +1749,7 @@ export function GalleryScene({
       <directionalLight position={[-4, 9, -8]} intensity={0.3} color={DAYLIGHT} />
 
       <Room />
+      <LargeMediaWall onPlayVideo={onPlayVideo} />
       {FRAME_SPOTS.filter((s) => s.kind !== "showcase").map((spot) => {
         const art = artworks.find((a) => a.slot === spot.slot)
         if (!art) return null

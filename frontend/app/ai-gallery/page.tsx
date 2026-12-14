@@ -5,14 +5,14 @@ import { Footer } from "@/components/footer"
 import { AiGalleryClient } from "@/components/ai-gallery/ai-gallery-client"
 
 export const metadata: Metadata = {
-  title: "AI 덕지 갤러리",
+  title: "덕지 갤러리 — 300평 3D 가상 전시장",
   description:
-    "흰 벽과 깔끔한 주광색 조명의 약 100평 3D 전시장에서 AI 작품을 감상하세요. 바닥의 화살표를 따라 안쪽 전시실까지 걸어 들어가고, 자동 관람으로 작품을 차례로 만날 수 있어요.",
+    "약 300평(24m × 42m) 규모의 3D 가상 전시장에서 전시 작품, 미니어처 쇼케이스, IITERNITI 공식 MV 대형 미디어 월을 감상하세요. AINOV KOREA 공식 파트너.",
   alternates: { canonical: "https://www.duckji.com/ai-gallery/" },
   openGraph: {
     type: "website",
-    title: "AI 덕지 갤러리 | DUCKJI",
-    description: "약 100평 3D 가상 전시장 · AI 작품 21점 · 바닥 화살표 동선과 자동 관람",
+    title: "덕지 갤러리 — 300평 3D 가상 전시장 | DUCKJI × AINOV KOREA",
+    description: "약 300평 3D 가상 전시장 · 대형 미디어 월 · 쇼케이스 · AINOV KOREA 공식 파트너",
     url: "https://www.duckji.com/ai-gallery/",
   },
 }
@@ -25,12 +25,11 @@ export default function AiGalleryPage() {
         <header className="space-y-2">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-cyan-500/15 text-cyan-300 border border-cyan-400/35">
             <Sparkles className="w-3.5 h-3.5" />
-            AI DUCKJI GALLERY
+            DUCKJI GALLERY × AINOV KOREA
           </div>
-          <h1 className="text-2xl sm:text-3xl font-black text-white">AI 덕지 갤러리</h1>
+          <h1 className="text-2xl sm:text-3xl font-black text-white">덕지 갤러리</h1>
           <p className="text-sm text-zinc-300 break-keep">
-            약 100평(14m × 24m) 3D 전시장에 AI 작품을 걸었어요. 바닥의 주황색 화살표를 누르면 1전시실에서 메인 홀까지 안쪽으로 이동하고,
-            액자를 누르면 작품 앞으로 다가가요. 가만히 두면 자동 관람으로 작품을 하나씩 계속 보여 드려요.
+            약 300평(24m × 42m) 규모의 3D 전시장에서 전시 작품, 미니어처 쇼케이스, 중앙 바이올린 조소대, 그리고 작품 3개 분량의 대형 미디어 월(IITERNITI ‘영에서’ Official MV)을 감상하세요.
           </p>
         </header>
         <AiGalleryClient />
