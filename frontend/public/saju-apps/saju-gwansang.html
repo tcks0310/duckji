@@ -8901,7 +8901,7 @@ var DJZ = (function () {
     },
     "금": {
       tag: "금(金) 칼각팩폭형",
-      roast: "생글생글 웃으면서도 속으로는 0.1초 만에 스캔 다 끝내는 프로 사회인! 말 바꾸는 거 제일 싫어함 ㅋㅋ 🚨",
+      roast: "생글생글 웃으면서도 속으로는 0.1초 만에 스캔 다 끝내는 프로 사회인! 말 바꾸는 거 제일 싫어함 🚨",
       tip: "기준이 칼 같아서 일 처리는 완벽한데, 스스로한테도 너무 엄격하게 채찍질하지 마세요!"
     },
     "수": {
@@ -8942,9 +8942,9 @@ var DJZ = (function () {
   function buildHkCard(){
     const info = extractSajuInfo();
     const elInfo = EL_ROAST[info.myEl] || EL_ROAST["토"];
-    const strNote = info.strength === "신강" ? "주관 뚜렷해서 남 말에 쉽게 안 흔들리는 타입 ㅋㅋ"
-                  : info.strength === "신약" ? "눈치 백단이라 분위기 맞추다 배터리 방전되는 타입 ㅋㅋ"
-                  : "상황 봐서 치고 빠질 줄 아는 눈치 100단 타입 ㅋㅋ";
+    const strNote = info.strength === "신강" ? "주관 뚜렷해서 남 말에 쉽게 안 흔들리는 타입"
+                  : info.strength === "신약" ? "눈치 백단이라 분위기 맞추다 배터리 방전되는 타입"
+                  : "상황 봐서 치고 빠질 줄 아는 눈치 100단 타입";
     const card = document.createElement("div");
     card.className = "dj-hk-card";
     card.id = "djHkViralCard";

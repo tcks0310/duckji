@@ -7076,7 +7076,7 @@ function mxGainWhy(saju, a, hx, metaIn) {
     : "";
   return `<div class="gwhy">
     <div class="gw-k">체질 팩트 · 왜 찌는가</div>
-    <p class="gw-q">“밥은 반 공기인데 살이 찐다” — 이 사주는 그 말이 <b>절반은 맞습니다</b>.<br>문제는 밥이 아니라 <b>밥과 밥 사이</b>입니다 ㅋㅋ</p>
+    <p class="gw-q">“밥은 반 공기인데 살이 찐다” — 이 사주는 그 말이 <b>절반은 맞습니다</b>.<br>문제는 밥이 아니라 <b>밥과 밥 사이</b>입니다.</p>
     <p class="gw-lede">밥 반 공기는 <b>≈150kcal</b>입니다. 그걸 반으로 줄여서 얻는 건 하루 75kcal, 사과 반 개. 그런데 아래 세 줄은 이 명식이 계산한 <b>진짜 원인</b>입니다.</p>
     ${abLine}
     <div class="gw-facts">
@@ -7958,7 +7958,7 @@ function mxTodayBody(saju, a, hx, metaIn) {
     <div class="tb-head"><span>오늘의 몸 · 입맛</span><em>${cvDateLabel(now)} ${cvGanji(g)}</em></div>
     <p class="tb-line">오늘은 <b>${elB}(${JIJI_KOR[g.br]})</b> 기운이 도는 날입니다. 여덟 글자에 ${elB} ${mxKn(nEl(elB) + "자")}, 약한 곳은 <b>${HX_EL[w0].organ}</b>입니다.</p>
     <p class="tb-line">${bad
-      ? `${elB} 기운이 당신에게는 <b>부담</b>으로 들어오는 날 — ${HX_EL[w0].sign} 그래서 오늘 입맛은 <b>${tasteBad}</b> 쪽으로 갑니다. ${(metaIn && (metaIn.type === "B" || metaIn.type === "AB")) ? "입보다 <b>몸이 먼저 지치는 날</b>입니다 — 오늘 그건 붓기와 잠으로 남습니다." : "<b>또 그거 드시려고요? ㅋㅋ</b> 오늘 그건 몸에 제일 안 맞는 선택입니다."}`
+      ? `${elB} 기운이 당신에게는 <b>부담</b>으로 들어오는 날 — ${HX_EL[w0].sign} 그래서 오늘 입맛은 <b>${tasteBad}</b> 쪽으로 갑니다. ${(metaIn && (metaIn.type === "B" || metaIn.type === "AB")) ? "입보다 <b>몸이 먼저 지치는 날</b>입니다 — 오늘 그건 붓기와 잠으로 남습니다." : "<b>또 그거 드시려고요?</b> 오늘 그건 몸에 제일 안 맞는 선택입니다."}`
       : `오늘은 ${HX_EL[yEl].sign.replace(/습니다\.$/, "고, 몸이 먼저 좋아집니다.")} 입맛은 <b>${tasteGood}</b> 쪽으로 당깁니다. 오늘 드시면 그대로 기운이 됩니다.`}</p>
     <p class="tb-line tb-dim">${bad
       ? `대신 오늘 챙길 것 — <b>${tasteGood}</b>. 저녁은 가볍게, 밤 9시 이후는 금식하십시오.`
@@ -14725,7 +14725,7 @@ function mxSpaceJudge() {
     },
     "금": {
       tag: "금(金) 칼각팩폭형",
-      roast: "생글생글 웃으면서도 속으로는 0.1초 만에 스캔 다 끝내는 프로 사회인! 말 바꾸는 거 제일 싫어함 ㅋㅋ 🚨",
+      roast: "생글생글 웃으면서도 속으로는 0.1초 만에 스캔 다 끝내는 프로 사회인! 말 바꾸는 거 제일 싫어함 🚨",
       tip: "기준이 칼 같아서 일 처리는 완벽한데, 스스로한테도 너무 엄격하게 채찍질하지 마세요!"
     },
     "수": {
@@ -14766,9 +14766,9 @@ function mxSpaceJudge() {
   function buildHkCard(){
     const info = extractSajuInfo();
     const elInfo = EL_ROAST[info.myEl] || EL_ROAST["토"];
-    const strNote = info.strength === "신강" ? "주관 뚜렷해서 남 말에 쉽게 안 흔들리는 타입 ㅋㅋ"
-                  : info.strength === "신약" ? "눈치 백단이라 분위기 맞추다 배터리 방전되는 타입 ㅋㅋ"
-                  : "상황 봐서 치고 빠질 줄 아는 눈치 100단 타입 ㅋㅋ";
+    const strNote = info.strength === "신강" ? "주관 뚜렷해서 남 말에 쉽게 안 흔들리는 타입"
+                  : info.strength === "신약" ? "눈치 백단이라 분위기 맞추다 배터리 방전되는 타입"
+                  : "상황 봐서 치고 빠질 줄 아는 눈치 100단 타입";
     const card = document.createElement("div");
     card.className = "dj-hk-card";
     card.id = "djHkViralCard";
