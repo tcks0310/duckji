@@ -31,7 +31,7 @@ export const MINI_GAME_META: Record<
   { label: string; unit: string; href: string; accent: string }
 > = {
   ticketing: { label: "덕지 광클 티켓팅", unit: "점", href: "/play/ticketing/", accent: "text-pink-300" },
-  "wonder-duckji": { label: "원더 덕지", unit: "점", href: "/play/wonder-duckji/", accent: "text-amber-300" },
+  "wonder-duckji": { label: "덕지 팡팡", unit: "점", href: "/play/wonder-duckji/", accent: "text-amber-300" },
   "pang-duckji": { label: "덕지 악당", unit: "점", href: "/play/pang-duckji/", accent: "text-rose-300" },
   duckjiduckji: { label: "덕지덕지", unit: "점", href: "/play/duckjiduckji/", accent: "text-cyan-300" },
   duckguri: { label: "덕구리", unit: "점", href: "/play/duckguri/", accent: "text-emerald-300" },

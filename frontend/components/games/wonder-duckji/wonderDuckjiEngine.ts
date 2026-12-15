@@ -1,5 +1,5 @@
 /* =============================================================================
- * 원더 덕지 v2 — 여덟 황금알 대모험 · 게임 엔진
+ * 덕지 팡팡 v2 — 여덟 황금알 대모험 · 게임 엔진
  *
  * 프레임워크에 묶이지 않는 순수 TypeScript 엔진입니다.
  *   · React 컴포넌트(WonderDuckjiGame.tsx)와 standalone/index.html 이 이 파일 하나를 같이 씁니다.
@@ -839,7 +839,7 @@ const GUIDE_TABS = [
 ];
 
 const ROOT_HTML = `
-<canvas class="wdj-canvas" role="img" aria-label="원더 덕지 게임 화면. 점프는 Space 또는 위 화살표, 도끼는 Z 키입니다."></canvas>
+<canvas class="wdj-canvas" role="img" aria-label="덕지 팡팡 게임 화면. 점프는 Space 또는 위 화살표, 도끼는 Z 키입니다."></canvas>
 <div class="wdj-probe" aria-hidden="true"></div>
 <div class="wdj-topbtns">
   <button type="button" class="wdj-iconbtn wdj-only-play" data-act="pause" aria-label="일시정지" title="일시정지 (Esc)">${ICON.pause}</button>
@@ -861,21 +861,21 @@ const ROOT_HTML = `
 
 <div class="wdj-screen wdj-loading" data-screen="loading">
   <div class="wdj-loader">
-    <div class="wdj-logo">원더 덕지</div>
+    <div class="wdj-logo">덕지 팡팡</div>
     <div class="wdj-loadbar"><i data-bind="loadbar"></i></div>
     <small>모험 준비 중…</small>
   </div>
 </div>
 
 <div class="wdj-screen" data-screen="title" hidden>
-  <div class="wdj-panel wdj-panel-title" role="dialog" aria-modal="false" aria-label="원더 덕지 시작 화면">
+  <div class="wdj-panel wdj-panel-title" role="dialog" aria-modal="false" aria-label="덕지 팡팡 시작 화면">
     <div class="wdj-heroes">
       <img data-sprite="ducksoon" alt="덕순" class="wdj-hero wdj-hero-l">
       <img data-sprite="duckji" alt="덕지" class="wdj-hero wdj-hero-m">
       <img data-sprite="blaze" alt="블레이즈" class="wdj-hero wdj-hero-r" data-bind-src="titleBoss">
     </div>
     <div class="wdj-title-text">
-      <h1 class="wdj-logo">원더 덕지</h1>
+      <h1 class="wdj-logo">덕지 팡팡</h1>
       <p class="wdj-tagline">여덟 황금알 대모험</p>
       <p class="wdj-desc">여덟 길 수문장을 돌파하는 횡스크롤 액션! 과일로 체력을 지키고, 황금알을 깨서 스케이트보드와 덕순 요정을 얻으세요.</p>
       <div class="wdj-stats">
@@ -971,7 +971,7 @@ const ROOT_HTML = `
 <div class="wdj-modal" data-modal="guide" hidden>
   <div class="wdj-modal-card" role="dialog" aria-modal="true" aria-labelledby="wdj-guide-title">
     <div class="wdj-modal-head">
-      <h2 id="wdj-guide-title">📖 원더 덕지 게임 방법</h2>
+      <h2 id="wdj-guide-title">📖 덕지 팡팡 게임 방법</h2>
       <button type="button" class="wdj-chip" data-act="closeModal">닫기 ✕</button>
     </div>
     <div class="wdj-tabs" role="tablist" aria-label="게임 방법 항목">
@@ -1815,7 +1815,7 @@ class WonderDuckjiGame {
     if (typeof document.fonts === "undefined") return;
     try {
       await Promise.race([
-        Promise.all([document.fonts.load('40px "Jua"', "원더덕지0123"), document.fonts.ready]),
+        Promise.all([document.fonts.load('40px "Jua"', "덕지팡팡0123"), document.fonts.ready]),
         new Promise((r) => window.setTimeout(r, 2500)),
       ]);
     } catch {
@@ -4431,7 +4431,7 @@ class WonderDuckjiGame {
         c.font = this.font(clamp(pw * 0.07, 12, 16));
         c.fillStyle = C.goldBright;
         c.textAlign = "left";
-        let label = showGame ? `${this.stageIdx + 1}/8길 · ${st.bossName}` : "원더 덕지";
+        let label = showGame ? `${this.stageIdx + 1}/8길 · ${st.bossName}` : "덕지 팡팡";
         if (c.measureText(label).width > pw - 44) label = showGame ? `${this.stageIdx + 1}/8길` : "원더";
         c.fillText(label, h.x + 38, h.y + 19.5);
       }
@@ -4488,8 +4488,8 @@ class WonderDuckjiGame {
         c.font = this.font(clamp(hh * 0.22, 12, 16));
         c.fillStyle = C.goldBright;
         c.textAlign = "center";
-        let label = showGame ? `${this.stageIdx + 1}/8길 · ${st.epithet} ${st.bossName}` : "원더 덕지 · 여덟 황금알 대모험";
-        if (c.measureText(label).width > cw) label = showGame ? `${this.stageIdx + 1}/8길 · ${st.bossName}` : "원더 덕지";
+        let label = showGame ? `${this.stageIdx + 1}/8길 · ${st.epithet} ${st.bossName}` : "덕지 팡팡 · 여덟 황금알 대모험";
+        if (c.measureText(label).width > cw) label = showGame ? `${this.stageIdx + 1}/8길 · ${st.bossName}` : "덕지 팡팡";
         c.fillText(label, cx + cw / 2, 9);
         this.drawProgress(c, cx, 20, cw, 14);
       }
