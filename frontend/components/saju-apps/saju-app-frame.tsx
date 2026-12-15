@@ -5,13 +5,13 @@ import { useEffect, useState } from "react"
 import Link from "next/link"
 import { Home } from "lucide-react"
 
-export type SajuAppId = "saju" | "saju-mbti" | "gwansang" | "saju-dice"
+export type SajuAppId = "saju" | "saju-mbti" | "ducknyang-saju" | "gwansang" | "saju-dice"
 
 const TABS: { id: SajuAppId; label: string; shortLabel: string; href: string }[] = [
+  { id: "saju-mbti", label: "🧬 심층 MBTI", shortLabel: "🧬 심층 MBTI", href: "/saju-mbti/" },
   { id: "saju", label: "🔮 실전 사주풀이", shortLabel: "🔮 사주", href: "/saju/" },
-  { id: "saju-mbti", label: "🧬 사주 MBTI", shortLabel: "🧬 MBTI", href: "/saju-mbti/" },
+  { id: "ducknyang-saju", label: "🐱 덕냥이의 AI 사주풀이", shortLabel: "🐱 AI 사주", href: "/play/ducknyang-saju/" },
   { id: "gwansang", label: "👁️ 관상×사주", shortLabel: "👁️ 관상", href: "/gwansang/" },
-  { id: "saju-dice", label: "🎲 12지지 주사위", shortLabel: "🎲 주사위", href: "/saju-dice/" },
 ]
 
 export function SajuAppFrame({

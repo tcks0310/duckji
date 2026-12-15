@@ -2847,3 +2847,48 @@
 .dj-savesheet-x{appearance:none; -webkit-appearance:none; border:1px solid rgba(244,214,146,.4); background:transparent; color:#f4d692;
   font:inherit; font-weight:700; padding:9px 22px; border-radius:999px; cursor:pointer}
 
+
+
+/* === [NEW] 덕냥이 교수님 50문항의 비밀 브리핑 (심층 MBTI) === */
+#screenBrief .bn-hero-speech{display:flex;align-items:center;justify-content:center;gap:14px;margin:18px auto 22px;max-width:600px;}
+#screenBrief .bn-char-lg{width:96px;height:112px;object-fit:cover;border-radius:18px;flex-shrink:0;filter:drop-shadow(0 8px 18px rgba(0,0,0,.45));}
+#screenBrief .bn-bubble{background:#fff8eb;color:#271e16;border-radius:16px;padding:14px 18px;font-size:13.5px;line-height:1.65;font-weight:600;box-shadow:0 10px 26px rgba(0,0,0,.35);position:relative;text-align:left;word-break:keep-all;}
+#screenBrief .bn-bubble strong{color:#9a3412;font-weight:800;}
+#screenBrief .bn-card{background:rgba(21,18,35,.92);border:1px solid rgba(255,255,255,.09);border-radius:18px;padding:20px;margin:0 auto 16px;max-width:660px;text-align:left;box-shadow:0 12px 30px rgba(0,0,0,.3);}
+#screenBrief .bn-step-k{font-size:11px;font-weight:800;letter-spacing:.04em;color:#f5c36a;margin-bottom:4px;}
+#screenBrief .bn-step-h{font-size:18px;font-weight:900;color:#fff;margin:0 0 14px;}
+#screenBrief .bn-tree-grid{display:grid;grid-template-columns:180px minmax(0,1fr);gap:14px;align-items:stretch;}
+#screenBrief .bn-tree-box{border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,.1);background:#0c0a15;display:flex;align-items:center;justify-content:center;}
+#screenBrief .bn-tree-img{width:100%;height:100%;object-fit:cover;display:block;}
+#screenBrief .bn-tree-cards{display:flex;flex-direction:column;gap:10px;}
+#screenBrief .bn-mini-card{border-radius:12px;padding:12px 14px;border:1px solid rgba(255,255,255,.08);}
+#screenBrief .bn-mini-old{background:rgba(76,29,49,.26);border-color:rgba(244,114,182,.22);}
+#screenBrief .bn-mini-new{background:rgba(48,40,78,.36);border-color:rgba(245,195,106,.3);}
+#screenBrief .bn-mini-tags{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:6px;}
+#screenBrief .bn-tag{font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:999px;}
+#screenBrief .bn-tag.pink{background:rgba(244,114,182,.2);color:#f9a8d4;}
+#screenBrief .bn-tag.gold{background:rgba(245,195,106,.2);color:#fcd34d;}
+#screenBrief .bn-tag-sub{font-size:10.5px;color:#a1a1aa;font-weight:600;}
+#screenBrief .bn-mini-card h3{font-size:13.5px;font-weight:800;color:#fff;margin:0 0 5px;}
+#screenBrief .bn-mini-card p{font-size:12px;line-height:1.6;color:#d4d4d8;margin:0;word-break:keep-all;}
+#screenBrief .bn-mini-card p strong{color:#fde68a;}
+#screenBrief .bn-qa-list{display:flex;flex-direction:column;gap:10px;}
+#screenBrief .bn-qa{background:rgba(13,11,24,.7);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:7px;}
+#screenBrief .bn-q{display:flex;align-items:flex-start;gap:8px;font-size:13px;font-weight:800;color:#fff;line-height:1.5;}
+#screenBrief .bn-a{display:flex;align-items:flex-start;gap:8px;font-size:12.5px;color:#d4d4d8;line-height:1.65;word-break:keep-all;}
+#screenBrief .bn-a strong{color:#fcd34d;}
+#screenBrief .bn-badge-q{background:rgba(244,114,182,.22);color:#f9a8d4;font-size:10.5px;font-weight:900;padding:2px 6px;border-radius:6px;flex-shrink:0;margin-top:1px;}
+#screenBrief .bn-badge-a{background:rgba(245,195,106,.18);color:#fcd34d;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:6px;flex-shrink:0;margin-top:1px;}
+#screenBrief .bn-spoiler{display:flex;align-items:center;gap:14px;background:rgba(28,22,42,.92);border:1px solid rgba(245,195,106,.28);border-radius:16px;padding:14px 16px;margin:0 auto 18px;max-width:660px;text-align:left;}
+#screenBrief .bn-char-sm{width:64px;height:76px;object-fit:cover;border-radius:12px;flex-shrink:0;}
+#screenBrief .bn-spoiler-tx{display:flex;flex-direction:column;gap:4px;}
+#screenBrief .bn-spoiler-pill{display:inline-block;align-self:flex-start;font-size:10.5px;font-weight:800;color:#fcd34d;background:rgba(245,195,106,.14);border:1px solid rgba(245,195,106,.3);padding:2px 8px;border-radius:999px;}
+#screenBrief .bn-spoiler-tx strong{font-size:13.5px;font-weight:900;color:#fff;}
+#screenBrief .bn-spoiler-tx p{font-size:12px;color:#d4d4d8;margin:0;line-height:1.55;word-break:keep-all;}
+#screenBrief .bn-spoiler-tx em{font-style:normal;color:#f5c36a;font-weight:700;}
+#screenBrief .bn-cta-gold{background:linear-gradient(135deg,#f7cf73 0%,#eab346 100%) !important;color:#1b1309 !important;font-weight:900 !important;border-radius:14px !important;box-shadow:0 10px 24px rgba(234,179,70,.32) !important;max-width:660px;width:100%;}
+@media (max-width:560px){
+  #screenBrief .bn-hero-speech{flex-direction:column;text-align:center;}
+  #screenBrief .bn-tree-grid{grid-template-columns:1fr;}
+  #screenBrief .bn-tree-box{max-height:220px;}
+}
