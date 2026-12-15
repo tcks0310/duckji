@@ -219,6 +219,7 @@ function Room() {
       <Bench position={[0, 0, -14.2]} />
       <Signage />
       <AinovPartnerWall />
+      <AinovBridgeLogoWall />
     </group>
   )
 }
@@ -988,6 +989,119 @@ function AinovPartnerWall() {
       <mesh position={[0, 0, 0.004]}>
         <planeGeometry args={[5.4, 1.9]} />
         <StdMat map={tex} roughness={0.52} metalness={0.05} envMapIntensity={0.35} />
+      </mesh>
+    </group>
+  )
+}
+
+// 7번·8번 액자 사이 우측 통로 벽면 — 대형 AINOV KOREA 골드 엠블럼 로고 월
+function AinovBridgeLogoWall() {
+  const tex = useMemo(() => {
+    const c = document.createElement("canvas")
+    c.width = 1400
+    c.height = 960
+    const ctx = c.getContext("2d")!
+
+    const paint = (logoImg?: HTMLImageElement) => {
+      // 첨부된 로고의 아이보리 스톤 질감에 맞춘 배경
+      const g = ctx.createLinearGradient(0, 0, c.width, c.height)
+      g.addColorStop(0, "#f7f5f0")
+      g.addColorStop(0.5, "#f4f1ea")
+      g.addColorStop(1, "#ece6db")
+      ctx.fillStyle = g
+      ctx.fillRect(0, 0, c.width, c.height)
+
+      // 은은한 스톤 결
+      for (let i = 0; i < 360; i++) {
+        const rx = (i * 193) % c.width
+        const ry = (i * 127) % c.height
+        ctx.fillStyle = i % 2 === 0 ? "rgba(184, 152, 102, 0.035)" : "rgba(255, 255, 255, 0.08)"
+        ctx.fillRect(rx, ry, 28 + (i % 44), 16 + (i % 24))
+      }
+
+      // 이중 브러시드 골드 프레임 라인
+      ctx.strokeStyle = "#c29653"
+      ctx.lineWidth = 7
+      ctx.strokeRect(20, 20, c.width - 40, c.height - 40)
+      ctx.strokeStyle = "rgba(194, 150, 83, 0.35)"
+      ctx.lineWidth = 2.5
+      ctx.strokeRect(38, 38, c.width - 76, c.height - 76)
+
+      if (logoImg) {
+        const padX = 180
+        const padY = 64
+        const maxW = c.width - padX * 2
+        const maxH = c.height - padY * 2 - 44
+        const scale = Math.min(maxW / logoImg.naturalWidth, maxH / logoImg.naturalHeight)
+        const dw = logoImg.naturalWidth * scale
+        const dh = logoImg.naturalHeight * scale
+        const dx = (c.width - dw) / 2
+        const dy = (c.height - 36 - dh) / 2
+        ctx.drawImage(logoImg, dx, dy, dw, dh)
+
+        // 사방 부드러운 페더링으로 아이보리 벽면과 자연스럽게 일체화
+        const fade = 36
+        const fL = ctx.createLinearGradient(dx, 0, dx + fade, 0)
+        fL.addColorStop(0, "#f5f2eb")
+        fL.addColorStop(1, "rgba(245, 242, 235, 0)")
+        ctx.fillStyle = fL
+        ctx.fillRect(dx, dy, fade, dh)
+
+        const fR = ctx.createLinearGradient(dx + dw - fade, 0, dx + dw, 0)
+        fR.addColorStop(0, "rgba(245, 242, 235, 0)")
+        fR.addColorStop(1, "#f3efe6")
+        ctx.fillStyle = fR
+        ctx.fillRect(dx + dw - fade, dy, fade, dh)
+
+        const fT = ctx.createLinearGradient(0, dy, 0, dy + fade)
+        fT.addColorStop(0, "#f6f3ec")
+        fT.addColorStop(1, "rgba(246, 243, 236, 0)")
+        ctx.fillStyle = fT
+        ctx.fillRect(dx, dy, dw, fade)
+
+        const fB = ctx.createLinearGradient(0, dy + dh - fade, 0, dy + dh)
+        fB.addColorStop(0, "rgba(240, 235, 225, 0)")
+        fB.addColorStop(1, "#f0ebe1")
+        ctx.fillStyle = fB
+        ctx.fillRect(dx, dy + dh - fade, dw, fade)
+      } else {
+        ctx.fillStyle = "#a67837"
+        ctx.textAlign = "center"
+        ctx.font = `900 120px ${FONT}`
+        ctx.fillText("AINOV KOREA", c.width / 2, c.height / 2)
+      }
+
+      // 하단 공식 파트너 캡션
+      ctx.textAlign = "center"
+      ctx.fillStyle = "#8a622a"
+      ctx.font = `700 24px ${FONT}`
+      ctx.fillText("OFFICIAL ART-TECH PARTNER  ·  www.ainov.kr", c.width / 2, c.height - 56)
+    }
+
+    paint()
+    const texture = canvasTexture(c)
+    const img = new Image()
+    img.onload = () => {
+      paint(img)
+      texture.needsUpdate = true
+    }
+    img.src = "/images/ainov-korea-logo.jpg"
+    return texture
+  }, [])
+
+  useEffect(() => () => tex.dispose(), [tex])
+  const W = ROOM.width / 2 - 0.04
+
+  // 7번(z=19.0)과 8번(z=11.0) 액자 정중앙(z=15.0) 우측 벽면에 대형 배치
+  return (
+    <group position={[W, 2.05, 15.0]} rotation={[0, -Math.PI / 2, 0]}>
+      <mesh position={[0, 0, -0.025]}>
+        <boxGeometry args={[4.34, 2.94, 0.05]} />
+        <StdMat color="#c59c5f" roughness={0.28} metalness={0.78} />
+      </mesh>
+      <mesh position={[0, 0, 0.004]}>
+        <planeGeometry args={[4.2, 2.8]} />
+        <StdMat map={tex} roughness={0.5} metalness={0.05} envMapIntensity={0.35} />
       </mesh>
     </group>
   )
