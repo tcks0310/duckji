@@ -4,12 +4,12 @@ import { db } from "../../shared/db/require-database"
 import { getMemberCard, getMemberCards } from "./shared-tables"
 
 // 덕지 미니게임 통합 리더보드 API (/api/galleries/games/*)
-// 지원 게임: wonder-duckji, pang-duckji, duckjiduckji, duckguri, saju-dice, quiz (+ ecard 조회 호환)
+// 지원 게임: ticketing, wonder-duckji, pang-duckji, duckjiduckji, duckguri, saju-dice, quiz (+ ecard 조회 호환)
 
 export const gameRankingsRoute = new Hono<MemberEnv>()
 
-const WRITABLE_GAMES = new Set(["wonder-duckji", "pang-duckji", "duckjiduckji", "duckguri", "saju-dice", "quiz"])
-const READABLE_GAMES = new Set(["wonder-duckji", "pang-duckji", "duckjiduckji", "duckguri", "saju-dice", "quiz", "ecard"])
+const WRITABLE_GAMES = new Set(["ticketing", "wonder-duckji", "pang-duckji", "duckjiduckji", "duckguri", "saju-dice", "quiz"])
+const READABLE_GAMES = new Set(["ticketing", "wonder-duckji", "pang-duckji", "duckjiduckji", "duckguri", "saju-dice", "quiz", "ecard"])
 
 let schemaReady: Promise<void> | null = null
 async function ensureSchema() {
