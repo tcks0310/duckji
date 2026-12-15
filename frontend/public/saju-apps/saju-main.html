@@ -14745,26 +14745,73 @@ function mxSpaceJudge() {
     return "토";
   }
 
-  function extractSajuInfo(){
-    const txt = document.body ? document.body.innerText : "";
-    let myEl = "수";
-    const mEl = txt.match(/일간[^\n]*(목|화|토|금|수|木|火|土|金|水)/);
-    if(mEl) myEl = getElKey(mEl[1]);
-    else {
-      const stemMap = {"갑":"목","을":"목","병":"화","정":"화","무":"토","기":"토","경":"금","신":"금","임":"수","계":"수","甲":"목","乙":"목","丙":"화","丁":"화","戊":"토","己":"토","庚":"금","辛":"금","壬":"수","癸":"수"};
-      for(const k in stemMap){
-        if(txt.indexOf(k + "일간") >= 0 || txt.indexOf(k + " 일간") >= 0){ myEl = stemMap[k]; break; }
+  const STEM_TO_EL = {
+    "갑":"목","을":"목","병":"화","정":"화","무":"토","기":"토","경":"금","신":"금","임":"수","계":"수",
+    "甲":"목","乙":"목","丙":"화","丁":"화","戊":"토","己":"토","庚":"금","辛":"금","壬":"수","癸":"수"
+  };
+  const STEM_IDX_EL = ["목","목","화","화","토","토","금","금","수","수"];
+  window.__djUserSubmittedBirth = false;
+  ["input","change","click"].forEach(function(ev){
+    document.addEventListener(ev, function(e){
+      var t = e.target;
+      if(!t) return;
+      var id = t.id || "";
+      if(id === "birthInput" || id === "timeInput" || id === "gxBirth" || id === "gxTime" || (t.closest && (t.closest("#inputCard") || t.closest(".birth-box") || t.closest(".gx-form")))){
+        window.__djUserSubmittedBirth = true;
+        setTimeout(tryMount, 250);
       }
-    }
-    const yongM = txt.match(/용신[^\n:：]*[:：]?\s*([가-힣]+\([^)]+\)|목|화|토|금|수)/);
-    const yong = yongM ? yongM[1] : "";
-    const strM = txt.match(/(신강|신약|중화|종격)/);
-    const strength = strM ? strM[1] : "";
-    return { myEl, yong, strength };
+    }, true);
+  });
+
+  function stemToEl(val){
+    if(typeof val === "number" && val >= 0 && val < 10) return STEM_IDX_EL[val];
+    var s = String(val || "").trim();
+    if(STEM_TO_EL[s]) return STEM_TO_EL[s];
+    for(var k in STEM_TO_EL){ if(s.indexOf(k) >= 0) return STEM_TO_EL[k]; }
+    return "";
   }
 
-  function buildHkCard(){
-    const info = extractSajuInfo();
+  function extractSajuInfo(){
+    var myEl = "";
+    var yong = "";
+    var strength = "";
+    try {
+      var sj = (typeof currentSaju !== "undefined" && currentSaju) ? currentSaju
+             : (typeof GX_S !== "undefined" && GX_S && GX_S.saju && GX_S.saju.saju) ? GX_S.saju.saju : null;
+      var an = (typeof currentAnalysis !== "undefined" && currentAnalysis) ? currentAnalysis
+             : (typeof GX_S !== "undefined" && GX_S && GX_S.saju && GX_S.saju.a) ? GX_S.saju.a : null;
+      if(sj && sj.day != null){
+        myEl = stemToEl(sj.day.stem != null ? sj.day.stem : sj.day);
+      }
+      if(an){
+        if(an.strength) strength = String(an.strength);
+        else if(typeof an.strong === "boolean") strength = an.strong ? "신강" : "신약";
+        if(an.yongsin) yong = String(typeof an.yongsin === "object" ? (an.yongsin.el || an.yongsin.name || "") : an.yongsin);
+      }
+    } catch(_){}
+    if(!myEl){
+      const txt = document.body ? document.body.innerText : "";
+      const mEl = txt.match(/일간[^\n]*(목|화|토|금|수|木|火|土|金|水)/);
+      if(mEl) myEl = getElKey(mEl[1]);
+      else {
+        for(const k in STEM_TO_EL){
+          if(txt.indexOf(k + "일간") >= 0 || txt.indexOf(k + " 일간") >= 0){ myEl = STEM_TO_EL[k]; break; }
+        }
+      }
+      if(!yong){
+        const yongM = txt.match(/용신[^\n:：]*[:：]?\s*([가-힣]+\([^)]+\)|목|화|토|금|수)/);
+        if(yongM) yong = yongM[1];
+      }
+      if(!strength){
+        const strM = txt.match(/(신강|신약|중화|종격)/);
+        if(strM) strength = strM[1];
+      }
+    }
+    if(!myEl) myEl = "수";
+    return { myEl, yong, strength, isSample: !window.__djUserSubmittedBirth };
+  }
+
+  function buildHkCard(info){
     const elInfo = EL_ROAST[info.myEl] || EL_ROAST["토"];
     const strNote = info.strength === "신강" ? "주관 뚜렷해서 남 말에 쉽게 안 흔들리는 타입"
                   : info.strength === "신약" ? "눈치 백단이라 분위기 맞추다 배터리 방전되는 타입"
@@ -14772,9 +14819,13 @@ function mxSpaceJudge() {
     const card = document.createElement("div");
     card.className = "dj-hk-card";
     card.id = "djHkViralCard";
+    card.dataset.sig = [info.myEl, info.strength, info.yong, info.isSample ? "1" : "0"].join("|");
     card.innerHTML =
+      (info.isSample
+        ? '<div style="margin:-4px 0 12px;padding:10px 14px;border-radius:12px;background:rgba(245,158,11,.22);border:1.5px solid rgba(251,191,36,.75);color:#fef08a;font-size:15px;font-weight:900;line-height:1.45;text-align:center;">📌 예시 화면 — 생년월일을 입력하면 내 사주 결과로 자동 변경됩니다</div>'
+        : '') +
       '<div class="dj-hk-top">' +
-        '<span class="dj-hk-badge">' + SECTOR_META.badge + '</span>' +
+        '<span class="dj-hk-badge">' + SECTOR_META.badge + (info.isSample ? ' (예시)' : '') + '</span>' +
         '<span class="dj-hk-wm">DUCKJI · DUCKSOON</span>' +
       '</div>' +
       '<h3 class="dj-hk-title">' + SECTOR_META.title + ' <em>유쾌한 직구 한 방!</em></h3>' +
@@ -14813,12 +14864,19 @@ function mxSpaceJudge() {
   }
 
   function tryMount(){
-    if(document.getElementById("djHkViralCard")) return;
+    const info = extractSajuInfo();
+    const sig = [info.myEl, info.strength, info.yong, info.isSample ? "1" : "0"].join("|");
+    const existing = document.getElementById("djHkViralCard");
+    if(existing){
+      if(existing.dataset.sig === sig) return;
+      existing.replaceWith(buildHkCard(info));
+      return;
+    }
     const targets = ["#masterChapters", "#sajuPillars", "#resultSection", "#resultArea", "#screenResult", "#coreBody", "#resWrap", ".result-wrap", ".res-box", "#result", "#output", "main", ".page"];
     for(const sel of targets){
       const el = document.querySelector(sel);
       if(el && el.offsetHeight > 100){
-        el.insertBefore(buildHkCard(), el.firstChild);
+        el.insertBefore(buildHkCard(info), el.firstChild);
         break;
       }
     }
