@@ -1,5 +1,5 @@
 /* =============================================================================
- * 덕지 악당 팡팡 v2 — 30초 콤보 어택 · 게임 엔진
+ * 덕지 악당 v2 — 30초 콤보 어택 · 게임 엔진
  *
  * 프레임워크에 묶이지 않는 순수 TypeScript 엔진입니다.
  *   · React 컴포넌트(PangDuckjiGame.tsx)와 standalone/index.html 이 이 파일 하나를 같이 씁니다.
@@ -876,7 +876,7 @@ const GUIDE_HTML = `
 `;
 
 const ROOT_HTML = `
-<canvas class="pdg-canvas" aria-label="덕지 악당 팡팡 게임판. 마우스·터치 또는 키보드 Q W E, A S D, Z X C 로 칠 수 있습니다." role="img"></canvas>
+<canvas class="pdg-canvas" aria-label="덕지 악당 게임판. 마우스·터치 또는 키보드 Q W E, A S D, Z X C 로 칠 수 있습니다." role="img"></canvas>
 <div class="pdg-probe" aria-hidden="true"></div>
 <div class="pdg-topbtns">
   <button type="button" class="pdg-iconbtn pdg-only-play" data-act="pause" aria-label="일시정지" title="일시정지 (Esc)">${ICON.pause}</button>
@@ -887,24 +887,24 @@ const ROOT_HTML = `
 
 <div class="pdg-screen pdg-loading" data-screen="loading">
   <div class="pdg-loader">
-    <div class="pdg-logo">덕지 악당 팡팡!</div>
+    <div class="pdg-logo">덕지 악당!</div>
     <div class="pdg-loadbar"><i data-bind="loadbar"></i></div>
     <small data-bind="loadtext">캐릭터 불러오는 중…</small>
   </div>
 </div>
 
 <div class="pdg-screen pdg-title" data-screen="title" hidden>
-  <div class="pdg-panel pdg-panel-title" role="dialog" aria-modal="false" aria-label="덕지 악당 팡팡 시작 화면">
+  <div class="pdg-panel pdg-panel-title" role="dialog" aria-modal="false" aria-label="덕지 악당 시작 화면">
     <div class="pdg-heroes">
       <img data-sprite="blaze" alt="블레이즈" class="pdg-hero pdg-hero-l">
       <img data-sprite="dark_dewar" alt="다크 디워르" class="pdg-hero pdg-hero-m">
       <img data-sprite="clow" alt="클로우" class="pdg-hero pdg-hero-r">
     </div>
     <div class="pdg-title-text">
-      <h1 class="pdg-logo">덕지 악당 팡팡!</h1>
+      <h1 class="pdg-logo">덕지 악당!</h1>
       <p class="pdg-tagline">30초 순발력 콤보 어택</p>
       <div class="pdg-rules">
-        <div class="pdg-rule pdg-rule-good"><span class="pdg-rule-ico">🔨</span><span>악당 팡팡! <b>+100 ~ +350</b></span></div>
+        <div class="pdg-rule pdg-rule-good"><span class="pdg-rule-ico">🔨</span><span>악당 잡기! <b>+100 ~ +350</b></span></div>
         <div class="pdg-rule pdg-rule-bad"><img data-sprite="duckji" alt=""><img data-sprite="ducksoon" alt=""><span>덕지·덕순은 금지 <b>-200</b></span></div>
       </div>
       <div class="pdg-stats">
@@ -2148,7 +2148,7 @@ class PangDuckjiGame {
     const avail = maxW - (x - r.x);
     let ts = clamp(r.h * 0.46, 14, 22);
     c.font = this.font(ts);
-    const title = "덕지 악당 팡팡!";
+    const title = "덕지 악당!";
     const tw = c.measureText(title).width;
     if (tw > avail) {
       ts *= avail / tw;
@@ -2886,7 +2886,7 @@ class PangDuckjiGame {
         vr: rand(-8, 8),
       });
     }
-    const words = boss ? ["쾅!!", "콰앙!", "크리티컬!"] : ["팡!", "퍽!", "뻥!", "팡팡!"];
+    const words = boss ? ["쾅!!", "콰앙!", "크리티컬!"] : ["퍽!", "뻥!", "히트!", "콤보!"];
     this.texts.push({
       x: x + rand(14, 30) * unit,
       y: y - rand(16, 30) * unit,

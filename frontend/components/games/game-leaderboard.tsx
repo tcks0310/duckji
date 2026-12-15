@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from "react"
 import { Crown, Medal, RefreshCw, Trophy } from "lucide-react"
 import { apiFetch } from "@/lib/api"
 
-export type MiniGameId = "wonder-duckji" | "pang-duckji" | "ecard" | "saju-dice" | "quiz"
+export type MiniGameId = "wonder-duckji" | "pang-duckji" | "duckjiduckji" | "duckguri" | "ecard" | "saju-dice" | "quiz"
 
 export interface GameRankingRow {
   rank: number
@@ -31,7 +31,9 @@ export const MINI_GAME_META: Record<
   { label: string; unit: string; href: string; accent: string }
 > = {
   "wonder-duckji": { label: "원더 덕지", unit: "점", href: "/play/wonder-duckji/", accent: "text-amber-300" },
-  "pang-duckji": { label: "덕지 악당 팡팡", unit: "점", href: "/play/pang-duckji/", accent: "text-rose-300" },
+  "pang-duckji": { label: "덕지 악당", unit: "점", href: "/play/pang-duckji/", accent: "text-rose-300" },
+  duckjiduckji: { label: "덕지덕지", unit: "점", href: "/play/duckjiduckji/", accent: "text-cyan-300" },
+  duckguri: { label: "덕구리", unit: "점", href: "/play/duckguri/", accent: "text-emerald-300" },
   ecard: { label: "덕지 E-카드", unit: "P", href: "/play/ecard/", accent: "text-amber-300" },
   "saju-dice": { label: "12지지 천운 주사위", unit: "점", href: "/saju-dice/", accent: "text-emerald-300" },
   quiz: { label: "덕력 퀴즈", unit: "점", href: "/play/quiz/", accent: "text-violet-300" },
