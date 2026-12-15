@@ -8,6 +8,7 @@ import { useEffect, useState } from "react"
 import { apiFetch } from "@/lib/api"
 import { trackSearch } from "@/lib/analytics"
 import { fetchMapRanking, trackMapSearch, type MapRankingItem } from "@/lib/map-stats"
+import { SITE_MENU, PARTNER_MENU } from "@/lib/site-menu"
 import type { PartyEvent } from "@/lib/party-api"
 import type { FundingProject } from "@/types/funding"
 import type { PopupEvent } from "@/data/popup-data"
@@ -73,9 +74,11 @@ export function searchScore(query: string, fields: SearchField[]): number {
   const tokens = q.split(/\s+/).filter(Boolean)
   const texts = fields.map((f) => ({ t: norm(f.text || ""), c: compact(f.text || ""), w: f.weight }))
 
-  // 모든 단어가 어느 칸엔가 있어야 결과로 침
+  // 모든 단어가 어느 칸엔가 있으면 높은 점수, 일부 핵심 단어만 맞아도(2글자 이상) 후보로 살림
   const allTokens = tokens.every((tok) => texts.some((x) => x.t.includes(tok) || x.c.includes(tok)))
-  if (!allTokens && !texts.some((x) => x.c.includes(qc))) return 0
+  const wholeCompactMatch = texts.some((x) => x.c.includes(qc))
+  const matchedTokens = tokens.filter((tok) => tok.length >= 2 && texts.some((x) => x.t.includes(tok) || x.c.includes(tok)))
+  if (!allTokens && !wholeCompactMatch && matchedTokens.length === 0) return 0
 
   let score = 0
   for (const x of texts) {
@@ -83,9 +86,159 @@ export function searchScore(query: string, fields: SearchField[]): number {
     if (x.t === q || x.c === qc) score += 100 * x.w
     else if (x.t.startsWith(q) || x.c.startsWith(qc)) score += 60 * x.w
     else if (x.t.includes(q) || x.c.includes(qc)) score += 40 * x.w
-    else score += tokens.filter((tok) => x.t.includes(tok)).length * 10 * x.w
+    else score += tokens.filter((tok) => x.t.includes(tok) || x.c.includes(tok)).length * 10 * x.w
   }
+  if (!allTokens && !wholeCompactMatch) score = Math.round(score * 0.45)
   return score
+}
+
+// ---------- 홈페이지 메뉴·페이지·콘텐츠 통합 인덱스 ----------
+export interface SitePageSearchItem {
+  id: string
+  category: string
+  title: string
+  description: string
+  href: string
+  badge?: string
+  keywords: string
+}
+
+const EXTRA_KEYWORDS: Record<string, string> = {
+  "saju-mbti": "MBTI 심층MBTI 사주MBTI 50문항 심리테스트 성격유형 궁합 덕냥이 본체",
+  "saju-main": "사주 실전사주 만세력 명리 대운 조후 용신 운세 9번 치트키 도사 덕지 덕순 사주풀이",
+  "ducknyang-saju": "AI사주 덕냥이 사주풀이 타로 심리학 운세 운명 치트키",
+  gwansang: "관상 사주 얼굴 5관 눈 코 입 이마 턱 관상풀이 관상사주",
+  ticketing: "티켓팅 광클 포도알 좌석 대기열 보안문자 콘서트 예매 30초 미니게임",
+  duckjiduckji: "덕지덕지 아케이드 보스 액션 스테이지 미니게임",
+  duckguri: "덕구리 사다리 클래식 어드벤처 함정 미니게임",
+  "wonder-duckji": "덕지팡팡 원더덕지 여덟황금알 러닝 오토런 액션 미니게임",
+  "pang-duckji": "덕지악당 콤보어택 두더지 30초 보스 미니게임",
+  ecard: "E카드 이카드 카드게임 심리전 천상계 지하계 5배 보너스 미니게임",
+  "saju-dice": "주사위 12지지 천운주사위 윷놀이 12간지 동물 미니게임",
+  quiz: "덕력퀴즈 퀴즈 포인트 DP 보상 미니게임",
+  "ai-gallery": "덕지갤러리 AI갤러리 3D전시장 400평 전시회 쇼케이스 미니어처 바이올린 조소 아이노브 아이노브코리아 AINOV AI도슨트 디지털트윈 이터니티 IITERNITI 영에서 MV 뮤직비디오",
+  "ai-gallery-3d": "덕지갤러리 AI갤러리 3D전시장 400평 전시회 쇼케이스 바이올린 아이노브 AINOV AI도슨트 이터니티 IITERNITI 영에서",
+  duckroom: "덕룸 내덕룸 쇼룸 진열장 굿즈진열 피규어 덕캐 테스트",
+  "duckroom-my": "덕룸 내덕룸 쇼룸 진열장 굿즈진열 피규어 덕캐",
+  goods: "굿즈샵 스토어 굿즈 피규어 레진킷 프라모델 컬렉션 한정판 쇼핑 럭키박스",
+  mall: "덕지몰 팝업집기 디스플레이 비품 B2B",
+  "pay-center": "결제 결제센터 포인트 DP 충전 카드결제 한국결제네트웍스 KPN 사주결제",
+  gallery: "커뮤니티 덕지갤러리 게시판 세차덕후 코스어 이달의굿즈 스쿼드 글쓰기 사진피드",
+  b2b: "입점 광고 신청 제휴 파트너 팝업주최사 B2B",
+  contact: "제휴문의 이메일 문의 고객센터",
+}
+
+const STATIC_EXTRA_PAGES: SitePageSearchItem[] = [
+  {
+    id: "page-games-hub",
+    category: "미니게임",
+    title: "덕지 미니게임 · 실시간 리더보드",
+    description: "덕지 광클 티켓팅, 덕지덕지, 덕구리, 덕지 팡팡, 덕지 악당, E-카드, 주사위, 퀴즈와 전체 게임 랭킹",
+    href: "/games/",
+    badge: "ARCADE",
+    keywords: "미니게임 게임 아케이드 랭킹 리더보드 순위 점수",
+  },
+  {
+    id: "page-world",
+    category: "세계관",
+    title: "덕지 세계관 · 여덟 황금알",
+    description: "덕지와 덕순이, 천상계와 지하계, 여덟 황금알의 공식 세계관 이야기",
+    href: "/world/",
+    keywords: "세계관 스토리 여덟황금알 덕지 덕순 천상계 지하계 캐릭터",
+  },
+  {
+    id: "page-mypage",
+    category: "내 정보",
+    title: "마이페이지 · 덕지 포인트(DP) 관리",
+    description: "내 프로필, 닉네임 변경, 포인트 충전·내역, 주문·펀딩 참여 내역 확인",
+    href: "/mypage/",
+    keywords: "마이페이지 내정보 닉네임 포인트 충전 DP 주문내역 펀딩내역",
+  },
+  {
+    id: "page-charge",
+    category: "결제",
+    title: "덕지 포인트(DP) 충전",
+    description: "스토어·펀딩·사주에서 바로 쓰는 덕지 포인트(DP) 충전하기",
+    href: "/mypage/charge/",
+    keywords: "포인트 충전 DP 결제 카드결제",
+  },
+  {
+    id: "page-about",
+    category: "덕지 소개",
+    title: "덕지(DUCKJI) 소개",
+    description: "덕후들의 성지 DUCKJI 서비스 소개 및 공식 파트너 안내",
+    href: "/about/",
+    keywords: "덕지 소개 회사소개 시야 SIAA 덕후들의성지",
+  },
+]
+
+let cachedSitePages: SitePageSearchItem[] | null = null
+export function getSitePagesIndex(): SitePageSearchItem[] {
+  if (cachedSitePages) return cachedSitePages
+  const list: SitePageSearchItem[] = []
+  const seenHref = new Set<string>()
+  const push = (item: SitePageSearchItem) => {
+    if (seenHref.has(item.href)) return
+    seenHref.add(item.href)
+    list.push(item)
+  }
+
+  for (const g of SITE_MENU) {
+    push({
+      id: `group-${g.id}`,
+      category: "메뉴",
+      title: g.title || g.label,
+      description: g.desc,
+      href: g.href,
+      keywords: `${g.label} ${g.title} ${g.desc} ${EXTRA_KEYWORDS[g.id] || ""}`,
+    })
+    for (const item of g.items) {
+      push({
+        id: `item-${item.id}`,
+        category: g.label,
+        title: item.label,
+        description: item.desc,
+        href: item.href,
+        badge: item.badge,
+        keywords: `${g.label} ${item.label} ${item.desc} ${EXTRA_KEYWORDS[item.id] || ""}`,
+      })
+      for (const sub of item.children || []) {
+        push({
+          id: `sub-${sub.id}`,
+          category: `${g.label} · ${item.label}`,
+          title: sub.label,
+          description: sub.desc,
+          href: sub.href,
+          badge: sub.badge,
+          keywords: `${g.label} ${item.label} ${sub.label} ${sub.desc}`,
+        })
+      }
+    }
+  }
+  for (const p of PARTNER_MENU) {
+    push({
+      id: `partner-${p.id}`,
+      category: "파트너",
+      title: p.label,
+      description: p.desc,
+      href: p.href,
+      keywords: `${p.label} ${p.desc} ${EXTRA_KEYWORDS[p.id] || ""}`,
+    })
+  }
+  for (const extra of STATIC_EXTRA_PAGES) push(extra)
+  cachedSitePages = list
+  return list
+}
+
+export function searchSitePages(query: string, limit = 12): SitePageSearchItem[] {
+  const q = query.trim()
+  if (!q) return []
+  return rankBySearch(getSitePagesIndex(), q, (p) => [
+    { text: p.title, weight: 4 },
+    { text: p.category, weight: 2.5 },
+    { text: p.keywords, weight: 2 },
+    { text: p.description, weight: 1.5 },
+  ]).slice(0, limit)
 }
 
 export function rankBySearch<T>(items: T[], query: string, fields: (item: T) => SearchField[], tieBreak?: (item: T) => number): T[] {
@@ -124,8 +277,30 @@ export interface GallerySearchItem {
   aliases?: string[]
 }
 
+export interface StoreSearchProduct {
+  id: number
+  name: string
+  series: string
+  categoryName: string
+  description: string
+  priceDp: number | null
+  badge: string
+  imageUrl: string | null
+  soldOut: boolean
+}
+
+export interface GalleryArtworkSearchItem {
+  slot: number
+  title: string
+  artist: string
+  description: string
+}
+
 export interface SiteSearchResult {
   query: string
+  pages: SitePageSearchItem[]
+  goods: StoreSearchProduct[]
+  artworks: GalleryArtworkSearchItem[]
   popups: PopupEvent[]
   fundings: FundingProject[]
   parties: PartyEvent[]
@@ -141,10 +316,52 @@ async function getJson<T>(path: string, pick: (json: any) => T): Promise<T> {
   return pick(json)
 }
 
+let storeCatalogCache: { at: number; items: StoreSearchProduct[] } | null = null
+async function loadStoreProductsForSearch(): Promise<StoreSearchProduct[]> {
+  if (storeCatalogCache && Date.now() - storeCatalogCache.at < 60_000) return storeCatalogCache.items
+  const items = await getJson("/api/store/products", (j) =>
+    ((j.products || []) as any[])
+      .filter((p) => p && p.isActive !== false)
+      .map(
+        (p): StoreSearchProduct => ({
+          id: Number(p.id),
+          name: String(p.name || ""),
+          series: String(p.series || ""),
+          categoryName: String(p.categoryName || p.category || ""),
+          description: String(p.description || ""),
+          priceDp: typeof p.priceDp === "number" ? p.priceDp : null,
+          badge: String(p.badge || ""),
+          imageUrl: Array.isArray(p.imageUrls) && p.imageUrls[0] ? String(p.imageUrls[0]) : null,
+          soldOut: Boolean(p.soldOut),
+        })
+      )
+  )
+  storeCatalogCache = { at: Date.now(), items }
+  return items
+}
+
+let artworksCache: { at: number; items: GalleryArtworkSearchItem[] } | null = null
+async function loadGalleryArtworksForSearch(): Promise<GalleryArtworkSearchItem[]> {
+  if (artworksCache && Date.now() - artworksCache.at < 60_000) return artworksCache.items
+  const items = await getJson("/api/notices/ai-gallery", (j) =>
+    ((j.artworks || []) as any[]).map(
+      (a): GalleryArtworkSearchItem => ({
+        slot: Number(a.slot),
+        title: String(a.title || ""),
+        artist: String(a.artist || ""),
+        description: String(a.description || ""),
+      })
+    )
+  )
+  artworksCache = { at: Date.now(), items }
+  return items
+}
+
 export async function searchSite(query: string, limit = 20): Promise<SiteSearchResult> {
   const q = query.trim()
   const enc = encodeURIComponent(q)
-  const [popups, fundings, parties, galleries, posts] = await Promise.allSettled([
+  const pages = searchSitePages(q, limit)
+  const [popups, fundings, parties, galleries, posts, goodsAll, artworksAll] = await Promise.allSettled([
     getJson(`/api/popups?q=${enc}&limit=${limit}`, (j) => j.popups as PopupEvent[]),
     getJson(`/api/funding/projects?q=${enc}&limit=${limit}`, (j) => j.projects as FundingProject[]),
     getJson(`/api/party/events?q=${enc}`, (j) => j.events as PartyEvent[]),
@@ -159,6 +376,8 @@ export async function searchSite(query: string, limit = 20): Promise<SiteSearchR
         })
       )
     ),
+    loadStoreProductsForSearch(),
+    loadGalleryArtworksForSearch(),
   ])
   const failed: string[] = []
   const value = <T,>(r: PromiseSettledResult<T[]>, name: string): T[] => {
@@ -166,8 +385,31 @@ export async function searchSite(query: string, limit = 20): Promise<SiteSearchR
     failed.push(name)
     return []
   }
+  const goods = rankBySearch(
+    goodsAll.status === "fulfilled" ? goodsAll.value : [],
+    q,
+    (g) => [
+      { text: g.name, weight: 3.5 },
+      { text: g.series, weight: 2.5 },
+      { text: g.categoryName, weight: 2 },
+      { text: g.description, weight: 1 },
+    ]
+  ).slice(0, limit)
+  const artworks = rankBySearch(
+    artworksAll.status === "fulfilled" ? artworksAll.value : [],
+    q,
+    (a) => [
+      { text: a.title, weight: 3.5 },
+      { text: a.artist, weight: 3 },
+      { text: a.description, weight: 1 },
+    ]
+  ).slice(0, limit)
+
   return {
     query: q,
+    pages,
+    goods,
+    artworks,
     popups: value(popups, "popups"),
     fundings: value(fundings, "funding"),
     parties: rankBySearch(value(parties, "party"), q, (e) => [

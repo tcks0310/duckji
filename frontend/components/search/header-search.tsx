@@ -3,8 +3,8 @@
 import * as React from "react"
 import { useState, useEffect, useRef } from "react"
 import { motion, AnimatePresence } from "framer-motion"
-import { Search, TrendingUp, X } from "lucide-react"
-import { goToSearch, loadPopularKeywords } from "@/lib/site-search"
+import { ArrowRight, Search, TrendingUp, X } from "lucide-react"
+import { goToSearch, loadPopularKeywords, searchSitePages } from "@/lib/site-search"
 import type { MapRankingItem } from "@/lib/map-stats"
 
 interface HeaderSearchProps {
@@ -89,7 +89,7 @@ export function HeaderSearch({ value, onChange, variant = "inline", autoFocus = 
             setText(e.target.value)
             onChange(e.target.value)
           }}
-          placeholder="팝업, 캐릭터, 위치 검색"
+          placeholder="메뉴, 팝업, 게임, 굿즈 검색"
           aria-label="검색"
           className={`w-full min-w-0 bg-transparent text-white placeholder-zinc-500 focus:outline-none [&::-webkit-search-cancel-button]:hidden ${isPanel ? "text-sm" : "text-xs"}`}
         />
@@ -119,34 +119,81 @@ export function HeaderSearch({ value, onChange, variant = "inline", autoFocus = 
             className={isPanel ? "pt-2" : "absolute top-full right-0 w-64 pt-2 z-50"}
           >
             <div className="bg-zinc-950/95 backdrop-blur-2xl border border-zinc-800/90 rounded-2xl p-2 shadow-2xl shadow-black/90 ring-1 ring-white/10">
-              <div className="px-2.5 py-1 text-[10px] font-bold text-zinc-500 uppercase tracking-wider flex items-center justify-between border-b border-zinc-900 pb-1.5 mb-1">
-                <span className="flex items-center gap-1">
-                  <TrendingUp className="w-3 h-3 text-emerald-400" />
-                  실시간 인기 검색어
-                </span>
-                <span className="text-emerald-400 text-[9px] font-extrabold">TOP 10</span>
-              </div>
-              {keywords === null ? (
-                <div className="px-2.5 py-3 text-[11px] text-zinc-500">불러오는 중…</div>
-              ) : keywords.length === 0 ? (
-                <div className="px-2.5 py-3 text-[11px] text-zinc-500">
-                  {loadFailed ? "인기 검색어를 불러오지 못했어요." : "아직 집계된 검색어가 없어요."}
-                </div>
-              ) : (
-                <ol className="space-y-0.5">
-                  {keywords.map((item) => (
-                    <li key={item.target}>
+              {text.trim() ? (
+                (() => {
+                  const quickPages = searchSitePages(text, 6)
+                  return (
+                    <div className="space-y-1">
+                      {quickPages.length > 0 && (
+                        <>
+                          <div className="px-2.5 py-1 text-[10px] font-bold text-amber-300 uppercase tracking-wider border-b border-zinc-900 pb-1.5 mb-1">
+                            덕지 바로가기
+                          </div>
+                          <ul className="space-y-0.5">
+                            {quickPages.map((p) => (
+                              <li key={p.id}>
+                                <a
+                                  href={p.href}
+                                  onClick={() => {
+                                    setIsFocused(false)
+                                    onDone?.()
+                                  }}
+                                  className="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl text-left text-xs text-zinc-200 hover:text-white hover:bg-zinc-900 transition-colors"
+                                >
+                                  <span className="min-w-0 truncate">
+                                    <span className="text-[10px] font-bold text-amber-300 mr-1.5">{p.category}</span>
+                                    <span className="font-semibold">{p.title}</span>
+                                  </span>
+                                  <ArrowRight className="w-3 h-3 text-zinc-500 shrink-0" />
+                                </a>
+                              </li>
+                            ))}
+                          </ul>
+                        </>
+                      )}
                       <button
                         type="button"
-                        onClick={() => runSearch(item.target)}
-                        className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl text-left text-xs text-zinc-200 hover:text-white hover:bg-zinc-900 transition-colors"
+                        onClick={() => runSearch(text)}
+                        className="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl text-left text-xs font-bold text-emerald-300 hover:bg-zinc-900 transition-colors border-t border-zinc-900 mt-1"
                       >
-                        <span className={`w-4 text-center font-black ${item.rank <= 3 ? "text-red-400" : "text-zinc-500"}`}>{item.rank}</span>
-                        <span className="truncate font-semibold">{item.target}</span>
+                        <span className="truncate">&lsquo;{text.trim()}&rsquo; 전체 검색 결과 보기</span>
+                        <Search className="w-3.5 h-3.5 shrink-0" />
                       </button>
-                    </li>
-                  ))}
-                </ol>
+                    </div>
+                  )
+                })()
+              ) : (
+                <>
+                  <div className="px-2.5 py-1 text-[10px] font-bold text-zinc-500 uppercase tracking-wider flex items-center justify-between border-b border-zinc-900 pb-1.5 mb-1">
+                    <span className="flex items-center gap-1">
+                      <TrendingUp className="w-3 h-3 text-emerald-400" />
+                      실시간 인기 검색어
+                    </span>
+                    <span className="text-emerald-400 text-[9px] font-extrabold">TOP 10</span>
+                  </div>
+                  {keywords === null ? (
+                    <div className="px-2.5 py-3 text-[11px] text-zinc-500">불러오는 중…</div>
+                  ) : keywords.length === 0 ? (
+                    <div className="px-2.5 py-3 text-[11px] text-zinc-500">
+                      {loadFailed ? "인기 검색어를 불러오지 못했어요." : "아직 집계된 검색어가 없어요."}
+                    </div>
+                  ) : (
+                    <ol className="space-y-0.5">
+                      {keywords.map((item) => (
+                        <li key={item.target}>
+                          <button
+                            type="button"
+                            onClick={() => runSearch(item.target)}
+                            className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl text-left text-xs text-zinc-200 hover:text-white hover:bg-zinc-900 transition-colors"
+                          >
+                            <span className={`w-4 text-center font-black ${item.rank <= 3 ? "text-red-400" : "text-zinc-500"}`}>{item.rank}</span>
+                            <span className="truncate font-semibold">{item.target}</span>
+                          </button>
+                        </li>
+                      ))}
+                    </ol>
+                  )}
+                </>
               )}
             </div>
           </motion.div>

@@ -19,7 +19,7 @@ import {
   type WebSearchResult,
 } from "@/lib/site-search"
 
-type TabId = "all" | "popups" | "fundings" | "parties" | "gallery" | "web"
+type TabId = "all" | "pages" | "goods" | "popups" | "fundings" | "parties" | "gallery" | "web"
 
 const RECENT_KEY = "duckji_recent_searches"
 // 같은 검색어를 새로 고침 없이 두 번 집계하지 않게 (개발 모드 이펙트 두 번 실행 포함)
@@ -94,6 +94,8 @@ export function SearchResultsView() {
 
   const counts = useMemo(
     () => ({
+      pages: r?.pages.length ?? 0,
+      goods: (r?.goods.length ?? 0) + (r?.artworks.length ?? 0),
       popups: r?.popups.length ?? 0,
       fundings: r?.fundings.length ?? 0,
       parties: r?.parties.length ?? 0,
@@ -102,14 +104,16 @@ export function SearchResultsView() {
     }),
     [r]
   )
-  const siteTotal = counts.popups + counts.fundings + counts.parties + counts.posts + counts.galleries
+  const siteTotal = counts.pages + counts.goods + counts.popups + counts.fundings + counts.parties + counts.posts + counts.galleries
 
   const tabs: { id: TabId; label: string; count: number | null }[] = [
     { id: "all", label: "전체", count: r ? siteTotal : null },
+    { id: "pages", label: "메뉴·콘텐츠", count: r ? counts.pages : null },
+    { id: "goods", label: "굿즈·전시", count: r ? counts.goods : null },
     { id: "popups", label: "팝업", count: r ? counts.popups : null },
     { id: "fundings", label: "펀딩", count: r ? counts.fundings : null },
     { id: "parties", label: "파티", count: r ? counts.parties : null },
-    { id: "gallery", label: "덕지 갤러리", count: r ? counts.posts + counts.galleries : null },
+    { id: "gallery", label: "덕지 커뮤니티", count: r ? counts.posts + counts.galleries : null },
     { id: "web", label: "네이버·다음·구글", count: webReady && webCount > 0 ? webCount : null },
   ]
 
@@ -148,7 +152,7 @@ export function SearchResultsView() {
           value={text}
           autoFocus={!q}
           onChange={(e) => setText(e.target.value)}
-          placeholder="팝업, 작품·캐릭터, 펀딩·파티, 덕지 갤러리 글 검색"
+          placeholder="팝업, 사주·MBTI, 미니게임, 굿즈, 갤러리, 펀딩 검색"
           aria-label="검색어"
           className="w-full min-w-0 py-2.5 sm:py-3 pr-2 bg-transparent text-base text-white placeholder-zinc-500 focus:outline-none [&::-webkit-search-cancel-button]:hidden"
         />
@@ -217,7 +221,12 @@ export function SearchResultsView() {
               )}
 
               {/* 덕지 안 결과가 없을 때 */}
-              {r && (isAll ? siteTotal === 0 : counts[tab as keyof typeof counts] === 0) && (
+              {r &&
+                (isAll
+                  ? siteTotal === 0
+                  : tab === "gallery"
+                    ? counts.posts + counts.galleries === 0
+                    : counts[tab as keyof typeof counts] === 0) && (
                 <div className="py-10 text-center space-y-2 border border-zinc-800 rounded-md">
                   <Search className="w-8 h-8 mx-auto text-zinc-600" />
                   <p className="text-base font-semibold text-zinc-200">
@@ -228,6 +237,89 @@ export function SearchResultsView() {
                     {isAll && " 아래 네이버·구글 결과도 확인해 보세요."}
                   </p>
                 </div>
+              )}
+
+              {r && show("pages") && counts.pages > 0 && (
+                <ResultSection title="메뉴 · 콘텐츠 바로가기" count={counts.pages} more={isAll && counts.pages > 6 ? () => setTab("pages") : undefined}>
+                  <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                    {r.pages.slice(0, limit(6)).map((p) => (
+                      <li key={p.id}>
+                        <a
+                          href={p.href}
+                          className="flex flex-col justify-between gap-2 h-full p-3.5 rounded-md border border-zinc-800 bg-zinc-900/70 hover:border-amber-400/70 hover:bg-zinc-900 transition-colors"
+                        >
+                          <div className="space-y-1">
+                            <div className="flex items-center justify-between gap-2 text-xs">
+                              <span className="text-amber-300 font-bold">{p.category}</span>
+                              {p.badge && (
+                                <span className="px-1.5 py-0.5 rounded bg-amber-400/15 text-amber-300 text-[10px] font-extrabold">
+                                  {p.badge}
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-sm font-bold text-white">{p.title}</p>
+                            <p className="text-xs text-zinc-400 line-clamp-2 break-keep">{p.description}</p>
+                          </div>
+                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-300">
+                            바로가기 <ArrowRight className="w-3 h-3" />
+                          </span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </ResultSection>
+              )}
+
+              {r && show("goods") && counts.goods > 0 && (
+                <ResultSection title="스토어 굿즈 · 3D 전시장 작품" count={counts.goods} more={isAll && counts.goods > 6 ? () => setTab("goods") : undefined}>
+                  <div className="space-y-4">
+                    {r.goods.length > 0 && (
+                      <ul className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
+                        {r.goods.slice(0, limit(6)).map((g) => (
+                          <li key={g.id}>
+                            <a
+                              href={`/store/goods/?id=${g.id}`}
+                              className="flex gap-3 p-2.5 rounded-md border border-zinc-800 bg-zinc-900/60 hover:border-amber-400/70 hover:bg-zinc-900 transition-colors"
+                            >
+                              {g.imageUrl ? (
+                                <img src={g.imageUrl} alt={g.name} className="w-14 h-14 rounded object-cover border border-zinc-800 shrink-0" />
+                              ) : (
+                                <div className="w-14 h-14 rounded bg-zinc-800 shrink-0" />
+                              )}
+                              <div className="min-w-0 flex-1 space-y-0.5">
+                                <div className="flex items-center gap-1.5 text-[11px] text-zinc-400">
+                                  <span className="text-amber-300 font-semibold">{g.categoryName || "굿즈"}</span>
+                                  {g.series && <span className="truncate">{g.series}</span>}
+                                </div>
+                                <p className="text-sm font-semibold text-white truncate">{g.name}</p>
+                                <p className="text-xs font-bold text-amber-300">
+                                  {g.priceDp !== null ? `${g.priceDp.toLocaleString()} DP` : "가격 공개 예정"}
+                                  {g.soldOut ? " · 품절" : ""}
+                                </p>
+                              </div>
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    {r.artworks.length > 0 && (
+                      <ul className="divide-y divide-zinc-800 border border-zinc-800 rounded-md">
+                        {r.artworks.slice(0, limit(4)).map((a) => (
+                          <li key={a.slot}>
+                            <a href="/ai-gallery/" className="block px-3.5 py-3 hover:bg-zinc-900 transition-colors">
+                              <div className="flex items-center gap-2 text-xs text-zinc-400">
+                                <span className="text-cyan-300 font-semibold">덕지 갤러리 3D 전시장 · No.{String(a.slot).padStart(2, "0")}</span>
+                                {a.artist && <span>{a.artist}</span>}
+                              </div>
+                              <p className="mt-0.5 text-sm font-semibold text-white">{a.title}</p>
+                              {a.description && <p className="mt-0.5 text-xs text-zinc-400 line-clamp-1">{a.description}</p>}
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                </ResultSection>
               )}
 
               {r && show("popups") && counts.popups > 0 && (
