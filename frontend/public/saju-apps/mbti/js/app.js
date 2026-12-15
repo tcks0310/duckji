@@ -3447,7 +3447,7 @@ function duckhuCardHtml(res) {
         (boneTag ? '<div class="rh-bone">' + boneTag + '</div>' : "") +
         (res.axes ? '<div class="rh-band"><b>심층 분석 내 기질</b> · ' + esc(window.djmbAxisBand(res.axes)) + '</div>' : "") +
         ((b && agree != null && agree <= 2 && SIG_INSIDE[m.code])
-          ? '<div class="rh-gap">사주 ' + esc(b.code) + ' ↔ 지금 ' + esc(m.code) + ' · ' + esc(SIG_INSIDE[m.code]) + '</div>'
+          ? '<div class="rh-gap">본체 ' + esc(b.code) + ' ↔ 지금 ' + esc(m.code) + ' · ' + esc(SIG_INSIDE[m.code]) + '</div>'
           : "") +
         (modes || "") +
         '<div class="rh-chips">' +
@@ -3592,7 +3592,7 @@ function duckhuCardHtml(res) {
         '<div class="cx-ax"><b>' + x.ko + '</b>' +
           (ok ? '<span class="bdg gold">일치</span>' : '<span class="bdg red">반전</span>') + '</div>' +
         '<div class="cx-body">' +
-          '<div class="cx-pol"><span class="sa">사주 ' + bp + '</span><span class="ar">→</span>' +
+          '<div class="cx-pol"><span class="sa">본체 ' + bp + '</span><span class="ar">→</span>' +
             '<span class="an">답변 ' + ap + '</span></div>' +
           '<p class="cx-read' + (ok ? " on" : "") + '">' + esc(ok ? x.same : gapText) + '</p>' +
         '</div></div>';
