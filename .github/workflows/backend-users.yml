@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - "backend/src/services/users/**"
+      - "backend/src/services/payments/**"
       - "backend/src/shared/**"
       - "backend/package.json"
       - "backend/scripts/**"
@@ -15,6 +16,7 @@ on:
   pull_request:
     paths:
       - "backend/src/services/users/**"
+      - "backend/src/services/payments/**"
       - "backend/src/shared/**"
       - "backend/package.json"
       - "backend/scripts/**"
