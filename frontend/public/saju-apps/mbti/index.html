@@ -29,8 +29,39 @@
       <span class="sv-label"><svg class="dj-dmark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="1" y="1" width="22" height="22" rx="6.6" fill="none" stroke="#e2c06b" stroke-opacity=".46" stroke-width="1"/><path d="M8.9 6.7V17.3" stroke="#ecd08a" stroke-width="2" stroke-linecap="round"/><path d="M8.9 6.9c5.1 0 7.5 2.4 7.5 5.1s-2.4 5.1-7.5 5.1" fill="none" stroke="#ecd08a" stroke-width="2" stroke-linecap="round"/><path d="M16.7 11.1 18.9 11.9 16.7 12.7Z" fill="#ecd08a"/><circle cx="11.6" cy="9.7" r="1" fill="#ecd08a"/></svg>DUCKJI · DUCKSOON</span>
       <span class="sv-right"><button type="button" class="sfx-pill js-sfx" aria-pressed="true" aria-label="소리 끄기">🔊 소리</button><span class="sv-mark" role="img" aria-label="덕지·덕순 공식 옥새 大吉大利"><i aria-hidden="true"></i></span></span>
     </div>
-    <div class="sv">
-      <div class="sv-art duckji-art" aria-hidden="true"></div>
+    <div class="sv" style="position:relative;width:100%;aspect-ratio:3/4;max-height:440px;border-radius:16px;overflow:hidden;background:#110f14;box-shadow:0 20px 48px rgba(0,0,0,.55);border:1px solid rgba(235,209,151,.28)">
+      <video id="djCoverVidF" src="q_img/cover_model_f.mp4" muted playsinline autoplay preload="auto" poster="q_img/mag_model_f.jpg" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 20%;opacity:1;transition:opacity .75s ease"></video>
+      <video id="djCoverVidM" src="q_img/cover_model_m.mp4" muted playsinline preload="auto" poster="q_img/mag_model_m.jpg" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 20%;opacity:0;transition:opacity .75s ease"></video>
+      <div style="position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(8,7,11,.22) 0%,transparent 35%,transparent 65%,rgba(8,7,11,.72) 100%)"></div>
+      <script>
+        (function(){
+          var vF = document.getElementById("djCoverVidF");
+          var vM = document.getElementById("djCoverVidM");
+          if (!vF || !vM) return;
+          var setSlow = function(v){ try { v.defaultPlaybackRate = 0.5; v.playbackRate = 0.5; } catch(e){} };
+          setSlow(vF); setSlow(vM);
+          vF.addEventListener("loadedmetadata", function(){ setSlow(vF); });
+          vM.addEventListener("loadedmetadata", function(){ setSlow(vM); });
+          vF.addEventListener("play", function(){ setSlow(vF); });
+          vM.addEventListener("play", function(){ setSlow(vM); });
+          var playNext = function(cur, next){
+            try {
+              next.currentTime = 0;
+              setSlow(next);
+              var p = next.play();
+              if (p && p.catch) p.catch(function(){});
+            } catch(e){}
+            next.style.opacity = "1";
+            cur.style.opacity = "0";
+          };
+          vF.addEventListener("ended", function(){ playNext(vF, vM); });
+          vM.addEventListener("ended", function(){ playNext(vM, vF); });
+          try {
+            var p0 = vF.play();
+            if (p0 && p0.catch) p0.catch(function(){});
+          } catch(e){}
+        })();
+      </script>
     </div>
     <div class="start-copy">
       <span class="t1"><svg class="dj-dmark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="1" y="1" width="22" height="22" rx="6.6" fill="none" stroke="#e2c06b" stroke-opacity=".46" stroke-width="1"/><path d="M8.9 6.7V17.3" stroke="#ecd08a" stroke-width="2" stroke-linecap="round"/><path d="M8.9 6.9c5.1 0 7.5 2.4 7.5 5.1s-2.4 5.1-7.5 5.1" fill="none" stroke="#ecd08a" stroke-width="2" stroke-linecap="round"/><path d="M16.7 11.1 18.9 11.9 16.7 12.7Z" fill="#ecd08a"/><circle cx="11.6" cy="9.7" r="1" fill="#ecd08a"/></svg>DUCKJI · DUCKSOON ATELIER</span>
