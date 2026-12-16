@@ -54,6 +54,27 @@
     var loggedIn = isLocalLoggedIn();
     var paid = unlockedDeep || unlockedSamhap;
 
+    // 0. 바디 상태 클래스 적용 (renderAll 재렌더링 시에도 CSS 레벨에서 즉시 잠금 유지)
+    try {
+      document.body.classList.toggle("djsc-paid-member", paid);
+      document.body.classList.toggle("djsc-free-member", !paid && loggedIn);
+      document.body.classList.toggle("djsc-guest", !paid && !loggedIn);
+    } catch (_) {}
+
+    // 0-1. 진입 동선 최적화: 명식 입력 패널(#birthInput 포함 섹션)을 사전질문 즉답·직구짤보다 위쪽 최상단으로 이동
+    try {
+      var bIn = document.getElementById("birthInput");
+      var inputSec = bIn && bIn.closest ? bIn.closest("section, .panel, .card, form") : null;
+      var qAns = document.getElementById("djQAnsCard");
+      var hkCard = document.getElementById("djHkViralCard");
+      var firstTop = qAns || hkCard;
+      if (inputSec && firstTop && inputSec.parentNode === firstTop.parentNode) {
+        if (firstTop.compareDocumentPosition(inputSec) & Node.DOCUMENT_POSITION_FOLLOWING) {
+          firstTop.parentNode.insertBefore(inputSec, firstTop);
+        }
+      }
+    } catch (_) {}
+
     // 1. 시그니처 8챕터 봉인 제어 (기본 잠금, 서버 검증된 결제 회원만 해제)
     try {
       if (typeof window.__setSajuSeal === "function") {
@@ -152,18 +173,11 @@
         var needPay = loggedIn && isEssay;
 
         if (needLogin || needPay) {
-          sec.style.maxHeight = "250px";
-          sec.style.overflow = "hidden";
-          Array.prototype.forEach.call(sec.children, function (ch) {
-            ch.style.filter = "blur(9px)";
-            ch.style.opacity = "0.14";
-            ch.style.pointerEvents = "none";
-            ch.style.userSelect = "none";
-          });
+          sec.classList.add("djsc-locked-panel");
           var gate = document.createElement("div");
           gate.className = "djsc-panel-gate";
           gate.style.cssText =
-            "position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;text-align:center;background:rgba(11,9,18,.93);border-radius:16px;color:#fff";
+            "position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;text-align:center;background:rgba(11,9,18,.95);border-radius:16px;color:#fff";
           gate.innerHTML = needLogin
             ? "<div style='font-size:15px;font-weight:900;color:#fcd34d'>🔒 " + txt + " — 무료 회원가입 시 즉시 공개</div>" +
               "<p style='margin:0;font-size:12.5px;color:#cbd5e1;max-width:340px;line-height:1.55'>10초 무료 가입하시면 <b>사전 질문 즉답 · 아홉 개의 감정실 · 대운 흐름</b>이 무료로 열리고, 유료 사주도 <b>회원 할인가(19,800원)</b>가 적용됩니다.</p>" +
@@ -177,14 +191,7 @@
           });
           sec.appendChild(gate);
         } else {
-          sec.style.maxHeight = "";
-          sec.style.overflow = "";
-          Array.prototype.forEach.call(sec.children, function (ch) {
-            ch.style.filter = "";
-            ch.style.opacity = "";
-            ch.style.pointerEvents = "";
-            ch.style.userSelect = "";
-          });
+          sec.classList.remove("djsc-locked-panel");
         }
       });
     } catch (_) {}
@@ -339,6 +346,10 @@
     st.id = "djSajuComStyle";
     st.textContent =
       ".djsc-wrap{margin:26px 0;padding:24px 20px;border-radius:22px;background:linear-gradient(165deg,#18121f 0%,#0f0b15 100%);border:1.5px solid rgba(245,195,106,.5);box-shadow:0 18px 42px rgba(0,0,0,.5);color:#f4f4f5;font-family:-apple-system,BlinkMacSystemFont,Pretendard,sans-serif;word-break:keep-all}" +
+      "body.djsc-guest #masterChapters .mx-chapter[data-ch='1']{max-height:260px !important;overflow:hidden !important;position:relative !important}" +
+      "body.djsc-guest #masterChapters .mx-chapter[data-ch='2']{max-height:220px !important;overflow:hidden !important;position:relative !important}" +
+      "body.djsc-guest .djsc-locked-panel,body.djsc-free-member .djsc-locked-panel{max-height:220px !important;min-height:210px !important;overflow:hidden !important;position:relative !important}" +
+      "body.djsc-guest .djsc-locked-panel > *:not(.djsc-panel-gate),body.djsc-free-member .djsc-locked-panel > *:not(.djsc-panel-gate){filter:blur(12px) !important;opacity:.05 !important;pointer-events:none !important;user-select:none !important}" +
       ".djsc-wrap.is-premium{background:linear-gradient(165deg,#20170a 0%,#140f1d 55%,#0c0a14 100%);border:2px solid #f5c36a;box-shadow:0 0 0 3px rgba(245,195,106,.16),0 22px 48px rgba(0,0,0,.6)}" +
       ".djsc-prem-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:-24px -20px 18px;padding:12px 20px;border-radius:20px 20px 0 0;background:linear-gradient(90deg,#f7d176 0%,#d99b26 100%);color:#191104;font-size:12.5px;font-weight:900}" +
       ".djsc-unlocked-ch{border-left:4px solid #f5c36a !important;box-shadow:inset 0 0 0 1px rgba(245,195,106,.28) !important}" +
@@ -555,6 +566,15 @@
       } catch (_) {}
       applyUnlockToPage();
       renderCommerceBox();
+      var chHost = document.getElementById("masterChapters");
+      if (chHost && typeof MutationObserver !== "undefined") {
+        var tmr = null;
+        var mo = new MutationObserver(function () {
+          if (tmr) clearTimeout(tmr);
+          tmr = setTimeout(function () { applyUnlockToPage(); }, 120);
+        });
+        mo.observe(chHost, { childList: true });
+      }
     }, 500);
   });
 })();

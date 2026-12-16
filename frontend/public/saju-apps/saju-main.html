@@ -14804,7 +14804,19 @@ function mxSpaceJudge() {
       }
     }
     if(!myEl) myEl = "수";
-    return { myEl, yong, strength, isSample: !window.__djUserSubmittedBirth };
+    var curBirthVal = (document.getElementById("birthInput") && document.getElementById("birthInput").value) || "";
+    if (!window.__djInitialDefaultBirth && curBirthVal) window.__djInitialDefaultBirth = curBirthVal;
+    var hasSavedBirth = false;
+    try {
+      var sv = JSON.parse(localStorage.getItem("duckji_saju_last_input") || "null");
+      if (sv && sv.birth) hasSavedBirth = true;
+    } catch (_) {}
+    var isRealUser = Boolean(
+      window.__djUserSubmittedBirth ||
+      hasSavedBirth ||
+      (curBirthVal && window.__djInitialDefaultBirth && curBirthVal !== window.__djInitialDefaultBirth)
+    );
+    return { myEl, yong, strength, isSample: !isRealUser };
   }
 
   function buildHkCard(info){
