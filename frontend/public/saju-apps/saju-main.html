@@ -3757,7 +3757,7 @@ var DJB = (function () {
     <div id="gyeokEssay"></div>
   </section>
 
-  <section class="chat-panel">
+  <section class="chat-panel" style="display:none">
     <div class="chat-head">
       <div>
         <span class="chat-kicker">Private View · 1:1 프라이빗 상담</span>
@@ -15309,13 +15309,31 @@ function mxSpaceJudge() {
   if (typeof applyFromDate === "function") {
     var origApply = applyFromDate;
     applyFromDate = function () {
+      if (window.__djInitDone) {
+        window.__djUserSubmittedBirth = true;
+        var oldHk = document.getElementById("djHkViralCard");
+        if (oldHk) oldHk.remove();
+      }
       var res = origApply.apply(this, arguments);
       window.__verifyDuckjiSajuMain();
       return res;
     };
   }
   window.addEventListener("load", function () {
-    setTimeout(function () { window.__verifyDuckjiSajuMain(); }, 300);
+    setTimeout(function () {
+      window.__djInitDone = true;
+      window.__verifyDuckjiSajuMain();
+      var bi = document.getElementById("birthInput");
+      if (bi) {
+        var markUser = function () {
+          window.__djUserSubmittedBirth = true;
+          var oldHk = document.getElementById("djHkViralCard");
+          if (oldHk) oldHk.remove();
+        };
+        bi.addEventListener("input", markUser);
+        bi.addEventListener("change", markUser);
+      }
+    }, 300);
   });
 })();
 </script>

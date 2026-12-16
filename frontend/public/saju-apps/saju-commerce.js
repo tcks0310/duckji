@@ -61,10 +61,70 @@
       }
     } catch (_) {}
 
-    // 2. 3단계 게이팅: 비회원(CH 01만) vs 무료회원(CH 01~02 + 감정실/대운) vs 결제회원(전체)
+    // 2. 3단계 엄격 게이팅:
+    // - 비회원: 원국 8글자 + CH 01 핵심 30%만 공개 (사전질문 즉답·CH 01 하단·CH 02·감정실·대운·총평 모두 완전 가림 + 10초 무료 가입 유도)
+    // - 무료회원: 사전질문 즉답 + CH 01~02 + 감정실 + 대운 흐름 무료 해금 / CH 03~08 + 총평은 유료 잠금
+    // - 결제회원: 전체 해금
     try {
+      // 사전 질문 즉답 (#mxFocus): 비회원은 가림
+      var focusEl = document.getElementById("mxFocus");
+      if (focusEl) {
+        if (!loggedIn && !paid) {
+          focusEl.style.display = "none";
+        }
+      }
+
+      // CH 01 (30% 미리보기 제한) & CH 02 (비회원 가입 잠금)
+      var ch1 = document.querySelector('#masterChapters .mx-chapter[data-ch="1"]');
+      if (ch1) {
+        var oldCh1Gate = ch1.querySelector(".djsc-ch1-gate");
+        if (oldCh1Gate) oldCh1Gate.remove();
+        if (!loggedIn && !paid) {
+          ch1.style.position = "relative";
+          ch1.style.maxHeight = "380px";
+          ch1.style.overflow = "hidden";
+          var g1 = document.createElement("div");
+          g1.className = "djsc-ch1-gate";
+          g1.style.cssText =
+            "position:absolute;left:0;right:0;bottom:0;height:210px;z-index:12;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:10px;padding:20px 16px;text-align:center;background:linear-gradient(180deg,rgba(14,11,22,0) 0%,rgba(14,11,22,.92) 45%,rgba(14,11,22,.99) 100%);color:#fff";
+          g1.innerHTML =
+            "<div style='font-size:14.5px;font-weight:900;color:#fcd34d'>🔒 CH 01 나머지 70% + CH 02 + 아홉 개의 감정실 무료 열람</div>" +
+            "<p style='margin:0;font-size:12px;color:#cbd5e1;max-width:340px;line-height:1.5'>10초 무료 회원가입하시면 내 고민 즉답과 핵심 감정실·대운 흐름이 바로 열립니다.</p>" +
+            "<button type='button' class='djsc-btn gold' style='max-width:260px'>10초 무료 가입하고 계속 읽기 →</button>";
+          g1.querySelector("button").addEventListener("click", openParentLogin);
+          ch1.appendChild(g1);
+        } else {
+          ch1.style.maxHeight = "";
+          ch1.style.overflow = "";
+        }
+      }
+
+      var ch2 = document.querySelector('#masterChapters .mx-chapter[data-ch="2"]');
+      if (ch2) {
+        var oldCh2Gate = ch2.querySelector(".djsc-ch2-gate");
+        if (oldCh2Gate) oldCh2Gate.remove();
+        if (!loggedIn && !paid) {
+          ch2.style.position = "relative";
+          ch2.style.maxHeight = "260px";
+          ch2.style.overflow = "hidden";
+          var g2 = document.createElement("div");
+          g2.className = "djsc-ch2-gate";
+          g2.style.cssText =
+            "position:absolute;inset:0;z-index:12;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;text-align:center;background:rgba(12,10,20,.95);color:#fff;border-radius:14px";
+          g2.innerHTML =
+            "<div style='font-size:15px;font-weight:900;color:#fcd34d'>🔒 CH 02 · 무료 회원 전용 구간</div>" +
+            "<p style='margin:0;font-size:12.5px;color:#cbd5e1;max-width:320px'>10초 무료 가입 후 바로 무료로 이어보실 수 있습니다.</p>" +
+            "<button type='button' class='djsc-btn gold' style='max-width:240px'>10초 무료 가입하기 →</button>";
+          g2.querySelector("button").addEventListener("click", openParentLogin);
+          ch2.appendChild(g2);
+        } else {
+          ch2.style.maxHeight = "";
+          ch2.style.overflow = "";
+        }
+      }
+
       var panels = document.querySelectorAll("section.panel");
-      // panels[1]: 아홉 개의 감정실, panels[2]: 대운·세운의 흐름, panels[3]: 덕냥이 교수님의 총평
+      // 아홉 개의 감정실, 대운·세운의 흐름, 덕냥이 교수님의 총평 — 내용 누수 ZERO (maxHeight + overflow:hidden + 94% 다크 쉴드)
       panels.forEach(function (sec) {
         var txt = (sec.querySelector("h2") && sec.querySelector("h2").textContent) || "";
         var isGrid = txt.indexOf("아홉 개의 감정실") !== -1;
@@ -76,36 +136,40 @@
         if (oldGate) oldGate.remove();
         sec.style.position = "relative";
 
-        // 결제회원은 전체 해금
         if (paid) {
+          sec.style.maxHeight = "";
+          sec.style.overflow = "";
           Array.prototype.forEach.call(sec.children, function (ch) {
             ch.style.filter = "";
+            ch.style.opacity = "";
             ch.style.pointerEvents = "";
             ch.style.userSelect = "";
           });
           return;
         }
 
-        // 비회원은 감정실·대운·총평 모두 잠금(회원가입 유도), 무료회원은 총평만 유료 잠금
         var needLogin = !loggedIn && (isGrid || isFlow || isEssay);
         var needPay = loggedIn && isEssay;
 
         if (needLogin || needPay) {
+          sec.style.maxHeight = "250px";
+          sec.style.overflow = "hidden";
           Array.prototype.forEach.call(sec.children, function (ch) {
-            ch.style.filter = "blur(6px)";
+            ch.style.filter = "blur(9px)";
+            ch.style.opacity = "0.14";
             ch.style.pointerEvents = "none";
             ch.style.userSelect = "none";
           });
           var gate = document.createElement("div");
           gate.className = "djsc-panel-gate";
           gate.style.cssText =
-            "position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;text-align:center;background:radial-gradient(circle,rgba(15,12,24,.82),rgba(10,8,16,.94));border-radius:16px;color:#fff";
+            "position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;text-align:center;background:rgba(11,9,18,.93);border-radius:16px;color:#fff";
           gate.innerHTML = needLogin
-            ? "<div style='font-size:15px;font-weight:900;color:#fcd34d'>🔒 무료 회원가입 시 바로 열리는 구간입니다</div>" +
-              "<p style='margin:0;font-size:12.5px;color:#cbd5e1;max-width:340px;line-height:1.55'>10초 무료 가입하시면 <b>CH 02 · 아홉 개의 감정실 · 대운 흐름</b>이 즉시 열리고, 유료 사주도 <b>5,000원 회원 할인가</b>가 적용됩니다.</p>" +
+            ? "<div style='font-size:15px;font-weight:900;color:#fcd34d'>🔒 " + txt + " — 무료 회원가입 시 즉시 공개</div>" +
+              "<p style='margin:0;font-size:12.5px;color:#cbd5e1;max-width:340px;line-height:1.55'>10초 무료 가입하시면 <b>사전 질문 즉답 · 아홉 개의 감정실 · 대운 흐름</b>이 무료로 열리고, 유료 사주도 <b>회원 할인가(19,800원)</b>가 적용됩니다.</p>" +
               "<button type='button' class='djsc-btn gold' style='max-width:260px' data-gate-act='login'>10초 무료 가입하고 바로 열기 →</button>"
-            : "<div style='font-size:15px;font-weight:900;color:#fcd34d'>👑 심층 사주풀이 결제 전용 총평</div>" +
-              "<p style='margin:0;font-size:12.5px;color:#cbd5e1;max-width:340px;line-height:1.55'>CH 03~08 여섯 장과 덕냥이 교수님 최종 총평까지 한 번에 열람하실 수 있습니다.</p>" +
+            : "<div style='font-size:15px;font-weight:900;color:#fcd34d'>👑 심층 사주풀이 결제 전용 최종 총평</div>" +
+              "<p style='margin:0;font-size:12.5px;color:#cbd5e1;max-width:340px;line-height:1.55'>CH 03~08 여섯 장과 덕냥이 교수님 최종 총평을 한 번에 열람하실 수 있습니다.</p>" +
               "<button type='button' class='djsc-btn gold' style='max-width:260px' data-gate-act='pay'>회원가 19,800원으로 전체 해금 →</button>";
           gate.querySelector("button").addEventListener("click", function () {
             if (needLogin) openParentLogin();
@@ -113,8 +177,11 @@
           });
           sec.appendChild(gate);
         } else {
+          sec.style.maxHeight = "";
+          sec.style.overflow = "";
           Array.prototype.forEach.call(sec.children, function (ch) {
             ch.style.filter = "";
+            ch.style.opacity = "";
             ch.style.pointerEvents = "";
             ch.style.userSelect = "";
           });
@@ -336,10 +403,10 @@
     if (!host) {
       host = document.createElement("section");
       host.id = "djSajuCommerceHost";
+      // 무료 맛보기(원국·CH01) → 회원가입 구간(감정실·대운) → 단일 유료 결제 박스 순서로 배치
       var anchor =
-        document.getElementById("masterChapters") ||
-        document.querySelector(".seal-card") ||
-        document.getElementById("sajuPillars") ||
+        document.querySelector(".action-bar") ||
+        document.querySelector(".atelier") ||
         document.querySelector(".page");
       if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(host, anchor);
       else document.body.appendChild(host);
