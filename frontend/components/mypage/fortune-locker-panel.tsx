@@ -26,6 +26,10 @@ interface RecordItem {
 }
 
 const PRODUCT_META: Record<string, { label: string; href: (token: string) => string }> = {
+  fortune_mini: {
+    label: "오늘의 심층 운세 + 2027 핵심 월별 미니 패스",
+    href: (tok) => `/fortune/daily/?unlock=${encodeURIComponent(tok)}`,
+  },
   mbti_compat: {
     label: "심층 MBTI 멀티 궁합 & 베스트 매칭",
     href: (tok) => `/saju-mbti/?unlock=${encodeURIComponent(tok)}`,
@@ -37,6 +41,14 @@ const PRODUCT_META: Record<string, { label: string; href: (token: string) => str
   saju_samhap: {
     label: "삼합 올인원 패키지 (사주 + 관상 + 손금)",
     href: (tok) => `/saju/?unlock=${encodeURIComponent(tok)}&pkg=saju_samhap`,
+  },
+  saju_samhap_upgrade: {
+    label: "삼합 올인원 차액 업그레이드 (관상 + 손금 종합)",
+    href: (tok) => `/saju/?unlock=${encodeURIComponent(tok)}&pkg=saju_samhap`,
+  },
+  saju_extra_person: {
+    label: "소중한 사람 1인 추가 심층 감정권 (50% 할인)",
+    href: (tok) => `/saju/?unlock=${encodeURIComponent(tok)}&pkg=saju_deep`,
   },
 }
 
@@ -52,25 +64,52 @@ export function FortuneLockerPanel() {
   const [unlocks, setUnlocks] = useState<UnlockItem[]>([])
   const [records, setRecords] = useState<RecordItem[]>([])
   const [loading, setLoading] = useState(true)
+  const [claimMsg, setClaimMsg] = useState("")
 
   useEffect(() => {
-    Promise.all([
-      apiFetch("/api/users/me/points/payments/fortune/unlocks", { cache: "no-store" })
-        .then((r) => r.json())
-        .catch(() => null),
-      apiFetch("/api/users/me/points/payments/fortune/records", { cache: "no-store" })
-        .then((r) => r.json())
-        .catch(() => null),
-    ])
-      .then(([uRes, rRes]) => {
-        if (uRes?.ok && Array.isArray(uRes.unlocks)) setUnlocks(uRes.unlocks)
-        if (rRes?.ok && Array.isArray(rRes.records)) setRecords(rRes.records)
-      })
-      .finally(() => setLoading(false))
+    const run = async () => {
+      try {
+        const claimToken = new URLSearchParams(window.location.search).get("claim") || ""
+        if (claimToken) {
+          const cRes = await apiFetch("/api/users/me/points/payments/fortune/claim", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ unlockToken: claimToken }),
+          })
+            .then((r) => r.json())
+            .catch(() => null)
+          if (cRes?.ok && cRes.claimed) {
+            setClaimMsg(
+              cRes.bonusDp > 0
+                ? `🎉 비회원 결제 내역이 계정에 평생 보관되었으며, 사후 가입 리워드 +${Number(cRes.bonusDp).toLocaleString()} DP가 즉시 지급되었습니다!`
+                : "✓ 비회원 결제 내역이 내 계정에 평생 보관되었습니다!"
+            )
+          }
+        }
+      } catch {}
+
+      const [uRes, rRes] = await Promise.all([
+        apiFetch("/api/users/me/points/payments/fortune/unlocks", { cache: "no-store" })
+          .then((r) => r.json())
+          .catch(() => null),
+        apiFetch("/api/users/me/points/payments/fortune/records", { cache: "no-store" })
+          .then((r) => r.json())
+          .catch(() => null),
+      ])
+      if (uRes?.ok && Array.isArray(uRes.unlocks)) setUnlocks(uRes.unlocks)
+      if (rRes?.ok && Array.isArray(rRes.records)) setRecords(rRes.records)
+      setLoading(false)
+    }
+    run()
   }, [])
 
   return (
     <div className="space-y-8">
+      {claimMsg && (
+        <div className="rounded-xl border border-amber-400/60 bg-amber-500/15 px-4 py-3 text-sm font-extrabold text-amber-200">
+          {claimMsg}
+        </div>
+      )}
       {/* 회원 전용 4대 혜택 바로가기 허브 */}
       <section className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <Link

@@ -8,9 +8,12 @@ import { loadPoints } from "@/lib/member-points"
 export type FirstPayMethod = "CARD" | "TRANSFER" | "VBANK" | "DP"
 export type FirstPayProductType =
   | "dp_charge"
+  | "fortune_mini"
   | "mbti_compat"
   | "saju_deep"
   | "saju_samhap"
+  | "saju_samhap_upgrade"
+  | "saju_extra_person"
   | "saju_light"
   | "saju_dosa"
 
@@ -27,6 +30,17 @@ export interface SajuInstantProduct {
 }
 
 export const SAJU_INSTANT_PRODUCTS: SajuInstantProduct[] = [
+  {
+    id: "fortune_mini",
+    name: "오늘의 심층 운세 + 2027 핵심 월별 미니 패스",
+    shortLabel: "회원 2,900원 · 비회원 3,900원",
+    desc: "부담 없이 시작하는 소액 패스 · 오늘의 시간대별 재물/연애 풀이 + 2027 정미년 핵심 월별 세운 즉시 해금",
+    price: 2900,
+    guestPrice: 3900,
+    coins: 2900,
+    badge: "소액 입문",
+    returnPath: "/fortune/daily/",
+  },
   {
     id: "mbti_compat",
     name: "심층 MBTI 멀티 궁합 & 베스트 매칭",
@@ -53,11 +67,22 @@ export const SAJU_INSTANT_PRODUCTS: SajuInstantProduct[] = [
     id: "saju_samhap",
     name: "삼합 올인원 패키지 (사주 + 관상 + 손금 종합)",
     shortLabel: "회원 34,800원 · 비회원 39,800원",
-    desc: "심층 사주 CH 01~08 + 얼굴 관상 5관 + 손금 5대선 + 3중 교차 종합 감정서까지 한 번에 열람",
+    desc: "심층 사주 CH 01~08 + 얼굴 관상 5관 + 손금 5대선 + 3중 교차 종합 감정서까지 한 번에 열람 (심층 사주 보유 시 차액 15,000원)",
     price: 34800,
     guestPrice: 39800,
     coins: 34800,
     badge: "BEST",
+    returnPath: "/saju/",
+  },
+  {
+    id: "saju_extra_person",
+    name: "소중한 사람 1인 추가 심층 감정권 (50% 할인)",
+    shortLabel: "회원 9,900원 · 비회원 14,900원",
+    desc: "연인·가족·파트너 등 소중한 사람 1명의 심층 사주풀이를 50% 할인가로 추가 열람하세요",
+    price: 9900,
+    guestPrice: 14900,
+    coins: 9900,
+    badge: "50%↓",
     returnPath: "/saju/",
   },
 ]

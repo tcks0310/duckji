@@ -5,6 +5,7 @@ import { useEffect, useState } from "react"
 import Link from "next/link"
 import { CheckCircle2, Coins, CreditCard, ShieldCheck, Sparkles, ArrowRight } from "lucide-react"
 import { loadPoints, useMemberPoints } from "@/lib/member-points"
+import { apiFetch } from "@/lib/api"
 import { useIsApp } from "@/lib/app-mode"
 import {
   DP_PACKAGES,
@@ -39,13 +40,24 @@ export function PaymentCenter({ defaultTab = "dp" }: { defaultTab?: CenterTab })
   const [busy, setBusy] = useState(false)
   const [next, setNext] = useState("")
   const [hasLocalUser, setHasLocalUser] = useState(false)
+  const [hasSajuDeep, setHasSajuDeep] = useState(false)
 
   useEffect(() => {
     const syncLocalUser = () => {
       try {
         const logged = Boolean(localStorage.getItem("dukji_user"))
         setHasLocalUser(logged)
-        if (logged) loadPoints().catch(() => {})
+        if (logged) {
+          loadPoints().catch(() => {})
+          apiFetch("/api/users/me/points/payments/fortune/unlocks", { cache: "no-store" })
+            .then((r) => r.json())
+            .then((d) => {
+              if (d?.ok && Array.isArray(d.unlocks)) {
+                setHasSajuDeep(d.unlocks.some((u: any) => u.product_code === "saju_deep"))
+              }
+            })
+            .catch(() => {})
+        }
       } catch {
         setHasLocalUser(false)
       }
@@ -63,8 +75,21 @@ export function PaymentCenter({ defaultTab = "dp" }: { defaultTab?: CenterTab })
   const isMember = hasLocalUser
   const visibleBalance = hasLocalUser ? balance : null
   const selectedSaju = SAJU_INSTANT_PRODUCTS.find((p) => p.id === sajuProdId) || SAJU_INSTANT_PRODUCTS[0]
-  const payAmount = tab === "dp" ? dpAmount : isMember ? selectedSaju.price : selectedSaju.guestPrice
-  const savedAmount = tab === "saju" && isMember ? Math.max(0, selectedSaju.guestPrice - selectedSaju.price) : 0
+  const isSamhapDiffUpgrade = isMember && hasSajuDeep && selectedSaju.id === "saju_samhap"
+  const payAmount =
+    tab === "dp"
+      ? dpAmount
+      : isSamhapDiffUpgrade
+        ? 15000
+        : isMember
+          ? selectedSaju.price
+          : selectedSaju.guestPrice
+  const savedAmount =
+    tab === "saju" && isMember
+      ? isSamhapDiffUpgrade
+        ? selectedSaju.price - 15000
+        : Math.max(0, selectedSaju.guestPrice - selectedSaju.price)
+      : 0
   const creditLabel =
     tab === "dp"
       ? `${dpAmount.toLocaleString()} DP 즉시 충전`
@@ -87,9 +112,11 @@ export function PaymentCenter({ defaultTab = "dp" }: { defaultTab?: CenterTab })
     if (tabParam === "saju") setTab("saju")
     const prodParam = q.get("product")
     if (
+      prodParam === "fortune_mini" ||
       prodParam === "mbti_compat" ||
       prodParam === "saju_deep" ||
       prodParam === "saju_samhap" ||
+      prodParam === "saju_extra_person" ||
       prodParam === "saju_light" ||
       prodParam === "saju_dosa"
     ) {
@@ -323,18 +350,16 @@ export function PaymentCenter({ defaultTab = "dp" }: { defaultTab?: CenterTab })
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-base font-bold text-white">심층 MBTI · 사주 즉시 결제 상품</h3>
             {!isMember && (
-              <Link
-                href="/login/"
-                className="text-xs font-extrabold text-amber-300 hover:text-amber-200 underline underline-offset-4"
-              >
-                회원가입·로그인하면 최대 5,000원 즉시 할인 + 평생 보관 →
-              </Link>
+              <span className="text-xs text-zinc-400">
+                로그인 없이 3초 즉시 결제 · 결제 후 가입 시 <b className="text-amber-300">3,000 DP 증정</b>
+              </span>
             )}
           </div>
           <div className="space-y-2.5">
             {SAJU_INSTANT_PRODUCTS.map((prod) => {
               const active = sajuProdId === prod.id
-              const appliedPrice = isMember ? prod.price : prod.guestPrice
+              const diffUp = isMember && hasSajuDeep && prod.id === "saju_samhap"
+              const appliedPrice = diffUp ? 15000 : isMember ? prod.price : prod.guestPrice
               const saved = prod.guestPrice - prod.price
               return (
                 <button
@@ -350,21 +375,30 @@ export function PaymentCenter({ defaultTab = "dp" }: { defaultTab?: CenterTab })
                   <div className="space-y-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="text-sm sm:text-base font-bold">{prod.name}</span>
-                      {prod.badge && (
-                        <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40">
-                          {prod.badge}
+                      {diffUp ? (
+                        <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-400 text-zinc-950">
+                          차액 업그레이드 적용
                         </span>
+                      ) : (
+                        prod.badge && (
+                          <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40">
+                            {prod.badge}
+                          </span>
+                        )
                       )}
                     </div>
                     <p className="text-xs text-zinc-400 leading-relaxed">{prod.desc}</p>
                     <p className="text-[11px] font-semibold text-emerald-300">
-                      회원가 {prod.price.toLocaleString()}원 · 비회원가 {prod.guestPrice.toLocaleString()}원
-                      {saved > 0 ? ` (회원 ${saved.toLocaleString()}원 할인)` : ""}
+                      {diffUp
+                        ? "심층 사주(19,800원) 보유 회원 · 차액 15,000원만 결제하고 관상+손금 3중 종합 업그레이드!"
+                        : `회원가 ${prod.price.toLocaleString()}원 · 비회원가 ${prod.guestPrice.toLocaleString()}원${saved > 0 ? ` (회원 ${saved.toLocaleString()}원 할인)` : ""}`}
                     </p>
                   </div>
                   <div className="text-right shrink-0">
                     <div className="text-lg font-black text-amber-300">{appliedPrice.toLocaleString()}원</div>
-                    <div className="text-[11px] text-zinc-400">{isMember ? "회원 할인가 적용" : "비회원 정가"}</div>
+                    <div className="text-[11px] text-zinc-400">
+                      {diffUp ? "차액 업그레이드" : isMember ? "회원 할인가 적용" : "비회원 바로결제"}
+                    </div>
                   </div>
                 </button>
               )
@@ -471,15 +505,16 @@ export function PaymentCenter({ defaultTab = "dp" }: { defaultTab?: CenterTab })
               </Link>
             </div>
 
-            {/* 비회원 unlock_token 유실 방지 박스 (카톡 인앱 브라우저 닫힘 대비) */}
+            {/* 비회원 결제 직후 사후 가입 리워드 박스 (평생 보관 + 3,000 DP 즉시 지급) */}
             {!isMember && unlockHref && paidToken && (
-              <div className="rounded-xl border border-amber-400/50 bg-amber-500/10 p-4 space-y-2.5 text-xs text-amber-100">
-                <p className="font-extrabold text-amber-300 text-sm">
-                  📌 비회원 결제 유실 방지 안내 (꼭 저장해 두세요!)
+              <div className="rounded-xl border border-amber-400/60 bg-gradient-to-br from-amber-500/15 to-zinc-950 p-4 space-y-2.5 text-xs text-amber-100">
+                <p className="font-black text-amber-300 text-sm">
+                  🎁 지금 10초 회원가입하면 평생 보관 + 다음 운세·굿즈용 3,000 DP 즉시 지급!
                 </p>
                 <p className="text-zinc-200 leading-relaxed">
-                  카카오톡 인앱 브라우저를 닫으면 비회원 임시 기록이 사라질 수 있습니다.{" "}
-                  <strong className="text-white">지금 10초 회원가입</strong>을 하면 방금 결제한 결과가 계정에 평생 보관됩니다.
+                  카카오톡 인앱 브라우저를 닫으면 비회원 임시 링크가 유실될 수 있어요.{" "}
+                  <strong className="text-white">지금 10초 가입</strong>하시면 방금 결제한 결과가 내 보관함에 평생 저장되고{" "}
+                  <strong className="text-amber-300">3,000 DP</strong>가 즉시 적립됩니다.
                 </p>
                 {paidOrderNo && (
                   <p className="text-zinc-300">
@@ -488,10 +523,10 @@ export function PaymentCenter({ defaultTab = "dp" }: { defaultTab?: CenterTab })
                 )}
                 <div className="flex flex-wrap gap-2 pt-1">
                   <Link
-                    href={`/login/?next=${encodeURIComponent(unlockHref)}`}
+                    href={`/login/?next=${encodeURIComponent(`/mypage/?tab=fortune&claim=${paidToken}`)}`}
                     className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-amber-400 hover:bg-amber-300 text-zinc-950 font-extrabold"
                   >
-                    지금 가입하고 평생 보관하기 <ArrowRight className="w-3.5 h-3.5" />
+                    10초 가입하고 3,000 DP + 평생 보관 받기 <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
                   <button
                     type="button"

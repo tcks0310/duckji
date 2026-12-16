@@ -71,7 +71,8 @@ export default function LuckyObjetPage() {
 
   useEffect(() => {
     try {
-      const saved = localStorage.getItem("duckji_my_yongsin") || ""
+      const realProf = JSON.parse(localStorage.getItem("duckji_saju_real_profile") || "null")
+      const saved = String((realProf && realProf.yongsin) || localStorage.getItem("duckji_my_yongsin") || "")
       for (const k of ["목", "화", "토", "금", "수"] as ElementKey[]) {
         if (saved.includes(k)) {
           setSelected(k)
@@ -111,39 +112,29 @@ export default function LuckyObjetPage() {
           </p>
         </header>
 
-        {/* 오행 선택 바 */}
-        <section className="space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-xs font-bold text-zinc-400">
-              {detected
-                ? `✓ 방금 분석한 내 사주의 살리는 기운(${detected})이 자동 선택되었습니다.`
-                : "내 사주에서 보완하고 싶은 오행 기운을 선택해 보세요."}
+        {/* 결제/사주 완료 회원용: 부족한 기운(용신) 자동 매칭 상단 고정 처방 */}
+        {detected && (
+          <section className="rounded-2xl border-2 border-amber-400 bg-gradient-to-br from-amber-950/40 via-zinc-950 to-zinc-950 p-5 sm:p-6 space-y-2 shadow-[0_0_24px_rgba(245,195,106,0.18)]">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-400 text-zinc-950 text-[11px] font-black">
+              👑 내 사주 용신 자동 매칭 완료
+            </div>
+            <h2 className="text-lg sm:text-xl font-black text-white">
+              방금 본 사주의 부족한 기운 — <span className={ELEMENT_META[detected].color}>{ELEMENT_META[detected].name}</span>
+            </h2>
+            <p className="text-xs sm:text-sm text-zinc-300 break-keep">
+              따로 고르실 필요 없이 내 사주에 꼭 필요한 <b>{detected} 기운 보완 오브제</b>를 아래 맨 위에 고정해 두었습니다.
             </p>
-            <Link href="/saju/" className="text-xs font-bold text-amber-300 hover:underline">
-              내 부족한 기운(용신) 무료로 찾기 →
-            </Link>
-          </div>
-          <div className="grid grid-cols-5 gap-2">
-            {(["목", "화", "토", "금", "수"] as ElementKey[]).map((el) => (
-              <button
-                key={el}
-                type="button"
-                onClick={() => setSelected(el)}
-                className={`py-3 rounded-xl border text-sm font-black transition-all ${
-                  selected === el
-                    ? ELEMENT_META[el].pill + " ring-2 ring-amber-400/40"
-                    : "border-zinc-800 bg-zinc-900/60 text-zinc-400 hover:text-white"
-                }`}
-              >
-                {el}
-              </button>
-            ))}
-          </div>
-        </section>
+          </section>
+        )}
 
         {/* 선택 오행 처방 카드 */}
         <section className="rounded-2xl border border-amber-400/35 bg-zinc-950/85 p-5 sm:p-6 space-y-3">
-          <h2 className={`text-lg font-black ${meta.color}`}>{meta.name}</h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className={`text-lg font-black ${meta.color}`}>{meta.name}</h2>
+            <Link href="/saju/" className="text-xs font-bold text-amber-300 hover:underline">
+              {detected ? "다른 생년월일로 다시 찾기 →" : "내 부족한 기운(용신) 무료로 찾기 →"}
+            </Link>
+          </div>
           <p className="text-sm text-zinc-300 break-keep">{meta.need}</p>
           <div className="flex flex-wrap gap-2 pt-1">
             {meta.objets.map((o) => (
@@ -151,6 +142,28 @@ export default function LuckyObjetPage() {
                 ✦ {o}
               </span>
             ))}
+          </div>
+          {/* 다른 오행도 둘러보기 (보조 스위처) */}
+          <div className="pt-3 border-t border-zinc-800/80 space-y-2">
+            <p className="text-[11px] font-bold text-zinc-400">
+              {detected ? "다른 오행 기운 오브제도 함께 둘러보기" : "보완하고 싶은 오행 기운 선택"}
+            </p>
+            <div className="grid grid-cols-5 gap-2">
+              {(["목", "화", "토", "금", "수"] as ElementKey[]).map((el) => (
+                <button
+                  key={el}
+                  type="button"
+                  onClick={() => setSelected(el)}
+                  className={`py-2 rounded-xl border text-xs sm:text-sm font-black transition-all ${
+                    selected === el
+                      ? ELEMENT_META[el].pill + " ring-2 ring-amber-400/40"
+                      : "border-zinc-800 bg-zinc-900/60 text-zinc-400 hover:text-white"
+                  }`}
+                >
+                  {el} {detected === el ? "★" : ""}
+                </button>
+              ))}
+            </div>
           </div>
         </section>
 

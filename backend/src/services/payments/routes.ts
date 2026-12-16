@@ -13,6 +13,13 @@ import { tx } from "../users/members"
 export const paymentsRoute = new Hono<MemberEnv>()
 
 export const SAJU_INSTANT_PRODUCTS = {
+  fortune_mini: {
+    id: "fortune_mini",
+    name: "오늘의 심층 운세 + 2027 핵심 월별 미니 패스",
+    price: 2900,
+    guestPrice: 3900,
+    coins: 2900,
+  },
   mbti_compat: {
     id: "mbti_compat",
     name: "심층 MBTI 멀티 궁합 & 베스트 매칭",
@@ -33,6 +40,20 @@ export const SAJU_INSTANT_PRODUCTS = {
     price: 34800,
     guestPrice: 39800,
     coins: 34800,
+  },
+  saju_samhap_upgrade: {
+    id: "saju_samhap_upgrade",
+    name: "삼합 올인원 차액 업그레이드 (관상+손금 3중 종합 추가)",
+    price: 15000,
+    guestPrice: 15000,
+    coins: 15000,
+  },
+  saju_extra_person: {
+    id: "saju_extra_person",
+    name: "소중한 사람 1인 추가 심층 감정권 (50% 할인가)",
+    price: 9900,
+    guestPrice: 14900,
+    coins: 9900,
   },
   saju_light: {
     id: "saju_light",
@@ -163,7 +184,12 @@ paymentsRoute.post("/firstpay/prepare", async (c) => {
   const productType = String(body.productType || "dp_charge")
   const member = getOptionalMember(c)
   const isFortuneProduct =
-    productType === "mbti_compat" || productType === "saju_deep" || productType === "saju_samhap"
+    productType === "fortune_mini" ||
+    productType === "mbti_compat" ||
+    productType === "saju_deep" ||
+    productType === "saju_samhap" ||
+    productType === "saju_samhap_upgrade" ||
+    productType === "saju_extra_person"
 
   if (pool && !member && !isFortuneProduct) {
     return c.json({ ok: false, code: "unauthorized", error: "결제를 위해 먼저 로그인해 주세요." }, 401)
@@ -191,9 +217,23 @@ paymentsRoute.post("/firstpay/prepare", async (c) => {
   } else if (productType in SAJU_INSTANT_PRODUCTS) {
     const prod = SAJU_INSTANT_PRODUCTS[productType as keyof typeof SAJU_INSTANT_PRODUCTS]
     // 회원은 할인가, 비회원은 정가 적용 (서버 강제 검증)
-    amount = member ? prod.price : prod.guestPrice
-    creditDp = prod.coins
-    orderName = `${prod.name}${member ? " (회원가)" : " (비회원)"}`
+    // 심층 사주(19,800원) 기결제 회원이 삼합 올인원(34,800원) 선택 시 차액 15,000원만 자동 적용!
+    let finalPrice: number = member ? prod.price : prod.guestPrice
+    let extraLabel = member ? " (회원가)" : " (비회원)"
+    if (member && pool && (productType === "saju_samhap" || productType === "saju_samhap_upgrade")) {
+      await ensureFortuneTables()
+      const { rows: owned } = await pool.query<{ product_code: string }>(
+        "SELECT product_code FROM fortune_unlocks WHERE member_id = $1 AND status = 'paid' AND product_code = 'saju_deep' LIMIT 1",
+        [member.id]
+      )
+      if (owned.length > 0) {
+        finalPrice = 15000
+        extraLabel = " (차액 업그레이드)"
+      }
+    }
+    amount = finalPrice
+    creditDp = finalPrice
+    orderName = `${prod.name}${extraLabel}`
   } else {
     return c.json({ ok: false, error: "지원하지 않는 결제 상품입니다." }, 400)
   }
@@ -633,22 +673,59 @@ paymentsRoute.get("/fortune/unlocks", async (c) => {
   return c.json({ ok: true, unlocks: rows })
 })
 
-// POST /api/users/me/points/payments/fortune/claim — 비회원 결제 토큰을 로그인한 회원 계정에 평생 귀속
+// POST /api/users/me/points/payments/fortune/claim — 비회원 결제 토큰을 로그인한 회원 계정에 평생 귀속 + 최초 사후가입 3,000 DP 즉시 지급
 paymentsRoute.post("/fortune/claim", async (c) => {
   const member = getOptionalMember(c)
   if (!member) return c.json({ ok: false, error: "로그인이 필요합니다." }, 401)
   const body = await c.req.json<Record<string, unknown>>().catch(() => null)
   const token = String(body?.unlockToken || "").trim()
   if (!token) return c.json({ ok: false, error: "unlockToken이 필요합니다." }, 400)
-  if (!pool) return c.json({ ok: true, claimed: true })
+  if (!pool) return c.json({ ok: true, claimed: true, bonusDp: 0 })
   await ensureFortuneTables()
-  const { rows } = await pool.query(
-    `UPDATE fortune_unlocks SET member_id = $1
-     WHERE unlock_token = $2 AND status = 'paid' AND (member_id IS NULL OR member_id = $1)
-     RETURNING order_id, product_code, unlock_token`,
-    [member.id, token]
-  )
-  return c.json({ ok: true, claimed: rows.length > 0, unlock: rows[0] ?? null })
+
+  const out = await tx(async (client) => {
+    const { rows: curRows } = await client.query<{ order_id: string; product_code: string; unlock_token: string; member_id: string | null }>(
+      `SELECT order_id, product_code, unlock_token, member_id
+       FROM fortune_unlocks WHERE unlock_token = $1 AND status = 'paid' FOR UPDATE`,
+      [token]
+    )
+    const row = curRows[0]
+    if (!row) return { claimed: false, bonusDp: 0, unlock: null }
+    if (row.member_id && row.member_id !== member.id) return { claimed: false, bonusDp: 0, unlock: null }
+
+    const wasGuest = row.member_id === null
+    if (wasGuest) {
+      await client.query("UPDATE fortune_unlocks SET member_id = $1 WHERE order_id = $2", [member.id, row.order_id])
+    }
+
+    let bonusDp = 0
+    if (wasGuest) {
+      const refId = `claim_bonus_${row.order_id}`
+      const { rows: dup } = await client.query(
+        "SELECT 1 FROM member_point_ledger WHERE member_id = $1 AND ref_id = $2 LIMIT 1",
+        [member.id, refId]
+      )
+      if (dup.length === 0) {
+        bonusDp = 3000
+        await client.query("INSERT INTO member_point_balances (member_id) VALUES ($1) ON CONFLICT DO NOTHING", [member.id])
+        await client.query(
+          "UPDATE member_point_balances SET balance = balance + $2, updated_at = NOW() WHERE member_id = $1",
+          [member.id, bonusDp]
+        )
+        await client.query(
+          `INSERT INTO member_point_ledger (member_id, amount, paid_amount, reason, ref_id, memo)
+           VALUES ($1, $2, 0, 'guest_claim_bonus', $3, '비회원 결제 후 회원가입 리워드 (+3,000 DP)')`,
+          [member.id, bonusDp, refId]
+        )
+      }
+    }
+    return {
+      claimed: true,
+      bonusDp,
+      unlock: { order_id: row.order_id, product_code: row.product_code, unlock_token: row.unlock_token },
+    }
+  })
+  return c.json({ ok: true, ...out })
 })
 
 // GET /api/users/me/points/payments/fortune/records — 회원 저장 운세/MBTI 결과 목록

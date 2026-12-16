@@ -425,13 +425,16 @@
       "<li><b>사주 × 관상 × 손금 3중 교차 종합 감정서</b></li>" +
       "<li>내 부족 오행(<b>" + yongsin + "</b>) 맞춤 개운 오브제 처방</li>" +
       "</ul></div>" +
-      "<div class='djsc-price'><div class='mem'><span>회원가 34,800원</span><s>39,800원</s></div><div class='gst'>비회원 39,800원 · 3종 개별 대비 45% 절약</div></div>" +
-      "<button type='button' class='djsc-btn gold' id='djBuySamhap'>" + (unlockedSamhap ? "✓ 삼합 올인원 열람 중" : "삼합 올인원 패키지 바로 열기 →") + "</button>" +
+      "<div class='djsc-price'><div class='mem'><span>" + (unlockedDeep && !unlockedSamhap ? "차액 업그레이드 15,000원" : "회원가 34,800원") + "</span><s>" + (unlockedDeep && !unlockedSamhap ? "34,800원" : "39,800원") + "</s></div><div class='gst'>" + (unlockedDeep && !unlockedSamhap ? "심층 사주 보유 회원 전용 · 차액만 내고 관상+손금 추가" : "비회원 39,800원 · 3종 개별 대비 45% 절약") + "</div></div>" +
+      "<button type='button' class='djsc-btn gold' id='djBuySamhap'>" + (unlockedSamhap ? "✓ 삼합 올인원 열람 중" : (unlockedDeep ? "차액 15,000원으로 삼합 업그레이드 →" : "삼합 올인원 패키지 바로 열기 →")) + "</button>" +
       "</div>" +
       "</div>" +
       "<div class='djsc-trust'><span>✓ 서버 만세력 정밀 검증</span><span>⚡ 결제 후 3초 즉시 열람</span><span>🔒 한국결제네트웍스 공식 안전결제</span></div>" +
-      (!unlockedDeep
-        ? "<div style='margin-top:10px;text-align:center'><button type='button' id='djSajuLoginBtn' style='background:none;border:none;color:#fcd34d;font-size:12px;font-weight:800;cursor:pointer;text-decoration:underline'>10초 회원가입하면 5,000원 즉시 할인 + 매일 무료 카톡 운세 + 평생 보관</button></div>"
+      (unlockedDeep || unlockedSamhap
+        ? "<div style='margin-top:14px;padding:14px 16px;border-radius:14px;background:linear-gradient(90deg,rgba(244,114,182,.14),rgba(245,195,106,.12));border:1px solid rgba(244,114,182,.42);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap'>" +
+          "<div style='font-size:12.5px;color:#fce7f3;line-height:1.5'><b style='color:#fbcfe8'>💞 결제 회원 전용 50% 혜택</b><br>연인·가족·소중한 사람 1명의 심층 사주도 <b>9,900원(50%↓)</b>에 추가 감정하세요.</div>" +
+          "<button type='button' id='djBuyExtraPerson' style='padding:9px 14px;border-radius:10px;border:none;background:#f472b6;color:#190410;font-size:12px;font-weight:900;cursor:pointer;white-space:nowrap'>1인 추가권 9,900원 →</button>" +
+          "</div>"
         : "") +
       samhapSection;
 
@@ -439,6 +442,8 @@
     if (buyDeep && !unlockedDeep) buyDeep.addEventListener("click", function () { openParentPay("saju_deep"); });
     var buySam = document.getElementById("djBuySamhap");
     if (buySam && !unlockedSamhap) buySam.addEventListener("click", function () { openParentPay("saju_samhap"); });
+    var buyExtra = document.getElementById("djBuyExtraPerson");
+    if (buyExtra) buyExtra.addEventListener("click", function () { openParentPay("saju_extra_person"); });
     var unlockSam = document.getElementById("djUnlockSamhapBtn");
     if (unlockSam) unlockSam.addEventListener("click", function () { openParentPay("saju_samhap"); });
     var loginBtn = document.getElementById("djSajuLoginBtn");

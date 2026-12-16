@@ -68,7 +68,9 @@ export function Fortune2027Client() {
           .then((r) => r.json())
           .then((d) => {
             if (d?.ok && Array.isArray(d.unlocks)) {
-              const has = d.unlocks.some((u: any) => u.product_code === "saju_deep" || u.product_code === "saju_samhap")
+              const has = d.unlocks.some(
+                (u: any) => u.product_code === "fortune_mini" || u.product_code === "saju_deep" || u.product_code === "saju_samhap"
+              )
               setUnlocked(has)
             }
           })
@@ -228,18 +230,18 @@ export function Fortune2027Client() {
             </div>
             <div className="flex flex-wrap gap-2">
               <Link
-                href="/pay/?tab=saju&product=saju_deep&next=%2Ffortune%2F2027%2F"
+                href="/pay/?tab=saju&product=fortune_mini&next=%2Ffortune%2F2027%2F"
                 className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-zinc-950 font-black text-xs sm:text-sm"
               >
                 <Sparkles className="w-4 h-4" />
-                지금 전체 해금하기
+                2,900원 미니 패스로 2027 열기
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
-                href="/saju/"
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-zinc-700 bg-zinc-900 hover:bg-zinc-800 text-zinc-200 font-bold text-xs sm:text-sm"
+                href="/pay/?tab=saju&product=saju_deep&next=%2Ffortune%2F2027%2F"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-amber-400/50 bg-zinc-900 hover:bg-zinc-800 text-amber-300 font-bold text-xs sm:text-sm"
               >
-                무료 사주 보기
+                심층 사주 전체 해금 (19,800원)
               </Link>
             </div>
           </div>
