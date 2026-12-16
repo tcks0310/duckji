@@ -38,8 +38,28 @@ export function PaymentCenter({ defaultTab = "dp" }: { defaultTab?: CenterTab })
   const [copiedLink, setCopiedLink] = useState(false)
   const [busy, setBusy] = useState(false)
   const [next, setNext] = useState("")
+  const [hasLocalUser, setHasLocalUser] = useState(false)
 
-  const isMember = balance !== null
+  useEffect(() => {
+    const syncLocalUser = () => {
+      try {
+        setHasLocalUser(Boolean(localStorage.getItem("dukji_user")))
+      } catch {
+        setHasLocalUser(false)
+      }
+    }
+    syncLocalUser()
+    window.addEventListener("storage", syncLocalUser)
+    window.addEventListener("focus", syncLocalUser)
+    return () => {
+      window.removeEventListener("storage", syncLocalUser)
+      window.removeEventListener("focus", syncLocalUser)
+    }
+  }, [])
+
+  // 상단 내비게이션과 동일하게 localStorage(dukji_user) + 서버 포인트 세션이 모두 있을 때만 회원으로 간주
+  const isMember = hasLocalUser && balance !== null
+  const visibleBalance = isMember ? balance : null
   const selectedSaju = SAJU_INSTANT_PRODUCTS.find((p) => p.id === sajuProdId) || SAJU_INSTANT_PRODUCTS[0]
   const payAmount = tab === "dp" ? dpAmount : isMember ? selectedSaju.price : selectedSaju.guestPrice
   const savedAmount = tab === "saju" && isMember ? Math.max(0, selectedSaju.guestPrice - selectedSaju.price) : 0
@@ -50,11 +70,11 @@ export function PaymentCenter({ defaultTab = "dp" }: { defaultTab?: CenterTab })
         ? "결제 즉시 전체 결과 열람 · 계정 평생 보관"
         : "결제 즉시 전체 결과 열람 · 전용 링크 발급"
 
-  const saveUnlockLocally = (productCode: string, token: string) => {
+  const saveUnlockLocally = (productCode: string, token: string, asGuest = !isMember) => {
     try {
       const key = "duckji_fortune_unlocks"
       const cur = JSON.parse(localStorage.getItem(key) || "{}")
-      cur[productCode] = { token, unlockedAt: Date.now() }
+      cur[productCode] = { token, unlockedAt: Date.now(), isGuest: asGuest }
       localStorage.setItem(key, JSON.stringify(cur))
     } catch {}
   }
@@ -174,7 +194,7 @@ export function PaymentCenter({ defaultTab = "dp" }: { defaultTab?: CenterTab })
       const prepared = await prepareFirstPay({
         productType,
         amount: tab === "dp" ? dpAmount : undefined,
-        payMethod: tab === "dp" && method === "DP" ? "CARD" : method,
+        payMethod: (tab === "dp" || !isMember) && method === "DP" ? "CARD" : method,
         returnUrl: `${window.location.origin}${window.location.pathname}`,
       })
       if (!prepared.ok) {
@@ -210,7 +230,7 @@ export function PaymentCenter({ defaultTab = "dp" }: { defaultTab?: CenterTab })
         <p className="text-sm text-zinc-300">
           앱에서는 DP 충전을 하지 않아요. 사주·굿즈·펀딩 결제 화면에서 모자란 금액만 카드로 낼 수 있어요.
         </p>
-        <p className="text-sm text-zinc-400">보유 DP {balance === null ? "-" : `${balance.toLocaleString()} DP`}</p>
+        <p className="text-sm text-zinc-400">보유 DP {visibleBalance === null ? "-" : `${visibleBalance.toLocaleString()} DP`}</p>
       </div>
     )
   }
@@ -225,16 +245,20 @@ export function PaymentCenter({ defaultTab = "dp" }: { defaultTab?: CenterTab })
             DUCKJI 공식 결제 센터 · 한국결제네트웍스(FirstPay) 가맹점
           </p>
           <p className="mt-1 text-2xl font-black text-white">
-            {balance === null ? "로그인 필요" : `${balance.toLocaleString()} DP`}
+            {visibleBalance === null ? "비회원 결제 모드" : `${visibleBalance.toLocaleString()} DP`}
           </p>
-          <p className="text-xs text-zinc-400 mt-0.5">1 DP = 1원 · 사주 풀이, 굿즈샵, 덕질 펀딩에서 바로 사용</p>
+          <p className="text-xs text-zinc-400 mt-0.5">
+            {visibleBalance === null
+              ? "비회원도 즉시 결제 가능 · 로그인 시 최대 5,000원 회원 할인 + 평생 보관"
+              : "1 DP = 1원 · 사주 풀이, 굿즈샵, 덕질 펀딩에서 바로 사용"}
+          </p>
         </div>
-        {balance === null && (
+        {visibleBalance === null && (
           <Link
-            href="/login/"
+            href="/login/?next=%2Fpay%2F"
             className="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-zinc-950 font-bold text-sm transition-colors"
           >
-            로그인하고 결제하기
+            로그인하고 회원 할인가 받기
           </Link>
         )}
       </div>

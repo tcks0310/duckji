@@ -3763,12 +3763,12 @@ var DJB = (function () {
         <span class="chat-kicker">Private View · 1:1 프라이빗 상담</span>
         <h3>덕냥이 큐레이터 1:1 프라이빗 상담</h3>
       </div>
-      <button class="coin-pill" id="chargeCoinBtn" type="button">🎟️ <span id="coinBalance">50</span> 검수 데모 (+충전)</button>
+      <button class="coin-pill" id="chargeCoinBtn" type="button" style="display:none"><span id="coinBalance">0</span></button>
     </div>
     <p class="chat-lead" id="chatLead"></p>
 
     <div class="tier-compare">
-      <span>단품 24,800</span><i>→</i><span>BIG 3 49,800</span><i>→</i><span>BIG 5 74,800</span><i>→</i><span>VIP 99,800</span>
+      <span>무료 CH 01~02</span><i>→</i><span>심층 사주 19,800</span><i>→</i><span>삼합 올인원 34,800</span>
     </div>
 
     <div class="plan-stack" id="planStack"></div>
@@ -3780,7 +3780,7 @@ var DJB = (function () {
         <input type="text" id="q3_2" placeholder="질문 2) 예: 지금 만나는 사람과 올해 결혼운이 있을까요?" style="width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:#fff;font:inherit;font-size:13.5px">
         <input type="text" id="q3_3" placeholder="질문 3) 예: 막혀 있는 재물 흐름을 풀 핵심 포인트는?" style="width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:#fff;font:inherit;font-size:13.5px">
       </div>
-      <p class="pb-hint">※ 1년·상반기 같은 기간 종합 운세는 BIG 5 세트(74,800원) · VIP ALL-PASS(99,800원)에서 열립니다.</p>
+      <p class="pb-hint">※ 10년 대운·관상·손금 종합 처방은 심층 사주(19,800원) · 삼합 올인원(34,800원)에서 열립니다.</p>
     </div>
 
     <div class="quick-prompts" id="quickPrompts"></div>
@@ -3796,7 +3796,7 @@ var DJB = (function () {
   <div class="action-bar">
     <button class="btn-ghost" id="copyShareBtn" type="button">📤 결과 공유하기</button>
     <button class="btn-ghost" id="saveResultBtn" type="button">📥 결과 저장하기</button>
-    <a class="btn-ghost" href="prompt:방금 본 사주 상담 결과로 덕냥이랑 더 깊게 대화하고 싶어">💬 덕냥이와 실시간 이어서 대화하기</a>
+    <a class="btn-ghost" href="/pay/?tab=saju&amp;product=saju_deep&amp;next=%2Fsaju%2F" target="_top" onclick="if(window.parent!==window){event.preventDefault();window.parent.postMessage({type:'DUCKJI_OPEN_PAY',product:'saju_deep',next:'/saju/'},window.location.origin);}">🔓 심층 사주 전체 해금하기</a>
   </div>
 
   <section class="atelier" aria-labelledby="atelierTitle">
@@ -3810,7 +3810,7 @@ var DJB = (function () {
       <div class="atelier-rule" aria-hidden="true">❖</div>
       <p class="atelier-copy">운명은 읽는 데서 끝나지 않고, 매일 곁에 두는 것들로 완성됩니다.</p>
       <p class="atelier-copy">내 원국에 꼭 필요한 기운 — <strong>덕지 · 덕순 굿즈샵</strong>만의 시그니처 개운 컬렉션으로 흔들리지 않는 일상의 균형과 품격을 채워 보세요.</p>
-      <a class="atelier-cta" href="https://www.duckji.com" rel="noopener">내 기운 채우는 개운 컬렉션 보기</a>
+      <a class="atelier-cta" href="/fortune/objet/" target="_top" onclick="if(window.parent!==window){event.preventDefault();window.parent.postMessage({type:'DUCKJI_NAVIGATE',href:'/fortune/objet/'},window.location.origin);}">내 기운 채우는 개운 컬렉션 보기</a>
     </div>
   </section>
 
@@ -7515,7 +7515,7 @@ function mxReturn(saju, a) {
       <div><b>다음 절입</b> 월운이 바뀝니다. 4장 달력에서 짚은 움직일 달이 여기서 시작됩니다.</div>
       <div><b>${nextAge}세</b> 대운이 바뀝니다. 2장에서 미리 준비하라고 한 그 문입니다.</div>
     </div>
-    <a class="rtn-cta" href="prompt:감정서 다시 열어서 이번 달 운기랑 오늘의 몸·입맛 다시 봐줘">이번 달 운기 다시 보기 →</a>
+    <a class="rtn-cta" href="/fortune/daily/" target="_top" onclick="if(window.parent!==window){event.preventDefault();window.parent.postMessage({type:'DUCKJI_NAVIGATE',href:'/fortune/daily/'},window.location.origin);}">오늘의 무료 운세 이어서 보기 →</a>
   </div>`;
 }
 
@@ -8352,26 +8352,14 @@ function mxSealPaywall() {
     </div>
     <div class="seal-price">
       <div class="sp-row"><span>동네 철학관 · 사주카페</span><em>50,000~100,000원</em></div>
-      <div class="sp-row"><span>전화 · 채팅 상담 1건</span><em>30,000~50,000원</em></div>
-      <div class="sp-row hi"><span>덕냥이 교수 시그니처 감정서 · 여덟 장 + 결재서 PNG <b style="font-size:13.5px;padding:1px 5px;border-radius:999px;background:#c82333;color:#fff;margin-left:4px">이 감정서</b></span><em>24,800원</em></div>
-      <div class="sp-row big"><span>BIG 3 세트 · 원하는 3종 선택 (약 44%↓)</span><em>49,800원</em></div>
-      <div class="sp-row big"><span>BIG 5 세트 · 5종 전체 + 일운 30일권 무료 증정</span><em>74,800원</em></div>
-      <div class="sp-row big"><span>VIP ALL-PASS · 전 종 + 60분 Q&amp;A + 오행 개운 디지털 부적 1종</span><em>99,800원</em></div>
+      <div class="sp-row hi"><span>심층 사주풀이 · CH 03~08 여섯 장 전체 해금 <b style="font-size:13.5px;padding:1px 5px;border-radius:999px;background:#c82333;color:#fff;margin-left:4px">회원가</b></span><em>19,800원</em></div>
+      <div class="sp-row big"><span>삼합 올인원 패키지 · 사주 + 관상 5관 + 손금 5대선 3중 종합</span><em>34,800원</em></div>
     </div>
     <div class="seal-units" style="margin:11px 0 0;padding:9px 11px;border-radius:10px;border:1px solid rgba(214,178,106,.22);background:rgba(214,178,106,.06);font-size:13.5px;line-height:1.62;color:#cdbfa6">
-      <b style="color:#f4d390">단품 한눈에</b> 실전 24,800 · 평생 29,800 · 2027 신년 34,800 · 일운 30일권 9,800(첫 달 4,900) · 궁합·관상·손금 24,800 · 60분 Q&amp;A 29,800원
+      <b style="color:#f4d390">회원 할인 안내</b> 로그인 시 최대 5,000원 즉시 할인 · 비회원 정가(심층 사주 24,800원 / 삼합 올인원 39,800원)로도 바로 결제 가능
     </div>
-    <div class="seal-timebox">
-      <div class="st-k">첫 복채 <b>1,000원 할인</b> 남은 시간</div>
-      <div class="seal-cd">30:00</div>
-    </div>
-    <div class="seal-coupon">
-      <input type="text" class="seal-input" placeholder="쿠폰 코드" aria-label="쿠폰 코드" autocomplete="off">
-      <button type="button" class="seal-apply" onclick="mxSealCoupon(this)">적용</button>
-    </div>
-    <div class="seal-cp-msg" hidden></div>
-    <a class="seal-cta" href="prompt:실전사주 감정서 여섯 장 봉인을 복채 결제로 열고 싶어 (단품 24,800원 / BIG 3 49,800원 / BIG 5 74,800원 / VIP ALL-PASS 99,800원)">🔓 복채 결제하고 여섯 장 열기</a>
-    <p class="seal-note">미리보기 화면입니다 — 실제 결제는 60분 Q&amp;A 또는 상담 신청에서 이어집니다.</p>
+    <a class="seal-cta" href="/pay/?tab=saju&amp;product=saju_deep&amp;next=%2Fsaju%2F" target="_top" onclick="if(window.parent!==window){event.preventDefault();window.parent.postMessage({type:'DUCKJI_OPEN_PAY',product:'saju_deep',next:'/saju/'},window.location.origin);}">🔓 심층 사주 여섯 장 봉인 해제하기 (회원 19,800원)</a>
+    <p class="seal-note">결제 완료 즉시 CH 03~08 여섯 장이 바로 열리며, 회원은 계정에 평생 보관됩니다.</p>
   </div>`;
 }
 
@@ -11703,9 +11691,9 @@ function mxChapter08(saju, a, ctx, sums) {
     ${mxCompare()}
     ${mxQaCard("last")}
     <div class="qa-alt">문서로 정리해 받고 싶다면</div>
-    <a class="mx-cta" href="prompt:방금 받은 8챕터 감정서를 바탕으로 유료 심층 상담을 신청하고 싶어">
-      <b>단품 · 묶음 패스로 이어가기</b>
-      <span>단품 24,800원 · BIG 3 49,800원 · BIG 5 74,800원 · VIP ALL-PASS 99,800원<br>이 감정서에서 짚은 조건을 실제 계약·관계·일정에 대입해 드립니다</span>
+    <a class="mx-cta" href="/pay/?tab=saju&amp;product=saju_samhap&amp;next=%2Fsaju%2F" target="_top" onclick="if(window.parent!==window){event.preventDefault();window.parent.postMessage({type:'DUCKJI_OPEN_PAY',product:'saju_samhap',next:'/saju/'},window.location.origin);}">
+      <b>👑 삼합 올인원 패키지(사주+관상+손금)까지 확장하기</b>
+      <span>심층 사주 회원 19,800원 · 삼합 올인원 회원 34,800원<br>얼굴 관상 5관 + 손금 5대선까지 3중 교차 종합 감정서로 확인하세요</span>
     </a>
     <div class="mx-note" style="margin-top:10px"><b>공유 안내</b> — ‘결과 공유하기’와 ‘결재서 카드 저장’은 생년월일시·이름·고민을 담지 않습니다. 구조·적성·처방·결재만 담아 안전하게 보낼 수 있습니다.</div>
   `;

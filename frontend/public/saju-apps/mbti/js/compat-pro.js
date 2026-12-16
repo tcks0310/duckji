@@ -148,44 +148,73 @@
     };
   }
 
+  function isLocalLoggedIn() {
+    try { return Boolean(localStorage.getItem("dukji_user")); } catch (_) { return false; }
+  }
+
   function checkUnlockStatus(cb) {
+    unlocked = false;
     var params = new URLSearchParams(window.location.search);
     var urlToken = params.get("unlock") || "";
-    try {
-      var saved = JSON.parse(localStorage.getItem("duckji_fortune_unlocks") || "{}");
-      if (saved.mbti_compat && saved.mbti_compat.token) {
-        unlocked = true;
-        if (!urlToken) urlToken = saved.mbti_compat.token;
-      }
-    } catch (_) {}
+    var loggedIn = isLocalLoggedIn();
+    var verifyToken = urlToken;
 
-    var endpoint = API_BASE + "/fortune/unlocks" + (urlToken ? "?token=" + encodeURIComponent(urlToken) : "");
+    if (!verifyToken && !loggedIn) {
+      // 비회원 결제 직후 브라우저에 저장된 '비회원 전용' 토큰만 서버 재검증
+      try {
+        var saved = JSON.parse(localStorage.getItem("duckji_fortune_unlocks") || "{}");
+        if (saved.mbti_compat && saved.mbti_compat.token && saved.mbti_compat.isGuest) {
+          verifyToken = saved.mbti_compat.token;
+        }
+      } catch (_) {}
+    }
+
+    // 비로그인 상태이고 검증할 토큰도 없으면 서버 호출 없이 잠금 유지
+    if (!loggedIn && !verifyToken) {
+      if (cb) cb();
+      return;
+    }
+
+    var endpoint = API_BASE + "/fortune/unlocks" + (verifyToken ? "?token=" + encodeURIComponent(verifyToken) : "");
     fetch(endpoint, { credentials: "include" })
       .then(function (r) { return r.json(); })
       .then(function (d) {
+        var found = null;
         if (d && d.ok && Array.isArray(d.unlocks)) {
           for (var i = 0; i < d.unlocks.length; i++) {
             if (d.unlocks[i].product_code === "mbti_compat") {
-              unlocked = true;
-              try {
-                var cur = JSON.parse(localStorage.getItem("duckji_fortune_unlocks") || "{}");
-                cur.mbti_compat = { token: d.unlocks[i].unlock_token, unlockedAt: Date.now() };
-                localStorage.setItem("duckji_fortune_unlocks", JSON.stringify(cur));
-              } catch (_) {}
-              if (urlToken) {
-                fetch(API_BASE + "/fortune/claim", {
-                  method: "POST",
-                  credentials: "include",
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({ unlockToken: urlToken })
-                }).catch(function () {});
-              }
+              found = d.unlocks[i];
               break;
             }
           }
         }
+        if (found) {
+          unlocked = true;
+          try {
+            var cur = JSON.parse(localStorage.getItem("duckji_fortune_unlocks") || "{}");
+            cur.mbti_compat = { token: found.unlock_token, unlockedAt: Date.now(), isGuest: !loggedIn };
+            localStorage.setItem("duckji_fortune_unlocks", JSON.stringify(cur));
+          } catch (_) {}
+          if (urlToken && loggedIn) {
+            fetch(API_BASE + "/fortune/claim", {
+              method: "POST",
+              credentials: "include",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ unlockToken: urlToken })
+            }).catch(function () {});
+          }
+        } else {
+          unlocked = false;
+          try {
+            var cur2 = JSON.parse(localStorage.getItem("duckji_fortune_unlocks") || "{}");
+            if (cur2.mbti_compat) {
+              delete cur2.mbti_compat;
+              localStorage.setItem("duckji_fortune_unlocks", JSON.stringify(cur2));
+            }
+          } catch (_) {}
+        }
       })
-      .catch(function () {})
+      .catch(function () { unlocked = false; })
       .finally(function () { if (cb) cb(); });
   }
 
@@ -244,19 +273,51 @@
     document.head.appendChild(st);
   }
 
+  var forceStartCompatOpen = false;
+
   function renderWidget() {
     var resultScreen = document.getElementById("screenResult");
     var startScreen = document.getElementById("screenStart");
     var resultVisible = resultScreen && !resultScreen.classList.contains("hidden");
+    var hasUnlockParam = Boolean(new URLSearchParams(window.location.search).get("unlock"));
 
     if (!resultVisible) {
-      if (!unlocked) return;
-      try {
-        var lastCode = localStorage.getItem("duckji_mbti_last_code");
-        if (lastCode && window.__saju && typeof window.__saju.openOwnResult === "function") {
-          if (window.__saju.openOwnResult(lastCode)) resultVisible = true;
+      var existingHost = document.getElementById("djCompatProHost");
+      if (!unlocked) {
+        if (existingHost) existingHost.remove();
+        var oldPill = document.getElementById("djCompatQuickOpen");
+        if (oldPill) oldPill.remove();
+        return;
+      }
+      // 결제 완료 복귀(?unlock=) 시 직전 MBTI 결과가 있으면 자동으로 결과 화면 복원
+      if (hasUnlockParam) {
+        try {
+          var lastCode = localStorage.getItem("duckji_mbti_last_code");
+          if (lastCode && window.__saju && typeof window.__saju.openOwnResult === "function") {
+            if (window.__saju.openOwnResult(lastCode)) resultVisible = true;
+          }
+        } catch (_) {}
+      }
+      // 인트로 화면에서 결제 직후 복귀나 직접 열기 클릭이 아니면, 상단을 덮지 않고 하단에 콤팩트 바로가기 버튼만 표시
+      if (!resultVisible && !hasUnlockParam && !forceStartCompatOpen) {
+        if (existingHost) existingHost.remove();
+        if (startScreen && !document.getElementById("djCompatQuickOpen")) {
+          injectStyles();
+          var pill = document.createElement("div");
+          pill.id = "djCompatQuickOpen";
+          pill.style.cssText = "margin:16px auto 0;max-width:460px;padding:12px 16px;border-radius:14px;background:rgba(245,195,106,.12);border:1px solid rgba(245,195,106,.45);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap";
+          pill.innerHTML =
+            "<span style='font-size:12.5px;font-weight:800;color:#fcd34d'>👑 유료 심층 멀티 궁합 해금 완료</span>" +
+            "<button type='button' style='padding:8px 14px;border-radius:10px;border:none;background:linear-gradient(135deg,#f8d479,#e5a62d);color:#191104;font-size:12px;font-weight:900;cursor:pointer'>바로 열어보기 →</button>";
+          pill.querySelector("button").addEventListener("click", function () {
+            forceStartCompatOpen = true;
+            pill.remove();
+            renderWidget();
+          });
+          startScreen.appendChild(pill);
         }
-      } catch (_) {}
+        return;
+      }
     }
 
     var mountRoot = resultVisible ? resultScreen : startScreen;
@@ -276,10 +337,10 @@
         if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(host, anchor.nextSibling);
         else resultScreen.appendChild(host);
       } else {
-        mountRoot.insertBefore(host, mountRoot.firstChild);
+        mountRoot.appendChild(host);
       }
     } else if (host.parentNode !== mountRoot && !resultVisible) {
-      mountRoot.insertBefore(host, mountRoot.firstChild);
+      mountRoot.appendChild(host);
     }
 
     var tabContentHtml = "";

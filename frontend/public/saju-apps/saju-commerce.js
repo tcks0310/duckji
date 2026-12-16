@@ -76,22 +76,36 @@
     }
   }
 
+  function isLocalLoggedIn() {
+    try { return Boolean(localStorage.getItem("dukji_user")); } catch (_) { return false; }
+  }
+
   function checkUnlocks(cb) {
+    unlockedDeep = false;
+    unlockedSamhap = false;
     var params = new URLSearchParams(window.location.search);
     var urlToken = params.get("unlock") || "";
-    try {
-      var saved = JSON.parse(localStorage.getItem("duckji_fortune_unlocks") || "{}");
-      if (saved.saju_deep && saved.saju_deep.token) unlockedDeep = true;
-      if (saved.saju_samhap && saved.saju_samhap.token) {
-        unlockedSamhap = true;
-        unlockedDeep = true;
-      }
-      if (!urlToken) {
-        urlToken = (saved.saju_samhap && saved.saju_samhap.token) || (saved.saju_deep && saved.saju_deep.token) || "";
-      }
-    } catch (_) {}
+    var loggedIn = isLocalLoggedIn();
+    var verifyToken = urlToken;
 
-    var endpoint = API_BASE + "/fortune/unlocks" + (urlToken ? "?token=" + encodeURIComponent(urlToken) : "");
+    if (!verifyToken && !loggedIn) {
+      try {
+        var saved = JSON.parse(localStorage.getItem("duckji_fortune_unlocks") || "{}");
+        if (saved.saju_samhap && saved.saju_samhap.token && saved.saju_samhap.isGuest) verifyToken = saved.saju_samhap.token;
+        else if (saved.saju_deep && saved.saju_deep.token && saved.saju_deep.isGuest) verifyToken = saved.saju_deep.token;
+      } catch (_) {}
+    }
+
+    if (!loggedIn && !verifyToken) {
+      try {
+        localStorage.removeItem("dy_final_unlock");
+        localStorage.removeItem("duckji_saju_unlocked");
+      } catch (_) {}
+      if (cb) cb();
+      return;
+    }
+
+    var endpoint = API_BASE + "/fortune/unlocks" + (verifyToken ? "?token=" + encodeURIComponent(verifyToken) : "");
     fetch(endpoint, { credentials: "include" })
       .then(function (r) { return r.json(); })
       .then(function (d) {
@@ -107,12 +121,18 @@
             if (code === "saju_deep" || code === "saju_samhap") {
               try {
                 var cur = JSON.parse(localStorage.getItem("duckji_fortune_unlocks") || "{}");
-                cur[code] = { token: tok, unlockedAt: Date.now() };
+                cur[code] = { token: tok, unlockedAt: Date.now(), isGuest: !loggedIn };
                 localStorage.setItem("duckji_fortune_unlocks", JSON.stringify(cur));
               } catch (_) {}
             }
           }
-          if (urlToken) {
+          if (!unlockedDeep && !unlockedSamhap) {
+            try {
+              localStorage.removeItem("dy_final_unlock");
+              localStorage.removeItem("duckji_saju_unlocked");
+            } catch (_) {}
+          }
+          if (urlToken && loggedIn) {
             fetch(API_BASE + "/fortune/claim", {
               method: "POST",
               credentials: "include",
@@ -122,7 +142,10 @@
           }
         }
       })
-      .catch(function () {})
+      .catch(function () {
+        unlockedDeep = false;
+        unlockedSamhap = false;
+      })
       .finally(function () {
         applyUnlockToPage();
         if (cb) cb();
