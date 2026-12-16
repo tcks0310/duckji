@@ -87,11 +87,13 @@
     // - 무료회원: 사전질문 즉답 + CH 01~02 + 감정실 + 대운 흐름 무료 해금 / CH 03~08 + 총평은 유료 잠금
     // - 결제회원: 전체 해금
     try {
-      // 사전 질문 즉답 (#mxFocus): 비회원은 가림
+      // 사전 질문 즉답 (#mxFocus): 비회원은 가림, 회원/결제회원은 복원
       var focusEl = document.getElementById("mxFocus");
       if (focusEl) {
         if (!loggedIn && !paid) {
           focusEl.style.display = "none";
+        } else if (focusEl.innerHTML && focusEl.innerHTML.trim()) {
+          focusEl.style.display = "";
         }
       }
 
@@ -145,7 +147,7 @@
       }
 
       var panels = document.querySelectorAll("section.panel");
-      // 아홉 개의 감정실, 대운·세운의 흐름, 덕순이 교수님의 총평 — 내용 누수 ZERO (maxHeight + overflow:hidden + 94% 다크 쉴드)
+      // 아홉 개의 감정실, 대운·세운의 흐름, 덕지·덕순 최종 총평 — 내용 누수 ZERO (maxHeight + overflow:hidden + 95% 다크 쉴드)
       panels.forEach(function (sec) {
         var txt = (sec.querySelector("h2") && sec.querySelector("h2").textContent) || "";
         var isGrid = txt.indexOf("아홉 개의 감정실") !== -1;
@@ -158,7 +160,9 @@
         sec.style.position = "relative";
 
         if (paid) {
+          sec.classList.remove("djsc-locked-panel");
           sec.style.maxHeight = "";
+          sec.style.minHeight = "";
           sec.style.overflow = "";
           Array.prototype.forEach.call(sec.children, function (ch) {
             ch.style.filter = "";
@@ -183,7 +187,7 @@
               "<p style='margin:0;font-size:12.5px;color:#cbd5e1;max-width:340px;line-height:1.55'>10초 무료 가입하시면 <b>사전 질문 즉답 · 아홉 개의 감정실 · 대운 흐름</b>이 무료로 열리고, 유료 사주도 <b>회원 할인가(19,800원)</b>가 적용됩니다.</p>" +
               "<button type='button' class='djsc-btn gold' style='max-width:260px' data-gate-act='login'>10초 무료 가입하고 바로 열기 →</button>"
             : "<div style='font-size:15px;font-weight:900;color:#fcd34d'>👑 심층 사주풀이 결제 전용 최종 총평</div>" +
-              "<p style='margin:0;font-size:12.5px;color:#cbd5e1;max-width:340px;line-height:1.55'>CH 03~08 여섯 장과 덕순이 교수님 최종 총평을 한 번에 열람하실 수 있습니다.</p>" +
+              "<p style='margin:0;font-size:12.5px;color:#cbd5e1;max-width:340px;line-height:1.55'>CH 03~08 여섯 장과 덕지·덕순 최종 총평을 한 번에 열람하실 수 있습니다.</p>" +
               "<button type='button' class='djsc-btn gold' style='max-width:260px' data-gate-act='pay'>회원가 19,800원으로 전체 해금 →</button>";
           gate.querySelector("button").addEventListener("click", function () {
             if (needLogin) openParentLogin();
@@ -192,6 +196,9 @@
           sec.appendChild(gate);
         } else {
           sec.classList.remove("djsc-locked-panel");
+          sec.style.maxHeight = "";
+          sec.style.minHeight = "";
+          sec.style.overflow = "";
         }
       });
     } catch (_) {}
@@ -231,66 +238,82 @@
     var params = new URLSearchParams(window.location.search);
     var urlToken = params.get("unlock") || "";
     var loggedIn = isLocalLoggedIn();
-    var verifyToken = urlToken;
+    var tokens = [];
+    if (urlToken) tokens.push(urlToken);
 
-    if (!verifyToken && !loggedIn) {
-      try {
-        var saved = JSON.parse(localStorage.getItem("duckji_fortune_unlocks") || "{}");
-        if (saved.saju_samhap && saved.saju_samhap.token && saved.saju_samhap.isGuest) verifyToken = saved.saju_samhap.token;
-        else if (saved.saju_deep && saved.saju_deep.token && saved.saju_deep.isGuest) verifyToken = saved.saju_deep.token;
-      } catch (_) {}
-    }
+    try {
+      var saved = JSON.parse(localStorage.getItem("duckji_fortune_unlocks") || "{}");
+      ["saju_samhap", "saju_samhap_upgrade", "saju_deep", "saju_extra_person"].forEach(function (k) {
+        if (saved[k] && saved[k].token && tokens.indexOf(saved[k].token) === -1) {
+          tokens.push(saved[k].token);
+        }
+      });
+    } catch (_) {}
 
-    if (!loggedIn && !verifyToken) {
+    if (!loggedIn && tokens.length === 0) {
       try {
         localStorage.removeItem("dy_final_unlock");
         localStorage.removeItem("duckji_saju_unlocked");
       } catch (_) {}
+      applyUnlockToPage();
       if (cb) cb();
       return;
     }
 
-    var endpoint = API_BASE + "/fortune/unlocks" + (verifyToken ? "?token=" + encodeURIComponent(verifyToken) : "");
-    fetch(endpoint, { credentials: "include" })
-      .then(function (r) { return r.json(); })
-      .then(function (d) {
-        if (d && d.ok && Array.isArray(d.unlocks)) {
-          for (var i = 0; i < d.unlocks.length; i++) {
-            var code = d.unlocks[i].product_code;
-            var tok = d.unlocks[i].unlock_token;
-            if (code === "saju_deep") unlockedDeep = true;
-            if (code === "saju_samhap") {
-              unlockedSamhap = true;
-              unlockedDeep = true;
+    var reqs = [];
+    if (loggedIn) {
+      reqs.push(
+        fetch(API_BASE + "/fortune/unlocks", { credentials: "include" })
+          .then(function (r) { return r.json(); })
+          .catch(function () { return null; })
+      );
+    }
+    tokens.forEach(function (tok) {
+      reqs.push(
+        fetch(API_BASE + "/fortune/unlocks?token=" + encodeURIComponent(tok), { credentials: "include" })
+          .then(function (r) { return r.json(); })
+          .catch(function () { return null; })
+      );
+    });
+
+    Promise.all(reqs)
+      .then(function (results) {
+        results.forEach(function (d) {
+          if (d && d.ok && Array.isArray(d.unlocks)) {
+            for (var i = 0; i < d.unlocks.length; i++) {
+              var code = d.unlocks[i].product_code;
+              var tok = d.unlocks[i].unlock_token;
+              if (code === "saju_deep" || code === "saju_extra_person") unlockedDeep = true;
+              if (code === "saju_samhap" || code === "saju_samhap_upgrade") {
+                unlockedSamhap = true;
+                unlockedDeep = true;
+              }
+              if (code === "saju_deep" || code === "saju_samhap" || code === "saju_samhap_upgrade" || code === "saju_extra_person") {
+                try {
+                  var cur = JSON.parse(localStorage.getItem("duckji_fortune_unlocks") || "{}");
+                  cur[code] = { token: tok, unlockedAt: Date.now(), isGuest: !loggedIn };
+                  localStorage.setItem("duckji_fortune_unlocks", JSON.stringify(cur));
+                } catch (_) {}
+              }
             }
-            if (code === "saju_deep" || code === "saju_samhap") {
-              try {
-                var cur = JSON.parse(localStorage.getItem("duckji_fortune_unlocks") || "{}");
-                cur[code] = { token: tok, unlockedAt: Date.now(), isGuest: !loggedIn };
-                localStorage.setItem("duckji_fortune_unlocks", JSON.stringify(cur));
-              } catch (_) {}
-            }
           }
-          if (!unlockedDeep && !unlockedSamhap) {
-            try {
-              localStorage.removeItem("dy_final_unlock");
-              localStorage.removeItem("duckji_saju_unlocked");
-            } catch (_) {}
-          }
-          if (urlToken && loggedIn) {
-            fetch(API_BASE + "/fortune/claim", {
-              method: "POST",
-              credentials: "include",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ unlockToken: urlToken })
-            }).catch(function () {});
-          }
+        });
+        if (!unlockedDeep && !unlockedSamhap) {
+          try {
+            localStorage.removeItem("dy_final_unlock");
+            localStorage.removeItem("duckji_saju_unlocked");
+          } catch (_) {}
+        }
+        if (urlToken && loggedIn) {
+          fetch(API_BASE + "/fortune/claim", {
+            method: "POST",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ unlockToken: urlToken })
+          }).catch(function () {});
         }
       })
-      .catch(function () {
-        unlockedDeep = false;
-        unlockedSamhap = false;
-      })
+      .catch(function () {})
       .finally(function () {
         applyUnlockToPage();
         if (cb) cb();
@@ -346,10 +369,15 @@
     st.id = "djSajuComStyle";
     st.textContent =
       ".djsc-wrap{margin:26px 0;padding:24px 20px;border-radius:22px;background:linear-gradient(165deg,#18121f 0%,#0f0b15 100%);border:1.5px solid rgba(245,195,106,.5);box-shadow:0 18px 42px rgba(0,0,0,.5);color:#f4f4f5;font-family:-apple-system,BlinkMacSystemFont,Pretendard,sans-serif;word-break:keep-all}" +
-      "body.djsc-guest #masterChapters .mx-chapter[data-ch='1']{max-height:260px !important;overflow:hidden !important;position:relative !important}" +
+      "body.djsc-guest #masterChapters .mx-chapter[data-ch='1']{max-height:360px !important;overflow:hidden !important;position:relative !important}" +
+      "body.djsc-guest #masterChapters .mx-chapter[data-ch='1'] > *:nth-child(n+5):not(.djsc-ch1-gate){filter:blur(9px) !important;opacity:.14 !important;pointer-events:none !important;user-select:none !important}" +
       "body.djsc-guest #masterChapters .mx-chapter[data-ch='2']{max-height:220px !important;overflow:hidden !important;position:relative !important}" +
       "body.djsc-guest .djsc-locked-panel,body.djsc-free-member .djsc-locked-panel{max-height:220px !important;min-height:210px !important;overflow:hidden !important;position:relative !important}" +
       "body.djsc-guest .djsc-locked-panel > *:not(.djsc-panel-gate),body.djsc-free-member .djsc-locked-panel > *:not(.djsc-panel-gate){filter:blur(12px) !important;opacity:.05 !important;pointer-events:none !important;user-select:none !important}" +
+      "body.djsc-paid-member .djsc-locked-panel{max-height:none !important;min-height:0 !important;overflow:visible !important}" +
+      "body.djsc-paid-member .djsc-locked-panel > *{filter:none !important;opacity:1 !important;pointer-events:auto !important;user-select:auto !important}" +
+      "body.djsc-paid-member .djsc-panel-gate,body.djsc-paid-member .djsc-ch1-gate,body.djsc-paid-member .djsc-ch2-gate{display:none !important}" +
+      "#masterChapters .mx-chapter[hidden],#masterChapters .mx-chapter:not(.is-active){display:none !important}" +
       ".djsc-wrap.is-premium{background:linear-gradient(165deg,#20170a 0%,#140f1d 55%,#0c0a14 100%);border:2px solid #f5c36a;box-shadow:0 0 0 3px rgba(245,195,106,.16),0 22px 48px rgba(0,0,0,.6)}" +
       ".djsc-prem-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:-24px -20px 18px;padding:12px 20px;border-radius:20px 20px 0 0;background:linear-gradient(90deg,#f7d176 0%,#d99b26 100%);color:#191104;font-size:12.5px;font-weight:900}" +
       ".djsc-unlocked-ch{border-left:4px solid #f5c36a !important;box-shadow:inset 0 0 0 1px rgba(245,195,106,.28) !important}" +
@@ -541,6 +569,11 @@
     mountStickyBar();
   }
 
+  injectStyles();
+  try {
+    document.body.classList.add(isLocalLoggedIn() ? "djsc-free-member" : "djsc-guest");
+  } catch (_) {}
+
   checkUnlocks(function () {
     renderCommerceBox();
     if ((unlockedDeep || unlockedSamhap) && new URLSearchParams(window.location.search).get("unlock")) {
@@ -548,6 +581,14 @@
         var el = document.getElementById("djSajuCommerceHost");
         if (el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "start" });
       }, 450);
+    }
+  });
+  window.addEventListener("focus", function () {
+    checkUnlocks(function () { renderCommerceBox(); });
+  });
+  window.addEventListener("storage", function (e) {
+    if (!e || !e.key || e.key === "duckji_fortune_unlocks" || e.key === "dukji_user") {
+      checkUnlocks(function () { renderCommerceBox(); });
     }
   });
   window.addEventListener("load", function () {
