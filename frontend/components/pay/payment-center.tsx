@@ -4,7 +4,7 @@ import * as React from "react"
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import { CheckCircle2, Coins, CreditCard, ShieldCheck, Sparkles, ArrowRight } from "lucide-react"
-import { useMemberPoints } from "@/lib/member-points"
+import { loadPoints, useMemberPoints } from "@/lib/member-points"
 import { useIsApp } from "@/lib/app-mode"
 import {
   DP_PACKAGES,
@@ -82,7 +82,41 @@ export function PaymentCenter({ defaultTab = "dp" }: { defaultTab?: CenterTab })
     } catch {}
     setNext(back)
 
-    // 한국결제네트웍스(FirstPay) 결제 완료 리턴 콜백 처리
+    // 한국결제네트웍스(FirstPay) 서버 승인 완료 리다이렉트 처리 (/firstpay/return -> ?fpDone=1 / ?fpError=...)
+    const fpDone = q.get("fpDone")
+    const fpError = q.get("fpError")
+    if (fpError) {
+      setNotice(fpError)
+      return
+    }
+    if (fpDone === "1") {
+      const orderNo = q.get("orderNo") || ""
+      const prodCode = q.get("product") || ""
+      const unlockTok = q.get("unlock") || ""
+      const creditedDp = Number(q.get("creditedDp") || 0)
+      setNotice("")
+      if (prodCode && unlockTok) {
+        saveUnlockLocally(prodCode, unlockTok)
+        const target =
+          prodCode === "mbti_compat"
+            ? `/saju-mbti/?unlock=${encodeURIComponent(unlockTok)}`
+            : `/saju/?unlock=${encodeURIComponent(unlockTok)}&pkg=${encodeURIComponent(prodCode)}`
+        setUnlockHref(target)
+        setPaidOrderNo(orderNo)
+        setPaidToken(unlockTok)
+        setDone("카드 결제 및 봉인 해제가 완료됐어요! 아래 버튼을 눌러 바로 결과를 확인하세요.")
+      } else {
+        loadPoints().catch(() => {})
+        setDone(
+          creditedDp > 0
+            ? `${creditedDp.toLocaleString()} DP 카드 결제가 완료됐어요!`
+            : "카드 결제가 정상적으로 완료됐어요!"
+        )
+      }
+      return
+    }
+
+    // 한국결제네트웍스(FirstPay) 결제 완료 리턴 콜백 처리 (레거시/폴백)
     const mxIssueNo = q.get("MxIssueNO") || q.get("mxIssueNo")
     const replyCode = q.get("ReplyCode") || q.get("replyCode") || ""
     const replyMessage = q.get("ReplyMessage") || q.get("replyMessage") || ""

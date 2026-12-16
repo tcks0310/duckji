@@ -106,12 +106,22 @@ function firstPayConfig() {
   const passkey = (process.env.FIRSTPAY_PASSKEY || "").trim()
   const gatewayUrl = (process.env.FIRSTPAY_GATEWAY_URL || "https://pg.firstpay.co.kr/jsp/main.jsp").trim()
   const mobileGatewayUrl = (process.env.FIRSTPAY_MOBILE_GATEWAY_URL || "https://pg.firstpay.co.kr/jsp/mobile.jsp").trim()
-  return { mid, passkey, gatewayUrl, mobileGatewayUrl, configured: Boolean(mid && passkey) }
+  const approveUrl = (process.env.FIRSTPAY_APPROVE_URL || "https://ps.firstpay.co.kr/jsp/common/req.jsp").trim()
+  const returnEndpoint = (
+    process.env.FIRSTPAY_RETURN_ENDPOINT || "https://api.duckji.com/api/users/me/points/payments/firstpay/return"
+  ).trim()
+  return { mid, passkey, gatewayUrl, mobileGatewayUrl, approveUrl, returnEndpoint, configured: Boolean(mid && passkey) }
 }
 
-// FDK 공식 매뉴얼 기준: SHA256(MxID + MxIssueNO + Amount + keyData).toUpperCase()
+// FDK 공식 매뉴얼 기준:
+// - 결제창 호출 CallHash: SHA256(MxID + MxIssueNO + Amount + keyData).toUpperCase()
+// - FDTid 승인요청 FDHash: SHA256(MxID + MxIssueNO + keyData).toUpperCase()
 function makeCallHash(mxId: string, mxIssueNo: string, amount: number, passkey: string) {
   return crypto.createHash("sha256").update(`${mxId}${mxIssueNo}${amount}${passkey}`).digest("hex").toUpperCase()
+}
+
+function makeApproveHash(mxId: string, mxIssueNo: string, passkey: string) {
+  return crypto.createHash("sha256").update(`${mxId}${mxIssueNo}${passkey}`).digest("hex").toUpperCase()
 }
 
 function kstIssueDate() {
@@ -276,11 +286,197 @@ paymentsRoute.post("/firstpay/prepare", async (c) => {
       isMemberPrice: Boolean(member),
       unlockToken,
       callHash,
-      returnUrl,
+      returnUrl: `${fp.returnEndpoint}?mxIssueNo=${encodeURIComponent(mxIssueNo)}`,
       buyerName: member?.name || String(body.buyerName || "덕지 비회원"),
       buyerEmail: member?.email || String(body.buyerEmail || ""),
     },
   })
+})
+
+// ALL /api/users/me/points/payments/firstpay/return
+// FDK FirstPay 인증 완료 후 POST(Code, Msg, FDTid) 수신 -> ps.firstpay.co.kr 서버 승인 -> DB 반영 -> www.duckji.com/pay/ 리다이렉트
+paymentsRoute.all("/firstpay/return", async (c) => {
+  const payPageBase = "https://www.duckji.com/pay/"
+  const redirectWithError = (msg: string) =>
+    c.redirect(`${payPageBase}?fpError=${encodeURIComponent(msg.slice(0, 180))}`, 302)
+
+  let formBody: Record<string, string> = {}
+  if (c.req.method === "POST") {
+    try {
+      const parsed = await c.req.parseBody()
+      for (const [k, v] of Object.entries(parsed)) {
+        if (typeof v === "string") formBody[k] = v
+      }
+    } catch {
+      try {
+        const raw = await c.req.text()
+        const sp = new URLSearchParams(raw)
+        sp.forEach((v, k) => {
+          formBody[k] = v
+        })
+      } catch {}
+    }
+  }
+
+  const pick = (...keys: string[]) => {
+    for (const k of keys) {
+      const v = formBody[k] ?? c.req.query(k)
+      if (typeof v === "string" && v.trim() !== "") return v.trim()
+    }
+    return ""
+  }
+
+  const mxIssueNo = pick("MxIssueNO", "mxIssueNo")
+  const rtnCode = pick("Code", "ReplyCode", "code")
+  const rtnMsg = pick("Msg", "ReplyMessage", "msg")
+  const fdtid = pick("FDTid", "fdtid")
+
+  if (!mxIssueNo) {
+    return redirectWithError("주문번호가 확인되지 않았습니다.")
+  }
+  if (rtnCode && rtnCode !== "0000" && rtnCode !== "00") {
+    return redirectWithError(rtnMsg || `결제가 취소되었거나 인증에 실패했습니다. (${rtnCode})`)
+  }
+
+  const fp = firstPayConfig()
+  if (!fp.configured) {
+    return redirectWithError("서버 결제 키가 설정되지 않았습니다.")
+  }
+
+  // DB에서 주문 정보 및 금액 조회
+  type FortuneRow = {
+    order_id: string
+    member_id: string | null
+    product_code: string
+    amount: number
+    unlock_token: string
+    status: string
+  }
+  type DpRow = { payment_id: string; member_id: string; amount: number; status: string }
+
+  let orderKind: "fortune" | "dp" | null = null
+  let orderAmount = 0
+  let fortuneRow: FortuneRow | null = null
+  let dpRow: DpRow | null = null
+
+  if (pool) {
+    await ensureFortuneTables()
+    const { rows: fRows } = await pool.query<FortuneRow>(
+      "SELECT order_id, member_id, product_code, amount, unlock_token, status FROM fortune_unlocks WHERE order_id = $1",
+      [mxIssueNo]
+    )
+    if (fRows[0]) {
+      orderKind = "fortune"
+      fortuneRow = fRows[0]
+      orderAmount = fRows[0].amount
+    } else {
+      const { rows: dRows } = await pool.query<DpRow>(
+        "SELECT payment_id, member_id, amount, status FROM member_dp_charges WHERE payment_id = $1",
+        [mxIssueNo]
+      )
+      if (dRows[0]) {
+        orderKind = "dp"
+        dpRow = dRows[0]
+        orderAmount = dRows[0].amount
+      }
+    }
+  }
+
+  if (!orderKind) {
+    return redirectWithError("결제 주문 정보를 찾을 수 없습니다.")
+  }
+
+  // FDTid가 전달된 경우 KPN 승인 서버(ps.firstpay.co.kr/jsp/common/req.jsp)로 최종 승인 요청 (FDK send.php 표준)
+  let approvedTxId = fdtid || mxIssueNo
+  let approvedPayMethod = "CARD"
+
+  if (fdtid) {
+    const fdHash = makeApproveHash(fp.mid, mxIssueNo, fp.passkey)
+    const params = new URLSearchParams()
+    params.set("FDTid", fdtid)
+    params.set("MxID", fp.mid)
+    params.set("MxIssueNO", mxIssueNo)
+    params.set("Amount", String(orderAmount))
+    params.set("FDHash", fdHash)
+    params.set("EncodeType", "U")
+    params.set("SpecVer", "F100C000")
+
+    try {
+      const approveRes = await fetch(fp.approveUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "*/*" },
+        body: params.toString(),
+      })
+      const rawText = (await approveRes.text()).trim()
+      let resData: Record<string, string> | null = null
+      try {
+        resData = JSON.parse(rawText)
+      } catch {
+        try {
+          resData = JSON.parse(decodeURIComponent(rawText.replace(/\+/g, " ")))
+        } catch {}
+      }
+      if (!resData || resData.ReplyCode !== "0000") {
+        const errMsg = resData?.ReplyMessage || `카드사 승인에 실패했습니다. (${resData?.ReplyCode || approveRes.status})`
+        return redirectWithError(errMsg)
+      }
+      approvedTxId = String(resData.AuthNO || fdtid).slice(0, 100)
+      approvedPayMethod = String(resData.PayMethod || "CARD").slice(0, 20)
+    } catch {
+      return redirectWithError("PG 승인 서버와 통신 중 오류가 발생했습니다. 잠시 후 다시 확인해 주세요.")
+    }
+  }
+
+  // DB 승인 반영 (중복 안전)
+  if (pool && orderKind === "fortune" && fortuneRow) {
+    if (fortuneRow.status !== "paid") {
+      await pool.query(
+        "UPDATE fortune_unlocks SET status = 'paid', pg_tx_id = $2, pay_method = $3, paid_at = NOW() WHERE order_id = $1",
+        [mxIssueNo, approvedTxId, `FP_${approvedPayMethod}`]
+      )
+    }
+    const qs = new URLSearchParams({
+      fpDone: "1",
+      orderNo: mxIssueNo,
+      product: fortuneRow.product_code,
+      unlock: fortuneRow.unlock_token,
+    })
+    return c.redirect(`${payPageBase}?${qs.toString()}`, 302)
+  }
+
+  if (pool && orderKind === "dp" && dpRow) {
+    await tx(async (client) => {
+      const { rows } = await client.query<{ payment_id: string; member_id: string; amount: number; status: string }>(
+        "SELECT payment_id, member_id, amount, status FROM member_dp_charges WHERE payment_id = $1 FOR UPDATE",
+        [mxIssueNo]
+      )
+      const charge = rows[0]
+      if (!charge || charge.status === "paid") return
+      await client.query("INSERT INTO member_point_balances (member_id) VALUES ($1) ON CONFLICT DO NOTHING", [charge.member_id])
+      await client.query("SELECT 1 FROM member_point_balances WHERE member_id = $1 FOR UPDATE", [charge.member_id])
+      await client.query(
+        `INSERT INTO member_point_ledger (member_id, amount, paid_amount, reason, ref_id, memo)
+         VALUES ($1, $2, $2, 'dp_charge', $3, $4)`,
+        [charge.member_id, charge.amount, mxIssueNo, `FirstPay 결제 (${charge.amount.toLocaleString()}원)`]
+      )
+      await client.query(
+        "UPDATE member_point_balances SET balance = balance + $2, paid_balance = paid_balance + $2, updated_at = NOW() WHERE member_id = $1",
+        [charge.member_id, charge.amount]
+      )
+      await client.query(
+        "UPDATE member_dp_charges SET status = 'paid', pg_tx_id = $2, pay_method = $3, paid_at = NOW() WHERE payment_id = $1",
+        [mxIssueNo, approvedTxId, `FP_${approvedPayMethod}`]
+      )
+    })
+    const qs = new URLSearchParams({
+      fpDone: "1",
+      orderNo: mxIssueNo,
+      creditedDp: String(dpRow.amount),
+    })
+    return c.redirect(`${payPageBase}?${qs.toString()}`, 302)
+  }
+
+  return c.redirect(`${payPageBase}?fpDone=1&orderNo=${encodeURIComponent(mxIssueNo)}`, 302)
 })
 
 // POST /api/payments/firstpay/approve — FirstPay 결제 승인 검증 및 DP/사주 즉시 반영
