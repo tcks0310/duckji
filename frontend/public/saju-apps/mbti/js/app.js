@@ -3463,7 +3463,7 @@ function duckhuCardHtml(res) {
       '<p class="dkc-el"><b>' + elName + ' 성향이 이끄는 활동 · ' + cleanTeamTerm(eh.t) + '</b><br>' + cleanTeamTerm(eh.w) + '</p>' +
       '<div class="dkc-night"><span>몰입이 폭발하는 포인트</span><p>' + cleanTeamTerm(m.night) + '</p></div>' +
       '<div class="dkc-warn"><span>과몰입 주의보</span><p>' + cleanTeamTerm(m.warn) + '</p><em>스위치 — ' + cleanTeamTerm(m.switch) + '</em></div>' +
-      '<p class="dkc-basis">50문항 응답 패턴을 바탕으로 단체·모임에서 자연스럽게 맡게 되는 역할과 강점을 분석했습니다. — 덕냥이 교수</p>' +
+      '<p class="dkc-basis">' + (state.fastMode ? '20문항 빠른 검사' : '50문항 정밀 검사') + ' 응답 패턴을 바탕으로 단체·모임에서 자연스럽게 맡게 되는 역할과 강점을 분석했습니다. — 덕냥이 교수</p>' +
     '</div></section>';
 }
 
@@ -4574,7 +4574,7 @@ const FLIP_NOTE = {
     if (talk) rows += '<div class="cctv-row"><div class="cctv-lb">말투<small>HABIT</small></div><p>' + talk + '</p></div>';
     if (stop) rows += '<div class="cctv-row red"><div class="cctv-lb">오늘<small>TODAY</small></div><p>' + stop + '</p></div>';
 
-    var foot = "판정 열쇠 — 50문항 응답 결 · 십성 " + esc(ten) + (gpct != null ? " · " + esc(res.group) + " " + gpct + "%" : "") +
+    var foot = "판정 열쇠 — " + (state.fastMode ? "20문항 빠른 응답 결" : "50문항 정밀 응답 결") + " · 십성 " + esc(ten) + (gpct != null ? " · " + esc(res.group) + " " + gpct + "%" : "") +
       " · " + esc(window.djmbTierLabel(tier)) + " · " + temp + (bone ? " · 본체 뼈대 " + esc(bone) + (agree != null ? " " + agree + "/4축" : "") : "") +
       ". 추측이 아니라 이 값들로 짚어낸 문장입니다.";
 
@@ -4669,7 +4669,7 @@ const FLIP_NOTE = {
       reactCardHtml(res) +
       shareBoxHtml(res) +
       '<p class="sig-p" style="margin-top:14px;font-size:14px;color:#8d867a;text-align:center">' +
-        '이 결과지는 50문항 교차 답변으로 계산한 지금의 심층 심리 좌표입니다.' +
+        '이 결과지는 ' + (state.fastMode ? '20문항 빠른 검사' : '50문항 정밀 교차 답변') + '으로 계산한 지금의 심층 심리 좌표입니다.' +
       '</p>' +
       qaDoorHtml();
 
@@ -4944,7 +4944,10 @@ const FLIP_NOTE = {
   /* [v21] 브리핑 화면 — 시작 → 브리핑 → 성별·세대 */
   $("briefCta").addEventListener("click", function () { state.gender = "f"; state.age = "3"; start(); });
   $("briefBack").addEventListener("click", function () { show(el.start); });
-  el.retryBtn.addEventListener("click", start);
+  el.retryBtn.addEventListener("click", function () {
+    clearDraft();
+    show(el.start);
+  });
   el.shareBtn.addEventListener("click", function () { if (lastRes) doShare(lastRes, "sharebar"); });
   el.backBtn.addEventListener("click", function () {
     if (state.locked) return;
