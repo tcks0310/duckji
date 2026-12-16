@@ -339,7 +339,8 @@
       host = document.createElement("section");
       host.id = "djCompatProHost";
       if (resultVisible) {
-        var anchor = document.getElementById("resLove") || document.getElementById("resCompat") || resultScreen.firstChild;
+        // 결과지 상단(한줄 풀이 바로 아래)에 배치해 이탈 전 즉흥 결제 전환율 극대화
+        var anchor = document.getElementById("resVerdict") || document.getElementById("resHero") || resultScreen.firstChild;
         if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(host, anchor.nextSibling);
         else resultScreen.appendChild(host);
       } else {
@@ -403,6 +404,11 @@
       }).join("") +
       "</div>" +
       "<div class='djcp-scorebar'><span><strong>" + myMbti + " ♥ " + partnerType + "</strong> 기본 궁합 지수 <span style='font-size:11px;color:#94a3b8'>(무료)</span></span><em>" + rep.total + "점</em></div>" +
+      (!unlocked
+        ? "<div style='margin:0 0 12px;padding:12px 14px;border-radius:12px;background:rgba(245,195,106,.1);border:1px solid rgba(245,195,106,.32);font-size:13px;line-height:1.6;color:#fef3c7'>" +
+          "<b style='color:#fcd34d'>✨ 무료 1줄 맛보기 · " + myMbti + " × " + partnerType + ":</b> " + rep.love.summary +
+          "</div>"
+        : "") +
       "<div class='djcp-tabs'>" +
       [
         ["love", "💘 연애·감정"],

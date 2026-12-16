@@ -2225,15 +2225,15 @@ function boot() {
     return CHEER_STEPS[0].text;
   }
   function renderProgress(n) {
-    const total = QUESTIONS.length;
-    const cur = Math.max(1, Math.min(total, n || 1));
-    const pct = cur / total;
+    const seqLen = (state.qSeq && state.qSeq.length) ? state.qSeq.length : QUESTIONS.length;
+    const cur = Math.max(1, Math.min(seqLen, n || 1));
+    const pct = cur / seqLen;
     if (el.qNum) el.qNum.textContent = String(cur);
-    if (el.qTot) el.qTot.textContent = "/ " + total;
+    if (el.qTot) el.qTot.textContent = "/ " + seqLen;
     if (el.qCounter) el.qCounter.setAttribute("aria-label", cur + "번 문항 · 문항 번호로 이동");
     if (el.progress) el.progress.style.width = (pct * 100).toFixed(2) + "%";
     if (el.duck) el.duck.style.left = "calc(14px + (100% - 28px) * " + pct.toFixed(4) + ")";
-    const cheer = cheerFor(cur);
+    const cheer = cheerFor(Math.round(pct * 30));
     if (el.cheer && el.cheer.textContent !== cheer) {
       el.cheer.textContent = cheer;
       el.cheer.classList.remove("pop");
@@ -2253,26 +2253,29 @@ function boot() {
       const x = AXKEY[a.a];
       return a.d > 0 ? x.a : x.b;
     });
-    bits.push('<span class="qm-ax">5축 · 변화·위기·반전</span>');
-    bits.push('<span class="qm-pole">' + adj.join(" · ") + ' 보정</span>');
+    bits.push('<span class="qm-ax">심층 보정 문항</span>');
+    bits.push('<span class="qm-pole">' + adj.join(" · ") + '</span>');
   }
-  const band = q.band === "월지" ? ["월지 · 사회무대", "wol"]
-    : q.band === "일지" ? ["일지 · 속내밀착", "il"]
-    : ["일반", "gen"];
-  bits.push('<span class="qm-w ' + band[1] + '">' + band[0] + ' ×' + Number(q.w).toFixed(1) + '</span>');
+  const band = q.band === "월지" ? ["사회적 모습 (밖에서의 나)", "wol"]
+    : q.band === "일지" ? ["진짜 속마음 (혼자일 때)", "il"]
+    : ["일상 성향", "gen"];
+  bits.push('<span class="qm-w ' + band[1] + '">' + band[0] + '</span>');
   return bits.join("");
 }
 
   function renderQ() {
+  const qSeq = (state.qSeq && state.qSeq.length) ? state.qSeq : ALL_Q;
+  const pos = Math.max(0, Math.min(qSeq.length - 1, state.pos != null ? state.pos : state.i));
+  state.pos = pos;
+  state.i = qSeq[pos];
   const q = QUESTIONS[state.i];
   const part = PARTS[q.part - 1];
-  const age = ageInfo(state.age);
-  el.qNo.textContent = "Q " + (state.i + 1);
-  renderProgress(state.i + 1);
+  el.qNo.textContent = "Q " + (pos + 1);
+  renderProgress(pos + 1);
   const canNext = hasAhead();
   el.nextBtn.classList.toggle("off", !canNext);
   el.nextBtn.setAttribute("aria-disabled", canNext ? "false" : "true");
-  el.partTag.textContent = "PART " + part.n + " / 5 · 핵공감 짤 검사";
+  el.partTag.textContent = (state.fastMode ? "빠른 검사 20문항 · " : "정밀 검사 50문항 · ") + "PART " + part.n;
   el.partName.textContent = "[" + part.n + "축] " + part.title;
   el.partSub.textContent = part.sub;
   let dots = "";
@@ -2283,12 +2286,12 @@ function boot() {
   el.partDots.innerHTML = dots;
   el.qIcon.innerHTML = svgQ(q.icon);
   if (el.qImg) {
-    djSetQImg(q, state.i === 0 && state.age === "1");
-    if (state.i + 1 < QUESTIONS.length) djPreloadQ(QUESTIONS[state.i + 1]);
+    djSetQImg(q, pos === 0 && state.age === "1");
+    if (pos + 1 < qSeq.length) djPreloadQ(QUESTIONS[qSeq[pos + 1]]);
   }
   el.qText.textContent = qTextOf(q, state.i, state.age, state.gender);
   if (el.qMeta) el.qMeta.innerHTML = qMetaHtml(q);
-  el.backBtn.textContent = state.i === 0 ? "← 처음으로" : "← 이전 질문";
+  el.backBtn.textContent = pos === 0 ? "← 처음으로" : "← 이전 질문";
 
   let html = '<div class="scale-ends"><span>← 전혀 아니다</span><span>내 본능에 가까움 →</span></div>';
   SCALE_LABELS.forEach(function (s, idx) {
@@ -2317,9 +2320,13 @@ function boot() {
     if (ae && ae !== document.body && ae.blur) { try { ae.blur(); } catch (e) {} }
   }
 
+  const FAST_Q_IDX = [0, 1, 2, 4, 6, 11, 12, 14, 16, 17, 22, 23, 24, 25, 27, 33, 34, 35, 36, 38];
+
   function pick(val) {
   if (state.locked) return;
   if (!isPick(val)) return;
+  const qSeq = (state.qSeq && state.qSeq.length) ? state.qSeq : ALL_Q;
+  const pos = state.pos != null ? state.pos : state.i;
   state.ans[state.i] = val;
   SFX.tap(val);
   saveDraft();
@@ -2333,8 +2340,9 @@ function boot() {
   setTimeout(function () {
     if (my !== seq) return;
     state.locked = false;
-    if (state.i < QUESTIONS.length - 1) {
-      state.i += 1;
+    if (pos < qSeq.length - 1) {
+      state.pos = pos + 1;
+      state.i = qSeq[state.pos];
       saveDraft();
       renderQ();
     } else {
@@ -2412,6 +2420,12 @@ function boot() {
   }
 
   function finish() {
+    // 20문항 빠른 검사 모드인 경우 미응답 문항은 중립(4점, 편향 0)으로 채워 20문항 응답만으로 순수 4축 계산
+    if (state.fastMode) {
+      for (let k = 0; k < QUESTIONS.length; k++) {
+        if (!isPick(state.ans[k])) state.ans[k] = 4;
+      }
+    }
     const res = computeResult(state.ans, state.age, state.gender);
     if (!res) { toast("답변이 부족해요. 다시 시도해주세요"); return; }
     clearDraft();
@@ -4832,10 +4846,18 @@ const FLIP_NOTE = {
     copyText(text, done, function () { openModal(text); });
   }
 
-  function start() {
+  function start(fast) {
     clearDraft();
     seq++;
-    state.i = 0; state.ans = []; state.locked = false; state.shared = false;
+    state.fastMode = Boolean(fast);
+    state.qSeq = state.fastMode ? FAST_Q_IDX : ALL_Q;
+    state.pos = 0;
+    state.i = state.qSeq[0];
+    state.ans = [];
+    state.locked = false;
+    state.shared = false;
+    if (!state.gender) state.gender = "f";
+    if (!state.age) state.age = "3";
     renderQ();
     show(el.quiz);
   }
@@ -4878,11 +4900,12 @@ const FLIP_NOTE = {
     return true;
   }
 
-  /* 이벤트 */
-  $("startBtn").addEventListener("click", function () {
-    if (readDraft()) toast("진행 중인 테스트가 있어요. 위의 '이어하기'로 이어서 풀 수 있어요");
-    show(el.brief);
-  });
+  /* 이벤트 — 브리핑 강제 이탈 없이 클릭 즉시 1번 문항 진입 (20문항 빠른 검사 / 50문항 정밀 검사) */
+  const fastBtn = $("startFastBtn");
+  if (fastBtn) fastBtn.addEventListener("click", function () { start(true); });
+  $("startBtn").addEventListener("click", function () { start(false); });
+  const briefLink = $("openBriefLink");
+  if (briefLink) briefLink.addEventListener("click", function () { show(el.brief); });
   $("resumeBtn").addEventListener("click", doResume);
   $("resumeNew").addEventListener("click", function () {
     clearDraft();
@@ -4925,10 +4948,13 @@ const FLIP_NOTE = {
   el.shareBtn.addEventListener("click", function () { if (lastRes) doShare(lastRes, "sharebar"); });
   el.backBtn.addEventListener("click", function () {
     if (state.locked) return;
-    if (state.i === 0) { show(el.start); return; }
+    const qSeq = (state.qSeq && state.qSeq.length) ? state.qSeq : ALL_Q;
+    const pos = state.pos != null ? state.pos : state.i;
+    if (pos === 0) { show(el.start); return; }
     seq++;
     state.locked = false;
-    state.i -= 1;
+    state.pos = pos - 1;
+    state.i = qSeq[state.pos];
     saveDraft();
     renderQ();
   });
