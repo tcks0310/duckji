@@ -188,17 +188,46 @@ export default function LuckyObjetPage() {
                       <ShoppingBag className="w-8 h-8 text-zinc-700" />
                     )}
                   </div>
-                  <div className="p-4 space-y-1">
+                  <div className="p-4 space-y-1.5">
                     <div className="text-[11px] font-bold text-amber-300">{selected} 기운 추천 · {p.series || "DUCKJI"}</div>
                     <h3 className="text-sm font-extrabold text-white truncate">{p.name}</h3>
-                    <div className="text-sm font-black text-emerald-300">
-                      {p.priceDp !== null ? `${p.priceDp.toLocaleString()} DP` : "가격 공개 예정"}
+                    <div className="flex items-center justify-between gap-2 pt-1">
+                      <span className="text-sm font-black text-emerald-300">
+                        {p.priceDp !== null ? `${p.priceDp.toLocaleString()} DP` : "가격 공개 예정"}
+                      </span>
+                      <span className="text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-amber-400 text-zinc-950">
+                        바로 구매 →
+                      </span>
                     </div>
                   </div>
                 </Link>
               ))}
             </div>
           )}
+
+          {/* 덕룸 + 심층 사주 크로스셀 배너 */}
+          <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-5 flex flex-wrap items-center justify-between gap-4">
+            <div className="space-y-1">
+              <div className="text-sm font-black text-white">내 개운 오브제, 나만의 덕룸에도 꾸며보세요</div>
+              <p className="text-xs text-zinc-400">
+                회원가입 후 구매·소장한 굿즈와 개운 오브제를 개인별 덕룸 공간에 배치하고 친구에게 자랑할 수 있어요.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Link
+                href="/duckroom/"
+                className="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-zinc-950 font-black text-xs"
+              >
+                내 덕룸 꾸미기 →
+              </Link>
+              <Link
+                href="/saju/"
+                className="px-4 py-2 rounded-xl border border-zinc-700 bg-zinc-950 hover:bg-zinc-900 text-zinc-200 font-bold text-xs"
+              >
+                심층 사주로 용신 정확히 찾기
+              </Link>
+            </div>
+          </div>
         </section>
       </main>
       <Footer />

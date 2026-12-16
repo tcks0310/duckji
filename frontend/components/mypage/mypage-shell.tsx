@@ -19,6 +19,7 @@ import { AppMyHome, AppSettings, AppTopBar } from "@/components/mypage/app-my"
 // 장바구니(/store/goods/cart)는 펀딩·스토어 정리 때 다시 볼 때까지 메뉴·요약에서 뺌 (페이지·기능은 그대로)
 
 export type MyPageSection =
+  | "fortune"
   | "notifications"
   | "tickets"
   | "liked"
@@ -39,6 +40,7 @@ export const MYPAGE_NAV: { title: string; items: { id: MyPageSection; label: str
   {
     title: "나의 활동",
     items: [
+      { id: "fortune", label: "운세·결제 보관함", href: "/mypage/?tab=fortune" },
       { id: "tickets", label: "예약·웨이팅", href: "/mypage/?tab=tickets" },
       { id: "liked", label: "찜한 항목", href: "/mypage/liked/" },
       { id: "alerts", label: "알림 신청", href: "/mypage/?tab=alerts" },

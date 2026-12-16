@@ -30,6 +30,7 @@ import { InvitePanel } from "@/components/mypage/invite-panel"
 import { OrdersPanel } from "@/components/mypage/orders-panel"
 import { AddressesPanel } from "@/components/mypage/addresses-panel"
 import { NotificationsPanel } from "@/components/mypage/notifications-panel"
+import { FortuneLockerPanel } from "@/components/mypage/fortune-locker-panel"
 import { MyPageShell, useMyPage, type MyPageSection } from "@/components/mypage/mypage-shell"
 import { usePhoneLayout } from "@/lib/app-mode"
 import { uploadImageFile } from "@/lib/image-upload"
@@ -41,6 +42,7 @@ import { DatePicker, todayYmd } from "@/components/ui/date-picker"
 // 장바구니(/store/goods/cart)는 펀딩·스토어 정리 때까지 마이페이지 메뉴에서 뺌 (예전 ?tab=cart 주소만 그 페이지로 보냄)
 
 const SECTIONS: Partial<Record<MyPageSection, { title: string; description?: string }>> = {
+  fortune: { title: "운세·결제 보관함", description: "결제한 MBTI 궁합·심층 사주·삼합 리포트와 저장된 운세 기록, 게임·북마크·덕룸 바로가기예요." },
   notifications: { title: "알림 설정", description: "받을 알림을 골라요. 받은 알림은 상단 종 아이콘이나 알림 페이지에서 봐요." },
   tickets: { title: "예약·웨이팅", description: "덕지에서 직접 운영하는 팝업의 사전 예약과 현장 웨이팅이에요." },
   alerts: { title: "알림 신청", description: "오픈·티켓팅 알림을 신청한 팝업이에요." },
@@ -126,6 +128,8 @@ function SectionBody({ tab }: { tab: MyPageSection }) {
   const common = { info, isLoading, setIsLoading }
 
   switch (tab) {
+    case "fortune":
+      return <FortuneLockerPanel />
     case "notifications":
       return <NotificationsPanel />
     case "tickets":
