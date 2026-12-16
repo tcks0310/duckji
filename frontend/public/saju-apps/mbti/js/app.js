@@ -3772,9 +3772,9 @@ function duckhuCardHtml(res) {
       row("", "line", "쓰는 결", mark(esc(info.money || ""))) +
       row("leak", "red", "새는 곳", mark(esc(mny.leak || ""))) +
       row("", "line", "막는 법", mark(esc(mny.habit || ""))) +
-      '<div class="mny-strip" style="display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:12px;background:rgba(245,195,106,.08);border:1px solid rgba(245,195,106,.3)">' +
-        '<span style="font-size:12.5px;color:#e4e4e7;line-height:1.55">⏰ <b>기운이 모이는 시간 · 🍀 행운 숫자 · 📈 올해의 큰 흐름</b>은 MBTI 질문만으로 임의 추정할 수 없으며, <b>내 생년월일시(만세력) 사주 원국</b>에서만 정확히 계산됩니다.</span>' +
-        '<button type="button" onclick="window.__djGoSaju(\'/saju/\')" style="align-self:flex-start;padding:8px 14px;border-radius:10px;border:none;background:linear-gradient(135deg,#f8d479,#e5a62d);color:#191104;font-size:12px;font-weight:900;cursor:pointer">🔮 사주에서 내 진짜 황금 시간·행운 숫자·큰 흐름 보기 →</button>' +
+      '<div style="margin-top:16px;padding:15px 16px;border-radius:14px;background:rgba(245,195,106,.07);border:1px solid rgba(245,195,106,.32);display:flex;flex-direction:column;gap:10px;font-family:Pretendard,-apple-system,BlinkMacSystemFont,sans-serif">' +
+        '<p style="margin:0;font-size:13.5px;line-height:1.65;color:#e4e4e7;word-break:keep-all">⏰ <strong style="color:#fcd34d;font-weight:800">기운이 모이는 시간 · 행운 숫자 · 올해의 큰 흐름</strong>은 MBTI 질문만으로 임의 추정할 수 없으며, <strong style="color:#fff;font-weight:800">내 생년월일시(만세력) 사주 원국</strong>에서만 정확히 계산됩니다.</p>' +
+        '<button type="button" onclick="window.__djGoSaju(\'/saju/\')" style="align-self:flex-start;padding:9px 15px;border-radius:10px;border:none;background:linear-gradient(135deg,#f8d479,#e5a62d);color:#191104;font-size:12.5px;font-weight:900;cursor:pointer;font-family:inherit">🔮 사주에서 내 진짜 황금 시간·행운 숫자·큰 흐름 보기 →</button>' +
       '</div>' +
     '</section>';
   }
