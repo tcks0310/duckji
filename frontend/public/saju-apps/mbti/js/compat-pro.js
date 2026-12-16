@@ -11,11 +11,18 @@
   ];
 
   var unlocked = false;
+  var myManualType = "";
   var partnerType = "ENFP";
   var activeTab = "personality";
   var recordSaved = false;
 
   function openParentPay(product) {
+    try {
+      var st = window.__saju && window.__saju.state;
+      if (st && st.result && st.result.code) {
+        localStorage.setItem("duckji_mbti_last_code", String(st.result.code));
+      }
+    } catch (_) {}
     var msg = { type: "DUCKJI_OPEN_PAY", product: product, next: "/saju-mbti/" };
     if (window.parent && window.parent !== window) {
       window.parent.postMessage(msg, window.location.origin);
@@ -42,6 +49,7 @@
   }
 
   function detectMyMbti() {
+    if (myManualType) return myManualType;
     var hero = document.getElementById("resHero");
     var txt = hero ? hero.innerText : "";
     for (var i = 0; i < TYPES.length; i++) {
@@ -236,11 +244,30 @@
 
   function renderWidget() {
     var resultScreen = document.getElementById("screenResult");
-    if (!resultScreen || resultScreen.classList.contains("hidden")) return;
+    var startScreen = document.getElementById("screenStart");
+    var resultVisible = resultScreen && !resultScreen.classList.contains("hidden");
+
+    // 결제 해금된 상태에서 시작 화면에 머물러 있다면:
+    // 1) 이전 본인 결과가 저장되어 있으면 즉시 결과 화면으로 복원
+    // 2) 아직 50문항을 풀지 않았더라도 결제한 멀티 궁합을 시작 화면에서 바로 쓸 수 있게 표시
+    if (!resultVisible) {
+      if (!unlocked) return;
+      try {
+        var lastCode = localStorage.getItem("duckji_mbti_last_code");
+        if (lastCode && window.__saju && typeof window.__saju.openOwnResult === "function") {
+          if (window.__saju.openOwnResult(lastCode)) {
+            resultVisible = true;
+          }
+        }
+      } catch (_) {}
+    }
+
+    var mountRoot = resultVisible ? resultScreen : startScreen;
+    if (!mountRoot) return;
     injectStyles();
 
     var myMbti = detectMyMbti();
-    saveMbtiRecordIfMember(myMbti);
+    if (resultVisible) saveMbtiRecordIfMember(myMbti);
     var rep = buildMultiReport(myMbti, partnerType);
 
     var host = document.getElementById("djCompatProHost");
@@ -248,12 +275,15 @@
       host = document.createElement("section");
       host.id = "djCompatProHost";
       host.className = "djcp-box";
-      var anchor = document.getElementById("resLove") || document.getElementById("resCompat") || resultScreen.firstChild;
-      if (anchor && anchor.parentNode) {
-        anchor.parentNode.insertBefore(host, anchor.nextSibling);
+      if (resultVisible) {
+        var anchor = document.getElementById("resLove") || document.getElementById("resCompat") || resultScreen.firstChild;
+        if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(host, anchor.nextSibling);
+        else resultScreen.appendChild(host);
       } else {
-        resultScreen.appendChild(host);
+        mountRoot.insertBefore(host, mountRoot.firstChild);
       }
+    } else if (host.parentNode !== mountRoot && !resultVisible) {
+      mountRoot.insertBefore(host, mountRoot.firstChild);
     }
 
     var tabContentHtml = "";
@@ -288,9 +318,18 @@
     }
 
     host.innerHTML =
-      "<div class='djcp-kicker'>💘 2인 정밀 멀티 궁합 · 나와 맞는 MBTI 분석</div>" +
+      "<div class='djcp-kicker'>" + (unlocked ? "✅ 멀티 궁합 해금 완료 · 무제한 조회" : "💘 2인 정밀 멀티 궁합 · 나와 맞는 MBTI 분석") + "</div>" +
       "<h3 class='djcp-h'>" + myMbti + " × 상대방 멀티 궁합 리포트</h3>" +
-      "<p class='djcp-sub'>연인·썸·동료·친구의 MBTI를 선택하면 <b>성격 · 업무 · 연애 · 속궁합 · 16유형 베스트 매칭</b>까지 한 번에 분석합니다.</p>" +
+      (!resultVisible
+        ? "<p class='djcp-sub'>결제가 완료되어 50문항을 다시 풀지 않아도 아래에서 <b>내 MBTI와 상대방 MBTI</b>를 골라 4대 멀티 궁합을 바로 보실 수 있습니다.</p>" +
+          "<div style='margin-bottom:8px;font-size:11.5px;font-weight:800;color:#38bdf8'>내 MBTI 선택:</div>" +
+          "<div class='djcp-grid'>" +
+          TYPES.map(function (t) {
+            return "<button type='button' class='djcp-type" + (t === myMbti ? " on" : "") + "' data-me='" + t + "'>" + t + "</button>";
+          }).join("") +
+          "</div>" +
+          "<div style='margin-bottom:8px;font-size:11.5px;font-weight:800;color:#fcd34d'>상대방 MBTI 선택:</div>"
+        : "<p class='djcp-sub'>연인·썸·동료·친구의 MBTI를 선택하면 <b>성격 · 업무 · 연애 · 속궁합 · 16유형 베스트 매칭</b>까지 한 번에 분석합니다.</p>") +
       "<div class='djcp-grid'>" +
       TYPES.map(function (t) {
         return "<button type='button' class='djcp-type" + (t === partnerType ? " on" : "") + "' data-pt='" + t + "'>" + t + "</button>";
@@ -327,6 +366,12 @@
       "<button type='button' class='djcp-next-btn' id='djcpGoSaju'>심층 사주풀이 바로가기 →</button>" +
       "</div>";
 
+    host.querySelectorAll("[data-me]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        myManualType = btn.getAttribute("data-me") || "INTJ";
+        renderWidget();
+      });
+    });
     host.querySelectorAll("[data-pt]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         partnerType = btn.getAttribute("data-pt") || "ENFP";

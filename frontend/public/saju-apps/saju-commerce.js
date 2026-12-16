@@ -22,6 +22,16 @@
   };
 
   function openParentPay(product) {
+    try {
+      var bEl = document.getElementById("birthInput");
+      var tEl = document.getElementById("timeInput");
+      if (bEl && bEl.value) {
+        localStorage.setItem("duckji_saju_last_input", JSON.stringify({
+          birth: bEl.value,
+          time: tEl ? tEl.value : "-1"
+        }));
+      }
+    } catch (_) {}
     var msg = { type: "DUCKJI_OPEN_PAY", product: product, next: "/saju/" };
     if (window.parent && window.parent !== window) {
       window.parent.postMessage(msg, window.location.origin);
@@ -300,6 +310,18 @@
   });
   window.addEventListener("load", function () {
     setTimeout(function () {
+      try {
+        var last = JSON.parse(localStorage.getItem("duckji_saju_last_input") || "null");
+        if (last && last.birth) {
+          var bEl = document.getElementById("birthInput");
+          var tEl = document.getElementById("timeInput");
+          if (bEl && bEl.value !== last.birth) {
+            bEl.value = last.birth;
+            if (tEl && last.time != null) tEl.value = last.time;
+            if (typeof applyFromDate === "function") applyFromDate();
+          }
+        }
+      } catch (_) {}
       applyUnlockToPage();
       renderCommerceBox();
     }, 500);

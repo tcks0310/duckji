@@ -4472,6 +4472,9 @@ const FLIP_NOTE = {
   }
 
   function renderResult(res, shared, invCode) {
+    if (!shared && res && res.code) {
+      try { localStorage.setItem("duckji_mbti_last_code", String(res.code)); } catch (_) {}
+    }
     el.resBanner.classList.toggle("hidden", !shared);
     el.resCompat.innerHTML = (!shared && invCode) ? compatHtml(res, invCode) : "";
     el.resHero.innerHTML = heroCardHtml(res, shared);
@@ -4845,9 +4848,31 @@ const FLIP_NOTE = {
       if (m) code = m[1];
     }
     if (code && openShared(code)) { writeInvite(code); return; }
+    // 결제 완료 후 복귀(?unlock=...) 시 마지막 본인 결과 자동 복원 (50문항 재풀이 방지)
+    try {
+      const unlockParam = new URLSearchParams(location.search).get("unlock");
+      const lastCode = localStorage.getItem("duckji_mbti_last_code");
+      if (unlockParam && lastCode) {
+        const restored = resFromCode(lastCode);
+        if (restored) {
+          state.result = restored;
+          renderResult(restored, false);
+          return;
+        }
+      }
+    } catch (_) {}
   })();
 
+  function openOwnResult(code) {
+    const res = resFromCode(code);
+    if (!res) return false;
+    state.result = res;
+    renderResult(res, false);
+    return true;
+  }
+
   window.__saju = {
+    openOwnResult: openOwnResult,
     computeResult: computeResult, buildShareText: buildShareText, resFromCode: resFromCode,
     parseCode: parseCode, shareUrl: shareUrl, TYPES: TYPES, QUESTIONS: QUESTIONS, QA: QA,
     TEN_INFO: TEN_INFO, EDGE: EDGE,
