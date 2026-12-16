@@ -8315,7 +8315,7 @@ function mxFaith(saju, a) {
 function mxCompare() {
   const rows = [
     ["① 정밀도", "띠별 한 줄 · 오늘의 운세 수다", "체질(B형) · 염증 · 호르몬 · 한약/양약 · 밥상 · 마음 기댈 곳 · 어제 일진까지 짚는 여덟 장"],
-    ["② 질문", "세 번 물으면 끝, 다음엔 새 결제", "60분 <b>시간 저장형 1:1 Q&amp;A</b>로 이어짐 — 그날 물음은 그날 다 받습니다"],
+    ["② 깊이", "세 번 물으면 끝, 다음엔 새 결제", "<b>심층 사주 + 관상 + 손금</b> 3중 교차 종합 감정서로 한 번에 완벽 정리"],
     ["③ 보관", "30일 뒤 삭제 · 저장 불가", "<b>1080×1350 정품 결재서 PNG</b> 평생 소장 — 인장과 문서번호까지"],
     ["④ 라인업", "사주 하나, 그것도 일반론", "<b>사주 × 관상(시술 보완) × 양손 손금</b> 3중 교차"],
     ["⑤ 공유", "캡처 공유, 개인정보까지 노출", "<b>이름·생년월일 없이</b> 개별 맞춤 판결만 공유"]
@@ -8454,8 +8454,11 @@ function mxAuth(saju) {
   </div>`;
 }
 
-/* ══════════ 60분 실시간 Q&A 선순환 카드 ══════════ */
-function mxQaCard(variant) {
+/* ══════════ 60분 실시간 Q&A 미운영 — 빈 문자열 반환 ══════════ */
+function mxQaCard() {
+  return "";
+}
+function _mxQaCardDisabled(variant) {
   return "";
   const v = variant === "last"
     ? { k: "NEXT · 결재서 다음에 남는 것", t: "이 감정서에 없는 한 가지 — 당신의 그 장면", b: "결재서는 여덟 글자로 쓸 수 있는 데까지입니다. “그 사람에게 오늘 뭐라고 해야 하나”, “이 계약을 끊어야 하나” — 그건 당신의 원국과 지금 대운을 펴 놓고 물어야 풀립니다." }
@@ -9882,7 +9885,7 @@ function mxAgeGenderTop(saju, a) {
     <div class="agx-rows">
       ${set.tops.map((r, i) => `<div class="agx-r"><h4><em>0${i + 1}</em>${r.t}</h4><p>${r.why}</p><div class="agx-a">→ ${r.act}</div></div>`).join("")}
     </div>
-    <p class="mx-p">같은 나이라도 성별에 따라 배우자 자리를 읽는 법이 달라서, 위 셋은 ${g.tag} 기준으로 골랐습니다. 반대쪽 성별의 질문은 60분 Q&amp;A에서 그 사람 명식으로 따로 봅니다.</p>
+    <p class="mx-p">같은 나이라도 성별에 따라 배우자 자리를 읽는 법이 달라서, 위 셋은 ${g.tag} 기준으로 골랐습니다. 상대방과의 상세 궁합은 소중한 사람 추가 감정권으로 함께 보실 수 있습니다.</p>
   </div>`;
 }
 const CT_AGE_TONE_SHORT = {
@@ -11706,7 +11709,7 @@ function mxChapter08(saju, a, ctx, sums) {
     headline: true,
     comment: `이번 주 셋 — <b>${top.short} 결과물 1개</b> / <b>${hx.routine[0].v.split(" · ")[0]}</b> / <b>${hold[0] ? hold[0].ym + " 지출 멈추기" : "결정 전 하루 두기"}</b>. 이 셋이면 결재는 실행됩니다.`,
     punch: `“결재서를 뽑았으면, 이번 주 셋만 끝내고 문을 나서십시오.”`,
-    last: `여덟 장을 모두 읽으셨습니다. 당신의 그 장면까지 직접 짚고 싶으시면 <b>60분 실시간 Q&amp;A</b>가 가장 빠릅니다.`
+    last: `여덟 장을 모두 읽으셨습니다. 관상·손금까지 함께 교차 분석하는 <b>삼합 올인원 패키지</b>로 타이밍을 더욱 선명하게 확인해 보세요.`
   };
 
   const cardData = {
@@ -15046,7 +15049,7 @@ function mxSpaceJudge() {
     box.innerHTML =
       '<div class="dj-preq-head">' +
         '<span class="dj-preq-badge">💬 필수 추천 · 무료 1문항 즉답</span>' +
-        '<span style="font-size:11.5px;color:#f3cb72;font-weight:700;">질문 1개 무료 즉답 + 심층 2~3문항 60분 Q&amp;A 연동</span>' +
+        '<span style="font-size:11.5px;color:#f3cb72;font-weight:700;">질문 1개 무료 즉답 + 심층 사주풀이 맞춤 처방 연동</span>' +
       '</div>' +
       '<div class="dj-preq-title">덕냥이 교수님에게 딱 1가지 먼저 물어보고 결과 열기</div>' +
       '<div class="dj-preq-desc">가장 궁금한 질문 하나를 고르거나 직접 적고 넘어가시면, 결과지 맨 위에서 바로 1:1 직답으로 먼저 짚어드려요.</div>' +
@@ -15133,7 +15136,7 @@ function mxSpaceJudge() {
       '<div class="dj-qans-body">' + ans + '</div>' +
       '<div class="dj-qans-actions">' +
         '<button type="button" class="dj-qans-btn primary" id="djCopyViralBtn">📋 1줄 판정 공유 복사</button>' +
-        '<button type="button" class="dj-qans-btn" id="djMoreQBtn">💬 추가 심층 질문 2~3개 더 이어가기 (60분 Q&amp;A)</button>' +
+        '<button type="button" class="dj-qans-btn" id="djMoreQBtn" onclick="if(window.parent!==window){window.parent.postMessage({type:\'DUCKJI_OPEN_PAY\',product:\'saju_deep\',next:\'/saju/\'},window.location.origin);}else{window.location.href=\'/pay/?tab=saju&product=saju_deep\';}">🔓 심층 사주풀이에서 전체 해답 확인하기 →</button>' +
       '</div>';
 
     card.querySelector('#djCopyViralBtn').addEventListener('click', function(){
