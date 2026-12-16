@@ -104,12 +104,14 @@ export const DP_PACKAGES = [
 function firstPayConfig() {
   const mid = (process.env.FIRSTPAY_MID || "siaa0000").trim()
   const passkey = (process.env.FIRSTPAY_PASSKEY || "").trim()
-  const gatewayUrl = (process.env.FIRSTPAY_GATEWAY_URL || "https://api.firstpay.co.kr/jsp/main.jsp").trim()
-  return { mid, passkey, gatewayUrl, configured: Boolean(mid && passkey) }
+  const gatewayUrl = (process.env.FIRSTPAY_GATEWAY_URL || "https://pg.firstpay.co.kr/jsp/main.jsp").trim()
+  const mobileGatewayUrl = (process.env.FIRSTPAY_MOBILE_GATEWAY_URL || "https://pg.firstpay.co.kr/jsp/mobile.jsp").trim()
+  return { mid, passkey, gatewayUrl, mobileGatewayUrl, configured: Boolean(mid && passkey) }
 }
 
+// FDK 공식 매뉴얼 기준: SHA256(MxID + MxIssueNO + Amount + keyData).toUpperCase()
 function makeCallHash(mxId: string, mxIssueNo: string, amount: number, passkey: string) {
-  return crypto.createHash("sha256").update(`${mxId}${mxIssueNo}${amount}${passkey}`).digest("hex")
+  return crypto.createHash("sha256").update(`${mxId}${mxIssueNo}${amount}${passkey}`).digest("hex").toUpperCase()
 }
 
 function kstIssueDate() {
@@ -262,6 +264,7 @@ paymentsRoute.post("/firstpay/prepare", async (c) => {
       provider: "firstpay",
       configured: fp.configured,
       gatewayUrl: fp.gatewayUrl,
+      mobileGatewayUrl: fp.mobileGatewayUrl,
       mxId: fp.mid,
       mxIssueNo,
       mxIssueDate,

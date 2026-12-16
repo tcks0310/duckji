@@ -76,6 +76,7 @@ export interface FirstPayPreparePayload {
   paid?: boolean
   configured?: boolean
   gatewayUrl?: string
+  mobileGatewayUrl?: string
   mxId?: string
   mxIssueNo: string
   mxIssueDate?: string
@@ -127,42 +128,55 @@ export async function prepareFirstPay(params: {
   }
 }
 
-// FirstPay 표준 결제창 POST 폼 전송
+// FDK(FirstPay) 공식 매뉴얼 표준 결제창 호출:
+// 파이프(|) 구분 PAYDATA 단일 필드를 pg.firstpay.co.kr/jsp/main.jsp (모바일: mobile.jsp) 로 POST 전송
 export function submitFirstPayGatewayForm(payload: FirstPayPreparePayload) {
   if (!payload.gatewayUrl || !payload.mxId) return
+  const isMobile = typeof navigator !== "undefined" && /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)
+  const actionUrl = isMobile && payload.mobileGatewayUrl ? payload.mobileGatewayUrl : payload.gatewayUrl
+
+  const selectPaymentMap: Record<FirstPayMethod, string> = {
+    CARD: "CRDT",
+    TRANSFER: "ACCT",
+    VBANK: "VACT",
+    DP: "ALL",
+  }
+
+  const sanitize = (v: string) => v.replace(/\|/g, " ")
+  const pairs: [string, string][] = [
+    ["MxID", payload.mxId],
+    ["MxIssueNO", payload.mxIssueNo],
+    ["MxIssueDate", payload.mxIssueDate || ""],
+    ["CcProdDesc", sanitize(payload.orderName || "덕지 결제")],
+    ["Amount", String(payload.amount)],
+    ["rtnUrl", payload.returnUrl || "https://www.duckji.com/pay/"],
+    ["ItemInfo", "2"], // 2: 디지털 컨텐츠
+    ["connectionType", "https"],
+    ["URL", "www.duckji.com"],
+    ["DBPATH", "/api/users/me/points/payments/firstpay/approve"],
+    ["Currency", "KRW"],
+    ["SelectPayment", selectPaymentMap[payload.payMethod || "CARD"] || "ALL"],
+    ["Tmode", isMobile ? "MOB" : "WEB"],
+    ["LangType", "HAN"],
+    ["CardSelect", "00"],
+    ["escrowYn", "N"],
+    ["CcNameOnCard", sanitize(payload.buyerName || "덕지 고객")],
+    ["Email", sanitize(payload.buyerEmail || "")],
+    ["EncodeType", "U"],
+    ["CallHash", (payload.callHash || "").toUpperCase()],
+  ]
+  const payData = pairs.map(([k, v]) => `${k}=${v}|`).join("")
+
   const form = document.createElement("form")
   form.method = "POST"
-  form.action = payload.gatewayUrl
+  form.action = actionUrl
   form.acceptCharset = "UTF-8"
 
-  const payTypeMap: Record<FirstPayMethod, string> = {
-    CARD: "CARD",
-    TRANSFER: "BANK",
-    VBANK: "VACCT",
-    DP: "CARD",
-  }
-
-  const fields: Record<string, string> = {
-    MxID: payload.mxId,
-    MxIssueNO: payload.mxIssueNo,
-    MxIssueDate: payload.mxIssueDate || "",
-    Amount: String(payload.amount),
-    CcProdDesc: payload.orderName || "덕지 결제",
-    CcNameOnCard: payload.buyerName || "덕지 고객",
-    Email: payload.buyerEmail || "",
-    PayMethod: payTypeMap[payload.payMethod || "CARD"],
-    CallHash: payload.callHash || "",
-    ReturnURL: payload.returnUrl || "https://www.duckji.com/pay/",
-    EncodeType: "U",
-  }
-
-  Object.entries(fields).forEach(([k, v]) => {
-    const input = document.createElement("input")
-    input.type = "hidden"
-    input.name = k
-    input.value = v
-    form.appendChild(input)
-  })
+  const input = document.createElement("input")
+  input.type = "hidden"
+  input.name = "PAYDATA"
+  input.value = payData
+  form.appendChild(input)
 
   document.body.appendChild(form)
   form.submit()
