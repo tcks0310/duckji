@@ -60,11 +60,15 @@ jobs:
             --function-name "duckji-${{ inputs.service }}" \
             --zip-file "fileb://${{ inputs.service }}.zip"
       - name: Sync FirstPay secrets to duckji-users Lambda
-        if: inputs.service == 'users' && secrets.FIRSTPAY_PASSKEY != ''
+        if: inputs.service == 'users'
         env:
           FIRSTPAY_MID: ${{ secrets.FIRSTPAY_MID }}
           FIRSTPAY_PASSKEY: ${{ secrets.FIRSTPAY_PASSKEY }}
         run: |
+          if [ -z "$FIRSTPAY_PASSKEY" ]; then
+            echo "FIRSTPAY_PASSKEY secret not set; skipping env sync."
+            exit 0
+          fi
           aws lambda wait function-updated-v2 --function-name "duckji-users"
           CUR=$(aws lambda get-function-configuration --function-name "duckji-users" --query 'Environment.Variables' --output json)
           NEXT=$(node -e '
