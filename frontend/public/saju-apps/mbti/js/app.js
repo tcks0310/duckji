@@ -4450,6 +4450,7 @@ const FLIP_NOTE = {
   }
 
   function qaDoorHtml() {
+    return "";
     return '<div class="qa-door">' +
       '<div class="qa-top"><span class="qa-live"><i></i>LIVE 60:00</span><span class="qa-brand">DUCKJI · PRIVATE ROOM</span></div>' +
       '<h4 class="qa-h">이 결과지, 들고 오시면 <em>60분</em>이 남습니다</h4>' +
