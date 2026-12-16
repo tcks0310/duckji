@@ -3,7 +3,7 @@ import { loadPoints } from "@/lib/member-points"
 
 // 한국결제네트웍스(KPN) FirstPay 결제 연동 클라이언트 (가맹점: 주식회사 시야 / siaa0000)
 // - 덕지 포인트(DP) 충전 (1 DP = 1원)
-// - 사주 즉시 결제 (덕냥이 AI 사주 10코인 990원 / 39코인 3,900원 / 덕지 도사 1,000 DP)
+// - 사주 즉시 결제 (덕순이 AI 사주 10코인 990원 / 39코인 3,900원 / 덕지 도사 1,000 DP)
 
 export type FirstPayMethod = "CARD" | "TRANSFER" | "VBANK" | "DP"
 export type FirstPayProductType =

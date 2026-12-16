@@ -255,7 +255,7 @@ export function DucknyangSajuClient() {
     if (paid === "saju_light" || paid === "saju_deep") {
       setChatTier(paid === "saju_deep" ? "deep" : "light")
       loadPoints()
-      showToast("결제가 완료되었어요! 아래에서 덕냥이 교수님께 바로 질문해 보세요 🔮")
+      showToast("결제가 완료되었어요! 아래에서 덕순이 교수님께 바로 질문해 보세요 🔮")
     }
 
     if (savedManualRaw) {
@@ -358,11 +358,11 @@ export function DucknyangSajuClient() {
     const pText =
       `${CHEONGAN_KOR[saju.year.stem]}${JIJI_KOR[saju.year.branch]}년 ${CHEONGAN_KOR[saju.month.stem]}${JIJI_KOR[saju.month.branch]}월 ${CHEONGAN_KOR[saju.day.stem]}${JIJI_KOR[saju.day.branch]}일` +
       (saju.hour ? ` ${CHEONGAN_KOR[saju.hour.stem]}${JIJI_KOR[saju.hour.branch]}시` : "")
-    const text = `[실전 명리·타로·심리학 · 덕냥이 교수님]\n원국: ${pText} (${analysis.gyeok}·${analysis.strength})\n용신/희신: ${analysis.yongsin} / ${analysis.heesin}\n내 물상: ${s.emoji} ${s.key}(${s.hanja}) - ${s.title}\n특수기운: ${analysis.sals.join(", ") || "오행균형"}\n한 줄 밈: "${s.cards[7].meme}"\n성공 치트키: ${s.final.fit}\n\n▶ 내 사주도 무료로 보기: ${SHARE_URL}`
+    const text = `[실전 명리·타로·심리학 · 덕순이 교수님]\n원국: ${pText} (${analysis.gyeok}·${analysis.strength})\n용신/희신: ${analysis.yongsin} / ${analysis.heesin}\n내 물상: ${s.emoji} ${s.key}(${s.hanja}) - ${s.title}\n특수기운: ${analysis.sals.join(", ") || "오행균형"}\n한 줄 밈: "${s.cards[7].meme}"\n성공 치트키: ${s.final.fit}\n\n▶ 내 사주도 무료로 보기: ${SHARE_URL}`
 
     if (typeof navigator !== "undefined" && navigator.share) {
       try {
-        await navigator.share({ title: "덕냥이의 AI 사주 풀이 · 운명 치트키 9", text, url: SHARE_URL })
+        await navigator.share({ title: "덕순이의 AI 사주 풀이 · 운명 치트키 9", text, url: SHARE_URL })
         return
       } catch {}
     }
@@ -495,7 +495,7 @@ export function DucknyangSajuClient() {
             </span>
           </div>
           <h1 className="text-[clamp(21px,4.5vw,31px)] font-extrabold tracking-tight leading-snug text-white mb-2">
-            덕냥이 교수님이 풀어드리는
+            덕순이 교수님이 풀어드리는
             <br />
             프리미엄 실전 사주 · 운명 치트키 9
           </h1>
@@ -914,7 +914,7 @@ export function DucknyangSajuClient() {
             {/* 1:1 추가 고민 상담 + 즉시 결제 연동 */}
             <section className="rounded-[18px] bg-[#161423]/95 border-[1.5px] border-amber-400/35 p-4 shadow-2xl space-y-3">
               <div className="flex items-center justify-between gap-2 flex-wrap">
-                <h3 className="text-base font-extrabold text-white">🔮 덕냥이 교수님 1:1 추가 고민 상담</h3>
+                <h3 className="text-base font-extrabold text-white">🔮 덕순이 교수님 1:1 추가 고민 상담</h3>
                 <div className="flex items-center gap-2">
                   <Link
                     href="/pay/?tab=saju&next=/play/ducknyang-saju/"

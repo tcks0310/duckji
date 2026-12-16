@@ -986,7 +986,7 @@
   .shared-note b{color:var(--gold-l)}
   .big-cta{margin-top:14px}
 
-  /* ---------- 덕냥이 시그니처 ---------- */
+  /* ---------- 덕순이 시그니처 ---------- */
   .signature{
     margin:22px 2px 4px; padding:17px 16px 15px; border-radius:17px; text-align:center;
     background:linear-gradient(165deg,rgba(217,164,65,.13),rgba(217,164,65,.03));
@@ -1926,7 +1926,7 @@
   @keyframes qimgFade{from{opacity:.35}to{opacity:1}}
   .screen.start .sv-head .sv-mark{margin-right:9px}
   /* ==================================================================
-     [v32] 덕냥이 교수님 최상위 시그니처 — 다크 아틀리에 · 샴페인 골드 · 크림슨 레드
+     [v32] 덕순이 교수님 최상위 시그니처 — 다크 아틀리에 · 샴페인 골드 · 크림슨 레드
      사주·관상·궁합 시그니처 시리즈와 같은 팔레트/타이포로 통일.
      ================================================================== */
   :root{
@@ -2523,7 +2523,7 @@
   .sig-sec{margin-top:12px}
 
   /* ==================================================================
-     [v32.1] 결과지 목차 — 옆으로 넘기는 가로 스와이프 탭 (덕냥이 교수님 시그니처)
+     [v32.1] 결과지 목차 — 옆으로 넘기는 가로 스와이프 탭 (덕순이 교수님 시그니처)
      ================================================================== */
   .toc{
     position:sticky; top:0; z-index:40; margin:2px -14px 4px; padding:9px 0 8px;
@@ -2849,7 +2849,7 @@
 
 
 
-/* === [NEW] 덕냥이 교수님 50문항의 비밀 브리핑 (심층 MBTI) === */
+/* === [NEW] 덕순이 교수님 50문항의 비밀 브리핑 (심층 MBTI) === */
 #screenBrief .bn-hero-speech{display:flex;align-items:center;justify-content:center;gap:14px;margin:18px auto 22px;max-width:600px;}
 #screenBrief .bn-char-lg{width:96px;height:112px;object-fit:cover;border-radius:18px;flex-shrink:0;filter:drop-shadow(0 8px 18px rgba(0,0,0,.45));}
 #screenBrief .bn-bubble{background:#fff8eb;color:#271e16;border-radius:16px;padding:14px 18px;font-size:13.5px;line-height:1.65;font-weight:600;box-shadow:0 10px 26px rgba(0,0,0,.35);position:relative;text-align:left;word-break:keep-all;}

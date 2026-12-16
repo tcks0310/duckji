@@ -57,7 +57,7 @@ export const SAJU_INSTANT_PRODUCTS = {
   },
   saju_light: {
     id: "saju_light",
-    name: "덕냥이 AI 사주 · 가벼운 핵심 질문 (1,000 DP)",
+    name: "덕순이 AI 사주 · 가벼운 핵심 질문 (1,000 DP)",
     price: 1000,
     guestPrice: 1000,
     coins: 1000,

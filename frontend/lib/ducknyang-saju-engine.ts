@@ -1217,10 +1217,10 @@ export function generateConsultationReply(
   const topicInsight = buildTopicInsight(question, saju, a, ctx.baseDate)
 
   if (!isDeep) {
-    return `🔮 <b>[덕냥이 교수님 핵심 답변]</b><br><i>"${safeQ}"</i>에 대해 오늘(${ctx.dateDot} ${ctx.ilunText})과 <b>${dStr}</b> 기준으로 풀어드리면:<br><br>${topicInsight}`
+    return `🔮 <b>[덕순이 교수님 핵심 답변]</b><br><i>"${safeQ}"</i>에 대해 오늘(${ctx.dateDot} ${ctx.ilunText})과 <b>${dStr}</b> 기준으로 풀어드리면:<br><br>${topicInsight}`
   }
 
-  return `📜 <b>[덕냥이 교수님 프리미엄 실전 답변지]</b><br><br>
+  return `📜 <b>[덕순이 교수님 프리미엄 실전 답변지]</b><br><br>
 <b>1. 마음 읽기 (심리·공감 리드)</b><br>
 ${gWord} 그 마음, 사주 원국(${a.gyeok} · ${a.strength})에 고스란히 드러나 있어요. ${
     a.sals.some((x) => x.includes("천라지망") || x.includes("귀문") || x.includes("육해"))
@@ -1238,5 +1238,5 @@ ${a.tenGodCombos.length ? `• <b>십성(10신) 조합:</b> ${a.tenGodCombos.joi
 • <b>행운 컬러 & 옷 스타일:</b> ${a.lucky.color} / ${a.lucky.fashion}<br>
 • <b>행운 숫자 & 개운 음식:</b> ${a.lucky.number} / ${a.lucky.food}<br>
 • <b>방향 & 12신살 활용:</b> ${a.sinsalGuide}<br>
-기신(${a.gisin})이 자극되는 환경과는 반 걸음만 거리 두고, 오늘 바로 이 개운 코드 중 1가지만 실천해도 내 편으로 판이 확 넘어옵니다. 덕냥이 교수님이 진심으로 응원합니다 🐾`
+기신(${a.gisin})이 자극되는 환경과는 반 걸음만 거리 두고, 오늘 바로 이 개운 코드 중 1가지만 실천해도 내 편으로 판이 확 넘어옵니다. 덕순이 교수님이 진심으로 응원합니다 🐾`
 }

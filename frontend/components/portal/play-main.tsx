@@ -45,7 +45,7 @@ export function PlayMain() {
             </p>
             <div className="flex flex-wrap items-center gap-3 pt-2">
               <Link href="/play/ducknyang-saju/" className="inline-flex items-center gap-2 h-12 px-6 rounded-full bg-amber-400 hover:bg-amber-300 text-zinc-950 font-bold">
-                덕냥이의 AI 사주 풀이
+                덕순이의 AI 사주 풀이
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <Link href={SAJU_HREF} className="inline-flex items-center gap-2 h-12 px-6 rounded-full bg-violet-400 hover:bg-violet-300 text-zinc-950 font-semibold">

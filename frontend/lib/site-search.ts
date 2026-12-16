@@ -104,9 +104,9 @@ export interface SitePageSearchItem {
 }
 
 const EXTRA_KEYWORDS: Record<string, string> = {
-  "saju-mbti": "MBTI 심층MBTI 사주MBTI 50문항 심리테스트 성격유형 궁합 덕냥이 본체",
+  "saju-mbti": "MBTI 심층MBTI 사주MBTI 50문항 심리테스트 성격유형 궁합 덕순이 본체",
   "saju-main": "사주 실전사주 만세력 명리 대운 조후 용신 운세 9번 치트키 도사 덕지 덕순 사주풀이",
-  "ducknyang-saju": "AI사주 덕냥이 사주풀이 타로 심리학 운세 운명 치트키",
+  "ducknyang-saju": "AI사주 덕순이 사주풀이 타로 심리학 운세 운명 치트키",
   gwansang: "관상 사주 얼굴 5관 눈 코 입 이마 턱 관상풀이 관상사주",
   ticketing: "티켓팅 광클 포도알 좌석 대기열 보안문자 콘서트 예매 30초 미니게임",
   duckjiduckji: "덕지덕지 아케이드 보스 액션 스테이지 미니게임",

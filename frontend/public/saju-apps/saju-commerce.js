@@ -145,7 +145,7 @@
       }
 
       var panels = document.querySelectorAll("section.panel");
-      // 아홉 개의 감정실, 대운·세운의 흐름, 덕냥이 교수님의 총평 — 내용 누수 ZERO (maxHeight + overflow:hidden + 94% 다크 쉴드)
+      // 아홉 개의 감정실, 대운·세운의 흐름, 덕순이 교수님의 총평 — 내용 누수 ZERO (maxHeight + overflow:hidden + 94% 다크 쉴드)
       panels.forEach(function (sec) {
         var txt = (sec.querySelector("h2") && sec.querySelector("h2").textContent) || "";
         var isGrid = txt.indexOf("아홉 개의 감정실") !== -1;
@@ -183,7 +183,7 @@
               "<p style='margin:0;font-size:12.5px;color:#cbd5e1;max-width:340px;line-height:1.55'>10초 무료 가입하시면 <b>사전 질문 즉답 · 아홉 개의 감정실 · 대운 흐름</b>이 무료로 열리고, 유료 사주도 <b>회원 할인가(19,800원)</b>가 적용됩니다.</p>" +
               "<button type='button' class='djsc-btn gold' style='max-width:260px' data-gate-act='login'>10초 무료 가입하고 바로 열기 →</button>"
             : "<div style='font-size:15px;font-weight:900;color:#fcd34d'>👑 심층 사주풀이 결제 전용 최종 총평</div>" +
-              "<p style='margin:0;font-size:12.5px;color:#cbd5e1;max-width:340px;line-height:1.55'>CH 03~08 여섯 장과 덕냥이 교수님 최종 총평을 한 번에 열람하실 수 있습니다.</p>" +
+              "<p style='margin:0;font-size:12.5px;color:#cbd5e1;max-width:340px;line-height:1.55'>CH 03~08 여섯 장과 덕순이 교수님 최종 총평을 한 번에 열람하실 수 있습니다.</p>" +
               "<button type='button' class='djsc-btn gold' style='max-width:260px' data-gate-act='pay'>회원가 19,800원으로 전체 해금 →</button>";
           gate.querySelector("button").addEventListener("click", function () {
             if (needLogin) openParentLogin();
