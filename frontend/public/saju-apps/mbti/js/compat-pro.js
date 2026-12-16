@@ -234,7 +234,7 @@
       body: JSON.stringify({
         kind: "mbti",
         title: "심층 MBTI · " + myMbti,
-        summary: "50문항 심층 분석 결과 (" + myMbti + ")",
+        summary: "심층 MBTI 분석 결과 (" + myMbti + ")",
         payload: { mbti: myMbti, code: fullCode }
       })
     }).catch(function () {});

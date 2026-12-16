@@ -2322,6 +2322,41 @@ function boot() {
 
   const FAST_Q_IDX = [0, 1, 2, 4, 6, 11, 12, 14, 16, 17, 22, 23, 24, 25, 27, 33, 34, 35, 36, 38];
 
+  function openFastUpgradePrompt() {
+    var old = document.getElementById("djFastUpgradeModal");
+    if (old) old.remove();
+    var ov = document.createElement("div");
+    ov.id = "djFastUpgradeModal";
+    ov.style.cssText =
+      "position:fixed;inset:0;z-index:9999;background:rgba(8,6,14,.86);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:18px";
+    ov.innerHTML =
+      '<div style="width:100%;max-width:400px;border-radius:20px;background:linear-gradient(165deg,#1b1528,#110d1b);border:1.5px solid rgba(245,195,106,.55);padding:24px 20px;text-align:center;color:#f4f4f5;box-shadow:0 22px 50px rgba(0,0,0,.65);font-family:Pretendard,-apple-system,sans-serif;word-break:keep-all">' +
+        '<div style="display:inline-block;padding:4px 11px;border-radius:999px;background:rgba(245,195,106,.15);border:1px solid rgba(245,195,106,.35);color:#fcd34d;font-size:11.5px;font-weight:900;margin-bottom:10px">20문항 완료!</div>' +
+        '<h3 style="margin:0 0 8px;font-size:19px;font-weight:900;color:#fff;line-height:1.35">30문항만 더 풀고<br>더 정확한 정밀 결과를 받아볼까요?</h3>' +
+        '<p style="margin:0 0 18px;font-size:13px;color:#cbd5e1;line-height:1.6">방금 답한 20문항은 그대로 유지됩니다. 추가 30문항을 이어서 풀면 50문항 정밀 교차 분석으로 정확도가 훨씬 높아집니다.</p>' +
+        '<div style="display:flex;flex-direction:column;gap:9px">' +
+          '<button type="button" id="djUp50Btn" style="width:100%;padding:13px 16px;border-radius:13px;border:none;background:linear-gradient(135deg,#f8d479,#e5a62d);color:#191104;font-size:14px;font-weight:900;cursor:pointer">🧬 +30문항 이어서 풀기 (50문항 정밀 전환) →</button>' +
+          '<button type="button" id="djFinish20Btn" style="width:100%;padding:12px 16px;border-radius:13px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#e4e4e7;font-size:13.5px;font-weight:800;cursor:pointer">지금 바로 결과 보기</button>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(ov);
+    document.getElementById("djUp50Btn").addEventListener("click", function () {
+      ov.remove();
+      // 이미 답한 20문항을 유지하고 나머지 30문항만 뒤에 이어 붙임
+      var rest = ALL_Q.filter(function (idx) { return FAST_Q_IDX.indexOf(idx) === -1; });
+      state.fastMode = false;
+      state.qSeq = FAST_Q_IDX.concat(rest);
+      state.pos = FAST_Q_IDX.length; // 21번째 문항부터 자연스럽게 이어서 진행
+      state.i = state.qSeq[state.pos];
+      saveDraft();
+      renderQ();
+    });
+    document.getElementById("djFinish20Btn").addEventListener("click", function () {
+      ov.remove();
+      finish();
+    });
+  }
+
   function pick(val) {
   if (state.locked) return;
   if (!isPick(val)) return;
@@ -2345,6 +2380,8 @@ function boot() {
       state.i = qSeq[state.pos];
       saveDraft();
       renderQ();
+    } else if (state.fastMode) {
+      openFastUpgradePrompt();
     } else {
       finish();
     }
@@ -3463,7 +3500,7 @@ function duckhuCardHtml(res) {
       '<p class="dkc-el"><b>' + elName + ' 성향이 이끄는 활동 · ' + cleanTeamTerm(eh.t) + '</b><br>' + cleanTeamTerm(eh.w) + '</p>' +
       '<div class="dkc-night"><span>몰입이 폭발하는 포인트</span><p>' + cleanTeamTerm(m.night) + '</p></div>' +
       '<div class="dkc-warn"><span>과몰입 주의보</span><p>' + cleanTeamTerm(m.warn) + '</p><em>스위치 — ' + cleanTeamTerm(m.switch) + '</em></div>' +
-      '<p class="dkc-basis">' + (state.fastMode ? '20문항 빠른 검사' : '50문항 정밀 검사') + ' 응답 패턴을 바탕으로 단체·모임에서 자연스럽게 맡게 되는 역할과 강점을 분석했습니다. — 덕냥이 교수</p>' +
+      '<p class="dkc-basis">교차 응답 패턴을 바탕으로 단체·모임에서 자연스럽게 맡게 되는 역할과 강점을 분석했습니다. — 덕냥이 교수</p>' +
     '</div></section>';
 }
 
@@ -3496,9 +3533,9 @@ function duckhuCardHtml(res) {
       '<div class="rh-in">' +
         '<div class="rh-top"><span class="rh-k">DUCKJI · SIGNATURE</span>' +
           (shared ? '<span class="bdg line">친구 결과</span>'
-                  : '<span class="bdg gold">50문항 완료</span>') + '</div>' +
+                  : '<span class="bdg gold">심층 분석 완료</span>') + '</div>' +
         '<span class="rh-sealmark" role="img" aria-label="덕지·덕순 공식 옥새"></span>' +
-        '<span class="rh-lab">지금의 나 · 50문항이 읽은 4글자</span>' +
+        '<span class="rh-lab">지금의 나 · 교차 분석 4글자</span>' +
         '<div class="rh-code">' + esc((m && m.code) || "") + '</div>' +
         '<div class="rh-nick">' + esc((m && m.nick) || "") + '</div>' +
         (SIG_ROAST[m.code] ? '<div class="rh-quote">“' + esc(SIG_ROAST[m.code]) + '”</div>' : "") +
@@ -3703,7 +3740,7 @@ function duckhuCardHtml(res) {
           '<span class="sig-h">🔒 타고난 본체(사주) <em>vs</em> 지금 답한 너(' + esc(curCode) + ')</span></div></div>' +
         '<div style="margin-top:12px;padding:18px 16px;border-radius:14px;background:rgba(15,12,24,.78);border:1px solid rgba(245,195,106,.38);text-align:center">' +
           '<p style="margin:0 0 10px;font-size:13.5px;color:#e4e4e7;line-height:1.65;word-break:keep-all">' +
-            '50문항은 <b>지금의 나(' + esc(curCode) + ')</b>를 보여줍니다.<br>' +
+            '방금 완료한 검사는 <b>지금의 나(' + esc(curCode) + ')</b>를 보여줍니다.<br>' +
             '<b>타고난 본체 MBTI</b>는 내 생년월일시 <b>사주 결과</b>를 불러와야 정확히 비교할 수 있어 잠겨 있습니다.' +
           '</p>' +
           '<button type="button" class="btn-primary" onclick="window.__djGoSaju(\'/saju/\')" style="width:100%;max-width:340px">🔮 내 사주 불러와서 본체 MBTI 비교 열기 →</button>' +
@@ -4398,7 +4435,7 @@ const FLIP_NOTE = {
     }
     /* 푸터 */
     g.textAlign = "center"; g.fillStyle = "rgba(245,208,97,.8)"; g.font = F(24, 700);
-    g.fillText("50문항 · 4분 · www.duckji.com", W / 2, H - 96);
+    g.fillText("심층 MBTI · www.duckji.com", W / 2, H - 96);
     g.fillStyle = "rgba(170,163,150,.85)"; g.font = F(19, 600);
     g.fillText("DUCKJI · DUCKSOON ATELIER · 명리 실전 MBTI", W / 2, H - 60);
     return cv;
@@ -4574,7 +4611,7 @@ const FLIP_NOTE = {
     if (talk) rows += '<div class="cctv-row"><div class="cctv-lb">말투<small>HABIT</small></div><p>' + talk + '</p></div>';
     if (stop) rows += '<div class="cctv-row red"><div class="cctv-lb">오늘<small>TODAY</small></div><p>' + stop + '</p></div>';
 
-    var foot = "판정 열쇠 — " + (state.fastMode ? "20문항 빠른 응답 결" : "50문항 정밀 응답 결") + " · 십성 " + esc(ten) + (gpct != null ? " · " + esc(res.group) + " " + gpct + "%" : "") +
+    var foot = "판정 열쇠 — 심층 교차 응답 결 · 십성 " + esc(ten) + (gpct != null ? " · " + esc(res.group) + " " + gpct + "%" : "") +
       " · " + esc(window.djmbTierLabel(tier)) + " · " + temp + (bone ? " · 본체 뼈대 " + esc(bone) + (agree != null ? " " + agree + "/4축" : "") : "") +
       ". 추측이 아니라 이 값들로 짚어낸 문장입니다.";
 
@@ -4669,7 +4706,7 @@ const FLIP_NOTE = {
       reactCardHtml(res) +
       shareBoxHtml(res) +
       '<p class="sig-p" style="margin-top:14px;font-size:14px;color:#8d867a;text-align:center">' +
-        '이 결과지는 ' + (state.fastMode ? '20문항 빠른 검사' : '50문항 정밀 교차 답변') + '으로 계산한 지금의 심층 심리 좌표입니다.' +
+        '이 결과지는 심층 교차 응답으로 계산한 지금의 심리 좌표입니다.' +
       '</p>' +
       qaDoorHtml();
 
