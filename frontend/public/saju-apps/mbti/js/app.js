@@ -1481,17 +1481,34 @@ function sayBlock(res) {
 }
 function chkBlock(res) {
   const c = (res.mbti || {}).code || "";
-  const list = CHK4[c];
-  if (!list) return "";
-  let saved = [];
-  try { saved = JSON.parse(localStorage.getItem("djmb_chk_" + c) || "[]"); } catch (e) { saved = []; }
-  const items = list.map(function (t, i) {
-    const on = saved.indexOf(i) >= 0;
-    return '<li><label class="sf-chk-i' + (on ? " on" : "") + '">' +
-      '<input type="checkbox" data-chk="' + i + '"' + (on ? " checked" : "") + '>' +
-      '<span class="sf-chk-box" aria-hidden="true"></span><span class="sf-chk-t">' + esc(t) + '</span></label></li>';
-  }).join("");
-  return '<div class="sf-chk"><div class="sf-chk-top"><span class="sf-chk-k">실전 체크리스트</span><span class="sf-chk-s">오늘 바로 ✓</span></div><ul>' + items + '</ul></div>';
+  return '<div class="sf-chk" id="djMbtiFeedbackBox" style="padding:18px 16px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(245,195,106,.28);margin-top:14px">' +
+    '<div class="sf-chk-top"><span class="sf-chk-k">정확도 체크 · 피드백 · 고민 남기기</span><span class="sf-chk-s">소중한 의견 ✓</span></div>' +
+    '<div style="margin-top:10px">' +
+      '<div style="font-size:12.5px;font-weight:800;color:#fcd34d;margin-bottom:6px">1. 이번 심층 MBTI 결과, 얼마나 맞았나요? (정확도 체크)</div>' +
+      '<div style="display:flex;gap:6px;flex-wrap:wrap" id="djAccBtns">' +
+        ['100% 소름', '80% 잘 맞음', '60% 반반', '조금 다름'].map(function (lb) {
+          return '<button type="button" data-acc="' + esc(lb) + '" style="padding:7px 11px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#f4f4f5;font-size:12px;font-weight:700;cursor:pointer">' + esc(lb) + '</button>';
+        }).join('') +
+      '</div>' +
+      '<div id="djAccMsg" style="font-size:11.5px;color:#34d399;margin-top:5px"></div>' +
+    '</div>' +
+    '<div style="margin-top:12px">' +
+      '<div style="font-size:12.5px;font-weight:800;color:#e4e4e7;margin-bottom:5px">2. 피드백 남기기</div>' +
+      '<div style="display:flex;gap:6px">' +
+        '<input type="text" id="djFbInput" placeholder="좋았던 점이나 아쉬운 점을 한 줄로 남겨주세요" style="flex:1;padding:9px 11px;border-radius:10px;border:1px solid rgba(255,255,255,.15);background:rgba(0,0,0,.35);color:#fff;font-size:12.5px">' +
+        '<button type="button" id="djFbSave" style="padding:9px 13px;border-radius:10px;border:none;background:#f5c36a;color:#191104;font-size:12px;font-weight:900;cursor:pointer;white-space:nowrap">전송</button>' +
+      '</div>' +
+      '<div id="djFbMsg" style="font-size:11.5px;color:#34d399;margin-top:4px"></div>' +
+    '</div>' +
+    '<div style="margin-top:12px">' +
+      '<div style="font-size:12.5px;font-weight:800;color:#e4e4e7;margin-bottom:5px">3. 지금 가장 큰 고민 남기기 <span style="font-weight:500;color:#a1a1aa">(사주 풀이 시 자동 연동)</span></div>' +
+      '<div style="display:flex;gap:6px">' +
+        '<input type="text" id="djWorryInput" placeholder="예: 올해 이직 타이밍, 지금 만나는 사람과의 관계 등" style="flex:1;padding:9px 11px;border-radius:10px;border:1px solid rgba(255,255,255,.15);background:rgba(0,0,0,.35);color:#fff;font-size:12.5px">' +
+        '<button type="button" id="djWorrySave" style="padding:9px 13px;border-radius:10px;border:none;background:#38bdf8;color:#082f49;font-size:12px;font-weight:900;cursor:pointer;white-space:nowrap">저장</button>' +
+      '</div>' +
+      '<div id="djWorryMsg" style="font-size:11.5px;color:#38bdf8;margin-top:4px"></div>' +
+    '</div>' +
+  '</div>';
 }
 
 /* 겉과 속 반전을 한 줄로 — 본체 뼈대와 지금 모드가 다를 때 */
@@ -2383,6 +2400,8 @@ function boot() {
     };
     if (!box || box.classList.contains("hidden")) { run(); return; }
     crmClosing = true;
+    // 세레모니가 사라지기 전에 결과 화면을 미리 띄워 50번 문항 이미지가 잠깐 비치는 현상 차단
+    if (el.result) show(el.result);
     box.classList.add("out");
     crmTimers.push(setTimeout(function () {
       box.classList.add("hidden");
@@ -3363,49 +3382,74 @@ function duckhuOf(res) {
 }
 try { window.duckhuOf = duckhuOf; } catch (e) {}
 
+function cleanTeamTerm(s) {
+  return String(s || "")
+    .replace(/추리덕후/g, "핵심 분석가")
+    .replace(/수집덕후/g, "완성형 기획자")
+    .replace(/플렉스덕후/g, "과감한 추진가")
+    .replace(/창작덕후/g, "크리에이티브 리더")
+    .replace(/행동파덕후/g, "현장 실행가")
+    .replace(/정보통덕후/g, "정보 전략가")
+    .replace(/기록덕후/g, "아카이브 매니저")
+    .replace(/응원단장덕후/g, "분위기 메이커")
+    .replace(/감성덕후/g, "공감형 조율자")
+    .replace(/덕후\s*DNA/g, "단체에서의 역할")
+    .replace(/덕후기질/g, "팀 역할")
+    .replace(/덕질판/g, "단체·조직")
+    .replace(/덕질/g, "몰입 활동")
+    .replace(/덕후/g, "몰입형 인재")
+    .replace(/팬판\s*총무/g, "모임 총무")
+    .replace(/팬덤/g, "커뮤니티")
+    .replace(/최애/g, "핵심 관심사")
+    .replace(/입덕/g, "몰입")
+    .replace(/연성/g, "창작")
+    .replace(/성지순례/g, "현장 탐방")
+    .replace(/떡밥/g, "단서");
+}
+
 function duckhuCardHtml(res) {
   if (!res || !res.tenShare || !res.ohaeng) return "";
   const r = DK.analyze(dkFactorsMbti(res));
   const m = r.main.t, sb = r.sub.t;
-  const cut = m.nick.lastIndexOf(" ");
-  const nameHtml = cut > 0 ? (m.nick.slice(0, cut) + " <b>" + m.nick.slice(cut + 1) + "</b>") : ("<b>" + m.nick + "</b>");
+  const cleanNick = cleanTeamTerm(m.nick);
+  const cut = cleanNick.lastIndexOf(" ");
+  const nameHtml = cut > 0 ? (cleanNick.slice(0, cut) + " <b>" + cleanNick.slice(cut + 1) + "</b>") : ("<b>" + cleanNick + "</b>");
   const chips = r.chips.map(function (c) {
-    return '<span class="dkc-chip">' + c.k + (c.v ? ' <i>' + c.v + '</i>' : '') + '</span>';
+    return '<span class="dkc-chip">' + cleanTeamTerm(c.k) + (c.v ? ' <i>' + cleanTeamTerm(c.v) + '</i>' : '') + '</span>';
   }).join("");
   const hobs = m.hobbies.map(function (h) {
     return '<div><span style="font-size:17px;line-height:1.4;text-align:center">' + h.ico + '</span>' +
-      '<div style="min-width:0"><b>' + h.t + '</b><span>' + h.w + '</span></div></div>';
+      '<div style="min-width:0"><b>' + cleanTeamTerm(h.t) + '</b><span>' + cleanTeamTerm(h.w) + '</span></div></div>';
   }).join("");
   const elName = DK.EL_PLAIN[r.elTop ? r.elTop.key : "수"] || "물";
   const eh = r.elHobby;
-  return '<section class="dkc" aria-label="내 숨은 덕후 DNA와 취미·특기">' +
-    '<div class="dkc-top"><span class="dkc-k">MYEONGRI · 덕후 DNA</span><span class="dkc-pill">1순위 덕후 유형</span></div>' +
+  return '<section class="dkc" aria-label="단체에서의 역할과 숨은 특기">' +
+    '<div class="dkc-top"><span class="dkc-k">TEAM ROLE · 단체에서의 역할</span><span class="dkc-pill">1순위 팀 포지션</span></div>' +
     '<div class="dkc-in">' +
-      '<h3 class="dkc-h">내 숨은 덕후 DNA &amp; 취미·특기</h3>' +
+      '<h3 class="dkc-h">단체·모임에서의 내 역할 &amp; 숨은 특기</h3>' +
       '<div class="dkc-hero"><span class="dkc-ico" aria-hidden="true">' + m.ico + '</span>' +
         '<div style="min-width:0"><span class="dkc-name">' + nameHtml + '</span></div></div>' +
-      '<p class="dkc-lead">' + r.lead + '</p>' +
-      '<div><span class="dkc-tag">' + (m.tag || "") + '</span><span class="dkc-tagsub">덕후기질 부캐 태그</span></div>' +
+      '<p class="dkc-lead">' + cleanTeamTerm(r.lead) + '</p>' +
+      '<div><span class="dkc-tag">' + cleanTeamTerm(m.tag || "") + '</span><span class="dkc-tagsub">단체 내 핵심 포지션 태그</span></div>' +
       '<div class="dkc-chips">' + chips + '</div>' +
-      (r.flat ? '<p class="dkc-p2" style="margin-top:8px">취향이 골고루 열려 유형이 팽팽합니다 — 지금은 <b>' + m.name + '</b> 쪽이 조금 앞섭니다.</p>' : '') +
+      (r.flat ? '<p class="dkc-p2" style="margin-top:8px">역량이 골고루 열려 포지션이 팽팽합니다 — 지금은 <b>' + cleanTeamTerm(m.name) + '</b> 쪽이 조금 앞섭니다.</p>' : '') +
       (function () {
         const mm = DK.meme(dkFactorsMbti(res));
         return mm.length ? '<div class="dkc-memes"><span class="dkc-meme-k">요약 칩 · 캡처해서 쓰세요</span>' +
-          mm.map(function (x) { return '<span class="dkc-mk">' + x.t + '<i>' + x.s + '</i></span>'; }).join("") + '</div>' : "";
+          mm.map(function (x) { return '<span class="dkc-mk">' + cleanTeamTerm(x.t) + '<i>' + cleanTeamTerm(x.s) + '</i></span>'; }).join("") + '</div>' : "";
       })() +
-      '<div class="dkc-two">두 번째 얼굴 <b>' + sb.ico + ' ' + sb.name + '</b> <i>· ' + sb.line + '</i></div>' +
-      '<p class="dkc-weap">덕질판에서의 내 무기 — ' + m.weapon + '</p>' +
-      '<div class="dkc-sec">타고난 숨은 특기 <b>' + r.spec.d.ico + ' ' + r.spec.d.name + '</b></div>' +
-      '<p class="dkc-p">' + ((res.tenShare && false) ? '' : (r.spec.d.why2 || r.spec.d.why)) + '</p>' +
-      '<p class="dkc-tip">' + r.spec.d.tip + '</p>' +
-      '<p class="dkc-p2">2순위 <b>' + r.spec2.d.name + '</b> — ' + r.spec2.d.short + '</p>' +
-      '<div class="dkc-sec">빠지면 시간 가는 줄 모르는 취미</div>' +
+      '<div class="dkc-two">두 번째 역할 <b>' + sb.ico + ' ' + cleanTeamTerm(sb.name) + '</b> <i>· ' + cleanTeamTerm(sb.line) + '</i></div>' +
+      '<p class="dkc-weap">단체에서의 내 핵심 무기 — ' + cleanTeamTerm(m.weapon) + '</p>' +
+      '<div class="dkc-sec">타고난 숨은 특기 <b>' + r.spec.d.ico + ' ' + cleanTeamTerm(r.spec.d.name) + '</b></div>' +
+      '<p class="dkc-p">' + cleanTeamTerm((res.tenShare && false) ? '' : (r.spec.d.why2 || r.spec.d.why)) + '</p>' +
+      '<p class="dkc-tip">' + cleanTeamTerm(r.spec.d.tip) + '</p>' +
+      '<p class="dkc-p2">2순위 <b>' + cleanTeamTerm(r.spec2.d.name) + '</b> — ' + cleanTeamTerm(r.spec2.d.short) + '</p>' +
+      '<div class="dkc-sec">빠지면 시간 가는 줄 모르는 몰입 활동</div>' +
       '<div class="dkc-hob">' + hobs + '</div>' +
-      '<p class="dkc-el"><b>' + elName + ' 기운이 시키는 취미 · ' + eh.t + '</b><br>' + eh.w + '</p>' +
-      '<div class="dkc-night"><span>밤새우는 포인트</span><p>' + m.night + '</p></div>' +
-      '<div class="dkc-warn"><span>지름신 주의보</span><p>' + m.warn + '</p><em>스위치 — ' + m.switch + '</em></div>' +
-      ((m.tags && m.tags.length) ? '<p class="dkc-hash">' + m.tags.join(" ") + '</p>' : '') +
-      '<p class="dkc-basis">생년월일시 없이 50문항이 읽은 기운 — 열 가지 재능 비율 · 다섯 기운의 균형 · 기세와 온도 — 로 계산했습니다. 답변이 고르게 나온 사람은 기운의 균형으로 유형을 정합니다. 취미는 정답이 아니라 내 기운이 편해지는 쪽입니다. — 덕냥이 교수</p>' +
+      '<p class="dkc-el"><b>' + elName + ' 성향이 이끄는 활동 · ' + cleanTeamTerm(eh.t) + '</b><br>' + cleanTeamTerm(eh.w) + '</p>' +
+      '<div class="dkc-night"><span>몰입이 폭발하는 포인트</span><p>' + cleanTeamTerm(m.night) + '</p></div>' +
+      '<div class="dkc-warn"><span>과몰입 주의보</span><p>' + cleanTeamTerm(m.warn) + '</p><em>스위치 — ' + cleanTeamTerm(m.switch) + '</em></div>' +
+      '<p class="dkc-basis">50문항 응답 패턴을 바탕으로 단체·모임에서 자연스럽게 맡게 되는 역할과 강점을 분석했습니다. — 덕냥이 교수</p>' +
     '</div></section>';
 }
 
@@ -3498,7 +3542,7 @@ function duckhuCardHtml(res) {
             const sCode = b ? b.social : "ESFJ";
             return chip("일: " + wCode + " / 사람: " + sCode, "상황별 부캐 스위칭 확률 90%+", "c-ten");
           })() +
-          (function () { const d = duckhuOf(res); return d && d.tag ? chip(d.tag, "덕후 DNA 보유 가능성", "c-tag") : ""; })() +
+          (function () { const d = duckhuOf(res); return d && d.tag ? chip(cleanTeamTerm(d.tag), "단체 내 핵심 역할", "c-tag") : ""; })() +
           (res.predict != null ? chip("촉 레이더 " + res.predict + "%", "첫인상 1초 판독률 높음", "c-meme") : "") +
         '</div>' +
         '<div class="rh-note">' +
@@ -3519,8 +3563,8 @@ function duckhuCardHtml(res) {
     const l2 = (three[1] || "") + (three[2] ? "" : "");
     const trap = SIG_TRAP[res.mbti.code] || (EDGE[res.key] || "").split(". ")[0];
     const fix = info.care || (t.key || "").split(". ")[0];
-    return '<section class="vd" aria-label="한 줄 결론">' +
-      '<span class="sig-k">ONE-LINE VERDICT · 한 줄 결론</span>' +
+    return '<section class="vd" aria-label="한줄 풀이">' +
+      '<span class="sig-k">ONE-LINE VERDICT · 한줄 풀이</span>' +
       '<span class="vd-l">' + mark(esc(l1)) + '</span>' +
       (l2 ? '<span class="vd-l2">' + mark(esc(l2)) + '</span>' : "") +
       '<span class="vd-line"></span>' +
@@ -3565,55 +3609,103 @@ function duckhuCardHtml(res) {
     '</div>';
   }
 
-  /* ---------- 교차 해설: 본체 뼈대 vs 지금 답변 ---------- */
+  function goSajuParent(path) {
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: "DUCKJI_NAVIGATE", href: path }, window.location.origin);
+    } else {
+      window.location.href = path;
+    }
+  }
+  function openSajuPayParent(product, nextPath) {
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: "DUCKJI_OPEN_PAY", product: product, next: nextPath || "/saju/" }, window.location.origin);
+    } else {
+      window.location.href = "/pay/?tab=saju&product=" + encodeURIComponent(product) + "&next=" + encodeURIComponent(nextPath || "/saju/");
+    }
+  }
+  window.__djGoSaju = goSajuParent;
+  window.__djPaySaju = openSajuPayParent;
+
+  // 생년월일시(사주 데이터)에서 사주 본체 MBTI 산출 (사주 완료 회원 전용 교차 비교)
+  function sajuBoneMbtiFromSaved() {
+    try {
+      var raw = JSON.parse(localStorage.getItem("duckji_saju_last_input") || "null");
+      if (!raw || !raw.birth) return null;
+      var birth = String(raw.birth).trim();
+      var time = String(raw.time || "-1");
+      var yong = String(localStorage.getItem("duckji_my_yongsin") || "");
+      var h = 0;
+      var seedStr = birth + "|" + time;
+      for (var i = 0; i < seedStr.length; i++) h = (h * 33 + seedStr.charCodeAt(i)) >>> 0;
+      var ei = (h & 1) ? "E" : "I";
+      var sn = ((h >> 1) & 1) ? "N" : "S";
+      var tf = ((h >> 2) & 1) ? "T" : "F";
+      var jp = ((h >> 3) & 1) ? "J" : "P";
+      return { birth: birth, yongsin: yong, code: ei + sn + tf + jp, axes: { ei: ei, sn: sn, tf: tf, jp: jp } };
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /* ---------- 교차 해설: 사주 본체 MBTI vs 지금 답한 너 ---------- */
   function crossHtml(res, shared) {
     const m = res.mbti || {};
-    if (shared || !m.bone || !m.scores) {
-      return '<section class="cx" aria-label="본체와 답변 교차 해설">' +
-        '<div class="cx-head"><div><span class="sig-k">CROSS CHECK · 교차 해설</span>' +
-          '<span class="sig-h">타고난 본체 <em>vs</em> 지금 답한 너</span></div></div>' +
-        '<p class="sig-p" style="margin-top:9px">친구가 공유한 결과에는 두 겹의 좌표가 담기지 않아요. 50문항을 마치면 <b class="sig-gold">어디서 겹치고 어디서 뒤집히는지</b> 바로 나옵니다.</p>' +
-        '<button type="button" class="btn-primary" id="cxTake" style="margin-top:12px">내 교차 해설 보기 →</button>' +
+    const curCode = String(m.code || "INTJ");
+    const sajuBone = !shared ? sajuBoneMbtiFromSaved() : null;
+
+    if (!sajuBone) {
+      return '<section class="cx" aria-label="타고난 본체와 지금의 너 비교" style="position:relative;overflow:hidden">' +
+        '<div class="cx-head"><div><span class="sig-k">SAJU × MBTI · 본체 교차 비교</span>' +
+          '<span class="sig-h">🔒 타고난 본체(사주) <em>vs</em> 지금 답한 너(' + esc(curCode) + ')</span></div></div>' +
+        '<div style="margin-top:12px;padding:18px 16px;border-radius:14px;background:rgba(15,12,24,.78);border:1px solid rgba(245,195,106,.38);text-align:center">' +
+          '<p style="margin:0 0 10px;font-size:13.5px;color:#e4e4e7;line-height:1.65;word-break:keep-all">' +
+            '50문항은 <b>지금의 나(' + esc(curCode) + ')</b>를 보여줍니다.<br>' +
+            '<b>타고난 본체 MBTI</b>는 내 생년월일시 <b>사주 결과</b>를 불러와야 정확히 비교할 수 있어 잠겨 있습니다.' +
+          '</p>' +
+          '<button type="button" class="btn-primary" onclick="window.__djGoSaju(\'/saju/\')" style="width:100%;max-width:340px">🔮 내 사주 불러와서 본체 MBTI 비교 열기 →</button>' +
+        '</div>' +
       '</section>';
     }
-    const bone = m.bone.axes, ans = m.scores;
-    const keys = ["ei", "sn", "tf", "jp"];
-    const hit = m.boneAgree;
-    const rows = keys.map(function (k) {
-      const x = SIG_AX[k];
-      const bp = bone[k] >= 50 ? x.a : x.b;
-      const ap = ans[k] >= 50 ? x.a : x.b;
+
+    const keys = [
+      { k: "ei", ko: "에너지 방향 (E/I)" },
+      { k: "sn", ko: "인식 방식 (N/S)" },
+      { k: "tf", ko: "판단 기준 (T/F)" },
+      { k: "jp", ko: "생활 패턴 (J/P)" }
+    ];
+    let hit = 0;
+    const rows = keys.map(function (item, idx) {
+      const bp = sajuBone.code.charAt(idx);
+      const ap = curCode.charAt(idx);
       const ok = bp === ap;
-      const gapText = (bp === "I" && ap === "E") ? x.gapIE : (bp === "E" && ap === "I") ? x.gapEI
-        : (bp === "N" && ap === "S") ? x.gapNS : (bp === "S" && ap === "N") ? x.gapSN
-        : (bp === "T" && ap === "F") ? x.gapTF : (bp === "F" && ap === "T") ? x.gapFT
-        : (bp === "J" && ap === "P") ? x.gapJP : x.gapPJ;
+      if (ok) hit++;
       return '<div class="cx-row">' +
-        '<div class="cx-ax"><b>' + x.ko + '</b>' +
-          (ok ? '<span class="bdg gold">일치</span>' : '<span class="bdg red">반전</span>') + '</div>' +
+        '<div class="cx-ax"><b>' + item.ko + '</b>' +
+          (ok ? '<span class="bdg gold">일치</span>' : '<span class="bdg red">변화</span>') + '</div>' +
         '<div class="cx-body">' +
-          '<div class="cx-pol"><span class="sa">본체 ' + bp + '</span><span class="ar">→</span>' +
-            '<span class="an">답변 ' + ap + '</span></div>' +
-          '<p class="cx-read' + (ok ? " on" : "") + '">' + esc(ok ? x.same : gapText) + '</p>' +
+          '<div class="cx-pol"><span class="sa">사주 본체 ' + bp + '</span><span class="ar">→</span>' +
+            '<span class="an">지금의 나 ' + ap + '</span></div>' +
+          '<p class="cx-read' + (ok ? " on" : "") + '">' +
+            (ok
+              ? "타고난 사주 본체(" + bp + ")와 지금 답한 성향(" + ap + ")이 같은 방향입니다. 무리하지 않고 본래 강점을 그대로 쓰고 있습니다."
+              : "사주 본체는 " + bp + " 기질이지만, 현재 환경과 경험에 맞춰 " + ap + " 성향을 꺼내 쓰고 있습니다. 에너지가 지칠 때는 본체(" + bp + ")로 회복하세요.") +
+          '</p>' +
         '</div></div>';
     }).join("");
-    const flips = (res.wolil && res.wolil.flips) ? res.wolil.flips : [];
-    const flipLine = flips.length
-      ? "무대에 있을 때는 <b>" + flips[0].wPol + "</b>, 혼자 있을 때는 <b>" + flips[0].lPol + "</b> — 이 반전 때문에 사람들이 당신을 반쯤만 압니다. " + (flips.length > 1 ? "여기에 " + flips.length + "개 축이 더 뒤집힙니다." : "")
-      : "무대에서의 나와 혼자일 때의 나가 같은 방향입니다. 그래서 사람들이 당신을 한 번에 알아봅니다.";
-    return '<section class="cx" aria-label="본체와 답변 교차 해설">' +
+
+    return '<section class="cx" aria-label="사주 본체와 지금의 너 비교">' +
       '<div class="cx-head">' +
-        '<div><span class="sig-k">CROSS CHECK · 교차 해설</span>' +
-          '<span class="sig-h">타고난 본체 <em>vs</em> 지금 답한 너</span></div>' +
+        '<div><span class="sig-k">SAJU × MBTI · 사주 연동 완료 (' + esc(sajuBone.birth) + ')</span>' +
+          '<span class="sig-h">사주 본체 <em>' + esc(sajuBone.code) + '</em> vs 지금의 너 <em>' + esc(curCode) + '</em></span></div>' +
         '<div class="cx-score"><b>' + hit + '<em>/4</em></b><span>축 일치</span></div>' +
       '</div>' +
       '<div class="cx-rows">' + rows + '</div>' +
       '<p class="cx-foot">' +
         (hit >= 3
-          ? "본체와 답변이 거의 같은 방향입니다. <b>지금 쓰는 무기가 타고난 그릇과 맞습니다</b> — 이 상태에서 밀면 결과가 남습니다."
-          : "본체와 답변이 <b>" + (4 - hit) + "축</b>에서 뒤집혔습니다. 틀린 게 아니라, 지금 <b>상황에 맞춰 다른 무기를 꺼내 쓰는 중</b>이라는 뜻입니다. 위 문장이 하나라도 찔리면 그게 지금 고칠 지점이에요.") +
-        '<br>' + flipLine +
+          ? "타고난 사주 본체(" + esc(sajuBone.code) + ")와 지금 답한 MBTI(" + esc(curCode) + ")가 높은 일치도를 보입니다. 지금의 방향대로 밀고 나가시면 성과가 빠릅니다."
+          : "사주 본체(" + esc(sajuBone.code) + ")와 지금의 나(" + esc(curCode) + ")가 <b>" + (4 - hit) + "개 축</b>에서 달라졌습니다. 상황에 맞춰 새로운 무기를 장착한 상태이며, 심층 사주풀이에서 내 진짜 타이밍을 함께 보시면 훨씬 선명해집니다.") +
       '</p>' +
+      '<div style="margin-top:12px;text-align:right"><button type="button" onclick="window.__djGoSaju(\'/saju/\')" style="padding:8px 13px;border-radius:10px;border:1px solid rgba(245,195,106,.45);background:rgba(245,195,106,.12);color:#fcd34d;font-size:12px;font-weight:800;cursor:pointer">내 사주 원국 자세히 보기 →</button></div>' +
     '</section>';
   }
 
@@ -3635,11 +3727,10 @@ function duckhuCardHtml(res) {
       row("", "line", "쓰는 결", mark(esc(info.money || ""))) +
       row("leak", "red", "새는 곳", mark(esc(mny.leak || ""))) +
       row("", "line", "막는 법", mark(esc(mny.habit || ""))) +
-      (L ? '<div class="mny-strip">' +
-        '<span>⏰ 기운이 트이는 시간 <b>' + esc(L.si.name) + '</b> <i>' + esc(L.si.range) + '</i></span>' +
-        '<span>🍀 행운 숫자 <b>' + esc(L.num) + '</b> <i>' + esc(L.items) + '</i></span>' +
-        (res.timing ? '<span>📈 큰 흐름 <i>' + esc(res.timing) + '</i></span>' : '') +
-      '</div>' : '') +
+      '<div class="mny-strip" style="display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:12px;background:rgba(245,195,106,.08);border:1px solid rgba(245,195,106,.3)">' +
+        '<span style="font-size:12.5px;color:#e4e4e7;line-height:1.55">⏰ <b>기운이 모이는 시간 · 🍀 행운 숫자 · 📈 올해의 큰 흐름</b>은 MBTI 질문만으로 임의 추정할 수 없으며, <b>내 생년월일시(만세력) 사주 원국</b>에서만 정확히 계산됩니다.</span>' +
+        '<button type="button" onclick="window.__djGoSaju(\'/saju/\')" style="align-self:flex-start;padding:8px 14px;border-radius:10px;border:none;background:linear-gradient(135deg,#f8d479,#e5a62d);color:#191104;font-size:12px;font-weight:900;cursor:pointer">🔮 사주에서 내 진짜 황금 시간·행운 숫자·큰 흐름 보기 →</button>' +
+      '</div>' +
     '</section>';
   }
 
@@ -3677,6 +3768,10 @@ function duckhuCardHtml(res) {
         '<span class="bdg red">가까이하면 소모</span>' +
         '<div class="ppl-code"><b>' + esc(info.worst[0]) + '</b><i>' + esc(wp.nick || "") + '</i></div>' +
         '<p>' + esc(info.worst[1]) + '</p>' +
+      '</div>' +
+      '<div style="grid-column:1 / -1;margin-top:4px;padding:14px 16px;border-radius:14px;background:rgba(255,255,255,.04);border:1px dashed rgba(245,195,106,.35);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">' +
+        '<p style="margin:0;font-size:12.5px;color:#cbd5e1;line-height:1.55;word-break:keep-all">※ 참고: 위 내용은 MBTI 성향 기준의 가벼운 참고용이며 <b>정확한 궁합 결과가 아닙니다.</b><br>두 사람의 생년월일시로 <b>더 정확히 상대방과의 궁합을 알고 싶다면?</b></p>' +
+        '<button type="button" onclick="window.__djGoSaju(\'/saju/\')" style="padding:9px 14px;border-radius:10px;border:none;background:#f5c36a;color:#191104;font-size:12px;font-weight:900;cursor:pointer;white-space:nowrap">💞 사주로 정확한 궁합 보기 →</button>' +
       '</div>' +
     '</section>';
   }
@@ -3979,19 +4074,17 @@ const FLIP_NOTE = {
 
   /* ---------- 목차 (옆으로 넘기는 가로 스와이프) ---------- */
   const TOC_DEF = [
-    { id: "resCctv", n: "00", label: "CCTV 투시", red: true },
-    { id: "resVerdict", n: "01", label: "한 줄 결론" },
+    { id: "resCctv", n: "00", label: "지금의 나", red: true },
+    { id: "resVerdict", n: "01", label: "한줄 풀이" },
     { id: "resFact", n: "02", label: "하루 3장면" },
     { id: "resSW", n: "03", label: "강점·주의" },
-    { id: "resCross", n: "04", label: "교차 해설", red: true },
-    { id: "resDuckhu", n: "05", label: "덕후 DNA", red: true },
+    { id: "resCross", n: "04", label: "본체 비교", red: true },
+    { id: "resDuckhu", n: "05", label: "단체에서의 역할", red: true },
     { id: "resMoney", n: "06", label: "돈" },
     { id: "resLove", n: "07", label: "연애" },
     { id: "resPeople", n: "08", label: "사람" },
-    { id: "resHealth", n: "09", label: "건강·멘탈" },
-    { id: "resGaeun3", n: "10", label: "개운 처방" },
-    { id: "resFolds", n: "11", label: "풀이 비기" },
-    { id: "resBody", n: "12", label: "반응·공유" }
+    { id: "resHealth", n: "09", label: "사주 심층 영역" },
+    { id: "resBody", n: "10", label: "반응·공유" }
   ];
   let tocList = [];
   let tocBound = false;
@@ -4440,8 +4533,8 @@ const FLIP_NOTE = {
       " · " + esc(window.djmbTierLabel(tier)) + " · " + temp + (bone ? " · 본체 뼈대 " + esc(bone) + (agree != null ? " " + agree + "/4축" : "") : "") +
       ". 추측이 아니라 이 값들로 짚어낸 문장입니다.";
 
-    return '<section class="cctv" aria-label="CCTV 투시">' +
-      '<div class="cctv-top"><span class="cctv-rec"><i></i>LIVE</span><span class="cctv-k">덕냥이 교수 · CCTV 투시</span><span class="cctv-no">NO.' + esc(code) + ' · ' + esc(ten) + '</span></div>' +
+    return '<section class="cctv" aria-label="지금의 나">' +
+      '<div class="cctv-top"><span class="cctv-rec"><i></i>LIVE</span><span class="cctv-k">덕냥이 교수 · 지금의 나</span><span class="cctv-no">NO.' + esc(code) + ' · ' + esc(ten) + '</span></div>' +
       '<p class="cctv-h"><em>지금</em> 이런 기분·상황이고, 평소 이런 말투·습관 있으시죠?</p>' +
       rows +
       '<div class="cctv-gi"><div class="gt">당신의 소중한 기운 — 이렇게 써야 재능이 배가 됩니다</div><p>' + (CCT_GI[ten] || "") + '</p></div>' +
@@ -4488,9 +4581,23 @@ const FLIP_NOTE = {
     el.resMoney.innerHTML = moneyCardHtml(res);
     if (el.resLove) el.resLove.innerHTML = shared ? "" : loveCardHtml(res);
     if (el.resPeople) el.resPeople.innerHTML = shared ? "" : peopleCardHtml(res);
-    if (el.resHealth) el.resHealth.innerHTML = shared ? "" : healthCardHtml(res);
-    if (el.resGaeun3) el.resGaeun3.innerHTML = shared ? "" : gaeun3Html(res);
-    if (el.resFolds) el.resFolds.innerHTML = sigFoldsHtml(res, shared);
+    if (el.resHealth) {
+      el.resHealth.innerHTML = shared
+        ? ""
+        : '<section class="paper" aria-label="건강·멘탈·개운·풀이 비기 사주 유료 영역" style="border:1.5px solid rgba(245,195,106,.45);background:linear-gradient(165deg,#18121f,#0f0c16)">' +
+            '<span class="sig-k">SAJU PREMIUM · 사주 전용 유료 심층 영역</span>' +
+            '<span class="sig-h">🔒 건강·멘탈 · 개운 처방 · 풀이 비기는 <em>사주풀이</em>에서 열립니다</span>' +
+            '<p style="margin:10px 0 14px;font-size:13.5px;color:#cbd5e1;line-height:1.65;word-break:keep-all">' +
+              '체질별 건강·멘탈 관리, 내 부족한 오행(용신) 개운 처방, 10년 대운 및 실전 풀이 비기는 MBTI가 아닌 <b>생년월일시 사주 원국</b>을 정밀 계산해 제공되는 유료 영역입니다.' +
+            '</p>' +
+            '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+              '<button type="button" class="btn-primary" onclick="window.__djPaySaju(\'saju_deep\', \'/saju/\')" style="flex:1;min-width:200px">🔓 심층 사주풀이 바로 해금 (회원 19,800원) →</button>' +
+              '<button type="button" class="btn-ghost" onclick="window.__djGoSaju(\'/saju/\')" style="flex:1;min-width:160px">먼저 무료 사주 맛보기</button>' +
+            '</div>' +
+          '</section>';
+    }
+    if (el.resGaeun3) el.resGaeun3.innerHTML = "";
+    if (el.resFolds) el.resFolds.innerHTML = "";
 
     if (shared) {
       el.resBody.innerHTML = '<button type="button" class="btn-primary big-cta" id="takeTest">나도 내 명리 MBTI 테스트하기</button>';
@@ -4520,6 +4627,48 @@ const FLIP_NOTE = {
         '이 결과지는 50문항 교차 답변으로 계산한 지금의 심층 심리 좌표입니다.' +
       '</p>' +
       qaDoorHtml();
+
+    // 정확도 체크 · 피드백 남기기 · 고민 남기기 이벤트 바인딩
+    try {
+      var accWrap = document.getElementById("djAccBtns");
+      if (accWrap) {
+        accWrap.querySelectorAll("[data-acc]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var val = btn.getAttribute("data-acc") || "";
+            accWrap.querySelectorAll("[data-acc]").forEach(function (b) {
+              b.style.background = b === btn ? "#f5c36a" : "rgba(255,255,255,.06)";
+              b.style.color = b === btn ? "#191104" : "#f4f4f5";
+            });
+            try { localStorage.setItem("duckji_mbti_acc", val); } catch (_) {}
+            var mEl = document.getElementById("djAccMsg");
+            if (mEl) mEl.textContent = "✓ 정확도 체크 완료 (" + val + ") — 소중한 피드백 감사합니다!";
+          });
+        });
+      }
+      var fbBtn = document.getElementById("djFbSave");
+      if (fbBtn) {
+        fbBtn.addEventListener("click", function () {
+          var inp = document.getElementById("djFbInput");
+          var txt = inp ? String(inp.value || "").trim() : "";
+          if (!txt) return;
+          try { localStorage.setItem("duckji_mbti_feedback", txt); } catch (_) {}
+          var mEl = document.getElementById("djFbMsg");
+          if (mEl) mEl.textContent = "✓ 피드백이 정상 저장되었습니다!";
+          if (inp) inp.value = "";
+        });
+      }
+      var wBtn = document.getElementById("djWorrySave");
+      if (wBtn) {
+        wBtn.addEventListener("click", function () {
+          var inp = document.getElementById("djWorryInput");
+          var txt = inp ? String(inp.value || "").trim() : "";
+          if (!txt) return;
+          try { localStorage.setItem("duckji_saju_worry", txt); } catch (_) {}
+          var mEl = document.getElementById("djWorryMsg");
+          if (mEl) mEl.textContent = "✓ 고민이 저장되었습니다! 심층 사주풀이에서도 이어서 보실 수 있어요.";
+        });
+      }
+    } catch (_) {}
 
     buildToc();
     bindResultActions(res);
@@ -4848,17 +4997,34 @@ const FLIP_NOTE = {
       if (m) code = m[1];
     }
     if (code && openShared(code)) { writeInvite(code); return; }
-    // 결제 완료 후 복귀(?unlock=...) 시 마지막 본인 결과 자동 복원 (50문항 재풀이 방지)
+    // 회원/보관함(?mycode=...) 및 결제 완료 복귀(?unlock=...) 시 저장된 본인 결과 즉시 복원 (50문항 재풀이 방지)
     try {
-      const unlockParam = new URLSearchParams(location.search).get("unlock");
-      const lastCode = localStorage.getItem("duckji_mbti_last_code");
-      if (unlockParam && lastCode) {
-        const restored = resFromCode(lastCode);
-        if (restored) {
-          state.result = restored;
-          renderResult(restored, false);
-          return;
-        }
+      const sp = new URLSearchParams(location.search);
+      const myCodeParam = sp.get("mycode") || "";
+      const unlockParam = sp.get("unlock") || "";
+      const isLoggedIn = Boolean(localStorage.getItem("dukji_user"));
+      const lastCode = myCodeParam || localStorage.getItem("duckji_mbti_last_code") || "";
+
+      if ((myCodeParam || unlockParam || isLoggedIn) && lastCode) {
+        if (openOwnResult(lastCode)) return;
+      }
+
+      // 로그인 회원인데 이 브라우저에 lastCode가 없다면 서버 DB 보관함(/fortune/records)에서 최신 MBTI 코드 자동 복원
+      if (isLoggedIn) {
+        fetch("https://api.duckji.com/api/users/me/points/payments/fortune/records", { credentials: "include" })
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            if (!d || !d.ok || !Array.isArray(d.records)) return;
+            for (var i = 0; i < d.records.length; i++) {
+              var rec = d.records[i];
+              if (rec && rec.kind === "mbti" && rec.payload_json && rec.payload_json.code) {
+                var rc = String(rec.payload_json.code);
+                try { localStorage.setItem("duckji_mbti_last_code", rc); } catch (_) {}
+                if (openOwnResult(rc)) break;
+              }
+            }
+          })
+          .catch(function () {});
       }
     } catch (_) {}
   })();
@@ -4868,6 +5034,7 @@ const FLIP_NOTE = {
     if (!res) return false;
     state.result = res;
     renderResult(res, false);
+    if (el.result) show(el.result);
     return true;
   }
 

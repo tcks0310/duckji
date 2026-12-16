@@ -43,7 +43,9 @@ export function PaymentCenter({ defaultTab = "dp" }: { defaultTab?: CenterTab })
   useEffect(() => {
     const syncLocalUser = () => {
       try {
-        setHasLocalUser(Boolean(localStorage.getItem("dukji_user")))
+        const logged = Boolean(localStorage.getItem("dukji_user"))
+        setHasLocalUser(logged)
+        if (logged) loadPoints().catch(() => {})
       } catch {
         setHasLocalUser(false)
       }
@@ -57,9 +59,9 @@ export function PaymentCenter({ defaultTab = "dp" }: { defaultTab?: CenterTab })
     }
   }, [])
 
-  // 상단 내비게이션과 동일하게 localStorage(dukji_user) + 서버 포인트 세션이 모두 있을 때만 회원으로 간주
-  const isMember = hasLocalUser && balance !== null
-  const visibleBalance = isMember ? balance : null
+  // 로그인 직후 SPA 이동 시에도 localStorage(dukji_user) 기준으로 즉시 회원가(4,900/19,800/34,800원) 적용
+  const isMember = hasLocalUser
+  const visibleBalance = hasLocalUser ? balance : null
   const selectedSaju = SAJU_INSTANT_PRODUCTS.find((p) => p.id === sajuProdId) || SAJU_INSTANT_PRODUCTS[0]
   const payAmount = tab === "dp" ? dpAmount : isMember ? selectedSaju.price : selectedSaju.guestPrice
   const savedAmount = tab === "saju" && isMember ? Math.max(0, selectedSaju.guestPrice - selectedSaju.price) : 0

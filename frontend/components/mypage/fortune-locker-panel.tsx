@@ -21,6 +21,7 @@ interface RecordItem {
   title: string
   summary: string
   yongsin: string
+  payload_json?: { code?: string; mbti?: string; birth?: string }
   created_at: string
 }
 
@@ -188,17 +189,34 @@ export function FortuneLockerPanel() {
           </div>
         ) : (
           <div className="divide-y divide-zinc-800 border-y border-zinc-800">
-            {records.map((rec) => (
-              <div key={rec.id} className="py-3.5 flex flex-wrap items-center justify-between gap-2">
-                <div className="space-y-0.5">
-                  <div className="text-sm font-bold text-white">{rec.title}</div>
-                  <div className="text-xs text-zinc-400">
-                    {rec.summary} {rec.yongsin ? `· 살리는 기운(${rec.yongsin})` : ""}
+            {records.map((rec) => {
+              const mbtiCode = rec.payload_json?.code || rec.payload_json?.mbti || ""
+              const href =
+                rec.kind === "mbti"
+                  ? `/saju-mbti/${mbtiCode ? `?mycode=${encodeURIComponent(mbtiCode)}` : ""}`
+                  : rec.kind === "daily_alimtalk"
+                    ? "/fortune/daily/"
+                    : rec.kind === "fortune_2027_alimtalk"
+                      ? "/fortune/2027/"
+                      : "/saju/"
+              return (
+                <div key={rec.id} className="py-3.5 flex flex-wrap items-center justify-between gap-2">
+                  <div className="space-y-0.5">
+                    <div className="text-sm font-bold text-white">{rec.title}</div>
+                    <div className="text-xs text-zinc-400">
+                      {rec.summary} {rec.yongsin ? `· 살리는 기운(${rec.yongsin})` : ""} · {fmtDate(rec.created_at)}
+                    </div>
                   </div>
+                  <Link
+                    href={href}
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-amber-400/40 bg-amber-400/10 hover:bg-amber-400/20 text-amber-300 font-bold text-xs"
+                  >
+                    결과 바로 보기
+                    <ArrowRight className="w-3 h-3" />
+                  </Link>
                 </div>
-                <span className="text-xs text-zinc-500">{fmtDate(rec.created_at)}</span>
-              </div>
-            ))}
+              )
+            })}
           </div>
         )}
       </section>
