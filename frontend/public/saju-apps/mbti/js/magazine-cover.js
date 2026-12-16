@@ -3,6 +3,8 @@
   window.__DUCKJI_MAGAZINE_COVER = true;
 
   var LOGO_URL = "/images/logo-gold.png";
+  var SAMPLE_MODELS = ["q_img/mag_model_m.jpg", "q_img/mag_model_f.jpg"];
+  var chosenSampleUrl = SAMPLE_MODELS[Math.floor(Math.random() * SAMPLE_MODELS.length)];
   var QR_URL =
     "https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=6&data=" +
     encodeURIComponent("https://www.duckji.com/saju-mbti/");
@@ -14,10 +16,9 @@
     ISTP: "THE VIRTUOSO", ISFP: "THE ADVENTURER", ESTP: "THE ENTREPRENEUR", ESFP: "THE ENTERTAINER"
   };
 
-  var AXIS_KO = { E: "외향", I: "내향", N: "직관", S: "현실", T: "사고", F: "감정", J: "계획", P: "유연" };
-
   var userPhotoDataUrl = "";
   var userPhotoImg = null;
+  var sampleModelImg = null;
   var userModelName = "";
   var qrImgCache = null;
   var logoImgCache = null;
@@ -35,6 +36,12 @@
       lg.src = LOGO_URL;
       lg.onload = function () { logoImgCache = lg; };
     }
+    if (!sampleModelImg) {
+      var sm = new Image();
+      sm.crossOrigin = "anonymous";
+      sm.src = chosenSampleUrl;
+      sm.onload = function () { sampleModelImg = sm; };
+    }
   }
   preloadAssets();
 
@@ -44,18 +51,20 @@
     });
   }
 
+  // 스크립트 로드 즉시 구형 .rhero 숨김 스타일을 주입해 이전 결과가 1프레임도 깜빡이지 않도록 차단
   function injectStyles() {
     if (document.getElementById("djMagCoverStyle")) return;
     var st = document.createElement("style");
     st.id = "djMagCoverStyle";
     st.textContent =
+      "#resHero > .rhero{display:none !important}" +
       ".djmag-shell{margin:0 0 22px;font-family:Pretendard,-apple-system,BlinkMacSystemFont,sans-serif;color:#fff}" +
-      ".djmag-cover{position:relative;width:100%;aspect-ratio:3/4;min-height:580px;border-radius:16px;overflow:hidden;background:radial-gradient(circle at 50% 34%,#2c241b 0%,#141218 56%,#09080c 100%);box-shadow:0 28px 64px rgba(0,0,0,.72);display:flex;flex-direction:column;justify-content:space-between;padding:22px 22px 18px;box-sizing:border-box}" +
+      ".djmag-cover{position:relative;width:100%;aspect-ratio:3/4;min-height:580px;border-radius:16px;overflow:hidden;background:#1a1714;box-shadow:0 28px 64px rgba(0,0,0,.72);display:flex;flex-direction:column;justify-content:space-between;padding:22px 22px 18px;box-sizing:border-box}" +
       "@media(max-width:480px){.djmag-cover{min-height:540px;padding:18px 15px 15px}}" +
-      ".djmag-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 20%;z-index:0}" +
-      ".djmag-vignette{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(6,5,9,.64) 0%,rgba(6,5,9,.08) 26%,rgba(6,5,9,.12) 52%,rgba(6,5,9,.86) 100%),radial-gradient(circle at 50% 38%,transparent 34%,rgba(6,5,9,.52) 100%)}" +
+      ".djmag-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 22%;z-index:0}" +
+      ".djmag-vignette{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(6,5,9,.52) 0%,rgba(6,5,9,.04) 28%,rgba(6,5,9,.10) 56%,rgba(6,5,9,.86) 100%),radial-gradient(circle at 50% 42%,transparent 36%,rgba(6,5,9,.46) 100%)}" +
       ".djmag-top,.djmag-mid,.djmag-bot{position:relative;z-index:2}" +
-      ".djmag-masthead{font-family:'Bodoni Moda','Hahmlet',Georgia,serif;font-weight:600;font-size:clamp(76px,19.5vw,138px);line-height:.88;letter-spacing:.08em;text-align:center;margin:0;padding-top:2px;background:linear-gradient(180deg,#fff9ea 0%,#f0d9a2 55%,#cfa75b 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 8px 22px rgba(0,0,0,.72))}" +
+      ".djmag-masthead{font-family:'Bodoni Moda','Hahmlet',Georgia,serif;font-weight:600;font-size:clamp(76px,19.5vw,138px);line-height:.88;letter-spacing:.08em;text-align:center;margin:0;padding-top:2px;background:linear-gradient(180deg,#fff9ea 0%,#f0d9a2 55%,#cfa75b 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 8px 22px rgba(0,0,0,.68))}" +
       ".djmag-subbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.24)}" +
       ".djmag-brand{display:flex;align-items:center;gap:9px}" +
       ".djmag-logo-img{height:30px;width:auto;object-fit:contain;filter:drop-shadow(0 3px 10px rgba(0,0,0,.75));flex-shrink:0}" +
@@ -63,7 +72,7 @@
       ".djmag-brand-tx span{display:block;font-size:9px;letter-spacing:.14em;color:#ebd197;font-weight:700;text-shadow:0 2px 8px rgba(0,0,0,.85)}" +
       ".djmag-ed{text-align:right;font-size:10px;letter-spacing:.12em;color:#ffffff;font-weight:700;line-height:1.38;text-shadow:0 2px 10px rgba(0,0,0,.88)}" +
       ".djmag-ed span{display:block;font-size:8.8px;letter-spacing:.1em;color:rgba(255,255,255,.78);font-weight:500}" +
-      ".djmag-photo-hint{margin:12px auto 0;display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;background:rgba(10,9,14,.55);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.32);color:#fff;font-size:11.5px;font-weight:700;cursor:pointer;text-shadow:0 1px 6px rgba(0,0,0,.7)}" +
+      ".djmag-photo-hint{margin:10px auto 0;display:inline-flex;align-items:center;gap:6px;padding:6px 13px;border-radius:999px;background:rgba(10,9,14,.58);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.32);color:#fff;font-size:11px;font-weight:700;cursor:pointer;text-shadow:0 1px 6px rgba(0,0,0,.75)}" +
       ".djmag-mid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:end;margin:auto 0 14px;padding-top:24px}" +
       "@media(max-width:460px){.djmag-mid{grid-template-columns:1fr;gap:12px}}" +
       ".djmag-story{display:flex;flex-direction:column;gap:6px;text-align:left}" +
@@ -72,8 +81,6 @@
       ".djmag-hash-main{font-size:clamp(19px,4.5vw,25px);font-weight:900;color:#ffffff;line-height:1.2;letter-spacing:-.02em;text-shadow:0 4px 16px rgba(0,0,0,.92)}" +
       ".djmag-hash-sub{display:flex;flex-wrap:wrap;gap:6px;font-size:11px;font-weight:700;color:#ebd197;text-shadow:0 2px 10px rgba(0,0,0,.9)}" +
       ".djmag-quote{font-size:11.5px;line-height:1.5;color:rgba(255,255,255,.92);font-weight:500;word-break:keep-all;text-shadow:0 2px 12px rgba(0,0,0,.95);max-width:250px}" +
-      ".djmag-vert{display:inline-flex;align-items:center;gap:6px;margin-top:3px;padding:4px 9px;border-radius:6px;background:rgba(0,0,0,.38);border:1px solid rgba(255,255,255,.32);width:fit-content;font-size:10px;font-weight:700;color:#ffffff;letter-spacing:.08em;text-shadow:0 1px 6px rgba(0,0,0,.85)}" +
-      /* 우측 하단: 창/박스 없이 화보 위에 바로 떠 있는 모던 타이포그래피 */
       ".djmag-stats{text-align:right;padding:0;background:none;border:none}" +
       ".djmag-stats-h{font-size:9.5px;letter-spacing:.18em;font-weight:800;color:#ebd197;margin-bottom:8px;text-shadow:0 2px 10px rgba(0,0,0,.95)}" +
       ".djmag-stat-list{display:flex;flex-direction:column;gap:6px}" +
@@ -82,13 +89,10 @@
       ".djmag-stat-r{color:#f3d893;font-weight:900;font-size:13px;font-variant-numeric:tabular-nums}" +
       ".djmag-bot{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.2)}" +
       ".djmag-qr-wrap{display:flex;align-items:center;gap:9px}" +
-      ".djmag-qr{width:56px;height:56px;border-radius:6px;background:#fff;padding:3px;box-shadow:0 6px 16px rgba(0,0,0,.65);flex-shrink:0}" +
+      ".djmag-qr{width:54px;height:54px;border-radius:6px;background:#fff;padding:3px;box-shadow:0 6px 16px rgba(0,0,0,.65);flex-shrink:0}" +
       ".djmag-qr-tx{font-size:9px;line-height:1.45;color:rgba(255,255,255,.84);text-align:left;text-shadow:0 2px 8px rgba(0,0,0,.9)}" +
       ".djmag-qr-tx b{display:block;color:#ebd197;font-size:10px;letter-spacing:.1em;font-weight:800}" +
-      ".djmag-cert{text-align:right;display:flex;align-items:center;gap:8px}" +
-      ".djmag-cert-tx{font-size:9px;line-height:1.4;color:rgba(255,255,255,.84);text-shadow:0 2px 8px rgba(0,0,0,.9)}" +
-      ".djmag-cert-tx b{display:block;font-size:11.5px;color:#ffffff;font-weight:800}" +
-      ".djmag-seal{width:38px;height:38px;border-radius:6px;background:linear-gradient(135deg,#8f1d1d,#c81e1e);border:1.5px solid #ebd197;color:#fef0c7;font-family:'Hahmlet',serif;font-weight:900;font-size:11.5px;line-height:1.05;display:flex;flex-direction:column;align-items:center;justify-content:center;letter-spacing:.06em;box-shadow:0 6px 16px rgba(0,0,0,.65);flex-shrink:0}" +
+      ".djmag-bot-r{text-align:right;font-size:9px;letter-spacing:.14em;color:rgba(255,255,255,.72);font-weight:600;text-shadow:0 2px 8px rgba(0,0,0,.9)}" +
       ".djmag-ctrl{margin-top:10px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(235,209,151,.28);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}" +
       ".djmag-ctrl-note{font-size:12px;color:#f3d893;font-weight:800;word-break:keep-all}" +
       ".djmag-ctrl-row{display:flex;gap:6px;flex-wrap:wrap;width:100%}" +
@@ -97,6 +101,7 @@
       ".djmag-dl-btn{padding:9px 13px;border-radius:10px;border:1px solid rgba(235,209,151,.55);background:rgba(235,209,151,.12);color:#f3d893;font-size:12.5px;font-weight:900;cursor:pointer;white-space:nowrap}";
     document.head.appendChild(st);
   }
+  injectStyles();
 
   function extractHeroData(heroEl) {
     var codeEl = heroEl.querySelector(".rh-code");
@@ -122,7 +127,6 @@
       }
     });
 
-    // 우측은 가장 임팩트 있는 핵심 5개 수치만 모던하게 선별
     return {
       code: code,
       nick: nick,
@@ -156,35 +160,30 @@
     cv.width = W; cv.height = H;
     var g = cv.getContext("2d");
 
-    // 1. 배경 (사진 or 다크 에디토리얼 스튜디오)
-    var bgGrad = g.createRadialGradient(W * 0.5, H * 0.34, 60, W * 0.5, H * 0.5, H * 0.72);
-    bgGrad.addColorStop(0, "#2c241b");
-    bgGrad.addColorStop(0.55, "#141218");
-    bgGrad.addColorStop(1, "#08070c");
-    g.fillStyle = bgGrad;
+    g.fillStyle = "#1a1714";
     g.fillRect(0, 0, W, H);
 
-    if (userPhotoImg && userPhotoImg.naturalWidth > 0) {
-      var iw = userPhotoImg.naturalWidth, ih = userPhotoImg.naturalHeight;
+    var bgImg = (userPhotoImg && userPhotoImg.naturalWidth > 0) ? userPhotoImg : sampleModelImg;
+    if (bgImg && bgImg.naturalWidth > 0) {
+      var iw = bgImg.naturalWidth, ih = bgImg.naturalHeight;
       var scale = Math.max(W / iw, H / ih);
       var dw = iw * scale, dh = ih * scale;
       var dx = (W - dw) / 2;
-      var dy = (H - dh) * 0.2;
-      g.drawImage(userPhotoImg, dx, dy, dw, dh);
+      var dy = (H - dh) * 0.22;
+      g.drawImage(bgImg, dx, dy, dw, dh);
     }
 
-    // 세련된 보그 스타일 상/하단 그라데이션 비네팅
     var topV = g.createLinearGradient(0, 0, 0, H);
-    topV.addColorStop(0, "rgba(6,5,9,0.68)");
-    topV.addColorStop(0.26, "rgba(6,5,9,0.08)");
-    topV.addColorStop(0.52, "rgba(6,5,9,0.14)");
-    topV.addColorStop(1, "rgba(6,5,9,0.90)");
+    topV.addColorStop(0, "rgba(6,5,9,0.56)");
+    topV.addColorStop(0.28, "rgba(6,5,9,0.04)");
+    topV.addColorStop(0.56, "rgba(6,5,9,0.12)");
+    topV.addColorStop(1, "rgba(6,5,9,0.88)");
     g.fillStyle = topV;
     g.fillRect(0, 0, W, H);
 
-    // 2. 최상단 초대형 샴페인 골드 세리프 MBTI 매스트헤드 (절대 안 잘리게 여유 배치)
+    // 1. 최상단 초대형 금색 세리프 MBTI 매스트헤드
     g.save();
-    g.shadowColor = "rgba(0,0,0,0.72)";
+    g.shadowColor = "rgba(0,0,0,0.68)";
     g.shadowBlur = 24;
     g.shadowOffsetY = 8;
     var mastGrad = g.createLinearGradient(0, 56, 0, 265);
@@ -197,12 +196,11 @@
     g.fillText(data.code, W / 2, 248);
     g.restore();
 
-    // 얇은 화이트 헤어라인
     g.strokeStyle = "rgba(255,255,255,0.26)";
     g.lineWidth = 1.5;
     g.beginPath(); g.moveTo(58, 282); g.lineTo(W - 58, 282); g.stroke();
 
-    // 좌측 공식 금색 덕지 로고 이미지 + 영문 타이틀
+    // 공식 금색 덕지 로고 + 우측 에디션
     g.save();
     g.shadowColor = "rgba(0,0,0,0.88)";
     g.shadowBlur = 12;
@@ -222,7 +220,6 @@
     g.font = "700 17px Pretendard,sans-serif";
     g.fillText("DUCKJI · DUCKSOON ATELIER", brandX, 348);
 
-    // 우측 스페셜 에디션
     var now = new Date();
     var archNo = "ARCHIVE No. " + now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + String(now.getDate()).padStart(2, "0");
     g.textAlign = "right";
@@ -233,13 +230,13 @@
     g.font = "500 17px Pretendard,sans-serif";
     g.fillText(archNo, W - 58, 348);
 
-    // 3. 중단 좌측: EXCLUSIVE COVER STORY + 트렌디 #해시태그
+    // 2. 중단 좌측: EXCLUSIVE COVER STORY + #해시태그 (네모 박스 없음)
     g.textAlign = "left";
     g.fillStyle = "#ebd197";
     g.font = "800 19px Pretendard,sans-serif";
-    g.fillText("EXCLUSIVE COVER STORY", 58, 836);
+    g.fillText("EXCLUSIVE COVER STORY", 58, 868);
 
-    var curY = 898;
+    var curY = 930;
     if (userModelName) {
       g.fillStyle = "#ffffff";
       g.font = "900 54px Pretendard,sans-serif";
@@ -259,7 +256,6 @@
       curY += 42;
     }
 
-    // 인용구 (흰색 + 깊은 그림자)
     g.fillStyle = "rgba(255,255,255,0.92)";
     g.font = "600 23px Pretendard,sans-serif";
     var qWords = (data.quote || "").split(" ");
@@ -276,24 +272,13 @@
     }
     if (qLine) g.fillText(qLine, 58, curY);
 
-    // 4축 미니 배지
-    var axisTxt = data.code.split("").map(function (c) { return c + " " + (AXIS_KO[c] || ""); }).join(" · ");
-    g.fillStyle = "rgba(0,0,0,0.42)";
-    g.fillRect(58, 1114, 396, 44);
-    g.strokeStyle = "rgba(255,255,255,0.34)";
-    g.lineWidth = 1.5;
-    g.strokeRect(58, 1114, 396, 44);
-    g.fillStyle = "#ffffff";
-    g.font = "700 20px Pretendard,sans-serif";
-    g.fillText(axisTxt, 76, 1143);
-
-    // 4. 중단 우측: 박스/창 없는 순수 모던 에디토리얼 5 KEY STATS
+    // 3. 중단 우측: 창/박스 없는 순수 모던 에디토리얼 5 KEY STATS
     g.textAlign = "right";
     g.fillStyle = "#ebd197";
     g.font = "800 19px Pretendard,sans-serif";
-    g.fillText("PERSONAL ARCHIVE : 5 KEY STATS", W - 58, 862);
+    g.fillText("PERSONAL ARCHIVE : 5 KEY STATS", W - 58, 888);
 
-    var sy = 914;
+    var sy = 940;
     data.stats.forEach(function (item) {
       g.fillStyle = "#f3d893";
       g.font = "900 28px Pretendard,sans-serif";
@@ -307,7 +292,7 @@
     });
     g.restore();
 
-    // 5. 하단: 좌측 QR 코드 + 우측 공식 인증
+    // 4. 하단: 좌측 QR 코드 + 우측 미니멀 아카이브 크레딧 (교수님 인증·옥새 제거)
     g.strokeStyle = "rgba(255,255,255,0.22)";
     g.lineWidth = 1.5;
     g.beginPath(); g.moveTo(58, 1212); g.lineTo(W - 58, 1212); g.stroke();
@@ -324,7 +309,7 @@
     g.textAlign = "left";
     g.fillStyle = "#ebd197";
     g.font = "800 21px Pretendard,sans-serif";
-    g.fillText("CERTIFIED BY DUCKJI", 222, 1280);
+    g.fillText("DUCKJI · MBTI MAGAZINE", 222, 1280);
     g.fillStyle = "#ffffff";
     g.font = "600 20px Pretendard,sans-serif";
     g.fillText("QR 스캔 · 나도 심층 MBTI 테스트", 222, 1314);
@@ -333,28 +318,10 @@
     g.fillText("www.duckji.com/saju-mbti", 222, 1346);
 
     g.textAlign = "right";
-    g.fillStyle = "#ebd197";
-    g.font = "800 18px Pretendard,sans-serif";
-    g.fillText("SPECIAL CERTIFIED RESULT", W - 154, 1280);
-    g.fillStyle = "#ffffff";
-    g.font = "800 27px Pretendard,sans-serif";
-    g.fillText("덕냥이 교수님 검증", W - 154, 1316);
-    g.fillStyle = "rgba(255,255,255,0.74)";
-    g.font = "500 17px Pretendard,sans-serif";
-    g.fillText("DUCKJI · DUCKSOON ATELIER", W - 154, 1348);
+    g.fillStyle = "rgba(255,255,255,0.76)";
+    g.font = "600 18px Pretendard,sans-serif";
+    g.fillText("DUCKJI · DUCKSOON ATELIER", W - 58, 1346);
     g.restore();
-
-    // 옥새
-    g.fillStyle = "#b91c1c";
-    g.fillRect(W - 136, 1258, 78, 78);
-    g.strokeStyle = "#ebd197";
-    g.lineWidth = 2.5;
-    g.strokeRect(W - 136, 1258, 78, 78);
-    g.fillStyle = "#fef0c7";
-    g.textAlign = "center";
-    g.font = "900 23px 'Hahmlet',serif";
-    g.fillText("大吉", W - 97, 1292);
-    g.fillText("大利", W - 97, 1321);
 
     if (cb) cb(cv);
   }
@@ -384,102 +351,110 @@
     var data = extractHeroData(heroHost);
     window.__djLatestMagData = data;
 
-    var orig = heroHost.querySelector(".rhero");
-    if (orig) orig.style.display = "none";
-
     var mag = document.createElement("div");
     mag.id = "djMagShell";
     mag.className = "djmag-shell";
 
-    var renderCover = function () {
-      var now = new Date();
-      var archNo = "ARCHIVE No. " + now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + String(now.getDate()).padStart(2, "0");
-      var axisTxt = data.code.split("").map(function (c) { return c + " " + (AXIS_KO[c] || ""); }).join(" · ");
+    var now = new Date();
+    var archNo = "ARCHIVE No. " + now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + String(now.getDate()).padStart(2, "0");
 
-      var statHtml = data.stats.map(function (s) {
-        return '<div class="djmag-stat">' +
-          '<span class="djmag-stat-l">• ' + escHtml(s.label) + '</span>' +
-          '<span class="djmag-stat-r">' + escHtml(s.pct) + '</span>' +
-        '</div>';
-      }).join("");
+    var statHtml = data.stats.map(function (s) {
+      return '<div class="djmag-stat">' +
+        '<span class="djmag-stat-l">• ' + escHtml(s.label) + '</span>' +
+        '<span class="djmag-stat-r">' + escHtml(s.pct) + '</span>' +
+      '</div>';
+    }).join("");
 
-      mag.innerHTML =
-        '<div class="djmag-cover">' +
-          (userPhotoDataUrl ? '<img class="djmag-bg" src="' + userPhotoDataUrl + '" alt="표지 모델 사진" />' : '') +
-          '<div class="djmag-vignette"></div>' +
-          '<div class="djmag-top">' +
-            '<h2 class="djmag-masthead">' + escHtml(data.code) + '</h2>' +
-            '<div class="djmag-subbar">' +
-              '<div class="djmag-brand">' +
-                '<img class="djmag-logo-img" src="' + LOGO_URL + '" alt="DUCKJI 로고" crossorigin="anonymous" />' +
-                '<div class="djmag-brand-tx"><b>' + escHtml(ENG_SUB[data.code] || "SIGNATURE TYPE") + '</b><span>DUCKJI · DUCKSOON ATELIER</span></div>' +
-              '</div>' +
-              '<div class="djmag-ed">DUCKJI SPECIAL EDITION<span>' + archNo + '</span></div>' +
+    var activeBg = userPhotoDataUrl || chosenSampleUrl;
+
+    mag.innerHTML =
+      '<div class="djmag-cover">' +
+        '<img class="djmag-bg" id="djMagBgImg" src="' + activeBg + '" alt="잡지 표지 모델" />' +
+        '<div class="djmag-vignette"></div>' +
+        '<div class="djmag-top">' +
+          '<h2 class="djmag-masthead">' + escHtml(data.code) + '</h2>' +
+          '<div class="djmag-subbar">' +
+            '<div class="djmag-brand">' +
+              '<img class="djmag-logo-img" src="' + LOGO_URL + '" alt="DUCKJI 로고" crossorigin="anonymous" />' +
+              '<div class="djmag-brand-tx"><b>' + escHtml(ENG_SUB[data.code] || "SIGNATURE TYPE") + '</b><span>DUCKJI · DUCKSOON ATELIER</span></div>' +
             '</div>' +
-            (!userPhotoDataUrl
-              ? '<div style="text-align:center"><button type="button" class="djmag-photo-hint" id="djMagQuickPhoto">📸 내 사진을 넣으면 내가 표지 모델인 잡지가 완성됩니다</button></div>'
-              : '') +
+            '<div class="djmag-ed">DUCKJI SPECIAL EDITION<span>' + archNo + '</span></div>' +
           '</div>' +
-          '<div class="djmag-mid">' +
-            '<div class="djmag-story">' +
-              '<span class="djmag-kicker">EXCLUSIVE COVER STORY</span>' +
-              (userModelName ? '<div class="djmag-model-name">「' + escHtml(userModelName) + '」</div>' : '') +
-              '<div class="djmag-hash-main">' + escHtml(data.nickTag) + '</div>' +
-              (data.miniTags.length ? '<div class="djmag-hash-sub">' + data.miniTags.map(escHtml).join(" ") + '</div>' : '') +
-              (data.quote ? '<div class="djmag-quote">' + escHtml(data.quote) + '</div>' : '') +
-              '<div class="djmag-vert">' + escHtml(axisTxt) + '</div>' +
-            '</div>' +
-            '<div class="djmag-stats">' +
-              '<div class="djmag-stats-h">PERSONAL ARCHIVE : 5 KEY STATS</div>' +
-              '<div class="djmag-stat-list">' + statHtml + '</div>' +
-            '</div>' +
-          '</div>' +
-          '<div class="djmag-bot">' +
-            '<div class="djmag-qr-wrap">' +
-              '<img class="djmag-qr" src="' + QR_URL + '" alt="덕지 심층 MBTI QR코드" crossorigin="anonymous" />' +
-              '<div class="djmag-qr-tx"><b>CERTIFIED BY DUCKJI</b>QR 스캔 · 심층 MBTI<br>duckji.com/saju-mbti</div>' +
-            '</div>' +
-            '<div class="djmag-cert">' +
-              '<div class="djmag-cert-tx">SPECIAL CERTIFIED RESULT<b>덕냥이 교수님 검증</b>DUCKJI · ATELIER</div>' +
-              '<div class="djmag-seal"><span>大吉</span><span>大利</span></div>' +
-            '</div>' +
+          '<div style="text-align:center" id="djMagHintWrap"' + (userPhotoDataUrl ? ' style="display:none"' : '') + '>' +
+            '<button type="button" class="djmag-photo-hint" id="djMagQuickPhoto">📌 예시 모델 · 내 사진 첨부 시 바로 교체됩니다</button>' +
           '</div>' +
         '</div>' +
-        '<div class="djmag-ctrl">' +
-          '<div class="djmag-ctrl-note">✨ 본인 사진을 첨부하면 프로필로 쓰기 좋은 잡지 표지가 완성됩니다!</div>' +
-          '<div class="djmag-ctrl-row">' +
-            '<input type="text" class="djmag-name-in" id="djMagNameIn" placeholder="표지에 넣을 내 이름 (선택)" value="' + escHtml(userModelName) + '" />' +
-            '<input type="file" accept="image/*" id="djMagFileIn" style="display:none" />' +
-            '<button type="button" class="djmag-up-btn" id="djMagUpBtn">📷 ' + (userPhotoDataUrl ? '사진 변경' : '내 사진 넣기') + '</button>' +
-            '<button type="button" class="djmag-dl-btn" id="djMagDlBtn">🖼 잡지 표지 저장</button>' +
+        '<div class="djmag-mid">' +
+          '<div class="djmag-story">' +
+            '<span class="djmag-kicker">EXCLUSIVE COVER STORY</span>' +
+            '<div class="djmag-model-name" id="djMagModelName" style="' + (userModelName ? '' : 'display:none') + '">' + (userModelName ? ('「' + escHtml(userModelName) + '」') : '') + '</div>' +
+            '<div class="djmag-hash-main">' + escHtml(data.nickTag) + '</div>' +
+            (data.miniTags.length ? '<div class="djmag-hash-sub">' + data.miniTags.map(escHtml).join(" ") + '</div>' : '') +
+            (data.quote ? '<div class="djmag-quote">' + escHtml(data.quote) + '</div>' : '') +
           '</div>' +
-        '</div>';
+          '<div class="djmag-stats">' +
+            '<div class="djmag-stats-h">PERSONAL ARCHIVE : 5 KEY STATS</div>' +
+            '<div class="djmag-stat-list">' + statHtml + '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="djmag-bot">' +
+          '<div class="djmag-qr-wrap">' +
+            '<img class="djmag-qr" src="' + QR_URL + '" alt="덕지 심층 MBTI QR코드" crossorigin="anonymous" />' +
+            '<div class="djmag-qr-tx"><b>DUCKJI · MBTI MAGAZINE</b>QR 스캔 · 심층 MBTI<br>duckji.com/saju-mbti</div>' +
+          '</div>' +
+          '<div class="djmag-bot-r">DUCKJI · ATELIER</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="djmag-ctrl">' +
+        '<div class="djmag-ctrl-note">✨ 위 이미지는 예시 모델입니다. 본인 사진을 첨부하면 내가 표지 모델인 잡지가 완성됩니다!</div>' +
+        '<div class="djmag-ctrl-row">' +
+          '<input type="text" class="djmag-name-in" id="djMagNameIn" placeholder="표지에 넣을 내 이름 (선택)" value="' + escHtml(userModelName) + '" />' +
+          '<input type="file" accept="image/*" id="djMagFileIn" style="display:none" />' +
+          '<button type="button" class="djmag-up-btn" id="djMagUpBtn">📷 ' + (userPhotoDataUrl ? '사진 변경' : '내 사진 넣기') + '</button>' +
+          '<button type="button" class="djmag-dl-btn" id="djMagDlBtn">🖼 잡지 표지 저장</button>' +
+        '</div>' +
+      '</div>';
 
-      var fileIn = mag.querySelector("#djMagFileIn");
-      var upBtn = mag.querySelector("#djMagUpBtn");
-      var quickBtn = mag.querySelector("#djMagQuickPhoto");
-      var dlBtn = mag.querySelector("#djMagDlBtn");
-      var nameIn = mag.querySelector("#djMagNameIn");
-
-      if (upBtn && fileIn) upBtn.addEventListener("click", function () { fileIn.click(); });
-      if (quickBtn && fileIn) quickBtn.addEventListener("click", function () { fileIn.click(); });
-      if (fileIn) {
-        fileIn.addEventListener("change", function () {
-          handlePhotoFile(fileIn.files && fileIn.files[0], renderCover);
-        });
-      }
-      if (nameIn) {
-        nameIn.addEventListener("input", function () {
-          userModelName = nameIn.value.trim();
-          renderCover();
-          var again = mag.querySelector("#djMagNameIn");
-          if (again) { again.focus(); again.selectionStart = again.selectionEnd = again.value.length; }
-        });
-      }
-      if (dlBtn) dlBtn.addEventListener("click", function () { downloadMagazineCover(data); });
+    var applyPhotoToDom = function () {
+      var bgEl = mag.querySelector("#djMagBgImg");
+      if (bgEl && userPhotoDataUrl) bgEl.src = userPhotoDataUrl;
+      var hintW = mag.querySelector("#djMagHintWrap");
+      if (hintW && userPhotoDataUrl) hintW.style.display = "none";
+      var upB = mag.querySelector("#djMagUpBtn");
+      if (upB && userPhotoDataUrl) upB.textContent = "📷 사진 변경";
     };
 
-    renderCover();
+    var fileIn = mag.querySelector("#djMagFileIn");
+    var upBtn = mag.querySelector("#djMagUpBtn");
+    var quickBtn = mag.querySelector("#djMagQuickPhoto");
+    var dlBtn = mag.querySelector("#djMagDlBtn");
+    var nameIn = mag.querySelector("#djMagNameIn");
+    var nameDisplay = mag.querySelector("#djMagModelName");
+
+    if (upBtn && fileIn) upBtn.addEventListener("click", function () { fileIn.click(); });
+    if (quickBtn && fileIn) quickBtn.addEventListener("click", function () { fileIn.click(); });
+    if (fileIn) {
+      fileIn.addEventListener("change", function () {
+        handlePhotoFile(fileIn.files && fileIn.files[0], applyPhotoToDom);
+      });
+    }
+    // 한글 IME 조합 깨짐(자음·모음 분리) 방지: innerHTML 재렌더링 없이 이름 텍스트 노드만 직접 업데이트
+    if (nameIn && nameDisplay) {
+      var syncName = function () {
+        userModelName = nameIn.value.trim();
+        if (userModelName) {
+          nameDisplay.textContent = "「" + userModelName + "」";
+          nameDisplay.style.display = "";
+        } else {
+          nameDisplay.textContent = "";
+          nameDisplay.style.display = "none";
+        }
+      };
+      nameIn.addEventListener("input", syncName);
+      nameIn.addEventListener("compositionend", syncName);
+    }
+    if (dlBtn) dlBtn.addEventListener("click", function () { downloadMagazineCover(data); });
+
     heroHost.insertBefore(mag, heroHost.firstChild);
 
     var saveBtn = document.getElementById("saveImgBtn");
@@ -492,7 +467,7 @@
         bFile.style.display = "none";
         bFile.addEventListener("change", function () {
           handlePhotoFile(bFile.files && bFile.files[0], function () {
-            renderCover();
+            applyPhotoToDom();
             mag.scrollIntoView({ behavior: "smooth", block: "start" });
           });
         });
@@ -530,5 +505,5 @@
     }
   });
   if (document.body) obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
-  setTimeout(enhanceHeroToMagazine, 400);
+  setTimeout(enhanceHeroToMagazine, 200);
 })();
