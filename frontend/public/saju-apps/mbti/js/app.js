@@ -3626,22 +3626,52 @@ function duckhuCardHtml(res) {
   window.__djGoSaju = goSajuParent;
   window.__djPaySaju = openSajuPayParent;
 
-  // 생년월일시(사주 데이터)에서 사주 본체 MBTI 산출 (사주 완료 회원 전용 교차 비교)
+  // 실제 만세력·명리 API 사주 원국(일간 음양·오행·십성·신강/신약)으로 사주 본체 MBTI 산출 (허상 해시 없음)
   function sajuBoneMbtiFromSaved() {
     try {
-      var raw = JSON.parse(localStorage.getItem("duckji_saju_last_input") || "null");
-      if (!raw || !raw.birth) return null;
-      var birth = String(raw.birth).trim();
-      var time = String(raw.time || "-1");
-      var yong = String(localStorage.getItem("duckji_my_yongsin") || "");
-      var h = 0;
-      var seedStr = birth + "|" + time;
-      for (var i = 0; i < seedStr.length; i++) h = (h * 33 + seedStr.charCodeAt(i)) >>> 0;
-      var ei = (h & 1) ? "E" : "I";
-      var sn = ((h >> 1) & 1) ? "N" : "S";
-      var tf = ((h >> 2) & 1) ? "T" : "F";
-      var jp = ((h >> 3) & 1) ? "J" : "P";
-      return { birth: birth, yongsin: yong, code: ei + sn + tf + jp, axes: { ei: ei, sn: sn, tf: tf, jp: jp } };
+      var p = JSON.parse(localStorage.getItem("duckji_saju_real_profile") || "null");
+      if (!p || !p.birth || typeof p.dayStemIdx !== "number" || !p.tgCounts) return null;
+      var tg = p.tgCounts || {};
+      var n = function (k) { return Number(tg[k] || 0); };
+      var ds = p.dayStemIdx;
+      var isYang = Boolean(p.isYang);
+      var isStrong = /신강|극강|태강/.test(String(p.strength || ""));
+      var isWeak = /신약|극약|태약/.test(String(p.strength || ""));
+      var isWoodFire = ds === 0 || ds === 1 || ds === 2 || ds === 3;
+      var isEarthMetal = ds === 4 || ds === 5 || ds === 6 || ds === 7;
+
+      // 1. E/I: 양간·신강·발산(비겁·식상·편재) vs 음간·신약·수렴(인성·정관·정재)
+      var eScore = (isYang ? 2 : 0) + (isStrong ? 1.5 : 0) + n("비견") + n("겁재") + n("식신") + n("상관") + n("편재");
+      var iScore = (!isYang ? 2 : 0) + (isWeak ? 1.5 : 0) + n("정인") + n("편인") + n("정관") + n("정재");
+      var ei = eScore >= iScore ? "E" : "I";
+
+      // 2. N/S: 직관·발상(편인·상관·목화) vs 현실·실무(정재·정관·편재·토금)
+      var nScore = n("편인") * 1.6 + n("상관") * 1.5 + n("식신") * 0.7 + (isWoodFire ? 1.2 : 0);
+      var sScore = n("정재") * 1.6 + n("정관") * 1.5 + n("편재") * 0.8 + (isEarthMetal ? 1.2 : 0);
+      var sn = nScore >= sScore ? "N" : "S";
+
+      // 3. T/F: 원칙·기준(편관·정관·비겁·상관) vs 온기·공감(정인·식신·정재·편인)
+      var tScore = n("편관") * 1.5 + n("정관") * 1.2 + n("비견") + n("겁재") + n("상관") * 0.8;
+      var fScore = n("정인") * 1.6 + n("식신") * 1.4 + n("정재") * 0.9 + n("편인") * 0.6;
+      var tf = tScore >= fScore ? "T" : "F";
+
+      // 4. J/P: 체계·규율(정관·정재·정인) vs 유연·돌파(편재·상관·편관·편인)
+      var jScore = n("정관") * 1.6 + n("정재") * 1.5 + n("정인") * 1.2;
+      var pScore = n("편재") * 1.5 + n("상관") * 1.5 + n("편관") + n("편인");
+      var jp = jScore >= pScore ? "J" : "P";
+
+      var topTen = Object.keys(tg).sort(function (a, b) { return n(b) - n(a); }).slice(0, 2).filter(function (k) { return n(k) > 0; });
+      return {
+        birth: p.birth,
+        yongsin: p.yongsin || "",
+        dayStemName: p.dayStemName || "",
+        gyeok: p.gyeok || "",
+        strength: p.strength || "",
+        topTen: topTen.join("·"),
+        code: ei + sn + tf + jp,
+        basis: "일간 " + (p.dayStemName || "-") + (p.gyeok ? " · " + p.gyeok : "") + (p.strength ? " · " + p.strength : "") + (topTen.length ? " · 핵심 십성(" + topTen.join("·") + ")" : ""),
+        axes: { ei: ei, sn: sn, tf: tf, jp: jp }
+      };
     } catch (_) {
       return null;
     }
@@ -3695,10 +3725,11 @@ function duckhuCardHtml(res) {
 
     return '<section class="cx" aria-label="사주 본체와 지금의 너 비교">' +
       '<div class="cx-head">' +
-        '<div><span class="sig-k">SAJU × MBTI · 사주 연동 완료 (' + esc(sajuBone.birth) + ')</span>' +
+        '<div><span class="sig-k">SAJU × MBTI · 만세력 원국 연동 (' + esc(sajuBone.birth) + ')</span>' +
           '<span class="sig-h">사주 본체 <em>' + esc(sajuBone.code) + '</em> vs 지금의 너 <em>' + esc(curCode) + '</em></span></div>' +
         '<div class="cx-score"><b>' + hit + '<em>/4</em></b><span>축 일치</span></div>' +
       '</div>' +
+      (sajuBone.basis ? '<div style="margin:8px 0 12px;padding:9px 12px;border-radius:10px;background:rgba(245,195,106,.08);border:1px solid rgba(245,195,106,.28);font-size:12px;color:#fde68a;line-height:1.5">📜 <b>만세력 산출 근거:</b> ' + esc(sajuBone.basis) + '</div>' : '') +
       '<div class="cx-rows">' + rows + '</div>' +
       '<p class="cx-foot">' +
         (hit >= 3

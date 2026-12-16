@@ -161,7 +161,24 @@
       var key = birthEl.value + "|" + yongsin;
       if (key === savedKey) return;
       savedKey = key;
-      try { localStorage.setItem("duckji_my_yongsin", yongsin || "수"); } catch (_) {}
+      try {
+        localStorage.setItem("duckji_my_yongsin", yongsin || "수");
+        if (typeof currentSaju !== "undefined" && currentSaju && currentSaju.day && an) {
+          var ds = Number(currentSaju.day.stem);
+          var STEMS = ["갑(甲)목", "을(乙)목", "병(丙)화", "정(丁)화", "무(戊)토", "기(己)토", "경(庚)금", "신(辛)금", "임(壬)수", "계(癸)수"];
+          localStorage.setItem("duckji_saju_real_profile", JSON.stringify({
+            birth: birthEl.value,
+            dayStemIdx: ds,
+            dayStemName: STEMS[ds] || "",
+            isYang: ds % 2 === 0,
+            tgCounts: an.tgCounts || {},
+            gyeok: String(an.gyeok || ""),
+            strength: String(an.strength || ""),
+            yongsin: yongsin || "",
+            verified: Boolean(an._duckjiApiVerified)
+          }));
+        }
+      } catch (_) {}
       fetch(API_BASE + "/fortune/records", {
         method: "POST",
         credentials: "include",
