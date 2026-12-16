@@ -51,7 +51,78 @@
   }
 
   function applyUnlockToPage() {
-    if (unlockedDeep || unlockedSamhap) {
+    var loggedIn = isLocalLoggedIn();
+    var paid = unlockedDeep || unlockedSamhap;
+
+    // 1. 시그니처 8챕터 봉인 제어 (기본 잠금, 서버 검증된 결제 회원만 해제)
+    try {
+      if (typeof window.__setSajuSeal === "function") {
+        window.__setSajuSeal(!paid);
+      }
+    } catch (_) {}
+
+    // 2. 3단계 게이팅: 비회원(CH 01만) vs 무료회원(CH 01~02 + 감정실/대운) vs 결제회원(전체)
+    try {
+      var panels = document.querySelectorAll("section.panel");
+      // panels[1]: 아홉 개의 감정실, panels[2]: 대운·세운의 흐름, panels[3]: 덕냥이 교수님의 총평
+      panels.forEach(function (sec) {
+        var txt = (sec.querySelector("h2") && sec.querySelector("h2").textContent) || "";
+        var isGrid = txt.indexOf("아홉 개의 감정실") !== -1;
+        var isFlow = txt.indexOf("대운") !== -1;
+        var isEssay = txt.indexOf("총평") !== -1;
+        if (!isGrid && !isFlow && !isEssay) return;
+
+        var oldGate = sec.querySelector(".djsc-panel-gate");
+        if (oldGate) oldGate.remove();
+        sec.style.position = "relative";
+
+        // 결제회원은 전체 해금
+        if (paid) {
+          Array.prototype.forEach.call(sec.children, function (ch) {
+            ch.style.filter = "";
+            ch.style.pointerEvents = "";
+            ch.style.userSelect = "";
+          });
+          return;
+        }
+
+        // 비회원은 감정실·대운·총평 모두 잠금(회원가입 유도), 무료회원은 총평만 유료 잠금
+        var needLogin = !loggedIn && (isGrid || isFlow || isEssay);
+        var needPay = loggedIn && isEssay;
+
+        if (needLogin || needPay) {
+          Array.prototype.forEach.call(sec.children, function (ch) {
+            ch.style.filter = "blur(6px)";
+            ch.style.pointerEvents = "none";
+            ch.style.userSelect = "none";
+          });
+          var gate = document.createElement("div");
+          gate.className = "djsc-panel-gate";
+          gate.style.cssText =
+            "position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;text-align:center;background:radial-gradient(circle,rgba(15,12,24,.82),rgba(10,8,16,.94));border-radius:16px;color:#fff";
+          gate.innerHTML = needLogin
+            ? "<div style='font-size:15px;font-weight:900;color:#fcd34d'>🔒 무료 회원가입 시 바로 열리는 구간입니다</div>" +
+              "<p style='margin:0;font-size:12.5px;color:#cbd5e1;max-width:340px;line-height:1.55'>10초 무료 가입하시면 <b>CH 02 · 아홉 개의 감정실 · 대운 흐름</b>이 즉시 열리고, 유료 사주도 <b>5,000원 회원 할인가</b>가 적용됩니다.</p>" +
+              "<button type='button' class='djsc-btn gold' style='max-width:260px' data-gate-act='login'>10초 무료 가입하고 바로 열기 →</button>"
+            : "<div style='font-size:15px;font-weight:900;color:#fcd34d'>👑 심층 사주풀이 결제 전용 총평</div>" +
+              "<p style='margin:0;font-size:12.5px;color:#cbd5e1;max-width:340px;line-height:1.55'>CH 03~08 여섯 장과 덕냥이 교수님 최종 총평까지 한 번에 열람하실 수 있습니다.</p>" +
+              "<button type='button' class='djsc-btn gold' style='max-width:260px' data-gate-act='pay'>회원가 19,800원으로 전체 해금 →</button>";
+          gate.querySelector("button").addEventListener("click", function () {
+            if (needLogin) openParentLogin();
+            else openParentPay("saju_deep");
+          });
+          sec.appendChild(gate);
+        } else {
+          Array.prototype.forEach.call(sec.children, function (ch) {
+            ch.style.filter = "";
+            ch.style.pointerEvents = "";
+            ch.style.userSelect = "";
+          });
+        }
+      });
+    } catch (_) {}
+
+    if (paid) {
       try {
         localStorage.setItem("dy_final_unlock", "1");
         localStorage.setItem("duckji_saju_unlocked", "1");
