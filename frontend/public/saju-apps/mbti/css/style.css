@@ -91,13 +91,13 @@
   }
   .sv-mark b{font-size:12.5px; letter-spacing:.05em; font-weight:800; color:rgba(244,214,146,.9)}
 
-  /* 히어로 — 혼천의 아트를 자르지 않고 화면 폭에 꽉 차게 (텍스트 오버레이 없음) */
+  /* 히어로 — 표지 모델 영상을 원본 비율 그대로 잘림 없이 화면 폭에 꽉 차게 */
   .sv{
-    position:relative; overflow:hidden; border-radius:22px; align-self:center;
-    width:calc(100% + 12px);
-    max-width:calc((100vh - 300px) * 0.869);
-    max-width:calc((100svh - 300px) * 0.869);
-    aspect-ratio:940 / 925;
+    position:relative; overflow:hidden; border-radius:20px; align-self:center;
+    width:100%;
+    max-width:100%;
+    height:auto;
+    aspect-ratio:auto;
     border:1px solid rgba(244,214,146,.34); background:#04070f;
     box-shadow:0 30px 70px rgba(0,0,0,.62), inset 0 0 0 1px rgba(244,214,146,.05),
       0 0 46px -26px rgba(16,185,129,.85), 0 0 60px -34px rgba(139,92,246,.9);
@@ -1371,7 +1371,7 @@
   body{padding-bottom:env(safe-area-inset-bottom)}
   .app{padding:16px 0 10px}
   .start{padding-bottom:20px}
-  .sv{height:clamp(300px,47vh,430px); aspect-ratio:auto}
+  .sv{height:auto !important; aspect-ratio:auto !important}
   .sv .sv-art{background-size:cover; background-position:center 46%}
   .start-copy{margin-top:18px}
   .start-copy .t2{font-size:clamp(28px,8.8vw,42px)}
@@ -2577,8 +2577,8 @@
 
   /* [v32.2] 인트로 아트 — 아래로 페이지 바탕에 자연스럽게 잇기 + 전체 바탕 고정 */
   html{background-color:#0d0c11}
-  .sv::after{content:""; position:absolute; left:0; right:0; bottom:0; height:120px; pointer-events:none;
-    background:linear-gradient(180deg,rgba(13,12,17,0) 0%,rgba(13,12,17,.55) 62%,#0d0c11 100%)}
+  .sv::after{content:""; position:absolute; left:0; right:0; bottom:0; height:48px; pointer-events:none;
+    background:linear-gradient(180deg,rgba(13,12,17,0) 0%,rgba(13,12,17,.35) 62%,#0d0c11 100%)}
   .sv{border-bottom:0}
 
   /* [v32.3] 밈 한 줄 · 갭 한 줄 */
