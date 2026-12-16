@@ -42,7 +42,13 @@ export function PaymentCenter({ defaultTab = "dp" }: { defaultTab?: CenterTab })
   const isMember = balance !== null
   const selectedSaju = SAJU_INSTANT_PRODUCTS.find((p) => p.id === sajuProdId) || SAJU_INSTANT_PRODUCTS[0]
   const payAmount = tab === "dp" ? dpAmount : isMember ? selectedSaju.price : selectedSaju.guestPrice
-  const creditLabel = tab === "dp" ? `${dpAmount.toLocaleString()} DP` : isMember ? `${selectedSaju.name} (회원가)` : `${selectedSaju.name} (비회원가)`
+  const savedAmount = tab === "saju" && isMember ? Math.max(0, selectedSaju.guestPrice - selectedSaju.price) : 0
+  const creditLabel =
+    tab === "dp"
+      ? `${dpAmount.toLocaleString()} DP 즉시 충전`
+      : isMember
+        ? "결제 즉시 전체 결과 열람 · 계정 평생 보관"
+        : "결제 즉시 전체 결과 열람 · 전용 링크 발급"
 
   const saveUnlockLocally = (productCode: string, token: string) => {
     try {
@@ -336,17 +342,30 @@ export function PaymentCenter({ defaultTab = "dp" }: { defaultTab?: CenterTab })
       {/* 결제 요약 및 버튼 */}
       <section className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-5 space-y-4">
         <dl className="space-y-2 text-sm">
-          <div className="flex justify-between">
-            <dt className="text-zinc-400">선택 상품</dt>
-            <dd className="text-zinc-100 font-semibold">{tab === "dp" ? `덕지 포인트 ${dpAmount.toLocaleString()} DP` : selectedSaju.name}</dd>
+          <div className="flex justify-between gap-4">
+            <dt className="text-zinc-400 shrink-0">{tab === "dp" ? "충전 상품" : "선택한 감정서"}</dt>
+            <dd className="text-zinc-100 font-bold text-right">{tab === "dp" ? `덕지 포인트 ${dpAmount.toLocaleString()} DP` : selectedSaju.name}</dd>
           </div>
-          <div className="flex justify-between">
-            <dt className="text-zinc-400">지급 포인트/코인</dt>
-            <dd className="text-amber-300 font-bold">{creditLabel}</dd>
+          <div className="flex justify-between gap-4">
+            <dt className="text-zinc-400 shrink-0">결제 후 제공</dt>
+            <dd className="text-amber-300 font-semibold text-right">{creditLabel}</dd>
           </div>
-          <div className="flex justify-between items-baseline pt-2 border-t border-zinc-800">
+          {savedAmount > 0 && (
+            <div className="flex justify-between gap-4">
+              <dt className="text-zinc-400 shrink-0">회원 전용 할인</dt>
+              <dd className="text-emerald-300 font-extrabold">-{savedAmount.toLocaleString()}원 즉시 할인 적용</dd>
+            </div>
+          )}
+          <div className="flex justify-between items-baseline pt-2.5 border-t border-zinc-800">
             <dt className="text-zinc-200 font-bold">최종 결제 금액</dt>
-            <dd className="text-2xl font-black text-white">{payAmount.toLocaleString()}원</dd>
+            <dd className="text-2xl font-black text-white flex items-baseline gap-2">
+              {savedAmount > 0 && (
+                <span className="text-sm text-zinc-500 line-through font-semibold">
+                  {selectedSaju.guestPrice.toLocaleString()}원
+                </span>
+              )}
+              <span>{payAmount.toLocaleString()}원</span>
+            </dd>
           </div>
         </dl>
 

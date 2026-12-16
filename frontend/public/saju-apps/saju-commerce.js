@@ -8,17 +8,10 @@
   var savedKey = "";
 
   var samhapState = {
-    facePhoto: "",
-    palmPhoto: "",
-    forehead: "넓고 환함 (초년·지혜운)",
+    nose: "콧대·콧방울 탄탄 (재물궁 강함)",
     eyes: "또렷하고 맑음 (통찰·인연운)",
-    nose: "콧대·콧방울 탄탄 (재물궁)",
-    mouth: "입꼬리 올라감 (말년·복덕)",
-    lifeLine: "길고 선명함 (체력·회복력)",
-    headLine: "길고 완만함 (전략·분석형)",
-    heartLine: "깊고 뻗어있음 (진심·헌신형)",
-    fateLine: "중앙 뚜렷 (자수성가·커리어)",
-    moneyLine: "선명하게 상승 (재물 축적형)"
+    moneyLine: "선명하게 상승 (재물 축적형)",
+    heartLine: "깊고 뻗어있음 (진심·헌신형)"
   };
 
   function openParentPay(product) {
@@ -69,7 +62,6 @@
           el.classList.remove("sealed", "is-sealed");
           el.classList.add("djsc-unlocked-ch");
         });
-        // 해금된 CH 03~08 챕터 카드에 유료 전용 프리미엄 테두리·뱃지 부여
         var chWrap = document.getElementById("masterChapters");
         if (chWrap) {
           chWrap.querySelectorAll("section, article, .chap, .ch-card").forEach(function (card, idx) {
@@ -78,6 +70,8 @@
             }
           });
         }
+        var sticky = document.getElementById("djSajuStickyCta");
+        if (sticky) sticky.remove();
       } catch (_) {}
     }
   }
@@ -144,9 +138,7 @@
       var key = birthEl.value + "|" + yongsin;
       if (key === savedKey) return;
       savedKey = key;
-      try {
-        localStorage.setItem("duckji_my_yongsin", yongsin || "수");
-      } catch (_) {}
+      try { localStorage.setItem("duckji_my_yongsin", yongsin || "수"); } catch (_) {}
       fetch(API_BASE + "/fortune/records", {
         method: "POST",
         credentials: "include",
@@ -168,33 +160,61 @@
     var st = document.createElement("style");
     st.id = "djSajuComStyle";
     st.textContent =
-      ".djsc-wrap{margin:22px 0;padding:22px 18px;border-radius:20px;background:linear-gradient(160deg,#18121f 0%,#0f0b15 100%);border:1.5px solid rgba(245,195,106,.5);box-shadow:0 16px 36px rgba(0,0,0,.45);color:#f4f4f5;font-family:-apple-system,BlinkMacSystemFont,Pretendard,sans-serif;word-break:keep-all}" +
-      ".djsc-wrap.is-premium{background:linear-gradient(160deg,#20170a 0%,#140f1d 55%,#0c0a14 100%);border:2px solid #f5c36a;box-shadow:0 0 0 3px rgba(245,195,106,.16),0 20px 44px rgba(0,0,0,.55)}" +
-      ".djsc-prem-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:-22px -18px 16px;padding:11px 18px;border-radius:18px 18px 0 0;background:linear-gradient(90deg,#f5c36a 0%,#d99b26 100%);color:#191104;font-size:12px;font-weight:900}" +
+      ".djsc-wrap{margin:26px 0;padding:24px 20px;border-radius:22px;background:linear-gradient(165deg,#18121f 0%,#0f0b15 100%);border:1.5px solid rgba(245,195,106,.5);box-shadow:0 18px 42px rgba(0,0,0,.5);color:#f4f4f5;font-family:-apple-system,BlinkMacSystemFont,Pretendard,sans-serif;word-break:keep-all}" +
+      ".djsc-wrap.is-premium{background:linear-gradient(165deg,#20170a 0%,#140f1d 55%,#0c0a14 100%);border:2px solid #f5c36a;box-shadow:0 0 0 3px rgba(245,195,106,.16),0 22px 48px rgba(0,0,0,.6)}" +
+      ".djsc-prem-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:-24px -20px 18px;padding:12px 20px;border-radius:20px 20px 0 0;background:linear-gradient(90deg,#f7d176 0%,#d99b26 100%);color:#191104;font-size:12.5px;font-weight:900}" +
       ".djsc-unlocked-ch{border-left:4px solid #f5c36a !important;box-shadow:inset 0 0 0 1px rgba(245,195,106,.28) !important}" +
-      ".djsc-kicker{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:rgba(245,195,106,.16);border:1px solid rgba(245,195,106,.4);color:#fcd34d;font-size:11px;font-weight:900;margin-bottom:8px}" +
-      ".djsc-h{margin:0 0 6px;font-size:20px;font-weight:900;color:#fff;line-height:1.35}" +
-      ".djsc-sub{margin:0 0 16px;font-size:13px;color:#d4d4d8;line-height:1.6}" +
-      ".djsc-tiers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}" +
+      ".djsc-kicker{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;background:rgba(245,195,106,.14);border:1px solid rgba(245,195,106,.35);color:#fcd34d;font-size:11.5px;font-weight:900;margin-bottom:10px}" +
+      ".djsc-h{margin:0 0 6px;font-size:21px;font-weight:900;color:#fff;line-height:1.35;letter-spacing:-.02em}" +
+      ".djsc-sub{margin:0 0 16px;font-size:13.5px;color:#cbd5e1;line-height:1.65}" +
+      ".djsc-anchor{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px 14px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);font-size:12px;color:#a1a1aa;margin-bottom:16px}" +
+      ".djsc-anchor b{color:#fcd34d}" +
+      ".djsc-tiers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}" +
       "@media(max-width:640px){.djsc-tiers{grid-template-columns:1fr}}" +
-      ".djsc-tier{border-radius:16px;padding:16px;border:1.5px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);display:flex;flex-direction:column;justify-content:space-between;gap:12px}" +
-      ".djsc-tier.best{border-color:rgba(245,195,106,.75);background:linear-gradient(160deg,rgba(245,195,106,.14),rgba(168,85,247,.08))}" +
-      ".djsc-badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:900;background:#f5c36a;color:#171005;margin-bottom:6px}" +
-      ".djsc-tier h4{margin:0 0 6px;font-size:16px;font-weight:900;color:#fff}" +
-      ".djsc-ul{margin:0;padding-left:16px;font-size:12.5px;line-height:1.65;color:#e4e4e7}" +
-      ".djsc-price{padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.08)}" +
-      ".djsc-price .mem{font-size:18px;font-weight:900;color:#fcd34d}" +
-      ".djsc-price .gst{font-size:11.5px;color:#a1a1aa;margin-top:2px}" +
-      ".djsc-btn{width:100%;padding:12px 14px;border-radius:12px;border:none;font-size:13.5px;font-weight:900;cursor:pointer;text-align:center}" +
-      ".djsc-btn.gold{background:linear-gradient(135deg,#f7cf73,#eab346);color:#181005;box-shadow:0 8px 20px rgba(234,179,70,.3)}" +
-      ".djsc-btn.sub{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.22)}" +
-      ".djsc-samhap{margin-top:16px;padding:16px;border-radius:16px;background:rgba(12,10,20,.85);border:1px solid rgba(245,195,106,.35)}" +
-      ".djsc-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}" +
+      ".djsc-tier{border-radius:18px;padding:18px;border:1.5px solid rgba(255,255,255,.12);background:rgba(255,255,255,.035);display:flex;flex-direction:column;justify-content:space-between;gap:14px}" +
+      ".djsc-tier.best{border-color:rgba(245,195,106,.85);background:linear-gradient(160deg,rgba(245,195,106,.14),rgba(168,85,247,.08));box-shadow:0 12px 30px rgba(245,195,106,.12)}" +
+      ".djsc-badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:900;background:#f5c36a;color:#171005;margin-bottom:8px}" +
+      ".djsc-tier h4{margin:0 0 8px;font-size:17px;font-weight:900;color:#fff;line-height:1.35}" +
+      ".djsc-ul{margin:0;padding-left:17px;font-size:13px;line-height:1.7;color:#e4e4e7}" +
+      ".djsc-price{padding:12px 14px;border-radius:12px;background:rgba(0,0,0,.38);border:1px solid rgba(255,255,255,.08)}" +
+      ".djsc-price .mem{font-size:20px;font-weight:900;color:#fcd34d;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}" +
+      ".djsc-price .mem s{font-size:13px;color:#71717a;font-weight:600}" +
+      ".djsc-price .gst{font-size:11.5px;color:#94a3b8;margin-top:3px}" +
+      ".djsc-btn{width:100%;padding:13px 14px;border-radius:13px;border:none;font-size:14px;font-weight:900;cursor:pointer;text-align:center;transition:transform .12s}" +
+      ".djsc-btn:active{transform:scale(.98)}" +
+      ".djsc-btn.gold{background:linear-gradient(135deg,#f8d479 0%,#e5a62d 100%);color:#191104;box-shadow:0 10px 24px rgba(229,166,45,.34)}" +
+      ".djsc-btn.sub{background:#fff;color:#0f172a}" +
+      ".djsc-trust{margin-top:14px;display:flex;gap:12px;flex-wrap:wrap;justify-content:center;font-size:11.5px;color:#94a3b8}" +
+      ".djsc-samhap{margin-top:18px;padding:18px;border-radius:18px;background:rgba(12,10,20,.88);border:1px solid rgba(245,195,106,.35)}" +
+      ".djsc-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}" +
       "@media(max-width:640px){.djsc-form-grid{grid-template-columns:1fr}}" +
-      ".djsc-field{display:flex;flex-direction:column;gap:4px;font-size:12px;color:#d4d4d8}" +
-      ".djsc-field select,.djsc-field input[type=file]{padding:8px 10px;border-radius:10px;background:#18181b;border:1px solid #3f3f46;color:#fff;font-size:12.5px}" +
-      ".djsc-syn{margin-top:14px;padding:14px;border-radius:14px;background:rgba(245,195,106,.08);border:1px solid rgba(245,195,106,.35);font-size:13px;line-height:1.7;color:#f4f4f5}";
+      ".djsc-field{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:700;color:#d4d4d8}" +
+      ".djsc-field select,.djsc-field input[type=file]{padding:9px 10px;border-radius:10px;background:#18181b;border:1px solid #3f3f46;color:#fff;font-size:12.5px}" +
+      ".djsc-syn{margin-top:14px;padding:16px;border-radius:14px;background:rgba(245,195,106,.08);border:1px solid rgba(245,195,106,.4);font-size:13.5px;line-height:1.75;color:#f4f4f5}" +
+      ".djsc-sticky{position:fixed;left:12px;right:12px;bottom:12px;z-index:999;max-width:560px;margin:0 auto;padding:10px 12px;border-radius:16px;background:rgba(15,12,24,.95);backdrop-filter:blur(12px);border:1.5px solid rgba(245,195,106,.65);box-shadow:0 12px 32px rgba(0,0,0,.65);display:flex;align-items:center;justify-content:space-between;gap:10px}" +
+      ".djsc-sticky-tx{font-size:12px;color:#e4e4e7;line-height:1.35}.djsc-sticky-tx b{color:#fcd34d;display:block;font-size:13px}" +
+      ".djsc-sticky-btn{padding:10px 14px;border-radius:11px;border:none;background:linear-gradient(135deg,#f8d479,#e5a62d);color:#191104;font-size:12.5px;font-weight:900;cursor:pointer;white-space:nowrap}";
     document.head.appendChild(st);
+  }
+
+  function mountStickyBar() {
+    if (unlockedDeep || unlockedSamhap) return;
+    if (document.getElementById("djSajuStickyCta")) return;
+    var bar = document.createElement("div");
+    bar.id = "djSajuStickyCta";
+    bar.className = "djsc-sticky";
+    bar.innerHTML =
+      "<div class='djsc-sticky-tx'><b>재물 · 연애 · 대운 타이밍 봉인 해제</b>회원가입 시 5,000원 즉시 할인 · 평생 보관</div>" +
+      "<button type='button' class='djsc-sticky-btn' id='djStickyGo'>결과 전체 열기 →</button>";
+    document.body.appendChild(bar);
+    var btn = document.getElementById("djStickyGo");
+    if (btn) {
+      btn.addEventListener("click", function () {
+        var el = document.getElementById("djSajuCommerceHost");
+        if (el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "center" });
+        else openParentPay("saju_samhap");
+      });
+    }
   }
 
   function renderCommerceBox() {
@@ -205,17 +225,13 @@
     if (!host) {
       host = document.createElement("section");
       host.id = "djSajuCommerceHost";
-      host.className = "djsc-wrap";
       var anchor =
         document.getElementById("masterChapters") ||
         document.querySelector(".seal-card") ||
         document.getElementById("sajuPillars") ||
         document.querySelector(".page");
-      if (anchor && anchor.parentNode) {
-        anchor.parentNode.insertBefore(host, anchor);
-      } else {
-        document.body.appendChild(host);
-      }
+      if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(host, anchor);
+      else document.body.appendChild(host);
     }
 
     var an = typeof currentAnalysis !== "undefined" ? currentAnalysis : null;
@@ -224,14 +240,14 @@
     var samhapSection =
       "<div class='djsc-samhap'>" +
       "<div style='display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap'>" +
-      "<strong style='font-size:15px;color:#fcd34d'>✨ 삼합 올인원 — 사주 × 관상 × 손금 3중 교차 종합 감정</strong>" +
-      "<span style='font-size:11px;font-weight:800;color:" + (unlockedSamhap ? "#34d399" : "#f59e0b") + "'>" +
-      (unlockedSamhap ? "✓ 해금 완료 · 즉시 종합 분석 가능" : "🔒 삼합 올인원 결제 시 전체 열람") +
+      "<strong style='font-size:15.5px;color:#fcd34d'>✨ 삼합 올인원 — 사주 × 관상 × 손금 3중 교차 종합 감정</strong>" +
+      "<span style='font-size:11.5px;font-weight:800;color:" + (unlockedSamhap ? "#34d399" : "#f59e0b") + "'>" +
+      (unlockedSamhap ? "✓ 열람 가능 · 즉시 종합 분석" : "🔒 삼합 올인원 전용") +
       "</span></div>" +
-      "<p style='margin:6px 0 0;font-size:12.5px;color:#a1a1aa'>얼굴 관상(5관)과 손바닥 손금(5대선)을 함께 입력하면 타고난 사주 원국과 3중 교차 검증해 가장 정확한 운명 종합 풀이를 제공합니다.</p>" +
+      "<p style='margin:6px 0 0;font-size:13px;color:#cbd5e1;line-height:1.6'>타고난 설계도(<b>사주</b>)에 현재 얼굴의 기운(<b>관상</b>)과 살아온 흔적(<b>손금</b>)을 더해, 세 가지가 동시에 가리키는 가장 확실한 재물·인연 타이밍을 짚어드립니다.</p>" +
       "<div class='djsc-form-grid'>" +
-      "<label class='djsc-field'><span>📸 얼굴 관상 사진 업로드 (선택)</span><input type='file' accept='image/*' id='djFaceFile' /></label>" +
-      "<label class='djsc-field'><span>✋ 손바닥 손금 사진 업로드 (선택)</span><input type='file' accept='image/*' id='djPalmFile' /></label>" +
+      "<label class='djsc-field'><span>📸 얼굴 관상 사진 (선택)</span><input type='file' accept='image/*' id='djFaceFile' /></label>" +
+      "<label class='djsc-field'><span>✋ 손바닥 손금 사진 (선택)</span><input type='file' accept='image/*' id='djPalmFile' /></label>" +
       "<label class='djsc-field'><span>관상 · 재물궁(코) 특징</span><select id='djNoseSel'>" +
       ["콧대·콧방울 탄탄 (재물궁 강함)", "코끝 둥글고 부드러움 (인덕·협업 재물)", "날렵하고 직선형 (전문직·기술 재물)"].map(function (o) {
         return "<option" + (samhapState.nose === o ? " selected" : "") + ">" + o + "</option>";
@@ -251,58 +267,61 @@
       "</div>" +
       (unlockedSamhap
         ? "<div class='djsc-syn'>" +
-          "<strong style='color:#fcd34d;font-size:14.5px'>📜 삼합 3중 교차 종합 판정 결과</strong>" +
-          "<p style='margin:8px 0 0'><b>1) 일치 영역 (확정 무기):</b> 사주의 살리는 기운(<b>" + yongsin + "</b>)과 관상의 <b>" + samhapState.eyes + "</b>, 손금의 <b>" + samhapState.moneyLine + "</b> 흐름이 정면으로 맞물려 있습니다. 본인의 판단력을 믿고 주도권을 쥘 때 가장 큰 성과가 터집니다.</p>" +
-          "<p style='margin:6px 0 0'><b>2) 불일치 보완 (누수 차단):</b> 관상 재물궁(<b>" + samhapState.nose + "</b>)과 손금 감정선(<b>" + samhapState.heartLine + "</b>)을 교차해 보면, 가까운 인연 때문에 지출·감정 에너지가 새기 쉬운 구조입니다. 중요한 금전·계약 결정은 하루 숙성 후 확정하세요.</p>" +
-          "<p style='margin:6px 0 0'><b>3) 개운 처방:</b> 지금 사주에서 가장 필요한 <b>" + yongsin + "</b> 기운을 일상 공간에 채워주면 사주·관상·손금 3축의 시너지가 극대화됩니다.</p>" +
-          "<button type='button' id='djGoObjetBtn' class='djsc-btn gold' style='margin-top:10px'>✨ 내 부족 기운(" + yongsin + ") 보완 개운 오브제 추천 보러가기 →</button>" +
+          "<strong style='color:#fcd34d;font-size:15px'>📜 나만의 삼합(사주·관상·손금) 최종 종합 판정</strong>" +
+          "<p style='margin:8px 0 0'><b>1) 세 가지가 일치하는 확실한 무기:</b> 사주의 살리는 기운(<b>" + yongsin + "</b>)과 관상의 <b>" + samhapState.eyes + "</b>, 손금의 <b>" + samhapState.moneyLine + "</b> 흐름이 하나로 맞물려 있습니다. 중요한 선택에서 본인의 첫 판단을 밀어붙일 때 가장 큰 성과가 터집니다.</p>" +
+          "<p style='margin:8px 0 0'><b>2) 지금 당장 막아야 할 누수 포인트:</b> 관상 재물궁(<b>" + samhapState.nose + "</b>)과 손금 감정선(<b>" + samhapState.heartLine + "</b>)을 교차해 보면, 가까운 사람에 대한 정 때문에 금전·감정 에너지가 새기 쉬운 구간입니다. 큰 지출·계약은 하루 숙성 후 확정하세요.</p>" +
+          "<p style='margin:8px 0 0'><b>3) 즉각적인 개운 처방:</b> 지금 사주에서 가장 필요한 <b>" + yongsin + "</b> 기운을 일상 공간에 채워주면 사주·관상·손금 3축의 흐름이 한 번에 열립니다.</p>" +
+          "<button type='button' id='djGoObjetBtn' class='djsc-btn gold' style='margin-top:12px'>✨ 내 부족 기운(" + yongsin + ") 채우는 개운 오브제 보러가기 →</button>" +
           "</div>"
-        : "<button type='button' id='djUnlockSamhapBtn' class='djsc-btn gold'>🔓 삼합 올인원 결제하고 사주+관상+손금 3중 종합풀이 열기 (회원 34,800원 / 비회원 39,800원)</button>") +
+        : "<button type='button' id='djUnlockSamhapBtn' class='djsc-btn gold'>🔓 삼합 올인원 바로 열기 (회원가 34,800원 · 5,000원 할인)</button>") +
       "</div>";
 
     host.className = "djsc-wrap" + (unlockedDeep || unlockedSamhap ? " is-premium" : "");
     host.innerHTML =
       (unlockedDeep || unlockedSamhap
-        ? "<div class='djsc-prem-bar'><span>👑 PREMIUM UNLOCKED · 여기서부터 유료 결제 전용 심층 감정서입니다</span><span>" +
-          (unlockedSamhap ? "✓ 삼합 올인원(사주+관상+손금) 해금 완료" : "✓ 심층 사주풀이(CH 03~08) 해금 완료") +
+        ? "<div class='djsc-prem-bar'><span>👑 PREMIUM · 여기서부터 결제 전용 심층 감정서입니다</span><span>" +
+          (unlockedSamhap ? "✓ 삼합 올인원(사주+관상+손금) 열람 중" : "✓ 심층 사주풀이(CH 03~08) 열람 중") +
           "</span></div>"
         : "") +
       "<div class='djsc-kicker'>" +
-      (unlockedDeep || unlockedSamhap ? "✨ 무료 기본 분석(CH 01~02)과 구분되는 유료 전용 프리미엄 영역" : "🔮 무료 맛보기(CH 01~02) 완료 · 심층 봉인 해제") +
+      (unlockedDeep || unlockedSamhap ? "✨ 무료 기본 분석(CH 01~02)과 구분되는 프리미엄 전용 감정서" : "🔮 무료 맛보기 완료 · 이제 가장 중요한 6개 챕터가 남았습니다") +
       "</div>" +
-      "<h3 class='djsc-h'>" + (unlockedDeep ? "🎉 심층 사주풀이 봉인이 해제되었습니다!" : "CH 03 ~ CH 08 심층 풀이 & 삼합 올인원") + "</h3>" +
-      "<p class='djsc-sub'>원국 8글자와 CH 01~02는 무료로 제공됩니다. 재물·연애·귀인·대운 타이밍(CH 03~08)과 관상+손금 3중 종합 풀이는 아래 2가지 상품 중 선택해 즉시 열람하세요.</p>" +
+      "<h3 class='djsc-h'>" + (unlockedDeep ? "나만의 심층 감정서가 모두 열렸습니다" : "돈 · 연애 · 귀인 · 대운 타이밍, 지금 바로 확인하세요") + "</h3>" +
+      "<p class='djsc-sub'>원국 8글자와 CH 01~02는 무료로 보여드렸어요. <b>CH 03~08 정밀 사주</b>만 보거나, <b>관상+손금까지 3중 교차 분석</b>하는 삼합 올인원 중 선택해 3초 만에 열람하세요.</p>" +
+      (!unlockedDeep
+        ? "<div class='djsc-anchor'><span>오프라인 철학관 1회 평균 <s>100,000원</s></span><b>덕지 회원가 최대 65% 절약 · 평생 다시 보기</b></div>"
+        : "") +
       "<div class='djsc-tiers'>" +
       "<div class='djsc-tier'>" +
       "<div>" +
-      "<span class='djsc-badge' style='background:#38bdf8;color:#082f49'>상품 1 · 심층 사주풀이</span>" +
-      "<h4>정밀 실전사주 (CH 03~08 전체)</h4>" +
+      "<span class='djsc-badge' style='background:#38bdf8;color:#082f49'>심층 사주풀이</span>" +
+      "<h4>정밀 사주 CH 03~08 전체 열람</h4>" +
       "<ul class='djsc-ul'>" +
-      "<li>CH 03~08 여섯 장 봉인 즉시 해제</li>" +
-      "<li>재물·직업 · 배우자·연애 · 귀인 · 건강·개운</li>" +
-      "<li>10년 대운 & 2026~2027 세운 타이밍</li>" +
-      "<li>내 1:1 고민 맞춤 처방 답변지</li>" +
+      "<li><b>CH 03~06</b> 재물·직업 · 연애·배우자 · 귀인 · 건강</li>" +
+      "<li><b>CH 07</b> 향후 10년 대운 &amp; 2026~2027 세운 타이밍</li>" +
+      "<li><b>CH 08</b> 내가 남긴 고민에 대한 1:1 맞춤 처방</li>" +
       "</ul></div>" +
-      "<div class='djsc-price'><div class='mem'>회원가 19,800원</div><div class='gst'>비회원가 24,800원 · 회원가입 시 5,000원 즉시 할인</div></div>" +
-      "<button type='button' class='djsc-btn sub' id='djBuyDeep'>" + (unlockedDeep ? "✓ 심층 사주풀이 해금 완료" : "심층 사주풀이 결제하기 →") + "</button>" +
+      "<div class='djsc-price'><div class='mem'><span>회원가 19,800원</span><s>24,800원</s></div><div class='gst'>비회원 24,800원 · 회원가입 시 5,000원 즉시 할인</div></div>" +
+      "<button type='button' class='djsc-btn sub' id='djBuyDeep'>" + (unlockedDeep ? "✓ 심층 사주풀이 열람 중" : "심층 사주풀이 바로 열기 →") + "</button>" +
       "</div>" +
       "<div class='djsc-tier best'>" +
       "<div>" +
-      "<span class='djsc-badge'>BEST · 상품 2 · 삼합 올인원 패키지</span>" +
-      "<h4>사주 + 관상 + 손금 3중 종합풀이</h4>" +
+      "<span class='djsc-badge'>👑 가장 많이 선택 · BEST 올인원</span>" +
+      "<h4>삼합 올인원 (사주 + 관상 + 손금 종합)</h4>" +
       "<ul class='djsc-ul'>" +
-      "<li><b>심층 사주풀이 (CH 01~08)</b> 전체 포함</li>" +
-      "<li><b>얼굴 관상 5관</b> 정밀 분석 포함</li>" +
-      "<li><b>손바닥 손금 5대선</b> 정밀 분석 포함</li>" +
+      "<li><b>심층 사주 CH 01~08</b> 전체 포함</li>" +
+      "<li><b>얼굴 관상 5관</b> + <b>손바닥 손금 5대선</b> 정밀 분석</li>" +
       "<li><b>사주 × 관상 × 손금 3중 교차 종합 감정서</b></li>" +
+      "<li>내 부족 오행(<b>" + yongsin + "</b>) 맞춤 개운 오브제 처방</li>" +
       "</ul></div>" +
-      "<div class='djsc-price'><div class='mem'>회원가 34,800원</div><div class='gst'>비회원가 39,800원 · 회원가입 시 5,000원 할인 + 평생 보관</div></div>" +
-      "<button type='button' class='djsc-btn gold' id='djBuySamhap'>" + (unlockedSamhap ? "✓ 삼합 올인원 해금 완료" : "삼합 올인원 패키지 결제하기 →") + "</button>" +
+      "<div class='djsc-price'><div class='mem'><span>회원가 34,800원</span><s>39,800원</s></div><div class='gst'>비회원 39,800원 · 3종 개별 대비 45% 절약</div></div>" +
+      "<button type='button' class='djsc-btn gold' id='djBuySamhap'>" + (unlockedSamhap ? "✓ 삼합 올인원 열람 중" : "삼합 올인원 패키지 바로 열기 →") + "</button>" +
       "</div>" +
       "</div>" +
-      "<div style='margin-top:10px;text-align:center'>" +
-      "<button type='button' id='djSajuLoginBtn' style='background:none;border:none;color:#fcd34d;font-size:12px;font-weight:700;cursor:pointer;text-decoration:underline'>아직 회원이 아니신가요? 10초 회원가입하고 5,000원 할인 + 결과 평생 보관 + 게임·북마크·덕룸 혜택 받기</button>" +
-      "</div>" +
+      "<div class='djsc-trust'><span>✓ 서버 만세력 정밀 검증</span><span>⚡ 결제 후 3초 즉시 열람</span><span>🔒 한국결제네트웍스 공식 안전결제</span></div>" +
+      (!unlockedDeep
+        ? "<div style='margin-top:10px;text-align:center'><button type='button' id='djSajuLoginBtn' style='background:none;border:none;color:#fcd34d;font-size:12px;font-weight:800;cursor:pointer;text-decoration:underline'>10초 회원가입하면 5,000원 즉시 할인 + 매일 무료 카톡 운세 + 평생 보관</button></div>"
+        : "") +
       samhapSection;
 
     var buyDeep = document.getElementById("djBuyDeep");
@@ -324,6 +343,8 @@
     bindSel("djEyesSel", "eyes");
     bindSel("djMoneySel", "moneyLine");
     bindSel("djHeartSel", "heartLine");
+
+    mountStickyBar();
   }
 
   checkUnlocks(function () {
