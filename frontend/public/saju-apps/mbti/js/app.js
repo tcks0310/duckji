@@ -4572,9 +4572,9 @@ const FLIP_NOTE = {
   };
 
   var CCT_TIER = {
-    "최강": "기운이 넘쳐서 안에서 계속 도는 상태 — 잠이 얕고 말이 빨라집니다. 그 힘을 60%만 쓰는 연습이 지금 제일 급합니다.",
+    "최강": "에너지가 넘쳐서 안에서 계속 도는 상태 — 잠이 얕고 말이 빨라집니다. 그 힘을 60%만 쓰는 연습이 지금 제일 급합니다.",
     "신강": "주도력이 강한 성향이라 남의 말이 잘 안 들어옵니다. 지금 피로는 일이 아니라 사람에서 옵니다.",
-    "신약": "유연함이 큰 성향이라 남의 속도에 끌려다닙니다. 거절 한 번이 지금 제일 큰 개운입니다."
+    "신약": "유연함이 큰 성향이라 남의 속도에 끌려다닙니다. 거절 한 번이 지금 제일 큰 회복입니다."
   };
 
   var CCT_GI = {
@@ -4602,7 +4602,9 @@ const FLIP_NOTE = {
     var bone = m.bone ? m.bone.code : "";
     var agree = (m.boneAgree != null) ? m.boneAgree : null;
 
-    var mood = (t ? t.mood : "") + " " + (CCT_TIER[tier] || "") + " 몸은 " + (res.hot ? "위로 뜨고 마음은 가라앉는" : "차고 마음도 가라앉는") + " <b>" + temp + "</b> 쪽입니다.";
+    var tenPlain = (TEN_INFO[ten] && TEN_INFO[ten].key) ? TEN_INFO[ten].key : "핵심 성향";
+    var tempPlain = res.hot ? "열정·에너지형" : "차분·이성형";
+    var mood = (t ? t.mood : "") + " " + (CCT_TIER[tier] || "") + " 몸은 " + (res.hot ? "위로 뜨고 마음은 가라앉는" : "차고 마음도 가라앉는") + " <b>" + (res.hot ? "열정 과부하" : "차분·저에너지") + "</b> 쪽입니다.";
     var talk = t ? t.talk : "";
     var stop = t ? t.stop : "";
 
@@ -4611,12 +4613,12 @@ const FLIP_NOTE = {
     if (talk) rows += '<div class="cctv-row"><div class="cctv-lb">말투<small>HABIT</small></div><p>' + talk + '</p></div>';
     if (stop) rows += '<div class="cctv-row red"><div class="cctv-lb">오늘<small>TODAY</small></div><p>' + stop + '</p></div>';
 
-    var foot = "판정 열쇠 — 심층 교차 응답 결 · 십성 " + esc(ten) + (gpct != null ? " · " + esc(res.group) + " " + gpct + "%" : "") +
-      " · " + esc(window.djmbTierLabel(tier)) + " · " + temp + (bone ? " · 본체 뼈대 " + esc(bone) + (agree != null ? " " + agree + "/4축" : "") : "") +
-      ". 추측이 아니라 이 값들로 짚어낸 문장입니다.";
+    var foot = "판정 열쇠 — 심층 교차 응답 결 · 핵심 기질(" + esc(tenPlain) + ") · " +
+      esc(window.djmbTierLabel(tier)) + " · " + tempPlain +
+      ". 추측이 아니라 응답 좌표로 짚어낸 문장입니다.";
 
     return '<section class="cctv" aria-label="지금의 나">' +
-      '<div class="cctv-top"><span class="cctv-rec"><i></i>LIVE</span><span class="cctv-k">덕냥이 교수 · 지금의 나</span><span class="cctv-no">NO.' + esc(code) + ' · ' + esc(ten) + '</span></div>' +
+      '<div class="cctv-top"><span class="cctv-rec"><i></i>LIVE</span><span class="cctv-k">덕냥이 교수 · 지금의 나</span><span class="cctv-no">NO.' + esc(code) + '</span></div>' +
       '<p class="cctv-h"><em>지금</em> 이런 기분·상황이고, 평소 이런 말투·습관 있으시죠?</p>' +
       rows +
       '<div class="cctv-gi"><div class="gt">당신의 소중한 기운 — 이렇게 써야 재능이 배가 됩니다</div><p>' + (CCT_GI[ten] || "") + '</p></div>' +
