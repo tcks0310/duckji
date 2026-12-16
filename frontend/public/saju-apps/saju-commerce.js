@@ -67,7 +67,17 @@
         });
         document.querySelectorAll(".sealed, .is-sealed").forEach(function (el) {
           el.classList.remove("sealed", "is-sealed");
+          el.classList.add("djsc-unlocked-ch");
         });
+        // 해금된 CH 03~08 챕터 카드에 유료 전용 프리미엄 테두리·뱃지 부여
+        var chWrap = document.getElementById("masterChapters");
+        if (chWrap) {
+          chWrap.querySelectorAll("section, article, .chap, .ch-card").forEach(function (card, idx) {
+            if (idx >= 2 && !card.classList.contains("djsc-unlocked-ch")) {
+              card.classList.add("djsc-unlocked-ch");
+            }
+          });
+        }
       } catch (_) {}
     }
   }
@@ -158,7 +168,10 @@
     var st = document.createElement("style");
     st.id = "djSajuComStyle";
     st.textContent =
-      ".djsc-wrap{margin:22px 0;padding:20px 18px;border-radius:20px;background:linear-gradient(160deg,#18121f 0%,#0f0b15 100%);border:1.5px solid rgba(245,195,106,.5);box-shadow:0 16px 36px rgba(0,0,0,.45);color:#f4f4f5;font-family:-apple-system,BlinkMacSystemFont,Pretendard,sans-serif;word-break:keep-all}" +
+      ".djsc-wrap{margin:22px 0;padding:22px 18px;border-radius:20px;background:linear-gradient(160deg,#18121f 0%,#0f0b15 100%);border:1.5px solid rgba(245,195,106,.5);box-shadow:0 16px 36px rgba(0,0,0,.45);color:#f4f4f5;font-family:-apple-system,BlinkMacSystemFont,Pretendard,sans-serif;word-break:keep-all}" +
+      ".djsc-wrap.is-premium{background:linear-gradient(160deg,#20170a 0%,#140f1d 55%,#0c0a14 100%);border:2px solid #f5c36a;box-shadow:0 0 0 3px rgba(245,195,106,.16),0 20px 44px rgba(0,0,0,.55)}" +
+      ".djsc-prem-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:-22px -18px 16px;padding:11px 18px;border-radius:18px 18px 0 0;background:linear-gradient(90deg,#f5c36a 0%,#d99b26 100%);color:#191104;font-size:12px;font-weight:900}" +
+      ".djsc-unlocked-ch{border-left:4px solid #f5c36a !important;box-shadow:inset 0 0 0 1px rgba(245,195,106,.28) !important}" +
       ".djsc-kicker{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:rgba(245,195,106,.16);border:1px solid rgba(245,195,106,.4);color:#fcd34d;font-size:11px;font-weight:900;margin-bottom:8px}" +
       ".djsc-h{margin:0 0 6px;font-size:20px;font-weight:900;color:#fff;line-height:1.35}" +
       ".djsc-sub{margin:0 0 16px;font-size:13px;color:#d4d4d8;line-height:1.6}" +
@@ -247,8 +260,16 @@
         : "<button type='button' id='djUnlockSamhapBtn' class='djsc-btn gold'>🔓 삼합 올인원 결제하고 사주+관상+손금 3중 종합풀이 열기 (회원 34,800원 / 비회원 39,800원)</button>") +
       "</div>";
 
+    host.className = "djsc-wrap" + (unlockedDeep || unlockedSamhap ? " is-premium" : "");
     host.innerHTML =
-      "<div class='djsc-kicker'>🔮 무료 맛보기(CH 01~02) 완료 · 심층 봉인 해제</div>" +
+      (unlockedDeep || unlockedSamhap
+        ? "<div class='djsc-prem-bar'><span>👑 PREMIUM UNLOCKED · 여기서부터 유료 결제 전용 심층 감정서입니다</span><span>" +
+          (unlockedSamhap ? "✓ 삼합 올인원(사주+관상+손금) 해금 완료" : "✓ 심층 사주풀이(CH 03~08) 해금 완료") +
+          "</span></div>"
+        : "") +
+      "<div class='djsc-kicker'>" +
+      (unlockedDeep || unlockedSamhap ? "✨ 무료 기본 분석(CH 01~02)과 구분되는 유료 전용 프리미엄 영역" : "🔮 무료 맛보기(CH 01~02) 완료 · 심층 봉인 해제") +
+      "</div>" +
       "<h3 class='djsc-h'>" + (unlockedDeep ? "🎉 심층 사주풀이 봉인이 해제되었습니다!" : "CH 03 ~ CH 08 심층 풀이 & 삼합 올인원") + "</h3>" +
       "<p class='djsc-sub'>원국 8글자와 CH 01~02는 무료로 제공됩니다. 재물·연애·귀인·대운 타이밍(CH 03~08)과 관상+손금 3중 종합 풀이는 아래 2가지 상품 중 선택해 즉시 열람하세요.</p>" +
       "<div class='djsc-tiers'>" +
@@ -307,6 +328,12 @@
 
   checkUnlocks(function () {
     renderCommerceBox();
+    if ((unlockedDeep || unlockedSamhap) && new URLSearchParams(window.location.search).get("unlock")) {
+      setTimeout(function () {
+        var el = document.getElementById("djSajuCommerceHost");
+        if (el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 450);
+    }
   });
   window.addEventListener("load", function () {
     setTimeout(function () {

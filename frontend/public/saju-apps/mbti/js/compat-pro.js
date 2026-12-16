@@ -214,7 +214,11 @@
     var st = document.createElement("style");
     st.id = "djCompatProStyle";
     st.textContent =
-      ".djcp-box{margin:20px 0;padding:20px 18px;border-radius:20px;background:linear-gradient(160deg,#1a132b 0%,#100c1c 100%);border:1.5px solid rgba(245,195,106,.45);box-shadow:0 16px 36px rgba(0,0,0,.45);color:#f4f4f5;font-family:-apple-system,BlinkMacSystemFont,Pretendard,sans-serif;text-align:left;word-break:keep-all}" +
+      ".djcp-divider{display:flex;align-items:center;gap:10px;margin:26px 0 12px;font-size:11.5px;font-weight:900;letter-spacing:.06em;color:#fcd34d}" +
+      ".djcp-divider::before,.djcp-divider::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(245,195,106,.65),transparent)}" +
+      ".djcp-box{margin:20px 0;padding:22px 18px;border-radius:20px;background:linear-gradient(160deg,#1a132b 0%,#100c1c 100%);border:1.5px solid rgba(245,195,106,.45);box-shadow:0 16px 36px rgba(0,0,0,.45);color:#f4f4f5;font-family:-apple-system,BlinkMacSystemFont,Pretendard,sans-serif;text-align:left;word-break:keep-all;position:relative}" +
+      ".djcp-box.is-premium{background:linear-gradient(160deg,#1f1609 0%,#140f1d 55%,#0c0a14 100%);border:2px solid #f5c36a;box-shadow:0 0 0 3px rgba(245,195,106,.16),0 20px 44px rgba(0,0,0,.55)}" +
+      ".djcp-prem-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:-22px -18px 16px;padding:11px 18px;border-radius:18px 18px 0 0;background:linear-gradient(90deg,#f5c36a 0%,#d99b26 100%);color:#191104;font-size:12px;font-weight:900}" +
       ".djcp-kicker{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:900;color:#fcd34d;background:rgba(245,195,106,.14);border:1px solid rgba(245,195,106,.35);padding:3px 10px;border-radius:999px;margin-bottom:8px}" +
       ".djcp-h{margin:0 0 6px;font-size:19px;font-weight:900;color:#fff;line-height:1.35}" +
       ".djcp-sub{margin:0 0 14px;font-size:13px;color:#a1a1aa;line-height:1.55}" +
@@ -317,8 +321,12 @@
         "</ul>";
     }
 
+    host.className = "djcp-box" + (unlocked ? " is-premium" : "");
     host.innerHTML =
-      "<div class='djcp-kicker'>" + (unlocked ? "✅ 멀티 궁합 해금 완료 · 무제한 조회" : "💘 2인 정밀 멀티 궁합 · 나와 맞는 MBTI 분석") + "</div>" +
+      (unlocked
+        ? "<div class='djcp-prem-bar'><span>👑 PREMIUM UNLOCKED · 유료 결제 전용 영역</span><span>✓ 평생 무제한 열람 가능</span></div>"
+        : "") +
+      "<div class='djcp-kicker'>" + (unlocked ? "✨ 결제 전용 심층 멀티 궁합 리포트 (무료 결과와 별도 제공)" : "💘 2인 정밀 멀티 궁합 · 나와 맞는 MBTI 분석") + "</div>" +
       "<h3 class='djcp-h'>" + myMbti + " × 상대방 멀티 궁합 리포트</h3>" +
       (!resultVisible
         ? "<p class='djcp-sub'>결제가 완료되어 50문항을 다시 풀지 않아도 아래에서 <b>내 MBTI와 상대방 MBTI</b>를 골라 4대 멀티 궁합을 바로 보실 수 있습니다.</p>" +
@@ -396,6 +404,12 @@
 
   checkUnlockStatus(function () {
     renderWidget();
+    if (unlocked && new URLSearchParams(window.location.search).get("unlock")) {
+      setTimeout(function () {
+        var el = document.getElementById("djCompatProHost");
+        if (el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 350);
+    }
   });
   var obs = new MutationObserver(function () {
     var rs = document.getElementById("screenResult");
