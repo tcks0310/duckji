@@ -5,13 +5,14 @@ import { useEffect, useState } from "react"
 import Link from "next/link"
 import { Home } from "lucide-react"
 
-export type SajuAppId = "saju" | "saju-mbti" | "ducknyang-saju" | "gwansang" | "saju-dice"
+export type SajuAppId = "saju" | "saju-mbti" | "fortune-daily" | "fortune-2027" | "fortune-objet" | "gwansang" | "saju-dice"
 
 const TABS: { id: SajuAppId; label: string; shortLabel: string; href: string }[] = [
-  { id: "saju-mbti", label: "🧬 심층 MBTI", shortLabel: "🧬 심층 MBTI", href: "/saju-mbti/" },
-  { id: "saju", label: "🔮 실전 사주풀이", shortLabel: "🔮 사주", href: "/saju/" },
-  { id: "ducknyang-saju", label: "🐱 덕냥이의 AI 사주풀이", shortLabel: "🐱 AI 사주", href: "/play/ducknyang-saju/" },
-  { id: "gwansang", label: "👁️ 관상×사주", shortLabel: "👁️ 관상", href: "/gwansang/" },
+  { id: "saju-mbti", label: "🧬 심층 MBTI", shortLabel: "🧬 MBTI", href: "/saju-mbti/" },
+  { id: "saju", label: "🔮 심층 사주풀이", shortLabel: "🔮 사주", href: "/saju/" },
+  { id: "fortune-daily", label: "☀️ 오늘의 운세", shortLabel: "☀️ 오늘", href: "/fortune/daily/" },
+  { id: "fortune-2027", label: "🔥 27년 운세", shortLabel: "🔥 27년", href: "/fortune/2027/" },
+  { id: "fortune-objet", label: "✨ 개운 오브제", shortLabel: "✨ 오브제", href: "/fortune/objet/" },
 ]
 
 export function SajuAppFrame({
@@ -25,13 +26,29 @@ export function SajuAppFrame({
 }) {
   const [iframeSrc, setIframeSrc] = useState(src)
 
-  // 공유 URL 쿼리 파라미터(?code=... 등)를 iframe 내부 앱으로 그대로 전달
+  // 공유 URL 쿼리 파라미터(?code=..., ?unlock=...)를 iframe 내부 앱으로 그대로 전달
+  // + iframe 내부에서 결제/로그인 요청 시 부모 창(top-level)에서 KPN FirstPay/로그인 이동 (카톡 인앱 팝업 차단 방지)
   useEffect(() => {
     if (typeof window === "undefined") return
     const qs = window.location.search
     if (qs) {
       setIframeSrc(`${src}${qs}`)
     }
+    const onMessage = (e: MessageEvent) => {
+      if (e.origin !== window.location.origin || !e.data || typeof e.data !== "object") return
+      const msg = e.data as { type?: string; product?: string; next?: string; href?: string }
+      if (msg.type === "DUCKJI_OPEN_PAY" && msg.product) {
+        const nextPath = msg.next && msg.next.startsWith("/") ? msg.next : window.location.pathname
+        window.location.href = `/pay/?tab=saju&product=${encodeURIComponent(msg.product)}&next=${encodeURIComponent(nextPath)}`
+      } else if (msg.type === "DUCKJI_OPEN_LOGIN") {
+        const nextPath = msg.next && msg.next.startsWith("/") ? msg.next : window.location.pathname
+        window.location.href = `/login/?next=${encodeURIComponent(nextPath)}`
+      } else if (msg.type === "DUCKJI_NAVIGATE" && msg.href && msg.href.startsWith("/")) {
+        window.location.href = msg.href
+      }
+    }
+    window.addEventListener("message", onMessage)
+    return () => window.removeEventListener("message", onMessage)
   }, [src])
 
   return (

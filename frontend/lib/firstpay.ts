@@ -5,15 +5,22 @@ import { loadPoints } from "@/lib/member-points"
 // - 덕지 포인트(DP) 충전 (1 DP = 1원)
 // - 사주 즉시 결제 (덕냥이 AI 사주 10코인 990원 / 39코인 3,900원 / 덕지 도사 1,000 DP)
 
-export type FirstPayMethod = "CARD" | "TRANSFER" | "VBANK"
-export type FirstPayProductType = "dp_charge" | "saju_light" | "saju_deep" | "saju_dosa"
+export type FirstPayMethod = "CARD" | "TRANSFER" | "VBANK" | "DP"
+export type FirstPayProductType =
+  | "dp_charge"
+  | "mbti_compat"
+  | "saju_deep"
+  | "saju_samhap"
+  | "saju_light"
+  | "saju_dosa"
 
 export interface SajuInstantProduct {
   id: Exclude<FirstPayProductType, "dp_charge">
   name: string
   shortLabel: string
   desc: string
-  price: number
+  price: number // 회원가 (로그인 할인가)
+  guestPrice: number // 비회원가 (정가)
   coins: number
   badge?: string
   returnPath: string
@@ -21,33 +28,37 @@ export interface SajuInstantProduct {
 
 export const SAJU_INSTANT_PRODUCTS: SajuInstantProduct[] = [
   {
-    id: "saju_light",
-    name: "덕냥이 AI 사주 · 가벼운 핵심 질문",
-    shortLabel: "10 코인 (1,000 DP)",
-    desc: "오늘 기준 O/X, 연락운, 선택 고민을 덕냥이 교수님께 바로 질문해요.",
-    price: 1000,
-    coins: 10,
+    id: "mbti_compat",
+    name: "심층 MBTI 멀티 궁합 & 베스트 매칭",
+    shortLabel: "회원 4,900원 · 비회원 6,900원",
+    desc: "성격·대화, 업무·파트너, 연애·감정, 연인 속궁합 4대 분석 + 나와 맞는 16유형 베스트/워스트 전체 해금",
+    price: 4900,
+    guestPrice: 6900,
+    coins: 4900,
     badge: "인기",
-    returnPath: "/play/ducknyang-saju/?paid=saju_light",
+    returnPath: "/saju-mbti/",
   },
   {
     id: "saju_deep",
-    name: "덕냥이 AI 사주 · 프리미엄 실전 답변지",
-    shortLabel: "39 코인 즉시 결제",
-    desc: "마음 읽기 + 정밀 명리·12신살·개고 통변 + 맞춤 실전 개운 처방 3단 답변지",
-    price: 3900,
-    coins: 39,
+    name: "심층 사주풀이 (CH 03~08 전체 해금)",
+    shortLabel: "회원 19,800원 · 비회원 24,800원",
+    desc: "재물·직업, 연애·배우자, 귀인, 건강, 10년 대운·세운 타이밍 및 1:1 고민 맞춤 처방 6개 챕터 전체 열람",
+    price: 19800,
+    guestPrice: 24800,
+    coins: 19800,
     badge: "추천",
-    returnPath: "/play/ducknyang-saju/?paid=saju_deep",
+    returnPath: "/saju/",
   },
   {
-    id: "saju_dosa",
-    name: "덕지 도사 AI 사주 이용권",
-    shortLabel: "1,000 DP 즉시 충전",
-    desc: "덕지 도사 AI 사주 풀이 및 오늘의 운세 10회 이용 가능",
-    price: 1000,
-    coins: 1000,
-    returnPath: "/play/saju-ai/",
+    id: "saju_samhap",
+    name: "삼합 올인원 패키지 (사주 + 관상 + 손금 종합)",
+    shortLabel: "회원 34,800원 · 비회원 39,800원",
+    desc: "심층 사주 CH 01~08 + 얼굴 관상 5관 + 손금 5대선 + 3중 교차 종합 감정서까지 한 번에 열람",
+    price: 34800,
+    guestPrice: 39800,
+    coins: 34800,
+    badge: "BEST",
+    returnPath: "/saju/",
   },
 ]
 
@@ -61,26 +72,30 @@ export const DP_PACKAGES = [
 ]
 
 export interface FirstPayPreparePayload {
-  provider: "firstpay"
-  configured: boolean
-  gatewayUrl: string
-  mxId: string
+  provider: "firstpay" | "dp"
+  paid?: boolean
+  configured?: boolean
+  gatewayUrl?: string
+  mxId?: string
   mxIssueNo: string
-  mxIssueDate: string
+  mxIssueDate?: string
   amount: number
-  creditDp: number
-  orderName: string
-  payMethod: FirstPayMethod
+  creditDp?: number
+  balance?: number
+  orderName?: string
+  payMethod?: FirstPayMethod
   productType: FirstPayProductType
-  callHash: string
-  returnUrl: string
-  buyerName: string
-  buyerEmail: string
+  isMemberPrice?: boolean
+  unlockToken?: string
+  callHash?: string
+  returnUrl?: string
+  buyerName?: string
+  buyerEmail?: string
 }
 
 export type FirstPayResult =
   | { status: "redirected"; orderNo: string }
-  | { status: "ok"; creditedDp: number; balance: number; orderNo: string }
+  | { status: "ok"; creditedDp: number; balance: number; orderNo: string; productCode?: string; unlockToken?: string }
   | { status: "login" }
   | { status: "error"; error: string }
 
@@ -114,6 +129,7 @@ export async function prepareFirstPay(params: {
 
 // FirstPay 표준 결제창 POST 폼 전송
 export function submitFirstPayGatewayForm(payload: FirstPayPreparePayload) {
+  if (!payload.gatewayUrl || !payload.mxId) return
   const form = document.createElement("form")
   form.method = "POST"
   form.action = payload.gatewayUrl
@@ -123,19 +139,20 @@ export function submitFirstPayGatewayForm(payload: FirstPayPreparePayload) {
     CARD: "CARD",
     TRANSFER: "BANK",
     VBANK: "VACCT",
+    DP: "CARD",
   }
 
   const fields: Record<string, string> = {
     MxID: payload.mxId,
     MxIssueNO: payload.mxIssueNo,
-    MxIssueDate: payload.mxIssueDate,
+    MxIssueDate: payload.mxIssueDate || "",
     Amount: String(payload.amount),
-    CcProdDesc: payload.orderName,
-    CcNameOnCard: payload.buyerName,
-    Email: payload.buyerEmail,
-    PayMethod: payTypeMap[payload.payMethod],
-    CallHash: payload.callHash,
-    ReturnURL: payload.returnUrl,
+    CcProdDesc: payload.orderName || "덕지 결제",
+    CcNameOnCard: payload.buyerName || "덕지 고객",
+    Email: payload.buyerEmail || "",
+    PayMethod: payTypeMap[payload.payMethod || "CARD"],
+    CallHash: payload.callHash || "",
+    ReturnURL: payload.returnUrl || "https://www.duckji.com/pay/",
     EncodeType: "U",
   }
 
@@ -175,6 +192,8 @@ export async function approveFirstPay(params: {
         creditedDp: json.data.creditedDp,
         balance: json.data.balance,
         orderNo: json.data.paymentId,
+        productCode: json.data.productCode,
+        unlockToken: json.data.unlockToken,
       }
     }
     return { status: "error", error: json?.error || "결제 승인 확인에 실패했습니다." }

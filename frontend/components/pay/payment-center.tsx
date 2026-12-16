@@ -32,19 +32,39 @@ export function PaymentCenter({ defaultTab = "dp" }: { defaultTab?: CenterTab })
   const [agreed, setAgreed] = useState(false)
   const [notice, setNotice] = useState("")
   const [done, setDone] = useState("")
+  const [unlockHref, setUnlockHref] = useState("")
+  const [paidOrderNo, setPaidOrderNo] = useState("")
+  const [paidToken, setPaidToken] = useState("")
+  const [copiedLink, setCopiedLink] = useState(false)
   const [busy, setBusy] = useState(false)
   const [next, setNext] = useState("")
 
+  const isMember = balance !== null
   const selectedSaju = SAJU_INSTANT_PRODUCTS.find((p) => p.id === sajuProdId) || SAJU_INSTANT_PRODUCTS[0]
-  const payAmount = tab === "dp" ? dpAmount : selectedSaju.price
-  const creditLabel = tab === "dp" ? `${dpAmount.toLocaleString()} DP` : `${selectedSaju.coins.toLocaleString()} 코인/DP`
+  const payAmount = tab === "dp" ? dpAmount : isMember ? selectedSaju.price : selectedSaju.guestPrice
+  const creditLabel = tab === "dp" ? `${dpAmount.toLocaleString()} DP` : isMember ? `${selectedSaju.name} (회원가)` : `${selectedSaju.name} (비회원가)`
+
+  const saveUnlockLocally = (productCode: string, token: string) => {
+    try {
+      const key = "duckji_fortune_unlocks"
+      const cur = JSON.parse(localStorage.getItem(key) || "{}")
+      cur[productCode] = { token, unlockedAt: Date.now() }
+      localStorage.setItem(key, JSON.stringify(cur))
+    } catch {}
+  }
 
   useEffect(() => {
     const q = new URLSearchParams(window.location.search)
     const tabParam = q.get("tab")
     if (tabParam === "saju") setTab("saju")
     const prodParam = q.get("product")
-    if (prodParam === "saju_light" || prodParam === "saju_deep" || prodParam === "saju_dosa") {
+    if (
+      prodParam === "mbti_compat" ||
+      prodParam === "saju_deep" ||
+      prodParam === "saju_samhap" ||
+      prodParam === "saju_light" ||
+      prodParam === "saju_dosa"
+    ) {
       setTab("saju")
       setSajuProdId(prodParam)
     }
@@ -79,7 +99,19 @@ export function PaymentCenter({ defaultTab = "dp" }: { defaultTab?: CenterTab })
         .then((res) => {
           if (res.status === "ok") {
             setNotice("")
-            setDone(`${res.creditedDp.toLocaleString()} DP 결제가 완료됐어요! 보유 ${res.balance.toLocaleString()} DP`)
+            if (res.productCode && res.unlockToken) {
+              saveUnlockLocally(res.productCode, res.unlockToken)
+              const target =
+                res.productCode === "mbti_compat"
+                  ? `/saju-mbti/?unlock=${encodeURIComponent(res.unlockToken)}`
+                  : `/saju/?unlock=${encodeURIComponent(res.unlockToken)}&pkg=${encodeURIComponent(res.productCode)}`
+              setUnlockHref(target)
+              setPaidOrderNo(res.orderNo)
+              setPaidToken(res.unlockToken)
+              setDone("결제 및 봉인 해제가 완료됐어요! 아래 버튼을 눌러 바로 결과를 확인하세요.")
+            } else {
+              setDone(`${res.creditedDp.toLocaleString()} DP 결제가 완료됐어요! 보유 ${res.balance.toLocaleString()} DP`)
+            }
           } else if (res.status === "login") {
             setNotice("결제 승인 반영을 위해 다시 로그인해 주세요.")
           } else if (res.status === "error") {
@@ -94,6 +126,7 @@ export function PaymentCenter({ defaultTab = "dp" }: { defaultTab?: CenterTab })
     if (!agreed) return setNotice("결제 및 환불 규정에 동의해 주세요.")
     setNotice("")
     setDone("")
+    setUnlockHref("")
     setBusy(true)
 
     try {
@@ -101,16 +134,27 @@ export function PaymentCenter({ defaultTab = "dp" }: { defaultTab?: CenterTab })
       const prepared = await prepareFirstPay({
         productType,
         amount: tab === "dp" ? dpAmount : undefined,
-        payMethod: method,
+        payMethod: tab === "dp" && method === "DP" ? "CARD" : method,
         returnUrl: `${window.location.origin}${window.location.pathname}`,
       })
       if (!prepared.ok) {
         setNotice(prepared.error)
         return
       }
+      // 보유 DP로 운세 상품 즉시 결제 완료된 경우
+      if (prepared.data.provider === "dp" && prepared.data.paid && prepared.data.unlockToken) {
+        saveUnlockLocally(productType, prepared.data.unlockToken)
+        const target =
+          productType === "mbti_compat"
+            ? `/saju-mbti/?unlock=${encodeURIComponent(prepared.data.unlockToken)}`
+            : `/saju/?unlock=${encodeURIComponent(prepared.data.unlockToken)}&pkg=${encodeURIComponent(productType)}`
+        setUnlockHref(target)
+        setDone(`보유 DP(${prepared.data.amount.toLocaleString()} DP)로 결제가 완료됐어요! 바로 결과를 열람할 수 있습니다.`)
+        return
+      }
       if (!prepared.data.configured) {
         setNotice(
-          "한국결제네트웍스(KPN) 실결제 키(FIRSTPAY_PASSKEY)가 서버 환경변수에 아직 등록되지 않았습니다. AWS Lambda(duckji-users) 환경변수 등록 후 즉시 결제창이 열립니다."
+          "한국결제네트웍스(KPN) 실결제 키(FIRSTPAY_PASSKEY)가 서버 환경변수에 아직 등록되지 않았습니다. GitHub/Lambda 환경변수 등록 후 카드 결제창이 바로 열립니다. (보유 DP 결제는 지금 바로 이용 가능!)"
         )
         return
       }
@@ -210,10 +254,22 @@ export function PaymentCenter({ defaultTab = "dp" }: { defaultTab?: CenterTab })
         </section>
       ) : (
         <section className="space-y-3">
-          <h3 className="text-base font-bold text-white">사주 풀이 즉시 결제 상품</h3>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-base font-bold text-white">심층 MBTI · 사주 즉시 결제 상품</h3>
+            {!isMember && (
+              <Link
+                href="/login/"
+                className="text-xs font-extrabold text-amber-300 hover:text-amber-200 underline underline-offset-4"
+              >
+                회원가입·로그인하면 최대 5,000원 즉시 할인 + 평생 보관 →
+              </Link>
+            )}
+          </div>
           <div className="space-y-2.5">
             {SAJU_INSTANT_PRODUCTS.map((prod) => {
               const active = sajuProdId === prod.id
+              const appliedPrice = isMember ? prod.price : prod.guestPrice
+              const saved = prod.guestPrice - prod.price
               return (
                 <button
                   key={prod.id}
@@ -226,7 +282,7 @@ export function PaymentCenter({ defaultTab = "dp" }: { defaultTab?: CenterTab })
                   }`}
                 >
                   <div className="space-y-1 min-w-0">
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 flex-wrap">
                       <span className="text-sm sm:text-base font-bold">{prod.name}</span>
                       {prod.badge && (
                         <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40">
@@ -235,10 +291,14 @@ export function PaymentCenter({ defaultTab = "dp" }: { defaultTab?: CenterTab })
                       )}
                     </div>
                     <p className="text-xs text-zinc-400 leading-relaxed">{prod.desc}</p>
+                    <p className="text-[11px] font-semibold text-emerald-300">
+                      회원가 {prod.price.toLocaleString()}원 · 비회원가 {prod.guestPrice.toLocaleString()}원
+                      {saved > 0 ? ` (회원 ${saved.toLocaleString()}원 할인)` : ""}
+                    </p>
                   </div>
                   <div className="text-right shrink-0">
-                    <div className="text-lg font-black text-amber-300">{prod.price.toLocaleString()}원</div>
-                    <div className="text-[11px] text-zinc-400">{prod.shortLabel}</div>
+                    <div className="text-lg font-black text-amber-300">{appliedPrice.toLocaleString()}원</div>
+                    <div className="text-[11px] text-zinc-400">{isMember ? "회원 할인가 적용" : "비회원 정가"}</div>
                   </div>
                 </button>
               )
@@ -247,15 +307,16 @@ export function PaymentCenter({ defaultTab = "dp" }: { defaultTab?: CenterTab })
         </section>
       )}
 
-      {/* 결제 수단 선택 (한국결제네트웍스 KPN FirstPay 직접 연동) */}
+      {/* 결제 수단 선택 (한국결제네트웍스 KPN FirstPay 직접 연동 + 보유 DP 결제) */}
       <section className="space-y-2">
-        <h3 className="text-sm font-bold text-zinc-200">결제 수단 (한국결제네트웍스 FirstPay)</h3>
-        <div className="grid grid-cols-3 gap-2">
+        <h3 className="text-sm font-bold text-zinc-200">결제 수단 (한국결제네트웍스 FirstPay{tab === "saju" && isMember ? " · 보유 DP" : ""})</h3>
+        <div className={`grid gap-2 ${tab === "saju" && isMember ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3"}`}>
           {(
             [
               ["CARD", "신용·체크카드"],
               ["TRANSFER", "실시간 계좌이체"],
               ["VBANK", "가상계좌"],
+              ...(tab === "saju" && isMember ? ([["DP", `보유 DP 결제`]] as const) : []),
             ] as const
           ).map(([id, label]) => (
             <button
@@ -317,17 +378,58 @@ export function PaymentCenter({ defaultTab = "dp" }: { defaultTab?: CenterTab })
 
         {notice && <p className="text-sm text-amber-300 leading-relaxed">{notice}</p>}
         {done && (
-          <div className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-3 text-sm text-emerald-300 flex items-center justify-between gap-3">
-            <span className="flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 shrink-0" />
-              {done}
-            </span>
-            <Link
-              href={tab === "saju" ? selectedSaju.returnPath : next || "/play/ducknyang-saju/"}
-              className="inline-flex items-center gap-1 font-bold underline shrink-0"
-            >
-              바로 이동 <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
+          <div className="space-y-3">
+            <div className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-3.5 text-sm text-emerald-300 flex flex-wrap items-center justify-between gap-3">
+              <span className="flex items-center gap-2 font-semibold">
+                <CheckCircle2 className="w-4 h-4 shrink-0" />
+                {done}
+              </span>
+              <Link
+                href={unlockHref || (tab === "saju" ? selectedSaju.returnPath : next || "/play/ducknyang-saju/")}
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-400 text-zinc-950 font-extrabold text-xs shrink-0"
+              >
+                {unlockHref ? "해금된 결과 바로 보기" : "바로 이동"} <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+
+            {/* 비회원 unlock_token 유실 방지 박스 (카톡 인앱 브라우저 닫힘 대비) */}
+            {!isMember && unlockHref && paidToken && (
+              <div className="rounded-xl border border-amber-400/50 bg-amber-500/10 p-4 space-y-2.5 text-xs text-amber-100">
+                <p className="font-extrabold text-amber-300 text-sm">
+                  📌 비회원 결제 유실 방지 안내 (꼭 저장해 두세요!)
+                </p>
+                <p className="text-zinc-200 leading-relaxed">
+                  카카오톡 인앱 브라우저를 닫으면 비회원 임시 기록이 사라질 수 있습니다.{" "}
+                  <strong className="text-white">지금 10초 회원가입</strong>을 하면 방금 결제한 결과가 계정에 평생 보관됩니다.
+                </p>
+                {paidOrderNo && (
+                  <p className="text-zinc-300">
+                    주문번호: <code className="px-1.5 py-0.5 rounded bg-black/50 text-amber-300 font-mono">{paidOrderNo}</code>
+                  </p>
+                )}
+                <div className="flex flex-wrap gap-2 pt-1">
+                  <Link
+                    href={`/login/?next=${encodeURIComponent(unlockHref)}`}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-amber-400 hover:bg-amber-300 text-zinc-950 font-extrabold"
+                  >
+                    지금 가입하고 평생 보관하기 <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const fullUrl = `${window.location.origin}${unlockHref}`
+                      navigator.clipboard?.writeText(fullUrl).then(() => {
+                        setCopiedLink(true)
+                        setTimeout(() => setCopiedLink(false), 2500)
+                      })
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-amber-400/40 bg-zinc-950/80 hover:bg-zinc-900 text-amber-200 font-bold"
+                  >
+                    {copiedLink ? "✅ 재열람 링크 복사 완료!" : "📋 재열람 전용 링크 복사"}
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         )}
       </section>
