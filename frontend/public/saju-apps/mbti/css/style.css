@@ -2892,3 +2892,55 @@
   #screenBrief .bn-tree-grid{grid-template-columns:1fr;}
   #screenBrief .bn-tree-box{max-height:220px;}
 }
+
+/* === [2026-12-17] 덕지 통합 브랜드 토큰(#D4AF37) + 1차 경량 모션 === */
+:root{
+  --navy:#0d0a14;
+  --gold:#D4AF37;
+  --gold-l:#f4d692;
+  --text:#f4f4f5;
+  --muted:#d4d4d8;
+}
+.dj-hero-stage{ height:min(calc(100svh - 68px), 740px) !important; min-height:520px !important; }
+@keyframes djGoldReveal {
+  0% { opacity: 0; transform: translateY(10px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+@keyframes djGoldScan {
+  0% { transform: translateX(-130%) skewX(-18deg); opacity: 0; }
+  25% { opacity: .65; }
+  100% { transform: translateX(230%) skewX(-18deg); opacity: 0; }
+}
+#screenResult:not(.hidden) .dj-mag-card,
+#screenResult:not(.hidden) #resHero {
+  position: relative;
+  overflow: hidden;
+  animation: djGoldReveal .65s cubic-bezier(.22,1,.36,1) both;
+}
+#screenResult:not(.hidden) .dj-mag-card::after,
+#screenResult:not(.hidden) #resHero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  pointer-events: none;
+  z-index: 6;
+  background: linear-gradient(90deg, transparent, rgba(212,175,55,.28), rgba(255,249,230,.35), transparent);
+  animation: djGoldScan 1.15s cubic-bezier(.22,1,.36,1) .15s 1 both;
+}
+.mb-track > i, .oh-track > i, .idx-bar > i {
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 1.2s cubic-bezier(.22,1,.36,1);
+}
+.dj-bar-in .mb-track > i, .dj-bar-in .oh-track > i, .dj-bar-in .idx-bar > i,
+.mb-track.dj-bar-in > i, .oh-track.dj-bar-in > i, .idx-bar.dj-bar-in > i {
+  transform: scaleX(1);
+}
+@media (prefers-reduced-motion: reduce) {
+  #screenResult:not(.hidden) .dj-mag-card,
+  #screenResult:not(.hidden) #resHero,
+  #screenResult:not(.hidden) .dj-mag-card::after,
+  #screenResult:not(.hidden) #resHero::after { animation: none !important; }
+  .mb-track > i, .oh-track > i, .idx-bar > i { transform: scaleX(1) !important; transition: none !important; }
+}

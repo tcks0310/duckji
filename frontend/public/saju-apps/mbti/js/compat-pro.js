@@ -403,6 +403,10 @@
         return "<button type='button' class='djcp-type" + (t === partnerType ? " on" : "") + "' data-pt='" + t + "'>" + t + "</button>";
       }).join("") +
       "</div>" +
+      "<div style='margin:-4px 0 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:9px 12px;border-radius:11px;background:rgba(255,255,255,.04);border:1px dashed rgba(212,175,55,.35)'>" +
+      "<span style='font-size:12px;color:#d4d4d8'>상대방 MBTI를 모른다면?</span>" +
+      "<button type='button' id='djcpInviteBtn' style='padding:6px 12px;border-radius:9px;border:1px solid rgba(212,175,55,.5);background:rgba(212,175,55,.14);color:#f4d692;font-size:12px;font-weight:800;cursor:pointer'>💌 상대 유형을 모를 때 무료 검사 초대 링크 보내기</button>" +
+      "</div>" +
       "<div class='djcp-scorebar'><span><strong>" + myMbti + " ♥ " + partnerType + "</strong> 기본 궁합 지수 <span style='font-size:11px;color:#94a3b8'>(무료)</span></span><em>" + rep.total + "점</em></div>" +
       (!unlocked
         ? "<div style='margin:0 0 12px;padding:12px 14px;border-radius:12px;background:rgba(245,195,106,.1);border:1px solid rgba(245,195,106,.32);font-size:13px;line-height:1.6;color:#fef3c7'>" +
@@ -451,6 +455,21 @@
         renderWidget();
       });
     });
+    var invBtn = document.getElementById("djcpInviteBtn");
+    if (invBtn) {
+      invBtn.addEventListener("click", function () {
+        var inviteUrl = "https://www.duckji.com/saju-mbti/?ref=compat_invite&from=" + encodeURIComponent(myMbti);
+        var shareText = "나랑 궁합 보려고 덕지 무료 MBTI 초대 보냈어! 1분이면 끝나고 결과 무료야 👉 " + inviteUrl;
+        if (navigator.share) {
+          navigator.share({ title: "덕지 심층 MBTI 무료 검사 초대", text: shareText, url: inviteUrl }).catch(function () {});
+        } else if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(inviteUrl).then(function () {
+            invBtn.textContent = "✓ 초대 링크 복사 완료! 상대방에게 붙여넣기 하세요";
+            setTimeout(function () { invBtn.textContent = "💌 상대 유형을 모를 때 무료 검사 초대 링크 보내기"; }, 2600);
+          }).catch(function () {});
+        }
+      });
+    }
     host.querySelectorAll("[data-tb]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         activeTab = btn.getAttribute("data-tb") || "love";

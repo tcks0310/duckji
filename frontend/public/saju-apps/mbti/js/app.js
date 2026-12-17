@@ -4033,8 +4033,9 @@ const FLIP_NOTE = {
 
   function scienceHtml(res) {
   const m = res.mbti || {};
+  const ansCnt = (state && Array.isArray(state.answers) ? state.answers.filter(Boolean).length : 0) || (state && state.fastMode ? 20 : 50);
   const cells = [
-    { n: "01", k: "심리 검사 없이 좌표가 잡힌다", v: "50문항 · 7점 척도",
+    { n: "01", k: "심리 검사 없이 좌표가 잡힌다", v: ansCnt + "문항 · 7점 척도",
       d: "“나는 어떤 사람인가”를 묻지 않았습니다. 돈·갈등·변화 앞에서 몸이 먼저 반응하는 쪽만 물었습니다." },
     { n: "02", k: "겉과 속을 따로 잰다", v: "월지 ×2.5 · 일지 ×2.0",
       d: "월지는 사회에서 쓰는 나, 일지는 혼자일 때의 나 — 자리마다 다른 사람을 하나로 뭉개지 않고 나눠 읽습니다." },
@@ -4253,7 +4254,7 @@ const FLIP_NOTE = {
         coreBodyHtml(res.type) + restBodyHtml(res.type, res.key) + '</div></details>';
     }
     return '<details class="sig-fold">' +
-        '<summary><b>📖 교수님 풀이 비기</b><i>왜 이 4글자가 나왔는지 — 심층 좌표 · 오행 분포 · 겉과 속</i></summary>' +
+        '<summary><b>📖 덕지·덕순 심층 해석</b><i>왜 이 4글자가 나왔는지 — 심층 좌표 · 겉과 속</i></summary>' +
         '<div class="sig-fold-in">' + boneHtml(res) + ohaengHtml(res) + wolilHtml(res, false) +
         quadHtml(res) + scienceHtml(res) + tenCardHtml(res) + noteCardsHtml(res) + talentHtml(res) +
         '</div></details>' +
@@ -4668,11 +4669,11 @@ const FLIP_NOTE = {
     if (el.resHealth) {
       el.resHealth.innerHTML = shared
         ? ""
-        : '<section class="paper" aria-label="건강·멘탈·개운·풀이 비기 사주 유료 영역" style="border:1.5px solid rgba(245,195,106,.45);background:linear-gradient(165deg,#18121f,#0f0c16)">' +
+        : '<section class="paper" aria-label="건강·멘탈·개운 처방 사주 유료 영역" style="border:1.5px solid rgba(212,175,55,.45);background:linear-gradient(165deg,#18121f,#0f0c16)">' +
             '<span class="sig-k">SAJU PREMIUM · 사주 전용 유료 심층 영역</span>' +
-            '<span class="sig-h">🔒 건강·멘탈 · 개운 처방 · 풀이 비기는 <em>사주풀이</em>에서 열립니다</span>' +
-            '<p style="margin:10px 0 14px;font-size:13.5px;color:#cbd5e1;line-height:1.65;word-break:keep-all">' +
-              '체질별 건강·멘탈 관리, 내 부족한 오행(용신) 개운 처방, 10년 대운 및 실전 풀이 비기는 MBTI가 아닌 <b>생년월일시 사주 원국</b>을 정밀 계산해 제공되는 유료 영역입니다.' +
+            '<span class="sig-h">🔒 건강·멘탈 · 개운 처방 · 10년 대운은 <em>심층 사주풀이</em>에서 열립니다</span>' +
+            '<p style="margin:10px 0 14px;font-size:13.5px;color:#d4d4d8;line-height:1.65;word-break:keep-all">' +
+              '체질별 건강·멘탈 관리, 내 부족한 오행(용신) 개운 처방, 향후 10년 대운 흐름은 MBTI가 아닌 <b>생년월일시 사주 원국</b>을 정밀 계산해 제공되는 유료 영역입니다.' +
             '</p>' +
             '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
               '<button type="button" class="btn-primary" onclick="window.__djPaySaju(\'saju_deep\', \'/saju/\')" style="flex:1;min-width:200px">🔓 심층 사주풀이 바로 해금 (회원 19,800원) →</button>' +
