@@ -12172,6 +12172,9 @@ function renderAll() {
   const saju = currentSaju, a = currentAnalysis, ds = saju.day.stem, s = STEMS[ds];
 
   /* ── 1) 원국 명식표 (時·日·月·年) ── */
+  setResultsVisible(true);
+  const mpEl = document.getElementById("masterPanel");
+  if (mpEl) mpEl.style.display = "";
   document.getElementById("sajuPillars").innerHTML = renderWonguk(saju, a);
 
   /* ── 1-2) 원국 요약 헤더 ── */
@@ -13411,9 +13414,11 @@ function resetOpenProgress() {
 }
 
 function setResultsVisible(show) {
-  document.querySelectorAll(".page > section.panel:not(#inputPanel)").forEach(sec => {
+  document.querySelectorAll(".page > section.panel:not(#inputPanel):not(.chat-panel)").forEach(sec => {
     sec.style.display = show ? "" : "none";
   });
+  const mp = document.getElementById("masterPanel");
+  if (mp && show) mp.style.display = "";
 }
 
 function setBirthSelect(iso) {
@@ -13650,10 +13655,25 @@ wipeAllRecords();
    예전에는 이 자리에서 바로 applyFromDate() 를 불러, 아직 초기화되지 않은 const(MX_EL_WORD 등)를
    건드려 "Cannot access 'MX_EL_WORD' before initialization" 오류가 나고 그 아래 스크립트가 통째로 멈췄습니다. */
 function duckjiBootSavedBirth() {
+  setResultsVisible(true);
   if (duckjiBirthApply()) {
-    applyFromDate();
+    try { applyFromDate(); } catch (e) {}
+    if (!currentSaju || !currentAnalysis) {
+      try {
+        var o = duckjiBirthRead() || { year: 1995, month: 5, day: 15, hour: -1 };
+        var yy = Number(o.year) || 1995, mm = Number(o.month) || 5, dd = Number(o.day) || 15;
+        var hh = typeof duckjiHourIdx === "function" ? duckjiHourIdx(o) : -1;
+        currentSaju = calcSajuFromSolar(yy, mm, dd, hh);
+        currentAnalysis = analyzeSaju(currentSaju, gender, yy);
+        syncManualDropdowns();
+        updateInputSummary();
+        renderAll();
+      } catch (e) {}
+    }
     setResultsVisible(true);
     setInputOpen(false);
+    window.__djUserSubmittedBirth = true;
+    window.__djInitDone = true;
     showToast("⚡ 저장된 내 명식으로 바로 열었습니다.");
   } else {
     // 첫 방문자도 빈 화면(아홉 개의 감정실·CH 01~02 미노출)이 뜨지 않도록 기본 예시 명식 렌더링 + 상단 입력창 열어두기

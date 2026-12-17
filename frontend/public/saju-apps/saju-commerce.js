@@ -229,7 +229,14 @@
   }
 
   function isLocalLoggedIn() {
-    try { return Boolean(localStorage.getItem("dukji_user")); } catch (_) { return false; }
+    try {
+      var raw = localStorage.getItem("dukji_user");
+      if (!raw || raw === "null" || raw === "undefined") return false;
+      var u = JSON.parse(raw);
+      return Boolean(u && (u.id || u.email || u.nickname));
+    } catch (_) {
+      return false;
+    }
   }
 
   function checkUnlocks(cb) {
@@ -257,6 +264,13 @@
       try {
         localStorage.removeItem("dy_final_unlock");
         localStorage.removeItem("duckji_saju_unlocked");
+        // 로그아웃 상태에서는 비회원 토큰(isGuest:true) 외 잔존 회원 토큰 정리
+        var st = JSON.parse(localStorage.getItem("duckji_fortune_unlocks") || "{}");
+        var changed = false;
+        Object.keys(st).forEach(function (k) {
+          if (!st[k] || st[k].isGuest !== true) { delete st[k]; changed = true; }
+        });
+        if (changed) localStorage.setItem("duckji_fortune_unlocks", JSON.stringify(st));
       } catch (_) {}
       applyUnlockToPage();
       if (cb) cb();
