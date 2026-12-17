@@ -2901,7 +2901,7 @@
   --text:#f4f4f5;
   --muted:#d4d4d8;
 }
-.dj-hero-stage{ height:min(calc(100svh - 68px), 740px) !important; min-height:520px !important; }
+.dj-hero-stage{ height:min(calc(100svh - 265px), 560px) !important; min-height:340px !important; }
 @keyframes djGoldReveal {
   0% { opacity: 0; transform: translateY(10px); }
   100% { opacity: 1; transform: translateY(0); }
