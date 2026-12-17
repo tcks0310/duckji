@@ -13411,7 +13411,7 @@ function resetOpenProgress() {
 }
 
 function setResultsVisible(show) {
-  document.querySelectorAll("main.app > section.panel:not(#inputPanel)").forEach(sec => {
+  document.querySelectorAll(".page > section.panel:not(#inputPanel)").forEach(sec => {
     sec.style.display = show ? "" : "none";
   });
 }
@@ -13655,6 +13655,21 @@ function duckjiBootSavedBirth() {
     setResultsVisible(true);
     setInputOpen(false);
     showToast("⚡ 저장된 내 명식으로 바로 열었습니다.");
+  } else {
+    // 첫 방문자도 빈 화면(아홉 개의 감정실·CH 01~02 미노출)이 뜨지 않도록 기본 예시 명식 렌더링 + 상단 입력창 열어두기
+    try {
+      setBirthSelect("1995-05-15");
+      var tEl = document.getElementById("timeInput");
+      if (tEl) tEl.value = "-1";
+      currentSaju = calcSajuFromSolar(1995, 5, 15, -1);
+      currentAnalysis = analyzeSaju(currentSaju, gender, 1995);
+      syncManualDropdowns();
+      updateInputSummary();
+      setResultsVisible(true);
+      renderAll();
+      setInputOpen(true);
+      window.__djInitDone = true;
+    } catch (e) {}
   }
 }
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", duckjiBootSavedBirth);

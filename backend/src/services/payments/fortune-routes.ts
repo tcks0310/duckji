@@ -18,12 +18,26 @@ fortuneRoutes.get("/unlocks", async (c) => {
     if (!UNLOCK_TOKEN_RE.test(token)) {
       return c.json({ ok: true, unlocks: [] })
     }
-    const { rows } = await pool.query(
-      `SELECT order_id, product_code, amount, is_member_price, unlock_token, payload_json, paid_at
+    const { rows } = await pool.query<{
+      order_id: string
+      member_id: string | null
+      product_code: string
+      amount: number
+      is_member_price: boolean
+      unlock_token: string
+      payload_json: unknown
+      paid_at: string | null
+    }>(
+      `SELECT order_id, member_id, product_code, amount, is_member_price, unlock_token, payload_json, paid_at
        FROM fortune_unlocks WHERE unlock_token = $1 AND status = 'paid' LIMIT 1`,
       [token]
     )
-    return c.json({ ok: true, unlocks: rows })
+    const row = rows[0]
+    // 회원 귀속 주문은 해당 회원 본인 로그인 상태에서만 열람 허용 (로그아웃한 비회원에게 열람 노출 방지)
+    if (!row || (row.member_id && (!member || member.id !== row.member_id))) {
+      return c.json({ ok: true, unlocks: [] })
+    }
+    return c.json({ ok: true, unlocks: [row] })
   }
   if (!member) return c.json({ ok: true, unlocks: [] })
   const { rows } = await pool.query(

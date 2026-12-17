@@ -244,7 +244,10 @@
     try {
       var saved = JSON.parse(localStorage.getItem("duckji_fortune_unlocks") || "{}");
       ["saju_samhap", "saju_samhap_upgrade", "saju_deep", "saju_extra_person"].forEach(function (k) {
-        if (saved[k] && saved[k].token && tokens.indexOf(saved[k].token) === -1) {
+        if (!saved[k] || !saved[k].token) return;
+        // 비로그인(비회원) 상태에서는 이전 로그인 회원의 토큰(isGuest:false)을 절대 재사용하지 않음
+        if (!loggedIn && saved[k].isGuest !== true) return;
+        if (tokens.indexOf(saved[k].token) === -1) {
           tokens.push(saved[k].token);
         }
       });
