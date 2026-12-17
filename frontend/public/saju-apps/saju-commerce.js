@@ -357,11 +357,12 @@
       savedKey = key;
       try {
         localStorage.setItem("duckji_my_yongsin", yongsin || "수");
-        if (typeof currentSaju !== "undefined" && currentSaju && currentSaju.day && an) {
+        if (window.__djUserSubmittedBirth === true && birthEl.value !== "1995-05-15" && birthEl.value !== "1992-05-14" && typeof currentSaju !== "undefined" && currentSaju && currentSaju.day && an) {
           var ds = Number(currentSaju.day.stem);
           var STEMS = ["갑(甲)목", "을(乙)목", "병(丙)화", "정(丁)화", "무(戊)토", "기(己)토", "경(庚)금", "신(辛)금", "임(壬)수", "계(癸)수"];
           localStorage.setItem("duckji_saju_real_profile", JSON.stringify({
             birth: birthEl.value,
+            userSubmitted: true,
             dayStemIdx: ds,
             dayStemName: STEMS[ds] || "",
             isYang: ds % 2 === 0,
@@ -404,13 +405,6 @@
       "body.djsc-paid-member .djsc-locked-panel > *{filter:none !important;opacity:1 !important;pointer-events:auto !important;user-select:auto !important}" +
       "body.djsc-paid-member .djsc-panel-gate,body.djsc-paid-member .djsc-ch1-gate,body.djsc-paid-member .djsc-ch2-gate{display:none !important}" +
       "#masterChapters .mx-chapter[hidden],#masterChapters .mx-chapter:not(.is-active){display:none !important}" +
-      "@keyframes djSajuReveal{0%{opacity:0;transform:translateY(10px)}100%{opacity:1;transform:translateY(0)}}" +
-      "@keyframes djSajuScan{0%{transform:translateX(-130%) skewX(-18deg);opacity:0}25%{opacity:.55}100%{transform:translateX(230%) skewX(-18deg);opacity:0}}" +
-      ".cover,.chart-panel{position:relative;overflow:hidden;animation:djSajuReveal .65s cubic-bezier(.22,1,.36,1) both}" +
-      ".cover::after{content:'';position:absolute;inset:0;width:45%;pointer-events:none;z-index:5;background:linear-gradient(90deg,transparent,rgba(212,175,55,.26),rgba(255,249,230,.32),transparent);animation:djSajuScan 1.15s cubic-bezier(.22,1,.36,1) .15s 1 both}" +
-      "#elemChart .elem-fill{transform-origin:left center;transform:scaleX(0);transition:transform 1.2s cubic-bezier(.22,1,.36,1)}" +
-      "#elemChart.dj-bar-in .elem-fill{transform:scaleX(1)}" +
-      "@media(prefers-reduced-motion:reduce){.cover,.chart-panel,.cover::after{animation:none !important}#elemChart .elem-fill{transform:scaleX(1) !important;transition:none !important}}" +
       ".djsc-wrap.is-premium{background:linear-gradient(165deg,#20170a 0%,#140f1d 55%,#0c0a14 100%);border:2px solid #f5c36a;box-shadow:0 0 0 3px rgba(245,195,106,.16),0 22px 48px rgba(0,0,0,.6)}" +
       ".djsc-prem-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:-24px -20px 18px;padding:12px 20px;border-radius:20px 20px 0 0;background:linear-gradient(90deg,#f7d176 0%,#d99b26 100%);color:#191104;font-size:12.5px;font-weight:900}" +
       ".djsc-unlocked-ch{border-left:4px solid #f5c36a !important;box-shadow:inset 0 0 0 1px rgba(245,195,106,.28) !important}" +

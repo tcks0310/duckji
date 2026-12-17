@@ -197,7 +197,7 @@ export function CategoryBreadcrumb({ groupId, itemId, onAction }: { groupId: str
         )}
       </div>
       {group.items.length > 1 && (
-      <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className="flex flex-wrap gap-1.5 sm:gap-2 pb-1">
         {group.items.map((item) => {
           const active = item.id === current?.id
           return (

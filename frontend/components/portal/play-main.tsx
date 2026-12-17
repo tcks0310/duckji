@@ -11,27 +11,32 @@ import { SAJU_DAILY } from "@/lib/saju-ai"
 import { fetchQuizCatalog, type QuizCatalog } from "@/lib/rewards"
 
 // 운세·놀이 대분류 메인 (/play/) — 덕지 통일 브랜드 토큰(#0d0a14 + #D4AF37) 및 무료/유료 경계 명확화
-const PRICING_BADGES: Record<string, { label: string; detail: string; isPaid?: boolean }> = {
+const PRICING_BADGES: Record<string, { label: string; meta: string; detail: string; isPaid?: boolean }> = {
   "saju-mbti": {
     label: "기본 무료 · 궁합 유료",
+    meta: "약 1분(20문항) · 로그인 없이 가능",
     detail: "기본 결과 무료 · 2인 멀티 궁합 회원 4,900원 / 비회원 6,900원",
     isPaid: true,
   },
   "saju-main": {
     label: "원국·CH 01~02 무료 · 심층 유료",
+    meta: "약 2분 · 비회원 체험 가능",
     detail: "심층 사주 회원 19,800원 / 삼합 올인원 회원 34,800원",
     isPaid: true,
   },
   "fortune-daily": {
     label: "오늘의 운세 무료 · 심층 유료",
+    meta: "30초 · 로그인 없이 가능 (카톡 알림은 회원)",
     detail: "기본 무료 + 카톡 알림 · 심층 미니 패스 회원 2,900원",
   },
   "fortune-2027": {
     label: "2027 총운 무료 · 월별 유료",
+    meta: "약 1분 · 로그인 없이 가능",
     detail: "총운 무료 · 월별 정밀 세운 미니 패스 회원 2,900원",
   },
   "fortune-objet": {
     label: "용신 매칭 무료 · 오브제 구매",
+    meta: "즉시 확인 · 로그인 없이 둘러보기",
     detail: "내 부족 오행 자동 매칭 · 개운 오브제 개별 구매",
   },
 }
@@ -150,6 +155,9 @@ export function PlayMain() {
                         )}
                       </div>
                       <p className="text-sm text-zinc-300 leading-relaxed break-keep">{item.desc}</p>
+                      {pricing && (
+                        <p className="text-[11.5px] font-semibold text-zinc-400">⏱ {pricing.meta}</p>
+                      )}
                     </div>
                   </div>
                   {pricing && (

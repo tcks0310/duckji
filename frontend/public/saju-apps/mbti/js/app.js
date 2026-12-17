@@ -441,7 +441,7 @@ function gaeunHtml(res) {
     return '<section class="ga" aria-label="실전 보완법 · 개운법">' +
       '<div class="ga-top"><span class="ga-k">PRACTICAL REMEDY · 실전 개운법</span></div>' +
       '<h3 class="ga-h">내 기운을 살리는 <em>개운 처방</em></h3>' +
-      '<p class="ga-lock-line">친구가 공유한 결과에는 개운 처방이 담기지 않아요.<br><b>50문항을 마치면 보완 오행 · 컬러 · 방위 · 귀인까지 나옵니다.</b></p>' +
+      '<p class="ga-lock-line">친구가 공유한 결과에는 개운 처방이 담기지 않아요.<br><b>검사를 마치면 보완 오행 · 컬러 · 방위 · 귀인까지 나옵니다.</b></p>' +
       '<button type="button" class="ga-cta" id="gaTake">내 개운법 보기 →</button></section>';
   }
   const P = gaeunPlan(res);
@@ -722,7 +722,7 @@ function ohaengHtml(res) {
   if (!res.tenPct) {
     return '<section class="paper oh">' +
       '<div class="oh-top"><div><span class="oh-k">五行 BALANCE</span><h3>내 안의 다섯 기운</h3></div></div>' +
-      '<p class="oh-lock-line">친구가 공유한 결과에는 오행 분포도가 담기지 않아요.<br><b>50문항을 마치면 내 오행 밸런스가 나옵니다.</b></p>' +
+      '<p class="oh-lock-line">친구가 공유한 결과에는 오행 분포도가 담기지 않아요.<br><b>검사를 마치면 내 오행 밸런스가 나옵니다.</b></p>' +
       '<button type="button" class="oh-cta" id="ohTake">내 오행 분포 보기 →</button>' +
       "</section>";
   }
@@ -2323,38 +2323,8 @@ function boot() {
   const FAST_Q_IDX = [0, 1, 2, 4, 6, 11, 12, 14, 16, 17, 22, 23, 24, 25, 27, 33, 34, 35, 36, 38];
 
   function openFastUpgradePrompt() {
-    var old = document.getElementById("djFastUpgradeModal");
-    if (old) old.remove();
-    var ov = document.createElement("div");
-    ov.id = "djFastUpgradeModal";
-    ov.style.cssText =
-      "position:fixed;inset:0;z-index:9999;background:rgba(8,6,14,.86);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:18px";
-    ov.innerHTML =
-      '<div style="width:100%;max-width:400px;border-radius:20px;background:linear-gradient(165deg,#1b1528,#110d1b);border:1.5px solid rgba(245,195,106,.55);padding:24px 20px;text-align:center;color:#f4f4f5;box-shadow:0 22px 50px rgba(0,0,0,.65);font-family:Pretendard,-apple-system,sans-serif;word-break:keep-all">' +
-        '<div style="display:inline-block;padding:4px 11px;border-radius:999px;background:rgba(245,195,106,.15);border:1px solid rgba(245,195,106,.35);color:#fcd34d;font-size:11.5px;font-weight:900;margin-bottom:10px">20문항 완료!</div>' +
-        '<h3 style="margin:0 0 8px;font-size:19px;font-weight:900;color:#fff;line-height:1.35">30문항만 더 풀고<br>더 정확한 정밀 결과를 받아볼까요?</h3>' +
-        '<p style="margin:0 0 18px;font-size:13px;color:#cbd5e1;line-height:1.6">방금 답한 20문항은 그대로 유지됩니다. 추가 30문항을 이어서 풀면 50문항 정밀 교차 분석으로 정확도가 훨씬 높아집니다.</p>' +
-        '<div style="display:flex;flex-direction:column;gap:9px">' +
-          '<button type="button" id="djUp50Btn" style="width:100%;padding:13px 16px;border-radius:13px;border:none;background:linear-gradient(135deg,#f8d479,#e5a62d);color:#191104;font-size:14px;font-weight:900;cursor:pointer">🧬 +30문항 이어서 풀기 (50문항 정밀 전환) →</button>' +
-          '<button type="button" id="djFinish20Btn" style="width:100%;padding:12px 16px;border-radius:13px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#e4e4e7;font-size:13.5px;font-weight:800;cursor:pointer">지금 바로 결과 보기</button>' +
-        '</div>' +
-      '</div>';
-    document.body.appendChild(ov);
-    document.getElementById("djUp50Btn").addEventListener("click", function () {
-      ov.remove();
-      // 이미 답한 20문항을 유지하고 나머지 30문항만 뒤에 이어 붙임
-      var rest = ALL_Q.filter(function (idx) { return FAST_Q_IDX.indexOf(idx) === -1; });
-      state.fastMode = false;
-      state.qSeq = FAST_Q_IDX.concat(rest);
-      state.pos = FAST_Q_IDX.length; // 21번째 문항부터 자연스럽게 이어서 진행
-      state.i = state.qSeq[state.pos];
-      saveDraft();
-      renderQ();
-    });
-    document.getElementById("djFinish20Btn").addEventListener("click", function () {
-      ov.remove();
-      finish();
-    });
+    // 완료 직후 모달로 결과 흐름을 가로막지 않고 바로 결과 화면으로 진입 (결과 화면 내 비차단 배너로 +30문항 확장 제공)
+    finish();
   }
 
   function pick(val) {
@@ -2403,7 +2373,11 @@ function boot() {
   }
   function crmStep(n) {
     if (el.crmMsg) {
-      el.crmMsg.textContent = CRM_MSGS[n] || CRM_MSGS[0];
+      var doneCnt = answeredCount() || (state.fastMode ? 20 : 50);
+      var msg0 = doneCnt <= 25
+        ? doneCnt + "문항의 선택을 교차 분석해 지금의 성향을 정리했습니다…"
+        : doneCnt + "문항의 선택을 교차 분석해 심층 성향 좌표를 정리했습니다…";
+      el.crmMsg.textContent = n === 0 ? msg0 : (CRM_MSGS[n] || msg0);
       el.crmMsg.classList.remove("swap");
       void el.crmMsg.offsetWidth;
       el.crmMsg.classList.add("swap");
@@ -2659,10 +2633,12 @@ function boot() {
     const mine = myReacts(res.code);
     const btn = function (act, emo, label) {
       const on = mine.indexOf(act) >= 0;
+      const num = c[act] || 0;
       return '<button type="button" class="rbtn' + (on ? " on" : "") + '" data-act="' + act + '">' +
         '<span class="rem">' + emo + '</span><span class="rlb">' + label + "</span>" +
-        '<b class="rcnt">' + (c[act] || 0) + "</b></button>";
+        '<b class="rcnt"' + (num > 0 ? "" : ' style="display:none"') + '>' + num + "</b></button>";
     };
+    const cmtLen = commentsOf(res.code).length;
     return '<section class="paper react-card" id="reactCard">' +
       '<div class="react-head"><h3>이 결과, 어땠나요?</h3><span>눌러서 반응 남기기</span></div>' +
       '<div class="react-row">' +
@@ -2671,7 +2647,7 @@ function boot() {
         btn("like", "👍", "좋아요") +
         btn("share", "🔗", "공유하기") +
       "</div>" +
-      '<button type="button" class="cmt-open" id="cmtOpen">💬 한마디 남기기 <b id="cmtCount">' + commentsOf(res.code).length + "</b></button>" +
+      '<button type="button" class="cmt-open" id="cmtOpen">💬 한마디 남기기 <b id="cmtCount"' + (cmtLen > 0 ? "" : ' style="display:none"') + '>' + cmtLen + "</b></button>" +
       '<div class="cmt-panel hidden" id="cmtPanel">' +
         '<div class="cmt-list" id="cmtList"></div>' +
         '<div class="cmt-form">' +
@@ -2769,7 +2745,7 @@ function boot() {
     return '<section class="share-box">' +
       '<div class="sb-k">SHARE · 바이럴 링크</div>' +
       '<h3>친구가 내 결과를 바로 열어봅니다</h3>' +
-      '<p>링크를 받은 친구는 내 결과를 보고, 그 자리에서 <b>50문항 테스트</b>를 시작합니다.</p>' +
+      '<p>링크를 받은 친구는 내 결과를 보고, 그 자리에서 <b>무료 20문항 테스트(약 1분)</b>를 시작합니다.</p>' +
       '<div class="sb-url" id="sbUrl">' + esc(shareUrl(res)) + "</div>" +
       '<div class="sb-btns">' +
         '<button type="button" class="btn-primary sb-copy" id="linkCopy">링크 복사하기</button>' +
@@ -3681,7 +3657,8 @@ function duckhuCardHtml(res) {
   function sajuBoneMbtiFromSaved() {
     try {
       var p = JSON.parse(localStorage.getItem("duckji_saju_real_profile") || "null");
-      if (!p || !p.birth || typeof p.dayStemIdx !== "number" || !p.tgCounts) return null;
+      // 사용자가 직접 생년월일을 입력해 저장한 실제 사주만 인정 (기본 예시 날짜 1995-05-15 / 1992-05-14 제외)
+      if (!p || !p.birth || p.userSubmitted !== true || p.birth === "1995-05-15" || p.birth === "1992-05-14" || typeof p.dayStemIdx !== "number" || !p.tgCounts) return null;
       var tg = p.tgCounts || {};
       var n = function (k) { return Number(tg[k] || 0); };
       var ds = p.dayStemIdx;
@@ -3934,7 +3911,7 @@ const FLIP_NOTE = {
     return '<section class="paper mb"><div class="mb-head"><div>' +
       '<span class="mb-kick">MYEONGRI × MBTI · 기질 매칭</span>' +
       '<div class="mb-code"><b>' + esc(m.code || "") + '</b><span class="mb-nick">' + esc(m.nick || "") + '</span></div></div></div>' +
-      '<p class="mb-lock">친구가 공유한 결과에는 4축 퍼센트가 담기지 않아요.<br><b>50문항을 마치면 내 네 축 좌표가 나옵니다.</b></p>' +
+      '<p class="mb-lock">친구가 공유한 결과에는 4축 퍼센트가 담기지 않아요.<br><b>검사를 마치면 내 네 축 좌표가 나옵니다.</b></p>' +
       '<button type="button" class="mb-cta" id="mbTake">내 4축 좌표 보기 →</button></section>';
   }
   const info = MBTI_MAP[m.code] || {};
@@ -3997,7 +3974,7 @@ const FLIP_NOTE = {
     return '<section class="paper wl">' +
       '<div class="wl-head"><span class="wl-k">SOCIAL vs INNER · 월지·일지</span>' +
         '<h3>사회에서의 나 <em>vs</em> 혼자일 때의 나</h3></div>' +
-      '<p class="wl-lock">친구가 공유한 결과에는 월지·일지 점수가 담기지 않아요.<br><b>50문항을 마치면 겉과 속의 온도차까지 나옵니다.</b></p>' +
+      '<p class="wl-lock">친구가 공유한 결과에는 월지·일지 점수가 담기지 않아요.<br><b>검사를 마치면 겉과 속의 온도차까지 나옵니다.</b></p>' +
       '<button type="button" class="wl-cta" id="wlTake">내 겉과 속 보기 →</button></section>';
   }
   const wl = res.wolil;
@@ -4033,7 +4010,7 @@ const FLIP_NOTE = {
 
   function scienceHtml(res) {
   const m = res.mbti || {};
-  const ansCnt = (state && Array.isArray(state.answers) ? state.answers.filter(Boolean).length : 0) || (state && state.fastMode ? 20 : 50);
+  const ansCnt = answeredCount() || (state && state.fastMode ? 20 : 50);
   const cells = [
     { n: "01", k: "심리 검사 없이 좌표가 잡힌다", v: ansCnt + "문항 · 7점 척도",
       d: "“나는 어떤 사람인가”를 묻지 않았습니다. 돈·갈등·변화 앞에서 몸이 먼저 반응하는 쪽만 물었습니다." },
@@ -4656,6 +4633,61 @@ const FLIP_NOTE = {
     el.resBanner.classList.toggle("hidden", !shared);
     el.resCompat.innerHTML = (!shared && invCode) ? compatHtml(res, invCode) : "";
     el.resHero.innerHTML = heroCardHtml(res, shared);
+    // 결과 카드 바로 아래 즉시 공유·궁합 액션 바 (+ 20문항 완료 시 비차단 30문항 추가 확장 버튼)
+    var oldQuickBar = document.getElementById("djResQuickActions");
+    if (oldQuickBar) oldQuickBar.remove();
+    if (!shared && el.resHero && el.resHero.parentNode) {
+      var qb = document.createElement("div");
+      qb.id = "djResQuickActions";
+      qb.style.cssText = "display:flex;flex-direction:column;gap:8px;margin:12px 0 4px";
+      var doneN = answeredCount() || (state.fastMode ? 20 : 50);
+      qb.innerHTML =
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
+          '<button type="button" id="djQuickShareBtn" style="height:44px;border-radius:12px;border:1px solid rgba(212,175,55,.45);background:rgba(212,175,55,.12);color:#f4d692;font-size:13px;font-weight:800;cursor:pointer">📤 결과 링크 공유</button>' +
+          '<button type="button" id="djQuickCompatBtn" style="height:44px;border-radius:12px;border:none;background:linear-gradient(135deg,#f4d692,#D4AF37);color:#161004;font-size:13px;font-weight:900;cursor:pointer">💘 2인 궁합 보기 →</button>' +
+        '</div>' +
+        (state.fastMode && doneN <= 25
+          ? '<button type="button" id="djInlineUp50" style="width:100%;padding:10px 12px;border-radius:11px;border:1px dashed rgba(255,255,255,.22);background:rgba(255,255,255,.04);color:#d4d4d8;font-size:12px;font-weight:700;cursor:pointer">✨ 현재 ' + doneN + '문항 결과 · 30문항 더 풀고 50문항 정밀도 높이기 →</button>'
+          : '');
+      el.resHero.parentNode.insertBefore(qb, el.resHero.nextSibling);
+      var qShare = document.getElementById("djQuickShareBtn");
+      if (qShare) qShare.addEventListener("click", function () { if (el.shareBtn) el.shareBtn.click(); });
+      var qCompat = document.getElementById("djQuickCompatBtn");
+      if (qCompat) qCompat.addEventListener("click", function () {
+        var cp = document.getElementById("djCompatProHost");
+        if (cp && cp.scrollIntoView) cp.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+      var up50 = document.getElementById("djInlineUp50");
+      if (up50) up50.addEventListener("click", function () {
+        var rest = ALL_Q.filter(function (idx) { return FAST_Q_IDX.indexOf(idx) === -1; });
+        state.fastMode = false;
+        state.qSeq = FAST_Q_IDX.concat(rest);
+        state.pos = FAST_Q_IDX.length;
+        state.i = state.qSeq[state.pos];
+        saveDraft();
+        show(el.quiz);
+        renderQ();
+      });
+    }
+    // 본문 스크롤 중 하단 고정 공유·궁합 CTA 바
+    var oldSticky = document.getElementById("djMbtiStickyBar");
+    if (oldSticky) oldSticky.remove();
+    if (!shared) {
+      var sb = document.createElement("div");
+      sb.id = "djMbtiStickyBar";
+      sb.style.cssText = "position:fixed;left:10px;right:10px;bottom:10px;z-index:950;max-width:540px;margin:0 auto;padding:8px 10px;border-radius:14px;background:rgba(13,10,20,.95);backdrop-filter:blur(10px);border:1px solid rgba(212,175,55,.45);box-shadow:0 12px 28px rgba(0,0,0,.6);display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:center";
+      sb.innerHTML =
+        '<button type="button" id="djStShare" style="height:40px;padding:0 14px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#f4f4f5;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap">📤 공유</button>' +
+        '<button type="button" id="djStCompat" style="height:40px;padding:0 12px;border-radius:10px;border:none;background:linear-gradient(135deg,#f4d692,#D4AF37);color:#161004;font-size:12.5px;font-weight:900;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">💘 2인 궁합 보기 · 회원 4,900원 / 비회원 6,900원</button>';
+      document.body.appendChild(sb);
+      var stS = document.getElementById("djStShare");
+      if (stS) stS.addEventListener("click", function () { if (el.shareBtn) el.shareBtn.click(); });
+      var stC = document.getElementById("djStCompat");
+      if (stC) stC.addEventListener("click", function () {
+        var cp = document.getElementById("djCompatProHost");
+        if (cp && cp.scrollIntoView) cp.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    }
     var _cctv = document.getElementById("resCctv");
     if (_cctv) _cctv.innerHTML = cctvHtml(res);
     if (el.resVerdict) el.resVerdict.innerHTML = shared ? "" : verdictHtml(res);
@@ -5140,6 +5172,10 @@ const FLIP_NOTE = {
 
   window.__saju = {
     openOwnResult: openOwnResult,
+    getLastMbtiCode: function () {
+      return (lastRes && lastRes.mbti && lastRes.mbti.code) ||
+        (state && state.result && state.result.mbti && state.result.mbti.code) || "";
+    },
     computeResult: computeResult, buildShareText: buildShareText, resFromCode: resFromCode,
     parseCode: parseCode, shareUrl: shareUrl, TYPES: TYPES, QUESTIONS: QUESTIONS, QA: QA,
     TEN_INFO: TEN_INFO, EDGE: EDGE,

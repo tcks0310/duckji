@@ -12,7 +12,8 @@
 
   var unlocked = false;
   var myManualType = "";
-  var partnerType = "ENFP";
+  var partnerType = "";
+  var partnerManualSelected = false;
   var activeTab = "love";
   var recordSaved = false;
 
@@ -50,12 +51,33 @@
 
   function detectMyMbti() {
     if (myManualType) return myManualType;
+    try {
+      if (window.__saju && typeof window.__saju.getLastMbtiCode === "function") {
+        var exact = String(window.__saju.getLastMbtiCode() || "").toUpperCase();
+        if (TYPES.indexOf(exact) !== -1) return exact;
+      }
+      var st = window.__saju && window.__saju.state;
+      var codeFromState = st && st.result && st.result.mbti && st.result.mbti.code;
+      if (codeFromState && TYPES.indexOf(String(codeFromState).toUpperCase()) !== -1) {
+        return String(codeFromState).toUpperCase();
+      }
+    } catch (_) {}
     var hero = document.getElementById("resHero");
     var txt = hero ? hero.innerText : "";
     for (var i = 0; i < TYPES.length; i++) {
       if (txt.indexOf(TYPES[i]) !== -1) return TYPES[i];
     }
     return "INTJ";
+  }
+
+  function defaultPartnerFor(me) {
+    var bestMap = {
+      INTJ: "ENFP", INTP: "ENTJ", ENTJ: "INTP", ENTP: "INFJ",
+      INFJ: "ENTP", INFP: "ENFJ", ENFJ: "INFP", ENFP: "INTJ",
+      ISTJ: "ESFP", ISFJ: "ESTP", ESTJ: "ISTP", ESFJ: "ISFP",
+      ISTP: "ESTJ", ISFP: "ESFJ", ESTP: "ISFJ", ESFP: "ISTJ"
+    };
+    return bestMap[me] || (me === "ENFP" ? "INTJ" : "ENFP");
   }
 
   function calcPairScore(a, b) {
@@ -149,7 +171,12 @@
   }
 
   function isLocalLoggedIn() {
-    try { return Boolean(localStorage.getItem("dukji_user")); } catch (_) { return false; }
+    try {
+      var raw = localStorage.getItem("dukji_user");
+      if (!raw || raw === "null" || raw === "undefined") return false;
+      var u = JSON.parse(raw);
+      return Boolean(u && (u.id || u.email || u.nickname));
+    } catch (_) { return false; }
   }
 
   function checkUnlockStatus(cb) {
@@ -159,13 +186,10 @@
     var loggedIn = isLocalLoggedIn();
     var verifyToken = urlToken;
 
-    if (!verifyToken && !loggedIn) {
-      // 비회원 결제 직후 브라우저에 저장된 '비회원 전용' 토큰만 서버 재검증
+    if (!loggedIn) {
       try {
-        var saved = JSON.parse(localStorage.getItem("duckji_fortune_unlocks") || "{}");
-        if (saved.mbti_compat && saved.mbti_compat.token && saved.mbti_compat.isGuest) {
-          verifyToken = saved.mbti_compat.token;
-        }
+        if (urlToken) sessionStorage.setItem("duckji_guest_mbti_token", urlToken);
+        else verifyToken = sessionStorage.getItem("duckji_guest_mbti_token") || "";
       } catch (_) {}
     }
 
@@ -331,6 +355,9 @@
     injectStyles();
 
     var myMbti = detectMyMbti();
+    if (!partnerManualSelected || !partnerType || partnerType === myMbti) {
+      partnerType = defaultPartnerFor(myMbti);
+    }
     if (resultVisible) saveMbtiRecordIfMember(myMbti);
     var rep = buildMultiReport(myMbti, partnerType);
 
@@ -452,6 +479,7 @@
     host.querySelectorAll("[data-pt]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         partnerType = btn.getAttribute("data-pt") || "ENFP";
+        partnerManualSelected = true;
         renderWidget();
       });
     });
