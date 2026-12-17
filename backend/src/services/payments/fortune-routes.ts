@@ -1,0 +1,139 @@
+import { Hono } from "hono"
+import { getOptionalMember, type MemberEnv } from "../../shared/auth/require-member"
+import { pool } from "../../shared/db/pool"
+import { tx } from "../users/members"
+
+const UNLOCK_TOKEN_RE = /^ft_[a-f0-9]{24}$/
+const ALLOWED_RECORD_KINDS = new Set(["saju", "samhap", "mbti", "daily", "fortune2027", "gwansang"])
+
+export const fortuneRoutes = new Hono<MemberEnv>()
+
+// GET /fortune/unlocks — 회원 보유 해금 목록 또는 비회원 토큰 검증
+fortuneRoutes.get("/unlocks", async (c) => {
+  if (!pool) return c.json({ ok: true, unlocks: [] })
+  const member = getOptionalMember(c)
+  const token = String(c.req.query("token") || "").trim()
+
+  if (token) {
+    if (!UNLOCK_TOKEN_RE.test(token)) {
+      return c.json({ ok: true, unlocks: [] })
+    }
+    const { rows } = await pool.query(
+      `SELECT order_id, product_code, amount, is_member_price, unlock_token, payload_json, paid_at
+       FROM fortune_unlocks WHERE unlock_token = $1 AND status = 'paid' LIMIT 1`,
+      [token]
+    )
+    return c.json({ ok: true, unlocks: rows })
+  }
+  if (!member) return c.json({ ok: true, unlocks: [] })
+  const { rows } = await pool.query(
+    `SELECT order_id, product_code, amount, is_member_price, unlock_token, payload_json, paid_at
+     FROM fortune_unlocks WHERE member_id = $1 AND status = 'paid' ORDER BY paid_at DESC LIMIT 50`,
+    [member.id]
+  )
+  return c.json({ ok: true, unlocks: rows })
+})
+
+// POST /fortune/claim — 비회원 결제 토큰을 로그인한 회원 계정에 귀속 + 최초 사후가입 3,000 DP 지급
+fortuneRoutes.post("/claim", async (c) => {
+  const member = getOptionalMember(c)
+  if (!member) return c.json({ ok: false, error: "로그인이 필요합니다." }, 401)
+  const body = await c.req.json<Record<string, unknown>>().catch(() => null)
+  const token = String(body?.unlockToken || "").trim()
+  if (!UNLOCK_TOKEN_RE.test(token)) {
+    return c.json({ ok: false, error: "유효한 unlockToken이 필요합니다." }, 400)
+  }
+  if (!pool) return c.json({ ok: true, claimed: true, bonusDp: 0 })
+
+  const out = await tx(async (client) => {
+    const { rows: curRows } = await client.query<{
+      order_id: string
+      product_code: string
+      unlock_token: string
+      member_id: string | null
+    }>(
+      `SELECT order_id, product_code, unlock_token, member_id
+       FROM fortune_unlocks WHERE unlock_token = $1 AND status = 'paid' FOR UPDATE`,
+      [token]
+    )
+    const row = curRows[0]
+    if (!row) return { claimed: false, bonusDp: 0, unlock: null }
+    if (row.member_id && row.member_id !== member.id) {
+      return { claimed: false, bonusDp: 0, unlock: null }
+    }
+
+    const wasGuest = row.member_id === null
+    if (wasGuest) {
+      await client.query("UPDATE fortune_unlocks SET member_id = $1 WHERE order_id = $2", [member.id, row.order_id])
+    }
+
+    let bonusDp = 0
+    if (wasGuest) {
+      const refId = `claim_bonus_${row.order_id}`
+      const { rows: dup } = await client.query(
+        "SELECT 1 FROM member_point_ledger WHERE member_id = $1 AND ref_id = $2 LIMIT 1",
+        [member.id, refId]
+      )
+      if (dup.length === 0) {
+        bonusDp = 3000
+        await client.query("INSERT INTO member_point_balances (member_id) VALUES ($1) ON CONFLICT DO NOTHING", [member.id])
+        await client.query(
+          "UPDATE member_point_balances SET balance = balance + $2, updated_at = NOW() WHERE member_id = $1",
+          [member.id, bonusDp]
+        )
+        await client.query(
+          `INSERT INTO member_point_ledger (member_id, amount, paid_amount, reason, ref_id, memo)
+           VALUES ($1, $2, 0, 'guest_claim_bonus', $3, '비회원 결제 후 회원가입 리워드 (+3,000 DP)')`,
+          [member.id, bonusDp, refId]
+        )
+      }
+    }
+    return {
+      claimed: true,
+      bonusDp,
+      unlock: { order_id: row.order_id, product_code: row.product_code, unlock_token: row.unlock_token },
+    }
+  })
+  return c.json({ ok: true, ...out })
+})
+
+// GET /fortune/records — 회원 저장 운세/MBTI 결과 목록
+fortuneRoutes.get("/records", async (c) => {
+  const member = getOptionalMember(c)
+  if (!member) return c.json({ ok: false, error: "로그인이 필요합니다." }, 401)
+  if (!pool) return c.json({ ok: true, records: [] })
+  const { rows } = await pool.query(
+    `SELECT id, kind, title, summary, yongsin, weak_element, payload_json, created_at
+     FROM fortune_records WHERE member_id = $1 ORDER BY created_at DESC LIMIT 30`,
+    [member.id]
+  )
+  return c.json({ ok: true, records: rows })
+})
+
+// POST /fortune/records — 회원 운세/MBTI 결과 DB 영구 저장
+fortuneRoutes.post("/records", async (c) => {
+  const member = getOptionalMember(c)
+  if (!member) return c.json({ ok: false, error: "로그인이 필요합니다." }, 401)
+  const body = await c.req.json<Record<string, unknown>>().catch(() => null)
+  if (!body) return c.json({ ok: false, error: "저장할 데이터가 없습니다." }, 400)
+  const kind = String(body.kind || "").trim().slice(0, 32)
+  const title = String(body.title || "").trim().slice(0, 120)
+  const summary = String(body.summary || "").trim().slice(0, 500)
+  const yongsin = String(body.yongsin || "").trim().slice(0, 20)
+  const weakElement = String(body.weakElement || "").trim().slice(0, 20)
+  if (!kind || !title || !ALLOWED_RECORD_KINDS.has(kind)) {
+    return c.json({ ok: false, error: "올바른 kind와 title이 필요합니다." }, 400)
+  }
+  const payloadStr = JSON.stringify(body.payload || {})
+  if (payloadStr.length > 16384) {
+    return c.json({ ok: false, error: "저장 데이터 크기가 허용 범위를 초과했습니다." }, 400)
+  }
+  if (!pool) return c.json({ ok: true, id: 0 })
+  const { rows } = await pool.query(
+    `INSERT INTO fortune_records (member_id, kind, title, summary, yongsin, weak_element, payload_json)
+     VALUES ($1, $2, $3, $4, $5, $6, $7::jsonb)
+     RETURNING id, kind, title, summary, yongsin, weak_element, created_at`,
+    [member.id, kind, title, summary, yongsin, weakElement, payloadStr]
+  )
+  return c.json({ ok: true, record: rows[0] })
+})

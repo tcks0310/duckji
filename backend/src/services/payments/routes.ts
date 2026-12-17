@@ -3,6 +3,7 @@ import { Hono } from "hono"
 import { getOptionalMember, type MemberEnv } from "../../shared/auth/require-member"
 import { pool } from "../../shared/db/pool"
 import { tx } from "../users/members"
+import { fortuneRoutes } from "./fortune-routes"
 
 // 덕지 결제 센터 — 한국결제네트웍스(KPN) FirstPay 연동 + 사주 즉시 결제 + DP 충전
 // 환경변수:
@@ -71,47 +72,8 @@ export const SAJU_INSTANT_PRODUCTS = {
   },
 } as const
 
-let fortuneSchemaReady: Promise<void> | null = null
-async function ensureFortuneTables() {
-  if (!pool) return
-  if (!fortuneSchemaReady) {
-    fortuneSchemaReady = (async () => {
-      await pool!.query(`
-        CREATE TABLE IF NOT EXISTS fortune_unlocks (
-          order_id TEXT PRIMARY KEY,
-          member_id TEXT,
-          product_code TEXT NOT NULL,
-          amount INT NOT NULL,
-          is_member_price BOOLEAN NOT NULL DEFAULT FALSE,
-          unlock_token TEXT UNIQUE NOT NULL,
-          payload_json JSONB NOT NULL DEFAULT '{}'::jsonb,
-          status TEXT NOT NULL DEFAULT 'pending',
-          pg_tx_id TEXT,
-          pay_method TEXT,
-          paid_at TIMESTAMPTZ,
-          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-        );
-        CREATE INDEX IF NOT EXISTS idx_fortune_unlocks_member ON fortune_unlocks (member_id, status, created_at DESC);
-        CREATE TABLE IF NOT EXISTS fortune_records (
-          id BIGSERIAL PRIMARY KEY,
-          member_id TEXT NOT NULL,
-          kind TEXT NOT NULL,
-          title TEXT NOT NULL,
-          summary TEXT NOT NULL DEFAULT '',
-          yongsin TEXT NOT NULL DEFAULT '',
-          weak_element TEXT NOT NULL DEFAULT '',
-          payload_json JSONB NOT NULL DEFAULT '{}'::jsonb,
-          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-        );
-        CREATE INDEX IF NOT EXISTS idx_fortune_records_member ON fortune_records (member_id, created_at DESC);
-      `)
-    })().catch((err) => {
-      fortuneSchemaReady = null
-      throw err
-    })
-  }
-  return fortuneSchemaReady
-}
+// 운세 해금/보관함 서브 라우트 분리 마운트 (DB DDL은 backend/src/db/migrations/20261217_fortune_tables.sql 로 이관)
+paymentsRoute.route("/fortune", fortuneRoutes)
 
 export const DP_PACKAGES = [
   { amount: 1000, dp: 1000, label: "1,000 DP" },
@@ -198,10 +160,10 @@ paymentsRoute.post("/firstpay/prepare", async (c) => {
   const payMethod = ["CARD", "TRANSFER", "VBANK", "DP"].includes(String(body.payMethod))
     ? String(body.payMethod)
     : "CARD"
-  const returnUrl =
-    typeof body.returnUrl === "string" && body.returnUrl.startsWith("http")
-      ? body.returnUrl
-      : "https://www.duckji.com/pay/"
+  const rawReturnUrl = typeof body.returnUrl === "string" ? body.returnUrl.trim() : ""
+  const returnUrl = /^https:\/\/(www\.)?duckji\.com(\/|$)/.test(rawReturnUrl)
+    ? rawReturnUrl
+    : "https://www.duckji.com/pay/"
 
   let amount = 0
   let creditDp = 0
@@ -221,7 +183,6 @@ paymentsRoute.post("/firstpay/prepare", async (c) => {
     let finalPrice: number = member ? prod.price : prod.guestPrice
     let extraLabel = member ? " (회원가)" : " (비회원)"
     if (member && pool && (productType === "saju_samhap" || productType === "saju_samhap_upgrade")) {
-      await ensureFortuneTables()
       const { rows: owned } = await pool.query<{ product_code: string }>(
         "SELECT product_code FROM fortune_unlocks WHERE member_id = $1 AND status = 'paid' AND product_code = 'saju_deep' LIMIT 1",
         [member.id]
@@ -247,7 +208,6 @@ paymentsRoute.post("/firstpay/prepare", async (c) => {
   if (isFortuneProduct && payMethod === "DP") {
     if (!member) return c.json({ ok: false, code: "unauthorized", error: "DP 결제는 로그인 후 이용할 수 있습니다." }, 401)
     if (pool) {
-      await ensureFortuneTables()
       const dpOut = await tx(async (client) => {
         await client.query("INSERT INTO member_point_balances (member_id) VALUES ($1) ON CONFLICT DO NOTHING", [member.id])
         const { rows } = await client.query<{ balance: number }>(
@@ -294,7 +254,6 @@ paymentsRoute.post("/firstpay/prepare", async (c) => {
 
   if (pool) {
     if (isFortuneProduct) {
-      await ensureFortuneTables()
       await pool.query(
         `INSERT INTO fortune_unlocks (order_id, member_id, product_code, amount, is_member_price, unlock_token, payload_json, status)
          VALUES ($1, $2, $3, $4, $5, $6, $7::jsonb, 'pending')`,
@@ -400,7 +359,6 @@ paymentsRoute.all("/firstpay/return", async (c) => {
   let dpRow: DpRow | null = null
 
   if (pool) {
-    await ensureFortuneTables()
     const { rows: fRows } = await pool.query<FortuneRow>(
       "SELECT order_id, member_id, product_code, amount, unlock_token, status FROM fortune_unlocks WHERE order_id = $1",
       [mxIssueNo]
@@ -426,11 +384,16 @@ paymentsRoute.all("/firstpay/return", async (c) => {
     return redirectWithError("결제 주문 정보를 찾을 수 없습니다.")
   }
 
-  // FDTid가 전달된 경우 KPN 승인 서버(ps.firstpay.co.kr/jsp/common/req.jsp)로 최종 승인 요청 (FDK send.php 표준)
-  let approvedTxId = fdtid || mxIssueNo
+  // 보안 필수: FDTid 없이 /firstpay/return 직접 호출로 결제 승인 우회 차단
+  if (!fdtid) {
+    return redirectWithError("PG 승인 식별자(FDTid)가 누락되어 결제를 확인할 수 없습니다.")
+  }
+
+  // KPN 승인 서버(ps.firstpay.co.kr/jsp/common/req.jsp)로 최종 서버-투-서버 승인 요청
+  let approvedTxId = fdtid
   let approvedPayMethod = "CARD"
 
-  if (fdtid) {
+  {
     const fdHash = makeApproveHash(fp.mid, mxIssueNo, fp.passkey)
     const params = new URLSearchParams()
     params.set("FDTid", fdtid)
@@ -519,118 +482,69 @@ paymentsRoute.all("/firstpay/return", async (c) => {
   return c.redirect(`${payPageBase}?fpDone=1&orderNo=${encodeURIComponent(mxIssueNo)}`, 302)
 })
 
-// POST /api/payments/firstpay/approve — FirstPay 결제 승인 검증 및 DP/사주 즉시 반영
+// POST /api/payments/firstpay/approve — 서버 승인 완료 여부 읽기 전용 확인 (클라이언트 임의 승인 차단)
 paymentsRoute.post("/firstpay/approve", async (c) => {
   const body = await c.req.json<Record<string, unknown>>().catch(() => null)
   if (!body) return c.json({ ok: false, error: "승인 요청 데이터가 없습니다." }, 400)
 
   const member = getOptionalMember(c)
   const mxIssueNo = String(body.mxIssueNo || "").trim()
-  const replyCode = String(body.replyCode || "").trim()
-  const amount = Number(body.amount || 0)
-  const receivedHash = String(body.callHash || "").trim()
-  const txId = String(body.txId || mxIssueNo).slice(0, 100)
-  const payMethod = String(body.payMethod || "CARD").slice(0, 20)
-
   if (!mxIssueNo) {
     return c.json({ ok: false, error: "주문번호(mxIssueNo)가 누락되었습니다." }, 400)
   }
-  if (replyCode && replyCode !== "0000") {
-    return c.json({ ok: false, code: "pg_declined", error: String(body.replyMessage || "결제가 승인되지 않았습니다.") }, 400)
+
+  if (!pool) {
+    return c.json({ ok: false, error: "결제 DB가 연결되어 있지 않습니다." }, 503)
   }
 
-  const fp = firstPayConfig()
-  if (fp.configured && receivedHash) {
-    const expected = makeCallHash(fp.mid, mxIssueNo, amount, fp.passkey)
-    if (receivedHash !== expected) {
-      return c.json({ ok: false, code: "invalid_hash", error: "결제 위변조 검증에 실패했습니다." }, 400)
+  // 운세 상품: /firstpay/return 서버 승인이 완료된(status='paid') 주문만 반환
+  const { rows: fRows } = await pool.query<{
+    order_id: string
+    member_id: string | null
+    product_code: string
+    amount: number
+    unlock_token: string
+    status: string
+  }>("SELECT order_id, member_id, product_code, amount, unlock_token, status FROM fortune_unlocks WHERE order_id = $1", [
+    mxIssueNo,
+  ])
+  if (fRows[0]) {
+    const f = fRows[0]
+    if (f.status !== "paid") {
+      return c.json({ ok: false, code: "not_paid", error: "PG 서버 결제 승인이 아직 확인되지 않았습니다." }, 402)
     }
-  }
-
-  // 운세 상품(mbti_compat / saju_deep / saju_samhap) 해금 승인 (회원 + 비회원 모두 지원)
-  if (pool) {
-    await ensureFortuneTables()
-    const { rows: fRows } = await pool.query<{
-      order_id: string
-      member_id: string | null
-      product_code: string
-      amount: number
-      unlock_token: string
-      status: string
-    }>("SELECT order_id, member_id, product_code, amount, unlock_token, status FROM fortune_unlocks WHERE order_id = $1", [
-      mxIssueNo,
-    ])
-    if (fRows[0]) {
-      const f = fRows[0]
-      if (f.status !== "paid") {
-        await pool.query(
-          "UPDATE fortune_unlocks SET status = 'paid', pg_tx_id = $2, pay_method = $3, paid_at = NOW(), member_id = COALESCE(member_id, $4) WHERE order_id = $1",
-          [mxIssueNo, txId, `FP_${payMethod}`, member?.id ?? null]
-        )
-      }
-      return c.json({
-        ok: true,
-        data: {
-          paymentId: mxIssueNo,
-          productCode: f.product_code,
-          unlockToken: f.unlock_token,
-          amount: f.amount,
-          creditedDp: 0,
-          balance: 0,
-          alreadyProcessed: f.status === "paid",
-        },
-      })
+    if (f.member_id && (!member || member.id !== f.member_id)) {
+      return c.json({ ok: false, code: "forbidden", error: "결제 본인 계정으로 로그인해 주세요." }, 403)
     }
-  }
-
-  if (pool && !member) {
-    return c.json({ ok: false, code: "unauthorized", error: "로그인이 필요합니다." }, 401)
-  }
-
-  if (!pool || !member) {
     return c.json({
       ok: true,
       data: {
         paymentId: mxIssueNo,
-        creditedDp: amount,
-        balance: amount,
-        alreadyProcessed: false,
+        productCode: f.product_code,
+        unlockToken: f.unlock_token,
+        amount: f.amount,
+        creditedDp: 0,
+        balance: 0,
+        alreadyProcessed: true,
       },
     })
   }
 
-  const out = await tx(async (client) => {
-    const { rows } = await client.query<{ payment_id: string; member_id: string; amount: number; status: string }>(
-      "SELECT payment_id, member_id, amount, status FROM member_dp_charges WHERE payment_id = $1 FOR UPDATE",
-      [mxIssueNo]
-    )
-    const charge = rows[0]
-    if (!charge || charge.member_id !== member.id) {
-      return { status: 404 as const, error: "결제 주문을 찾을 수 없습니다." }
-    }
-    if (charge.status === "paid") {
-      return { status: 200 as const, already: true, creditedDp: charge.amount }
-    }
-    await client.query("INSERT INTO member_point_balances (member_id) VALUES ($1) ON CONFLICT DO NOTHING", [member.id])
-    await client.query("SELECT 1 FROM member_point_balances WHERE member_id = $1 FOR UPDATE", [member.id])
-    await client.query(
-      `INSERT INTO member_point_ledger (member_id, amount, paid_amount, reason, ref_id, memo)
-       VALUES ($1, $2, $2, $3, $4, $5)`,
-      [member.id, charge.amount, "dp_charge", mxIssueNo, `FirstPay 결제 (${amount.toLocaleString()}원)`]
-    )
-    await client.query(
-      "UPDATE member_point_balances SET balance = balance + $2, paid_balance = paid_balance + $2, updated_at = NOW() WHERE member_id = $1",
-      [member.id, charge.amount]
-    )
-    await client.query(
-      "UPDATE member_dp_charges SET status = 'paid', pg_tx_id = $2, pay_method = $3, paid_at = NOW() WHERE payment_id = $1",
-      [mxIssueNo, txId, `FP_${payMethod}`]
-    )
-    return { status: 200 as const, already: false, creditedDp: charge.amount }
-  })
+  if (!member) {
+    return c.json({ ok: false, code: "unauthorized", error: "로그인이 필요합니다." }, 401)
+  }
 
-  if (out.status !== 200) {
-    return c.json({ ok: false, error: out.error }, out.status)
+  // DP 충전 주문: /firstpay/return 서버 승인이 완료된(status='paid') 주문만 반환
+  const { rows: dpRows } = await pool.query<{ payment_id: string; member_id: string; amount: number; status: string }>(
+    "SELECT payment_id, member_id, amount, status FROM member_dp_charges WHERE payment_id = $1",
+    [mxIssueNo]
+  )
+  const charge = dpRows[0]
+  if (!charge || charge.member_id !== member.id) {
+    return c.json({ ok: false, error: "결제 주문을 찾을 수 없습니다." }, 404)
+  }
+  if (charge.status !== "paid") {
+    return c.json({ ok: false, code: "not_paid", error: "PG 서버 결제 승인이 아직 확인되지 않았습니다." }, 402)
   }
 
   const { rows: balRows } = await pool.query<{ balance: number }>(
@@ -642,125 +556,9 @@ paymentsRoute.post("/firstpay/approve", async (c) => {
     ok: true,
     data: {
       paymentId: mxIssueNo,
-      creditedDp: out.creditedDp,
-      balance: balRows[0]?.balance ?? out.creditedDp,
-      alreadyProcessed: out.already,
+      creditedDp: charge.amount,
+      balance: balRows[0]?.balance ?? charge.amount,
+      alreadyProcessed: true,
     },
   })
-})
-
-// GET /api/users/me/points/payments/fortune/unlocks — 회원 보유 해금 목록 또는 비회원 토큰 검증
-paymentsRoute.get("/fortune/unlocks", async (c) => {
-  if (!pool) return c.json({ ok: true, unlocks: [] })
-  await ensureFortuneTables()
-  const member = getOptionalMember(c)
-  const token = String(c.req.query("token") || "").trim()
-
-  if (token) {
-    const { rows } = await pool.query(
-      `SELECT order_id, product_code, amount, is_member_price, unlock_token, payload_json, paid_at
-       FROM fortune_unlocks WHERE unlock_token = $1 AND status = 'paid' LIMIT 1`,
-      [token]
-    )
-    return c.json({ ok: true, unlocks: rows })
-  }
-  if (!member) return c.json({ ok: true, unlocks: [] })
-  const { rows } = await pool.query(
-    `SELECT order_id, product_code, amount, is_member_price, unlock_token, payload_json, paid_at
-     FROM fortune_unlocks WHERE member_id = $1 AND status = 'paid' ORDER BY paid_at DESC LIMIT 50`,
-    [member.id]
-  )
-  return c.json({ ok: true, unlocks: rows })
-})
-
-// POST /api/users/me/points/payments/fortune/claim — 비회원 결제 토큰을 로그인한 회원 계정에 평생 귀속 + 최초 사후가입 3,000 DP 즉시 지급
-paymentsRoute.post("/fortune/claim", async (c) => {
-  const member = getOptionalMember(c)
-  if (!member) return c.json({ ok: false, error: "로그인이 필요합니다." }, 401)
-  const body = await c.req.json<Record<string, unknown>>().catch(() => null)
-  const token = String(body?.unlockToken || "").trim()
-  if (!token) return c.json({ ok: false, error: "unlockToken이 필요합니다." }, 400)
-  if (!pool) return c.json({ ok: true, claimed: true, bonusDp: 0 })
-  await ensureFortuneTables()
-
-  const out = await tx(async (client) => {
-    const { rows: curRows } = await client.query<{ order_id: string; product_code: string; unlock_token: string; member_id: string | null }>(
-      `SELECT order_id, product_code, unlock_token, member_id
-       FROM fortune_unlocks WHERE unlock_token = $1 AND status = 'paid' FOR UPDATE`,
-      [token]
-    )
-    const row = curRows[0]
-    if (!row) return { claimed: false, bonusDp: 0, unlock: null }
-    if (row.member_id && row.member_id !== member.id) return { claimed: false, bonusDp: 0, unlock: null }
-
-    const wasGuest = row.member_id === null
-    if (wasGuest) {
-      await client.query("UPDATE fortune_unlocks SET member_id = $1 WHERE order_id = $2", [member.id, row.order_id])
-    }
-
-    let bonusDp = 0
-    if (wasGuest) {
-      const refId = `claim_bonus_${row.order_id}`
-      const { rows: dup } = await client.query(
-        "SELECT 1 FROM member_point_ledger WHERE member_id = $1 AND ref_id = $2 LIMIT 1",
-        [member.id, refId]
-      )
-      if (dup.length === 0) {
-        bonusDp = 3000
-        await client.query("INSERT INTO member_point_balances (member_id) VALUES ($1) ON CONFLICT DO NOTHING", [member.id])
-        await client.query(
-          "UPDATE member_point_balances SET balance = balance + $2, updated_at = NOW() WHERE member_id = $1",
-          [member.id, bonusDp]
-        )
-        await client.query(
-          `INSERT INTO member_point_ledger (member_id, amount, paid_amount, reason, ref_id, memo)
-           VALUES ($1, $2, 0, 'guest_claim_bonus', $3, '비회원 결제 후 회원가입 리워드 (+3,000 DP)')`,
-          [member.id, bonusDp, refId]
-        )
-      }
-    }
-    return {
-      claimed: true,
-      bonusDp,
-      unlock: { order_id: row.order_id, product_code: row.product_code, unlock_token: row.unlock_token },
-    }
-  })
-  return c.json({ ok: true, ...out })
-})
-
-// GET /api/users/me/points/payments/fortune/records — 회원 저장 운세/MBTI 결과 목록
-paymentsRoute.get("/fortune/records", async (c) => {
-  const member = getOptionalMember(c)
-  if (!member) return c.json({ ok: false, error: "로그인이 필요합니다." }, 401)
-  if (!pool) return c.json({ ok: true, records: [] })
-  await ensureFortuneTables()
-  const { rows } = await pool.query(
-    `SELECT id, kind, title, summary, yongsin, weak_element, payload_json, created_at
-     FROM fortune_records WHERE member_id = $1 ORDER BY created_at DESC LIMIT 30`,
-    [member.id]
-  )
-  return c.json({ ok: true, records: rows })
-})
-
-// POST /api/users/me/points/payments/fortune/records — 회원 운세/MBTI 결과 DB 영구 저장
-paymentsRoute.post("/fortune/records", async (c) => {
-  const member = getOptionalMember(c)
-  if (!member) return c.json({ ok: false, error: "로그인이 필요합니다." }, 401)
-  const body = await c.req.json<Record<string, unknown>>().catch(() => null)
-  if (!body) return c.json({ ok: false, error: "저장할 데이터가 없습니다." }, 400)
-  const kind = String(body.kind || "").slice(0, 32)
-  const title = String(body.title || "").slice(0, 120)
-  const summary = String(body.summary || "").slice(0, 500)
-  const yongsin = String(body.yongsin || "").slice(0, 20)
-  const weakElement = String(body.weakElement || "").slice(0, 20)
-  if (!kind || !title) return c.json({ ok: false, error: "kind와 title이 필요합니다." }, 400)
-  if (!pool) return c.json({ ok: true, id: 0 })
-  await ensureFortuneTables()
-  const { rows } = await pool.query(
-    `INSERT INTO fortune_records (member_id, kind, title, summary, yongsin, weak_element, payload_json)
-     VALUES ($1, $2, $3, $4, $5, $6, $7::jsonb)
-     RETURNING id, kind, title, summary, yongsin, weak_element, created_at`,
-    [member.id, kind, title, summary, yongsin, weakElement, JSON.stringify(body.payload || {})]
-  )
-  return c.json({ ok: true, record: rows[0] })
 })

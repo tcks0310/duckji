@@ -149,7 +149,9 @@ export function PaymentCenter({ defaultTab = "dp" }: { defaultTab?: CenterTab })
         const target =
           prodCode === "mbti_compat"
             ? `/saju-mbti/?unlock=${encodeURIComponent(unlockTok)}`
-            : `/saju/?unlock=${encodeURIComponent(unlockTok)}&pkg=${encodeURIComponent(prodCode)}`
+            : prodCode === "fortune_mini"
+              ? `${back && back.startsWith("/fortune/") ? back : "/fortune/daily/"}?unlock=${encodeURIComponent(unlockTok)}`
+              : `/saju/?unlock=${encodeURIComponent(unlockTok)}&pkg=${encodeURIComponent(prodCode)}`
         setUnlockHref(target)
         setPaidOrderNo(orderNo)
         setPaidToken(unlockTok)
@@ -193,7 +195,9 @@ export function PaymentCenter({ defaultTab = "dp" }: { defaultTab?: CenterTab })
               const target =
                 res.productCode === "mbti_compat"
                   ? `/saju-mbti/?unlock=${encodeURIComponent(res.unlockToken)}`
-                  : `/saju/?unlock=${encodeURIComponent(res.unlockToken)}&pkg=${encodeURIComponent(res.productCode)}`
+                  : res.productCode === "fortune_mini"
+                    ? `${back && back.startsWith("/fortune/") ? back : "/fortune/daily/"}?unlock=${encodeURIComponent(res.unlockToken)}`
+                    : `/saju/?unlock=${encodeURIComponent(res.unlockToken)}&pkg=${encodeURIComponent(res.productCode)}`
               setUnlockHref(target)
               setPaidOrderNo(res.orderNo)
               setPaidToken(res.unlockToken)
@@ -233,10 +237,13 @@ export function PaymentCenter({ defaultTab = "dp" }: { defaultTab?: CenterTab })
       // 보유 DP로 운세 상품 즉시 결제 완료된 경우
       if (prepared.data.provider === "dp" && prepared.data.paid && prepared.data.unlockToken) {
         saveUnlockLocally(productType, prepared.data.unlockToken)
+        loadPoints().catch(() => {})
         const target =
           productType === "mbti_compat"
             ? `/saju-mbti/?unlock=${encodeURIComponent(prepared.data.unlockToken)}`
-            : `/saju/?unlock=${encodeURIComponent(prepared.data.unlockToken)}&pkg=${encodeURIComponent(productType)}`
+            : productType === "fortune_mini"
+              ? `${next && next.startsWith("/fortune/") ? next : "/fortune/daily/"}?unlock=${encodeURIComponent(prepared.data.unlockToken)}`
+              : `/saju/?unlock=${encodeURIComponent(prepared.data.unlockToken)}&pkg=${encodeURIComponent(productType)}`
         setUnlockHref(target)
         setDone(`보유 DP(${prepared.data.amount.toLocaleString()} DP)로 결제가 완료됐어요! 바로 결과를 열람할 수 있습니다.`)
         return

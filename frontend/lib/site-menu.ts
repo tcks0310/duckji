@@ -123,7 +123,7 @@ export const SITE_MENU: MenuGroup[] = [
     icon: ImageIcon,
     tone: "cyan",
     items: [
-      { id: "gallery", label: "덕지 갤러리", desc: "사진 피드 · 이달의 코스어·굿즈 · 스쿼드 · 내 갤러리", icon: ImageIcon, href: "/community/gallery/", badge: "NEW", iconBg: "bg-emerald-500/10 text-emerald-400 border-emerald-500/30" },
+      { id: "gallery", label: "커뮤니티 갤러리", desc: "사진 피드 · 이달의 코스어·굿즈 · 스쿼드 · 내 갤러리", icon: ImageIcon, href: "/community/gallery/", badge: "NEW", iconBg: "bg-emerald-500/10 text-emerald-400 border-emerald-500/30" },
     ],
   },
   {
