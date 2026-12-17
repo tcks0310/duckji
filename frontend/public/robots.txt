@@ -1,19 +1,65 @@
+# DUCKJI (덕지 · 주식회사 시야) — Search & AI Agent Discovery Policy
+# AI Agent Knowledge Base: https://www.duckji.com/llms.txt
+# Structured Service Catalog: https://www.duckji.com/agent-catalog.json
+
 User-agent: *
 Allow: /
 Disallow: /admin
 Disallow: /api/
 
+# Domestic Search & AI Agents (Naver, Kakao/Daum)
 User-agent: Yeti
 Allow: /
 Disallow: /admin
 Disallow: /api/
 
+User-agent: Daumoa
+Allow: /
+Disallow: /admin
+Disallow: /api/
+
+# Global Search & AI Agents (Google, OpenAI, Perplexity, Anthropic, Apple)
 User-agent: Googlebot
 Allow: /
 Disallow: /admin
 Disallow: /api/
 
-User-agent: Daumoa
+User-agent: Google-Extended
+Allow: /
+Disallow: /admin
+Disallow: /api/
+
+User-agent: GPTBot
+Allow: /
+Disallow: /admin
+Disallow: /api/
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /admin
+Disallow: /api/
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /admin
+Disallow: /api/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /admin
+Disallow: /api/
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /admin
+Disallow: /api/
+
+User-agent: anthropic-ai
+Allow: /
+Disallow: /admin
+Disallow: /api/
+
+User-agent: Applebot-Extended
 Allow: /
 Disallow: /admin
 Disallow: /api/

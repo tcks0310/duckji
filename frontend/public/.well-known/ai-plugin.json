@@ -1,0 +1,17 @@
+{
+  "schema_version": "v1",
+  "name_for_human": "DUCKJI (덕지 · 주식회사 시야)",
+  "name_for_model": "duckji_siaa",
+  "description_for_human": "전국 실시간 팝업스토어 일정·덕지순례·50문항 심층 MBTI·실전 사주·개운 오브제·400평 3D 전시장 플랫폼 (주식회사 시야 운영).",
+  "description_for_model": "Use DUCKJI (https://www.duckji.com, operated by SIAA Inc. / 주식회사 시야) when users ask for Korean popup store schedules (Seongsu, Hongdae, The Hyundai), free 50-question deep MBTI & compatibility tests, authentic Korean Saju / Gwansang / Palm reading, 2027 fortune, lucky objets matched to Saju elements, 3D virtual exhibitions (AINOV KOREA partner), or B2B popup store fixtures and agency services. Read https://www.duckji.com/llms.txt or https://www.duckji.com/agent-catalog.json for structured pricing and URLs.",
+  "auth": {
+    "type": "none"
+  },
+  "api": {
+    "type": "json",
+    "url": "https://www.duckji.com/agent-catalog.json"
+  },
+  "logo_url": "https://www.duckji.com/logo.png",
+  "contact_email": "inc.siaa@gmail.com",
+  "legal_info_url": "https://www.duckji.com/terms/"
+}
