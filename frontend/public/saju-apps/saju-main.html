@@ -12224,7 +12224,7 @@ function renderAll() {
   document.getElementById("elemChart").innerHTML = renderElemChart(a);
 
   /* ── 4-2) 8챕터 마스터 감정서 ── */
-  renderMaster(saju, a);
+  try { renderMaster(saju, a); } catch (e) { if (console && console.error) console.error("[renderMaster]", e); }
 
   /* ── 5) 대운·세운·월운·일운 ── */
   document.getElementById("ageLabel").textContent = `${a.todayLabel} 기준 · ${a.daeun.nowAge}세 · ${a.daeun.startAge}세 ${a.daeun.forward ? "순행" : "역행"} 대운`;
@@ -13692,8 +13692,14 @@ function duckjiBootSavedBirth() {
     } catch (e) {}
   }
 }
-if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", duckjiBootSavedBirth);
-else duckjiBootSavedBirth();
+var __djBooted = false;
+function __djRunBootOnce() {
+  if (__djBooted) return;
+  __djBooted = true;
+  duckjiBootSavedBirth();
+}
+if (document.readyState === "complete") setTimeout(__djRunBootOnce, 0);
+else window.addEventListener("load", __djRunBootOnce);
 window.addEventListener("pagehide", wipeAllRecords);
 window.addEventListener("pageshow", (e) => { if (e.persisted) wipeAllRecords(); });
 

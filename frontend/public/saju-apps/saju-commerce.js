@@ -248,17 +248,26 @@
     var tokens = [];
     if (urlToken) tokens.push(urlToken);
 
-    try {
-      var saved = JSON.parse(localStorage.getItem("duckji_fortune_unlocks") || "{}");
-      ["saju_samhap", "saju_samhap_upgrade", "saju_deep", "saju_extra_person"].forEach(function (k) {
-        if (!saved[k] || !saved[k].token) return;
-        // 비로그인(비회원) 상태에서는 이전 로그인 회원의 토큰(isGuest:false)을 절대 재사용하지 않음
-        if (!loggedIn && saved[k].isGuest !== true) return;
-        if (tokens.indexOf(saved[k].token) === -1) {
-          tokens.push(saved[k].token);
+    if (loggedIn) {
+      try {
+        var saved = JSON.parse(localStorage.getItem("duckji_fortune_unlocks") || "{}");
+        ["saju_samhap", "saju_samhap_upgrade", "saju_deep", "saju_extra_person"].forEach(function (k) {
+          if (saved[k] && saved[k].token && tokens.indexOf(saved[k].token) === -1) {
+            tokens.push(saved[k].token);
+          }
+        });
+      } catch (_) {}
+    } else {
+      // 비회원은 URL ?unlock= 또는 현재 탭 세션(sessionStorage) 결제 토큰만 허용 (과거 localStorage 잔존 토큰으로 유료 노출 원천 차단)
+      try {
+        if (urlToken) {
+          sessionStorage.setItem("duckji_guest_unlock_token", urlToken);
+        } else {
+          var sessTok = sessionStorage.getItem("duckji_guest_unlock_token") || "";
+          if (sessTok && tokens.indexOf(sessTok) === -1) tokens.push(sessTok);
         }
-      });
-    } catch (_) {}
+      } catch (_) {}
+    }
 
     if (!loggedIn && tokens.length === 0) {
       try {
