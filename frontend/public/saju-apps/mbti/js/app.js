@@ -2093,8 +2093,9 @@ function boot() {
     return isPick(list[i]);
   }
   function answeredCount(list) {
+    const arr = list || (state && state.ans) || [];
     let n = 0;
-    for (let i = 0; i < TOTAL; i++) if (hasAnswer(list, i)) n++;
+    for (let i = 0; i < TOTAL; i++) if (hasAnswer(arr, i)) n++;
     return n;
   }
   function firstOpen(list) {
@@ -2373,7 +2374,7 @@ function boot() {
   }
   function crmStep(n) {
     if (el.crmMsg) {
-      var doneCnt = answeredCount() || (state.fastMode ? 20 : 50);
+      var doneCnt = (state && state.realAnsweredCount) || (state && state.fastMode ? 20 : 50);
       var msg0 = doneCnt <= 25
         ? doneCnt + "문항의 선택을 교차 분석해 지금의 성향을 정리했습니다…"
         : doneCnt + "문항의 선택을 교차 분석해 심층 성향 좌표를 정리했습니다…";
@@ -2431,6 +2432,7 @@ function boot() {
   }
 
   function finish() {
+    state.realAnsweredCount = answeredCount(state.ans) || (state.fastMode ? 20 : 50);
     // 20문항 빠른 검사 모드인 경우 미응답 문항은 중립(4점, 편향 0)으로 채워 20문항 응답만으로 순수 4축 계산
     if (state.fastMode) {
       for (let k = 0; k < QUESTIONS.length; k++) {
@@ -4010,7 +4012,7 @@ const FLIP_NOTE = {
 
   function scienceHtml(res) {
   const m = res.mbti || {};
-  const ansCnt = answeredCount() || (state && state.fastMode ? 20 : 50);
+  const ansCnt = (state && state.realAnsweredCount) || (state && state.fastMode ? 20 : 50);
   const cells = [
     { n: "01", k: "심리 검사 없이 좌표가 잡힌다", v: ansCnt + "문항 · 7점 척도",
       d: "“나는 어떤 사람인가”를 묻지 않았습니다. 돈·갈등·변화 앞에서 몸이 먼저 반응하는 쪽만 물었습니다." },
@@ -4640,7 +4642,7 @@ const FLIP_NOTE = {
       var qb = document.createElement("div");
       qb.id = "djResQuickActions";
       qb.style.cssText = "display:flex;flex-direction:column;gap:8px;margin:12px 0 4px";
-      var doneN = answeredCount() || (state.fastMode ? 20 : 50);
+      var doneN = (state && state.realAnsweredCount) || (state.fastMode ? 20 : 50);
       qb.innerHTML =
         '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
           '<button type="button" id="djQuickShareBtn" style="height:44px;border-radius:12px;border:1px solid rgba(212,175,55,.45);background:rgba(212,175,55,.12);color:#f4d692;font-size:13px;font-weight:800;cursor:pointer">📤 결과 링크 공유</button>' +
