@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { Home } from "lucide-react"
 
@@ -25,6 +25,51 @@ export function SajuAppFrame({
   title: string
 }) {
   const [iframeSrc, setIframeSrc] = useState(src)
+  const iframeRef = useRef<HTMLIFrameElement | null>(null)
+  const cleanupRef = useRef<(() => void) | null>(null)
+
+  // iframe 내부에서 마우스/포인터가 움직일 때도 부모 창의 덕지·덕순 마우스 캐릭터가 그대로 따라오도록 좌표 전달
+  const bindIframePointerBridge = useCallback(() => {
+    if (cleanupRef.current) {
+      cleanupRef.current()
+      cleanupRef.current = null
+    }
+    const iframe = iframeRef.current
+    if (!iframe) return
+    try {
+      const win = iframe.contentWindow
+      if (!win) return
+      const forward = (type: "pointermove" | "pointerdown" | "pointerup") => (e: PointerEvent) => {
+        const rect = iframe.getBoundingClientRect()
+        const evt = new PointerEvent(type, {
+          clientX: rect.left + e.clientX,
+          clientY: rect.top + e.clientY,
+          pointerType: e.pointerType || "mouse",
+          bubbles: false,
+        })
+        window.dispatchEvent(evt)
+      }
+      const onMove = forward("pointermove")
+      const onDown = forward("pointerdown")
+      const onUp = forward("pointerup")
+      win.addEventListener("pointermove", onMove, { passive: true })
+      win.addEventListener("pointerdown", onDown, { passive: true })
+      win.addEventListener("pointerup", onUp, { passive: true })
+      cleanupRef.current = () => {
+        try {
+          win.removeEventListener("pointermove", onMove)
+          win.removeEventListener("pointerdown", onDown)
+          win.removeEventListener("pointerup", onUp)
+        } catch {}
+      }
+    } catch {}
+  }, [])
+
+  useEffect(() => {
+    return () => {
+      if (cleanupRef.current) cleanupRef.current()
+    }
+  }, [])
 
   // 공유 URL 쿼리 파라미터(?code=..., ?unlock=...)를 iframe 내부 앱으로 그대로 전달
   // + iframe 내부에서 결제/로그인 요청 시 부모 창(top-level)에서 KPN FirstPay/로그인 이동 (카톡 인앱 팝업 차단 방지)
@@ -85,8 +130,10 @@ export function SajuAppFrame({
       </header>
 
       <iframe
+        ref={iframeRef}
         src={iframeSrc}
         title={title}
+        onLoad={bindIframePointerBridge}
         className="w-full flex-1 border-0 block bg-[#0d0a14]"
         allow="clipboard-write; web-share; autoplay; camera"
       />
