@@ -304,36 +304,3 @@ fortuneRoutes.post("/saju-chapters", async (c) => {
     generatedAt: new Date().toISOString(),
   })
 })
-
-// POST /fortune/creator-grant — 크리에이터 전용 가입 경로(?creator=1) 가입 회원에게 9,900 DP 1회 자동 지급
-fortuneRoutes.post("/creator-grant", async (c) => {
-  c.header("Cache-Control", "no-store")
-  const member = getOptionalMember(c)
-  if (!member) return c.json({ ok: false, error: "로그인이 필요합니다." }, 401)
-  if (!pool) return c.json({ ok: true, granted: false, alreadyGranted: false, amount: 0 })
-
-  const amount = 9900
-  const refId = "creator_welcome_9900"
-  const out = await tx(async (client) => {
-    await client.query("INSERT INTO member_point_balances (member_id) VALUES ($1) ON CONFLICT DO NOTHING", [member.id])
-    await client.query("SELECT 1 FROM member_point_balances WHERE member_id = $1 FOR UPDATE", [member.id])
-    const { rows: dup } = await client.query(
-      "SELECT 1 FROM member_point_ledger WHERE member_id = $1 AND ref_id = $2 LIMIT 1",
-      [member.id, refId]
-    )
-    if (dup.length > 0) {
-      return { granted: false, alreadyGranted: true, amount: 0 }
-    }
-    await client.query(
-      "UPDATE member_point_balances SET balance = balance + $2, updated_at = NOW() WHERE member_id = $1",
-      [member.id, amount]
-    )
-    await client.query(
-      `INSERT INTO member_point_ledger (member_id, amount, paid_amount, reason, ref_id, memo)
-       VALUES ($1, $2, 0, 'creator_welcome_dp', $3, '틱톡 크리에이터 전용 체험 지원금 (+9,900 DP)')`,
-      [member.id, amount, refId]
-    )
-    return { granted: true, alreadyGranted: false, amount }
-  })
-  return c.json({ ok: true, ...out })
-})

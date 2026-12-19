@@ -213,6 +213,7 @@ export function Footer() {
               <span><strong>대표자:</strong> 이예인</span>
               <span><strong>사업자등록번호:</strong> 873-81-03909</span>
               <span><strong>법인등록번호:</strong> 151111-0010427</span>
+              <span><strong>통신판매업 신고번호:</strong> 제2026-충북충주-0547호</span>
             </div>
             <div className="flex flex-wrap gap-x-4 gap-y-1">
               <span><strong>본점 소재지:</strong> 충청북도 충주시 애향로 10, 3층(봉방동, 현대자동차 충주사옥)</span>

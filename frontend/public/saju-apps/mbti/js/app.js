@@ -3666,8 +3666,19 @@ function duckhuCardHtml(res) {
       window.location.href = "/pay/?tab=saju&product=" + encodeURIComponent(product) + "&next=" + encodeURIComponent(nextPath || "/saju/");
     }
   }
+  function openAuthParent(kind, nextPath) {
+    markReturnToResult();
+    var type = kind === "signup" ? "DUCKJI_OPEN_SIGNUP" : "DUCKJI_OPEN_LOGIN";
+    var targetNext = nextPath || "/tiktok/mbti/";
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: type, next: targetNext }, window.location.origin);
+    } else {
+      window.location.href = (kind === "signup" ? "/join/" : "/login/") + "?next=" + encodeURIComponent(targetNext);
+    }
+  }
   window.__djGoSaju = goSajuParent;
   window.__djPaySaju = openSajuPayParent;
+  window.__djOpenAuth = openAuthParent;
 
   function isTiktokMode() {
     try { return new URLSearchParams(window.location.search).get("mode") === "tiktok"; } catch (_) { return false; }
@@ -3692,9 +3703,9 @@ function duckhuCardHtml(res) {
     try {
       var tiktok = isTiktokMode();
       var loggedIn = isLocalLoggedIn();
-      // 비로그인 상태에서는 이전 세션 localStorage에 남은 사주를 절대 불러오지 않음 (틱톡 사주 9,900원 결제 확인된 경우만 허용)
+      // 비로그인 상태에서는 사주 본체 비교를 절대 열지 않음 (틱톡 모드는 로그인 + 사주 결제 완료 회원 전용)
       if (tiktok) {
-        if (!window.__djTiktokSajuUnlocked) return null;
+        if (!loggedIn || !window.__djTiktokSajuUnlocked) return null;
       } else {
         if (!loggedIn) return null;
       }
@@ -3755,8 +3766,48 @@ function duckhuCardHtml(res) {
     const sajuBone = !shared ? sajuBoneMbtiFromSaved() : null;
     const sajuPath = tiktok ? ("/tiktok/saju/?from=mbti&mbti=" + encodeURIComponent(curCode)) : "/saju/";
 
-    if (tiktok && (!window.__djTiktokSajuUnlocked || !sajuBone)) {
-      const paidOnlyNeedBirth = Boolean(window.__djTiktokSajuUnlocked && !sajuBone);
+    const loggedIn = isLocalLoggedIn();
+    if (tiktok && (!loggedIn || !window.__djTiktokSajuUnlocked || !sajuBone)) {
+      var guestTok = "";
+      try {
+        guestTok = new URLSearchParams(window.location.search).get("unlock") || sessionStorage.getItem("duckji_guest_saju_token") || "";
+        if (!guestTok) {
+          var savedUl = JSON.parse(localStorage.getItem("duckji_fortune_unlocks") || "{}");
+          var hitUl = savedUl.tiktok_saju || savedUl.test_100 || savedUl.saju_deep || savedUl.saju_samhap;
+          if (hitUl && hitUl.token) guestTok = String(hitUl.token);
+        }
+      } catch (_) {}
+      var mbtiReturnWithTok = "/tiktok/mbti/" + (guestTok ? ("?unlock=" + encodeURIComponent(guestTok)) : "");
+
+      var badgeTxt = "";
+      var descHtml = "";
+      var primaryBtnHtml = "";
+      var subBtnHtml = "";
+
+      if (!loggedIn && !window.__djTiktokSajuUnlocked) {
+        // ① 비로그인 + 사주 미결제
+        badgeTxt = "🔒 회원 전용 · SAJU × MBTI 본체 비교";
+        descHtml = "<b>타고난 사주 본체 vs 지금의 나(" + esc(curCode) + ")</b> 비교는<br><b>사주(9,900원) 확인 후 무료 회원가입 시</b> 바로 열립니다.";
+        primaryBtnHtml = '<button type="button" class="btn-primary" onclick="window.__djGoSaju(\'' + sajuPath + '\')" style="width:100%;max-width:340px">🔮 틱톡 사주로 가기 (9,900원) →</button>';
+        subBtnHtml = '<button type="button" onclick="window.__djOpenAuth(\'login\', \'/tiktok/mbti/\')" style="background:none;border:none;color:#fde68a;font-size:12.5px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:6px 8px">이미 사주 결제했다면 로그인하기 →</button>';
+      } else if (!loggedIn && window.__djTiktokSajuUnlocked) {
+        // ② 비로그인 + 사주 결제 완료(unlock_token 보유)
+        badgeTxt = "✓ 사주 결제 완료 · 마지막 1단계";
+        descHtml = "<b>10초 무료 회원가입(또는 로그인)</b>만 마치면<br>타고난 본체와 <b>MBTI(" + esc(curCode) + ")</b> 비교가 바로 열립니다!";
+        primaryBtnHtml = '<button type="button" class="btn-primary" onclick="window.__djOpenAuth(\'signup\', \'' + mbtiReturnWithTok + '\')" style="width:100%;max-width:340px">🚀 10초 무료 가입/로그인하고 본체 비교 열기 →</button>';
+        subBtnHtml = '<button type="button" onclick="window.__djOpenAuth(\'login\', \'' + mbtiReturnWithTok + '\')" style="background:none;border:none;color:#fde68a;font-size:12.5px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:6px 8px">이미 회원이라면 로그인 →</button>';
+      } else if (loggedIn && !window.__djTiktokSajuUnlocked) {
+        // ③-A 로그인 완료 + 사주 미결제
+        badgeTxt = "🔒 회원 전용 · 틱톡 사주 9,900원 연동";
+        descHtml = "<b>틱톡 사주(9,900원)</b> 확인 후 생년월일시를 입력하면<br><b>SAJU × MBTI 본체 비교</b>가 자동으로 열립니다.";
+        primaryBtnHtml = '<button type="button" class="btn-primary" onclick="window.__djGoSaju(\'' + sajuPath + '\')" style="width:100%;max-width:340px">🔮 틱톡 사주로 가기 (9,900원) →</button>';
+      } else {
+        // ③-B 로그인 완료 + 사주 결제 완료 + 생년월일시 미입력
+        badgeTxt = "✓ 로그인 완료 · 생년월일시 입력 대기";
+        descHtml = "틱톡 사주에서 <b>생년월일시를 한 번만 입력</b>하면<br>타고난 본체 비교가 자동으로 열립니다.";
+        primaryBtnHtml = '<button type="button" class="btn-primary" onclick="window.__djGoSaju(\'' + sajuPath + '\')" style="width:100%;max-width:340px">🔮 내 사주 생년월일시 입력하러 가기 →</button>';
+      }
+
       const fakeRows = [
         { ko: "에너지 방향 (E/I)", b: curCode[0] === "E" ? "I" : "E", a: curCode[0], msg: "타고난 사주 원국의 에너지 방향과 지금 답한 성향을 정밀 교차 비교합니다." },
         { ko: "인식 방식 (N/S)", b: curCode[1], a: curCode[1], msg: "타고난 직관·현실 감각 축이 현재 환경에서 어떻게 발현되는지 분석합니다." },
@@ -3772,22 +3823,19 @@ function duckhuCardHtml(res) {
         '<div class="cx-head"><div><span class="sig-k">SAJU × MBTI · 본체 교차 비교</span>' +
           '<span class="sig-h">🔒 타고난 본체(사주) <em>vs</em> 지금 답한 너(' + esc(curCode) + ')</span></div>' +
           '<div class="cx-score"><b>?<em>/4</em></b><span>축 일치</span></div></div>' +
-        '<div style="position:relative;margin-top:10px;border-radius:14px;overflow:hidden;min-height:240px">' +
-          '<div style="filter:blur(6px);user-select:none;pointer-events:none;opacity:.42">' +
+        '<div style="position:relative;margin-top:10px;border-radius:14px;overflow:hidden;min-height:285px">' +
+          '<div aria-hidden="true" style="position:absolute;inset:0;overflow:hidden;filter:blur(6px);user-select:none;pointer-events:none;opacity:.38">' +
             '<div class="cx-rows">' + fakeRows + '</div>' +
           '</div>' +
-          '<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:22px 18px;text-align:center;background:radial-gradient(circle,rgba(15,12,24,.82) 0%,rgba(11,9,18,.95) 100%);border:1px solid rgba(245,195,106,.42);border-radius:14px">' +
-            '<span style="font-size:11.5px;font-weight:900;color:#fcd34d;background:rgba(245,195,106,.14);border:1px solid rgba(245,195,106,.35);padding:4px 11px;border-radius:999px">' +
-              (paidOnlyNeedBirth ? '✓ 틱톡 사주 결제 완료 · 사주 불러오기 대기' : '🔒 틱톡 크리에이터 특별가 · 9,900원') +
+          '<div style="position:relative;z-index:2;min-height:285px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px 16px;text-align:center;background:radial-gradient(circle,rgba(15,12,24,.84) 0%,rgba(11,9,18,.96) 100%);border:1px solid rgba(245,195,106,.45);border-radius:14px">' +
+            '<span style="font-size:11.5px;font-weight:900;color:#fcd34d;background:rgba(245,195,106,.14);border:1px solid rgba(245,195,106,.38);padding:5px 12px;border-radius:999px;line-height:1.3">' +
+              badgeTxt +
             '</span>' +
-            '<p style="margin:0;font-size:14px;color:#f4f4f5;line-height:1.65;word-break:keep-all;max-width:380px">' +
-              (paidOnlyNeedBirth
-                ? '결제가 확인되었습니다! <b>틱톡 사주</b>에서 생년월일시를 입력하면 <b>SAJU × MBTI 본체 결과</b>가 자동으로 열립니다.'
-                : '<b>타고난 본체(사주) vs 지금의 나(' + esc(curCode) + ')</b> 교차 분석은 블러 잠금 중입니다.<br><b>틱톡 사주(9,900원)</b> 결제 후 내 사주 결과를 불러오면 바로 확인할 수 있습니다.') +
+            '<p style="margin:0;font-size:13.5px;color:#f4f4f5;line-height:1.65;word-break:keep-all;max-width:360px">' +
+              descHtml +
             '</p>' +
-            '<button type="button" class="btn-primary" onclick="window.__djGoSaju(\'' + sajuPath + '\')" style="width:100%;max-width:340px">' +
-              (paidOnlyNeedBirth ? '🔮 틱톡 사주에서 내 사주 불러오기 →' : '🔮 틱톡 사주로 가서 결제하고 결과 열기 (9,900원) →') +
-            '</button>' +
+            primaryBtnHtml +
+            subBtnHtml +
           '</div>' +
         '</div>' +
       '</section>';
@@ -5282,8 +5330,18 @@ const FLIP_NOTE = {
       }
     } catch (_) {}
     if (!loggedIn && !tok) return;
-    var ep = FORTUNE_API_BASE + "/unlocks" + (tok ? "?token=" + encodeURIComponent(tok) : "");
-    fetch(ep, { credentials: "include" })
+    var claimPromise = (loggedIn && tok)
+      ? fetch(FORTUNE_API_BASE + "/claim", {
+          method: "POST",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ unlockToken: tok })
+        }).catch(function () {})
+      : Promise.resolve();
+    claimPromise.then(function () {
+      var ep = FORTUNE_API_BASE + "/unlocks" + (tok ? "?token=" + encodeURIComponent(tok) : "");
+      return fetch(ep, { credentials: "include" });
+    })
       .then(function (r) { return r.json(); })
       .then(function (d) {
         if (!d || !d.ok || !Array.isArray(d.unlocks)) return;

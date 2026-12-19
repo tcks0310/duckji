@@ -672,7 +672,7 @@ img,svg,video{max-width:100%}
     </div>
   </div>
 
-  <p class="foot">DUCKJI · DUCKSOON ATELIER<br>덕지·덕순 · 시그니처 실전사주 감정서 — 조건부 지도이며, 최종 판단은 의뢰인의 몫입니다.</p>
+  <p class="foot">DUCKJI · DUCKSOON ATELIER<br>덕지·덕순 · 시그니처 실전사주 감정서 — 조건부 지도이며, 최종 판단은 의뢰인의 몫입니다.<br><span style="opacity:.82">주식회사 시야 · 대표자 이예인 · 사업자등록번호 873-81-03909 · 통신판매업 신고번호 제2026-충북충주-0547호</span></p>
 </div>
 
 <!-- ══════════ 1장 미리보기 모달 ══════════ -->
@@ -2244,7 +2244,7 @@ function mxTenDeep(saju, a) { return dhTenHTML(mxDhP(saju, a)); }
         guestBox.innerHTML =
           '<p style="margin:0 0 10px;font-size:13px;color:#fef3c7;line-height:1.6;word-break:keep-all">' +
             '<b>⚠️ 브라우저를 닫으면 결과가 사라질 수 있어요!</b><br>' +
-            '10초 무료 가입하고 내 <b>9,900원 사주 평생 보관하기</b> (가입 즉시 자동 귀속)' +
+            '10초 무료 가입하면 <b>방금 본 사주 8장 평생 보관 + MBTI 사주 본체 비교</b>까지 바로 열립니다!' +
           '</p>' +
           '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
             '<button type="button" id="guestSignupSaveBtn" class="cta" style="margin:0;flex:1;min-width:190px;min-height:40px;font-size:13px">10초 무료 가입 · 평생 보관 →</button>' +
@@ -2448,6 +2448,7 @@ function mxTenDeep(saju, a) { return dhTenHTML(mxDhP(saju, a)); }
         var isLast = paidIdx >= sortedChs.length - 1;
         host.innerHTML =
           '<div class="paid-pager">' +
+            '<button type="button" id="paidQuickMbtiBtn" class="pv-btn gold" style="width:100%;margin:0 0 10px;min-height:42px;font-size:13px">🧬 내 MBTI와 사주 본체 비교 보러가기 →</button>' +
             '<div class="paid-tabs" role="tablist" aria-label="유료 심층 챕터 이동">' +
               sortedChs.map(function (c, i) {
                 return '<button type="button" class="paid-tab' + (i === paidIdx ? ' on' : '') + '" data-pidx="' + i + '">' + c.n + '장</button>';
@@ -2468,6 +2469,8 @@ function mxTenDeep(saju, a) { return dhTenHTML(mxDhP(saju, a)); }
             renderPaidSlide(true);
           });
         });
+        var quickMbti = $("paidQuickMbtiBtn");
+        if (quickMbti) quickMbti.addEventListener("click", goTiktokMbti);
         var prevB = $("paidPrevBtn");
         if (prevB) prevB.addEventListener("click", function () {
           if (paidIdx > 0) { paidIdx -= 1; renderPaidSlide(true); }

@@ -21,11 +21,9 @@ import type { UserProfile } from "@/components/auth/types"
 // 다른 페이지처럼 사이트 위 메뉴줄·푸터 안에서, 가운데 좁은 입력 칸으로 보여 줌
 
 export const AUTH_NEXT_KEY = "duckji_auth_next"
-export const CREATOR_SIGNUP_KEY = "duckji_creator_signup"
 
 export function AuthShell({ children, wide = false }: { children: React.ReactNode; wide?: boolean }) {
   const shortcuts = useMyPageShortcuts()
-  const [isCreatorFlow, setIsCreatorFlow] = useState(false)
 
   useEffect(() => {
     if (typeof window === "undefined") return
@@ -35,16 +33,6 @@ export function AuthShell({ children, wide = false }: { children: React.ReactNod
       if (n && n.startsWith("/") && !n.startsWith("//")) {
         sessionStorage.setItem(AUTH_NEXT_KEY, n)
       }
-      const c = sp.get("creator")
-      if (c === "1" || c === "true" || c === "tiktok") {
-        sessionStorage.setItem(CREATOR_SIGNUP_KEY, "1")
-        if (!n && !sessionStorage.getItem(AUTH_NEXT_KEY)) {
-          sessionStorage.setItem(AUTH_NEXT_KEY, "/tiktok/saju/")
-        }
-      }
-      if (sessionStorage.getItem(CREATOR_SIGNUP_KEY) === "1") {
-        setIsCreatorFlow(true)
-      }
     } catch {}
   }, [])
 
@@ -52,12 +40,6 @@ export function AuthShell({ children, wide = false }: { children: React.ReactNod
     <div className="min-h-screen bg-zinc-950 text-white flex flex-col">
       <Navbar activeTab="" setActiveTab={() => {}} {...shortcuts} searchQuery="" setSearchQuery={() => {}} />
       <main className={`flex-1 w-full mx-auto px-4 pt-28 sm:pt-36 pb-20 app-nav-offset ${wide ? "max-w-[480px]" : "max-w-[400px]"}`}>
-        {isCreatorFlow && (
-          <div className="mb-5 rounded-xl border border-amber-500/45 bg-amber-500/10 px-4 py-3 text-xs text-amber-200 leading-relaxed">
-            <p className="font-extrabold text-amber-300">🎬 틱톡 크리에이터 전용 가입 경로</p>
-            <p className="mt-0.5 text-amber-100/90">가입 완료 시 <b>9,900 DP</b>가 자동 지급되어 틱톡 사주·MBTI를 무료로 바로 체험할 수 있습니다.</p>
-          </div>
-        )}
         {children}
       </main>
       <Footer />
@@ -164,31 +146,11 @@ export function Notice({ tone = "error", children }: { tone?: "error" | "info" |
   return <div className={`rounded-lg border px-4 py-3 text-sm ${color}`}>{children}</div>
 }
 
-// 크리에이터 전용 가입(?creator=1)일 때 9,900 DP 1회 자동 지급
-export async function claimCreatorWelcomeDpIfNeeded(): Promise<boolean> {
-  if (typeof window === "undefined") return false
-  try {
-    if (sessionStorage.getItem(CREATOR_SIGNUP_KEY) !== "1") return false
-    const res = await fetch("/api/users/me/points/payments/fortune/creator-grant", {
-      method: "POST",
-      credentials: "include",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ creator: "1" }),
-    })
-    if (res.ok) {
-      sessionStorage.removeItem(CREATOR_SIGNUP_KEY)
-      return true
-    }
-  } catch {}
-  return false
-}
-
 // 로그인한 회원 정보를 화면용으로 저장하고 다음 페이지로
 export function finishLogin(router: ReturnType<typeof useRouter>, user: UserProfile, next?: string) {
   localStorage.setItem("dukji_user", JSON.stringify(user))
   userService.registerOrUpdateUser(user)
   const target = next && next.startsWith("/") && !next.startsWith("//") && next !== "/" ? next : consumeNextPath()
-  void claimCreatorWelcomeDpIfNeeded()
   // 덕지 앱은 화면을 새로 열어 상단·메뉴까지 로그인 상태로 바꿈
   if (isAppMode()) window.location.href = target
   else router.push(target)
