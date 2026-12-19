@@ -84,7 +84,8 @@ export function SajuAppFrame({
     }
     const qs = window.location.search
     if (qs) {
-      setIframeSrc(`${src}${qs}`)
+      const sep = src.includes("?") ? "&" : "?"
+      setIframeSrc(`${src}${sep}${qs.replace(/^\?/, "")}`)
     }
     const onMessage = (e: MessageEvent) => {
       if (e.origin !== window.location.origin || !e.data || typeof e.data !== "object") return

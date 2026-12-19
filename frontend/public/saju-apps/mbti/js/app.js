@@ -3655,9 +3655,29 @@ function duckhuCardHtml(res) {
   window.__djGoSaju = goSajuParent;
   window.__djPaySaju = openSajuPayParent;
 
+  function isTiktokMode() {
+    try { return new URLSearchParams(window.location.search).get("mode") === "tiktok"; } catch (_) { return false; }
+  }
+  function isLocalLoggedIn() {
+    try {
+      var raw = localStorage.getItem("dukji_user");
+      if (!raw || raw === "null" || raw === "undefined") return false;
+      var u = JSON.parse(raw);
+      return Boolean(u && (u.id || u.email || u.nickname));
+    } catch (_) { return false; }
+  }
+
   // 실제 만세력·명리 API 사주 원국(일간 음양·오행·십성·신강/신약)으로 사주 본체 MBTI 산출 (허상 해시 없음)
   function sajuBoneMbtiFromSaved() {
     try {
+      var tiktok = isTiktokMode();
+      var loggedIn = isLocalLoggedIn();
+      // 비로그인 상태에서는 이전 세션 localStorage에 남은 사주를 절대 불러오지 않음 (틱톡 사주 9,900원 결제 확인된 경우만 허용)
+      if (tiktok) {
+        if (!window.__djTiktokSajuUnlocked) return null;
+      } else {
+        if (!loggedIn) return null;
+      }
       var p = JSON.parse(localStorage.getItem("duckji_saju_real_profile") || "null");
       // 사용자가 직접 생년월일을 입력해 저장한 실제 사주만 인정 (기본 예시 날짜 1995-05-15 / 1992-05-14 제외)
       if (!p || !p.birth || p.userSubmitted !== true || p.birth === "1995-05-15" || p.birth === "1992-05-14" || typeof p.dayStemIdx !== "number" || !p.tgCounts) return null;
@@ -3711,7 +3731,47 @@ function duckhuCardHtml(res) {
   function crossHtml(res, shared) {
     const m = res.mbti || {};
     const curCode = String(m.code || "INTJ");
+    const tiktok = isTiktokMode();
     const sajuBone = !shared ? sajuBoneMbtiFromSaved() : null;
+    const sajuPath = tiktok ? "/tiktok/saju/" : "/saju/";
+
+    if (tiktok && (!window.__djTiktokSajuUnlocked || !sajuBone)) {
+      const paidOnlyNeedBirth = Boolean(window.__djTiktokSajuUnlocked && !sajuBone);
+      const fakeRows = [
+        { ko: "에너지 방향 (E/I)", b: curCode[0] === "E" ? "I" : "E", a: curCode[0], msg: "타고난 사주 원국의 에너지 방향과 지금 답한 성향을 정밀 교차 비교합니다." },
+        { ko: "인식 방식 (N/S)", b: curCode[1], a: curCode[1], msg: "타고난 직관·현실 감각 축이 현재 환경에서 어떻게 발현되는지 분석합니다." },
+        { ko: "판단 기준 (T/F)", b: curCode[2] === "T" ? "F" : "T", a: curCode[2], msg: "사주 십성 구조로 본 본래 판단 기준과 지금의 선택 패턴을 대조합니다." },
+        { ko: "생활 패턴 (J/P)", b: curCode[3], a: curCode[3], msg: "타고난 리듬과 실행 속도를 만세력 원국 기준으로 확인합니다." }
+      ].map(function (item) {
+        return '<div class="cx-row">' +
+          '<div class="cx-ax"><b>' + item.ko + '</b><span class="bdg gold">교차</span></div>' +
+          '<div class="cx-body"><div class="cx-pol"><span class="sa">사주 본체 ' + item.b + '</span><span class="ar">→</span><span class="an">지금의 나 ' + item.a + '</span></div>' +
+          '<p class="cx-read">' + item.msg + '</p></div></div>';
+      }).join("");
+      return '<section class="cx" aria-label="타고난 본체와 지금의 너 비교" style="position:relative;overflow:hidden">' +
+        '<div class="cx-head"><div><span class="sig-k">SAJU × MBTI · 본체 교차 비교</span>' +
+          '<span class="sig-h">🔒 타고난 본체(사주) <em>vs</em> 지금 답한 너(' + esc(curCode) + ')</span></div>' +
+          '<div class="cx-score"><b>?<em>/4</em></b><span>축 일치</span></div></div>' +
+        '<div style="position:relative;margin-top:10px;border-radius:14px;overflow:hidden;min-height:240px">' +
+          '<div style="filter:blur(6px);user-select:none;pointer-events:none;opacity:.42">' +
+            '<div class="cx-rows">' + fakeRows + '</div>' +
+          '</div>' +
+          '<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:22px 18px;text-align:center;background:radial-gradient(circle,rgba(15,12,24,.82) 0%,rgba(11,9,18,.95) 100%);border:1px solid rgba(245,195,106,.42);border-radius:14px">' +
+            '<span style="font-size:11.5px;font-weight:900;color:#fcd34d;background:rgba(245,195,106,.14);border:1px solid rgba(245,195,106,.35);padding:4px 11px;border-radius:999px">' +
+              (paidOnlyNeedBirth ? '✓ 틱톡 사주 결제 완료 · 사주 불러오기 대기' : '🔒 틱톡 크리에이티브 특별가 · 9,900원') +
+            '</span>' +
+            '<p style="margin:0;font-size:14px;color:#f4f4f5;line-height:1.65;word-break:keep-all;max-width:380px">' +
+              (paidOnlyNeedBirth
+                ? '결제가 확인되었습니다! <b>틱톡 사주</b>에서 생년월일시를 입력하면 <b>SAJU × MBTI 본체 결과</b>가 자동으로 열립니다.'
+                : '<b>타고난 본체(사주) vs 지금의 나(' + esc(curCode) + ')</b> 교차 분석은 블러 잠금 중입니다.<br><b>틱톡 사주(9,900원)</b> 결제 후 내 사주 결과를 불러오면 바로 확인할 수 있습니다.') +
+            '</p>' +
+            '<button type="button" class="btn-primary" onclick="window.__djGoSaju(\'/tiktok/saju/\')" style="width:100%;max-width:340px">' +
+              (paidOnlyNeedBirth ? '🔮 틱톡 사주에서 내 사주 불러오기 →' : '🔮 틱톡 사주로 가서 결제하고 결과 열기 (9,900원) →') +
+            '</button>' +
+          '</div>' +
+        '</div>' +
+      '</section>';
+    }
 
     if (!sajuBone) {
       return '<section class="cx" aria-label="타고난 본체와 지금의 너 비교" style="position:relative;overflow:hidden">' +
@@ -3720,9 +3780,9 @@ function duckhuCardHtml(res) {
         '<div style="margin-top:12px;padding:18px 16px;border-radius:14px;background:rgba(15,12,24,.78);border:1px solid rgba(245,195,106,.38);text-align:center">' +
           '<p style="margin:0 0 10px;font-size:13.5px;color:#e4e4e7;line-height:1.65;word-break:keep-all">' +
             '방금 완료한 검사는 <b>지금의 나(' + esc(curCode) + ')</b>를 보여줍니다.<br>' +
-            '<b>타고난 본체 MBTI</b>는 내 생년월일시 <b>사주 결과</b>를 불러와야 정확히 비교할 수 있어 잠겨 있습니다.' +
+            '<b>타고난 본체 MBTI</b>는 로그인 후 내 생년월일시 <b>사주 결과</b>를 불러와야 정확히 비교할 수 있어 잠겨 있습니다.' +
           '</p>' +
-          '<button type="button" class="btn-primary" onclick="window.__djGoSaju(\'/saju/\')" style="width:100%;max-width:340px">🔮 내 사주 불러와서 본체 MBTI 비교 열기 →</button>' +
+          '<button type="button" class="btn-primary" onclick="window.__djGoSaju(\'' + sajuPath + '\')" style="width:100%;max-width:340px">🔮 내 사주 불러와서 본체 MBTI 비교 열기 →</button>' +
         '</div>' +
       '</section>';
     }
@@ -3766,7 +3826,7 @@ function duckhuCardHtml(res) {
           ? "타고난 사주 본체(" + esc(sajuBone.code) + ")와 지금 답한 MBTI(" + esc(curCode) + ")가 높은 일치도를 보입니다. 지금의 방향대로 밀고 나가시면 성과가 빠릅니다."
           : "사주 본체(" + esc(sajuBone.code) + ")와 지금의 나(" + esc(curCode) + ")가 <b>" + (4 - hit) + "개 축</b>에서 달라졌습니다. 상황에 맞춰 새로운 무기를 장착한 상태이며, 심층 사주풀이에서 내 진짜 타이밍을 함께 보시면 훨씬 선명해집니다.") +
       '</p>' +
-      '<div style="margin-top:12px;text-align:right"><button type="button" onclick="window.__djGoSaju(\'/saju/\')" style="padding:8px 13px;border-radius:10px;border:1px solid rgba(245,195,106,.45);background:rgba(245,195,106,.12);color:#fcd34d;font-size:12px;font-weight:800;cursor:pointer">내 사주 원국 자세히 보기 →</button></div>' +
+      '<div style="margin-top:12px;text-align:right"><button type="button" onclick="window.__djGoSaju(\'' + sajuPath + '\')" style="padding:8px 13px;border-radius:10px;border:1px solid rgba(245,195,106,.45);background:rgba(245,195,106,.12);color:#fcd34d;font-size:12px;font-weight:800;cursor:pointer">내 사주 원국 자세히 보기 →</button></div>' +
     '</section>';
   }
 
@@ -4710,8 +4770,11 @@ const FLIP_NOTE = {
               '체질별 건강·멘탈 관리, 내 부족한 오행(용신) 개운 처방, 향후 10년 대운 흐름은 MBTI가 아닌 <b>생년월일시 사주 원국</b>을 정밀 계산해 제공되는 유료 영역입니다.' +
             '</p>' +
             '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
-              '<button type="button" class="btn-primary" onclick="window.__djPaySaju(\'saju_deep\', \'/saju/\')" style="flex:1;min-width:200px">🔓 심층 사주풀이 바로 해금 (회원 19,800원) →</button>' +
-              '<button type="button" class="btn-ghost" onclick="window.__djGoSaju(\'/saju/\')" style="flex:1;min-width:160px">먼저 무료 사주 맛보기</button>' +
+              (isTiktokMode()
+                ? '<button type="button" class="btn-primary" onclick="window.__djPaySaju(\'tiktok_saju\', \'/tiktok/saju/\')" style="flex:1;min-width:200px">🔓 틱톡 사주 특별가 바로 해금 (9,900원) →</button>' +
+                  '<button type="button" class="btn-ghost" onclick="window.__djGoSaju(\'/tiktok/saju/\')" style="flex:1;min-width:160px">틱톡 사주 먼저 보러가기</button>'
+                : '<button type="button" class="btn-primary" onclick="window.__djPaySaju(\'saju_deep\', \'/saju/\')" style="flex:1;min-width:200px">🔓 심층 사주풀이 바로 해금 (회원 19,800원) →</button>' +
+                  '<button type="button" class="btn-ghost" onclick="window.__djGoSaju(\'/saju/\')" style="flex:1;min-width:160px">먼저 무료 사주 맛보기</button>') +
             '</div>' +
           '</section>';
     }
@@ -5174,6 +5237,9 @@ const FLIP_NOTE = {
 
   window.__saju = {
     openOwnResult: openOwnResult,
+    rerenderCross: function () {
+      if (el.resCross && lastRes) el.resCross.innerHTML = crossHtml(lastRes, false);
+    },
     getLastMbtiCode: function () {
       return (lastRes && lastRes.mbti && lastRes.mbti.code) ||
         (state && state.result && state.result.mbti && state.result.mbti.code) || "";

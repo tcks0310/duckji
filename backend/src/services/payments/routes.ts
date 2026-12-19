@@ -35,6 +35,13 @@ export const SAJU_INSTANT_PRODUCTS = {
     guestPrice: 24800,
     coins: 19800,
   },
+  tiktok_saju: {
+    id: "tiktok_saju",
+    name: "틱톡 크리에이티브 특별가 · 심층 사주풀이 (SAJU×MBTI 본체 연동)",
+    price: 9900,
+    guestPrice: 9900,
+    coins: 9900,
+  },
   saju_samhap: {
     id: "saju_samhap",
     name: "삼합 올인원 패키지 (사주+관상+손금 3중 종합)",
@@ -149,6 +156,7 @@ paymentsRoute.post("/firstpay/prepare", async (c) => {
     productType === "fortune_mini" ||
     productType === "mbti_compat" ||
     productType === "saju_deep" ||
+    productType === "tiktok_saju" ||
     productType === "saju_samhap" ||
     productType === "saju_samhap_upgrade" ||
     productType === "saju_extra_person"

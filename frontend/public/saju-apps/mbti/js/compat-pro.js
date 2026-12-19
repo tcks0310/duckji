@@ -10,7 +10,10 @@
     "ISTP", "ISFP", "ESTP", "ESFP"
   ];
 
-  var unlocked = false;
+  var isTiktokMode = (function () {
+    try { return new URLSearchParams(window.location.search).get("mode") === "tiktok"; } catch (_) { return false; }
+  })();
+  var unlocked = isTiktokMode;
   var myManualType = "";
   var partnerType = "";
   var partnerManualSelected = false;
@@ -180,37 +183,49 @@
   }
 
   function checkUnlockStatus(cb) {
-    unlocked = false;
+    unlocked = isTiktokMode;
+    window.__djTiktokSajuUnlocked = false;
     var params = new URLSearchParams(window.location.search);
     var urlToken = params.get("unlock") || "";
     var loggedIn = isLocalLoggedIn();
     var verifyToken = urlToken;
+    var sajuGuestToken = "";
 
     if (!loggedIn) {
       try {
         if (urlToken) sessionStorage.setItem("duckji_guest_mbti_token", urlToken);
         else verifyToken = sessionStorage.getItem("duckji_guest_mbti_token") || "";
+        sajuGuestToken = sessionStorage.getItem("duckji_guest_saju_token") || "";
       } catch (_) {}
     }
 
-    // 비로그인 상태이고 검증할 토큰도 없으면 서버 호출 없이 잠금 유지
-    if (!loggedIn && !verifyToken) {
+    var effectiveToken = verifyToken || sajuGuestToken;
+    // 비로그인 상태이고 검증할 토큰도 없으면 서버 호출 없이 종료
+    if (!loggedIn && !effectiveToken) {
       if (cb) cb();
       return;
     }
 
-    var endpoint = API_BASE + "/fortune/unlocks" + (verifyToken ? "?token=" + encodeURIComponent(verifyToken) : "");
+    var endpoint = API_BASE + "/fortune/unlocks" + (effectiveToken ? "?token=" + encodeURIComponent(effectiveToken) : "");
     fetch(endpoint, { credentials: "include" })
       .then(function (r) { return r.json(); })
       .then(function (d) {
         var found = null;
+        var foundSaju = false;
         if (d && d.ok && Array.isArray(d.unlocks)) {
           for (var i = 0; i < d.unlocks.length; i++) {
-            if (d.unlocks[i].product_code === "mbti_compat") {
+            var pc = d.unlocks[i].product_code;
+            if (pc === "mbti_compat") {
               found = d.unlocks[i];
-              break;
+            }
+            if (pc === "tiktok_saju" || pc === "saju_deep" || pc === "saju_samhap" || pc === "saju_samhap_upgrade") {
+              foundSaju = true;
             }
           }
+        }
+        window.__djTiktokSajuUnlocked = foundSaju;
+        if (foundSaju && window.__saju && typeof window.__saju.rerenderCross === "function") {
+          window.__saju.rerenderCross();
         }
         if (found) {
           unlocked = true;
@@ -228,7 +243,7 @@
             }).catch(function () {});
           }
         } else {
-          unlocked = false;
+          unlocked = isTiktokMode;
           try {
             var cur2 = JSON.parse(localStorage.getItem("duckji_fortune_unlocks") || "{}");
             if (cur2.mbti_compat) {
@@ -238,7 +253,7 @@
           } catch (_) {}
         }
       })
-      .catch(function () { unlocked = false; })
+      .catch(function () { unlocked = isTiktokMode; })
       .finally(function () { if (cb) cb(); });
   }
 
@@ -313,7 +328,7 @@
 
     if (!resultVisible) {
       var existingHost = document.getElementById("djCompatProHost");
-      if (!unlocked) {
+      if (!unlocked || isTiktokMode) {
         if (existingHost) existingHost.remove();
         var oldPill = document.getElementById("djCompatQuickOpen");
         if (oldPill) oldPill.remove();
@@ -408,12 +423,30 @@
         "</ul>";
     }
 
+    if (isTiktokMode && activeTab === "intimacy") activeTab = "love";
+    var tabList = isTiktokMode
+      ? [
+          ["love", "💘 연애·감정"],
+          ["personality", "💬 성격·대화"],
+          ["work", "💼 업무·협업"],
+          ["ranking", "⭐ 찰떡 MBTI TOP 3"]
+        ]
+      : [
+          ["love", "💘 연애·감정"],
+          ["intimacy", "🔥 연인 속궁합"],
+          ["personality", "💬 성격·대화"],
+          ["work", "💼 업무·협업"],
+          ["ranking", "⭐ 찰떡 MBTI TOP 3"]
+        ];
+
     host.className = "djcp-box" + (unlocked ? " is-premium" : "");
     host.innerHTML =
       (unlocked
-        ? "<div class='djcp-prem-bar'><span>👑 PREMIUM · 결제 전용 심층 멀티 궁합</span><span>✓ 16유형 전체 무제한 확인</span></div>"
+        ? (isTiktokMode
+            ? "<div class='djcp-prem-bar'><span>🎁 크리에이티브 기념 무료 · 심층 멀티 궁합</span><span>✓ 16유형 전체 무료 확인</span></div>"
+            : "<div class='djcp-prem-bar'><span>👑 PREMIUM · 결제 전용 심층 멀티 궁합</span><span>✓ 16유형 전체 무제한 확인</span></div>")
         : "") +
-      "<div class='djcp-kicker'>" + (unlocked ? "✨ 무료 기본 결과와 구분되는 유료 전용 리포트" : "💘 지금 떠오르는 그 사람과 몇 점일까?") + "</div>" +
+      "<div class='djcp-kicker'>" + (unlocked ? (isTiktokMode ? "✨ 크리에이티브 기념 무료 오픈 · 심층 멀티 궁합" : "✨ 무료 기본 결과와 구분되는 유료 전용 리포트") : "💘 지금 떠오르는 그 사람과 몇 점일까?") + "</div>" +
       "<h3 class='djcp-h'>" + myMbti + " × " + partnerType + " 심층 궁합 리포트</h3>" +
       (!resultVisible
         ? "<p class='djcp-sub'>결제가 완료되어 50문항을 다시 풀지 않아도 아래에서 <b>내 MBTI와 상대방 MBTI</b>를 골라 바로 확인하실 수 있어요.</p>" +
@@ -441,13 +474,7 @@
           "</div>"
         : "") +
       "<div class='djcp-tabs'>" +
-      [
-        ["love", "💘 연애·감정"],
-        ["intimacy", "🔥 연인 속궁합"],
-        ["personality", "💬 성격·대화"],
-        ["work", "💼 업무·협업"],
-        ["ranking", "⭐ 찰떡 MBTI TOP 3"]
-      ].map(function (tb) {
+      tabList.map(function (tb) {
         return "<button type='button' class='djcp-tab" + (activeTab === tb[0] ? " on" : "") + "' data-tb='" + tb[0] + "'>" + tb[1] + "</button>";
       }).join("") +
       "</div>" +
@@ -466,8 +493,11 @@
           "</div>") +
       "</div>" +
       "<div class='djcp-next'>" +
-      "<span style='font-size:13px;color:#e0f2fe'><b>성향 다음은 타이밍!</b> 생년월일로 <b>심층 사주풀이(무료 맛보기)</b>도 바로 확인해 보세요.</span>" +
-      "<button type='button' class='djcp-next-btn' id='djcpGoSaju'>무료 사주 보러가기 →</button>" +
+      (isTiktokMode
+        ? "<span style='font-size:13px;color:#e0f2fe'><b>성향 다음은 타고난 사주!</b> <b>틱톡 사주(9,900원)</b>에서 내 사주를 불러오면 위 SAJU×MBTI 본체 비교도 함께 열립니다.</span>" +
+          "<button type='button' class='djcp-next-btn' id='djcpGoSaju'>틱톡 사주 보러가기 (9,900원) →</button>"
+        : "<span style='font-size:13px;color:#e0f2fe'><b>성향 다음은 타이밍!</b> 생년월일로 <b>심층 사주풀이(무료 맛보기)</b>도 바로 확인해 보세요.</span>" +
+          "<button type='button' class='djcp-next-btn' id='djcpGoSaju'>무료 사주 보러가기 →</button>") +
       "</div>";
 
     host.querySelectorAll("[data-me]").forEach(function (btn) {
@@ -486,7 +516,8 @@
     var invBtn = document.getElementById("djcpInviteBtn");
     if (invBtn) {
       invBtn.addEventListener("click", function () {
-        var inviteUrl = "https://www.duckji.com/saju-mbti/?ref=compat_invite&from=" + encodeURIComponent(myMbti);
+        var baseInvite = isTiktokMode ? "https://www.duckji.com/tiktok/mbti/" : "https://www.duckji.com/saju-mbti/";
+        var inviteUrl = baseInvite + "?ref=compat_invite&from=" + encodeURIComponent(myMbti);
         var shareText = "나랑 궁합 보려고 덕지 무료 MBTI 초대 보냈어! 1분이면 끝나고 결과 무료야 👉 " + inviteUrl;
         if (navigator.share) {
           navigator.share({ title: "덕지 심층 MBTI 무료 검사 초대", text: shareText, url: inviteUrl }).catch(function () {});
@@ -509,7 +540,7 @@
     var payG = document.getElementById("djcpPayGuest");
     if (payG) payG.addEventListener("click", function () { openParentPay("mbti_compat"); });
     var goS = document.getElementById("djcpGoSaju");
-    if (goS) goS.addEventListener("click", function () { navigateParent("/saju/"); });
+    if (goS) goS.addEventListener("click", function () { navigateParent(isTiktokMode ? "/tiktok/saju/" : "/saju/"); });
   }
 
   checkUnlockStatus(function () {

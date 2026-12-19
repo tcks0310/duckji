@@ -115,6 +115,7 @@ export function PaymentCenter({ defaultTab = "dp" }: { defaultTab?: CenterTab })
       prodParam === "fortune_mini" ||
       prodParam === "mbti_compat" ||
       prodParam === "saju_deep" ||
+      prodParam === "tiktok_saju" ||
       prodParam === "saju_samhap" ||
       prodParam === "saju_extra_person" ||
       prodParam === "saju_light" ||
@@ -149,9 +150,11 @@ export function PaymentCenter({ defaultTab = "dp" }: { defaultTab?: CenterTab })
         const target =
           prodCode === "mbti_compat"
             ? `/saju-mbti/?unlock=${encodeURIComponent(unlockTok)}`
-            : prodCode === "fortune_mini"
-              ? `${back && back.startsWith("/fortune/") ? back : "/fortune/daily/"}?unlock=${encodeURIComponent(unlockTok)}`
-              : `/saju/?unlock=${encodeURIComponent(unlockTok)}&pkg=${encodeURIComponent(prodCode)}`
+            : prodCode === "tiktok_saju"
+              ? `/tiktok/saju/?unlock=${encodeURIComponent(unlockTok)}&pkg=tiktok_saju`
+              : prodCode === "fortune_mini"
+                ? `${back && back.startsWith("/fortune/") ? back : "/fortune/daily/"}?unlock=${encodeURIComponent(unlockTok)}`
+                : `/saju/?unlock=${encodeURIComponent(unlockTok)}&pkg=${encodeURIComponent(prodCode)}`
         setUnlockHref(target)
         setPaidOrderNo(orderNo)
         setPaidToken(unlockTok)
@@ -195,9 +198,11 @@ export function PaymentCenter({ defaultTab = "dp" }: { defaultTab?: CenterTab })
               const target =
                 res.productCode === "mbti_compat"
                   ? `/saju-mbti/?unlock=${encodeURIComponent(res.unlockToken)}`
-                  : res.productCode === "fortune_mini"
-                    ? `${back && back.startsWith("/fortune/") ? back : "/fortune/daily/"}?unlock=${encodeURIComponent(res.unlockToken)}`
-                    : `/saju/?unlock=${encodeURIComponent(res.unlockToken)}&pkg=${encodeURIComponent(res.productCode)}`
+                  : res.productCode === "tiktok_saju"
+                    ? `/tiktok/saju/?unlock=${encodeURIComponent(res.unlockToken)}&pkg=tiktok_saju`
+                    : res.productCode === "fortune_mini"
+                      ? `${back && back.startsWith("/fortune/") ? back : "/fortune/daily/"}?unlock=${encodeURIComponent(res.unlockToken)}`
+                      : `/saju/?unlock=${encodeURIComponent(res.unlockToken)}&pkg=${encodeURIComponent(res.productCode)}`
               setUnlockHref(target)
               setPaidOrderNo(res.orderNo)
               setPaidToken(res.unlockToken)
@@ -241,9 +246,11 @@ export function PaymentCenter({ defaultTab = "dp" }: { defaultTab?: CenterTab })
         const target =
           productType === "mbti_compat"
             ? `/saju-mbti/?unlock=${encodeURIComponent(prepared.data.unlockToken)}`
-            : productType === "fortune_mini"
-              ? `${next && next.startsWith("/fortune/") ? next : "/fortune/daily/"}?unlock=${encodeURIComponent(prepared.data.unlockToken)}`
-              : `/saju/?unlock=${encodeURIComponent(prepared.data.unlockToken)}&pkg=${encodeURIComponent(productType)}`
+            : productType === "tiktok_saju"
+              ? `/tiktok/saju/?unlock=${encodeURIComponent(prepared.data.unlockToken)}&pkg=tiktok_saju`
+              : productType === "fortune_mini"
+                ? `${next && next.startsWith("/fortune/") ? next : "/fortune/daily/"}?unlock=${encodeURIComponent(prepared.data.unlockToken)}`
+                : `/saju/?unlock=${encodeURIComponent(prepared.data.unlockToken)}&pkg=${encodeURIComponent(productType)}`
         setUnlockHref(target)
         setDone(`보유 DP(${prepared.data.amount.toLocaleString()} DP)로 결제가 완료됐어요! 바로 결과를 열람할 수 있습니다.`)
         return
@@ -363,7 +370,7 @@ export function PaymentCenter({ defaultTab = "dp" }: { defaultTab?: CenterTab })
             )}
           </div>
           <div className="space-y-2.5">
-            {SAJU_INSTANT_PRODUCTS.map((prod) => {
+            {SAJU_INSTANT_PRODUCTS.filter((prod) => prod.id !== "tiktok_saju" || sajuProdId === "tiktok_saju").map((prod) => {
               const active = sajuProdId === prod.id
               const diffUp = isMember && hasSajuDeep && prod.id === "saju_samhap"
               const appliedPrice = diffUp ? 15000 : isMember ? prod.price : prod.guestPrice

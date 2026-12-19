@@ -20,7 +20,7 @@ export default function TiktokMbtiPage() {
   return (
     <SajuAppFrame
       activeId="saju-mbti"
-      src="/saju-apps/mbti/index.html"
+      src="/saju-apps/mbti/index.html?mode=tiktok"
       title="덕지 심층 MBTI"
       campaign="tiktok-mbti"
     />

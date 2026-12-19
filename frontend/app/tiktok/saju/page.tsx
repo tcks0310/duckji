@@ -20,7 +20,7 @@ export default function TiktokSajuPage() {
   return (
     <SajuAppFrame
       activeId="saju"
-      src="/saju-apps/saju-main.html"
+      src="/saju-apps/saju-main.html?mode=tiktok"
       title="덕지·덕순 도사 실전 사주풀이"
       campaign="tiktok-saju"
     />

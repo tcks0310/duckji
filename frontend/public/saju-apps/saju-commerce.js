@@ -3,6 +3,9 @@
   window.__DUCKJI_SAJU_COMMERCE = true;
 
   var API_BASE = "https://api.duckji.com/api/users/me/points/payments";
+  var isTiktokMode = (function () {
+    try { return new URLSearchParams(window.location.search).get("mode") === "tiktok"; } catch (_) { return false; }
+  })();
   var unlockedDeep = false;
   var unlockedSamhap = false;
   var savedKey = "";
@@ -188,10 +191,10 @@
               "<button type='button' class='djsc-btn gold' style='max-width:260px' data-gate-act='login'>10초 무료 가입하고 바로 열기 →</button>"
             : "<div style='font-size:15px;font-weight:900;color:#fcd34d'>👑 심층 사주풀이 결제 전용 최종 총평</div>" +
               "<p style='margin:0;font-size:12.5px;color:#cbd5e1;max-width:340px;line-height:1.55'>CH 03~08 여섯 장과 덕지·덕순 최종 총평을 한 번에 열람하실 수 있습니다.</p>" +
-              "<button type='button' class='djsc-btn gold' style='max-width:260px' data-gate-act='pay'>회원가 19,800원으로 전체 해금 →</button>";
+              "<button type='button' class='djsc-btn gold' style='max-width:260px' data-gate-act='pay'>" + (isTiktokMode ? "틱톡 특별가 9,900원으로 전체 해금 →" : "회원가 19,800원으로 전체 해금 →") + "</button>";
           gate.querySelector("button").addEventListener("click", function () {
             if (needLogin) openParentLogin();
-            else openParentPay("saju_deep");
+            else openParentPay(isTiktokMode ? "tiktok_saju" : "saju_deep");
           });
           sec.appendChild(gate);
         } else {
@@ -251,7 +254,7 @@
     if (loggedIn) {
       try {
         var saved = JSON.parse(localStorage.getItem("duckji_fortune_unlocks") || "{}");
-        ["saju_samhap", "saju_samhap_upgrade", "saju_deep", "saju_extra_person"].forEach(function (k) {
+        ["saju_samhap", "saju_samhap_upgrade", "saju_deep", "tiktok_saju", "saju_extra_person"].forEach(function (k) {
           if (saved[k] && saved[k].token && tokens.indexOf(saved[k].token) === -1) {
             tokens.push(saved[k].token);
           }
@@ -309,16 +312,17 @@
             for (var i = 0; i < d.unlocks.length; i++) {
               var code = d.unlocks[i].product_code;
               var tok = d.unlocks[i].unlock_token;
-              if (code === "saju_deep" || code === "saju_extra_person") unlockedDeep = true;
+              if (code === "saju_deep" || code === "saju_extra_person" || code === "tiktok_saju") unlockedDeep = true;
               if (code === "saju_samhap" || code === "saju_samhap_upgrade") {
                 unlockedSamhap = true;
                 unlockedDeep = true;
               }
-              if (code === "saju_deep" || code === "saju_samhap" || code === "saju_samhap_upgrade" || code === "saju_extra_person") {
+              if (code === "saju_deep" || code === "tiktok_saju" || code === "saju_samhap" || code === "saju_samhap_upgrade" || code === "saju_extra_person") {
                 try {
                   var cur = JSON.parse(localStorage.getItem("duckji_fortune_unlocks") || "{}");
                   cur[code] = { token: tok, unlockedAt: Date.now(), isGuest: !loggedIn };
                   localStorage.setItem("duckji_fortune_unlocks", JSON.stringify(cur));
+                  if (!loggedIn && tok) sessionStorage.setItem("duckji_guest_saju_token", tok);
                 } catch (_) {}
               }
             }
@@ -545,8 +549,11 @@
       "<li><b>CH 07</b> 향후 10년 대운 &amp; 2026~2027 세운 타이밍</li>" +
       "<li><b>CH 08</b> 내가 남긴 고민에 대한 1:1 맞춤 처방</li>" +
       "</ul></div>" +
-      "<div class='djsc-price'><div class='mem'><span>회원가 19,800원</span><s>24,800원</s></div><div class='gst'>비회원 24,800원 · 회원가입 시 5,000원 즉시 할인</div></div>" +
-      "<button type='button' class='djsc-btn sub' id='djBuyDeep'>" + (unlockedDeep ? "✓ 심층 사주풀이 열람 중" : "심층 사주풀이 바로 열기 →") + "</button>" +
+      "<div class='djsc-price'><div class='mem'><span>" + (isTiktokMode ? "틱톡 특별가 9,900원" : "회원가 19,800원") + "</span><s>" + (isTiktokMode ? "19,800원" : "24,800원") + "</s></div><div class='gst'>" + (isTiktokMode ? "틱톡 크리에이티브 특별가 · 결제 시 틱톡 MBTI SAJU×MBTI 본체 비교도 자동 해제" : "비회원 24,800원 · 회원가입 시 5,000원 즉시 할인") + "</div></div>" +
+      "<button type='button' class='djsc-btn sub' id='djBuyDeep'>" + (unlockedDeep ? "✓ 심층 사주풀이 열람 중" : (isTiktokMode ? "틱톡 특별가 9,900원 바로 열기 →" : "심층 사주풀이 바로 열기 →")) + "</button>" +
+      (isTiktokMode && unlockedDeep
+        ? "<button type='button' class='djsc-btn gold' id='djBackTiktokMbti' style='margin-top:8px'>🧬 틱톡 MBTI로 돌아가서 SAJU×MBTI 본체 보기 →</button>"
+        : "") +
       "</div>" +
       "<div class='djsc-tier best'>" +
       "<div>" +
@@ -572,7 +579,9 @@
       samhapSection;
 
     var buyDeep = document.getElementById("djBuyDeep");
-    if (buyDeep && !unlockedDeep) buyDeep.addEventListener("click", function () { openParentPay("saju_deep"); });
+    if (buyDeep && !unlockedDeep) buyDeep.addEventListener("click", function () { openParentPay(isTiktokMode ? "tiktok_saju" : "saju_deep"); });
+    var backTiktokMbti = document.getElementById("djBackTiktokMbti");
+    if (backTiktokMbti) backTiktokMbti.addEventListener("click", function () { navigateParent("/tiktok/mbti/"); });
     var buySam = document.getElementById("djBuySamhap");
     if (buySam && !unlockedSamhap) buySam.addEventListener("click", function () { openParentPay("saju_samhap"); });
     var buyExtra = document.getElementById("djBuyExtraPerson");
