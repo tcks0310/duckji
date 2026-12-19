@@ -65,16 +65,24 @@ export function verifyMemberSessionToken(token: string | undefined): Member | nu
 }
 
 export function setMemberSessionCookie(c: Context, member: Member) {
+  const origin = c.req.header("origin") || ""
+  const isCrossSiteMogang = config.isProduction && origin.includes("mogang.siaa.kr")
   setCookie(c, MEMBER_SESSION_COOKIE, createMemberSessionToken(member), {
     httpOnly: true,
-    secure: config.isProduction,
-    // www.duckji.com ↔ api.duckji.com 은 같은 사이트라 Lax 로 충분 (다른 사이트의 POST 에는 안 실림)
-    sameSite: "Lax",
+    secure: config.isProduction || isCrossSiteMogang,
+    // www.duckji.com ↔ api.duckji.com 은 같은 사이트라 Lax 로 충분. mogang.siaa.kr 교차 도메인 요청은 None + Secure 사용
+    sameSite: isCrossSiteMogang ? "None" : "Lax",
     path: "/",
     maxAge: MEMBER_SESSION_MAX_AGE,
   })
 }
 
 export function clearMemberSessionCookie(c: Context) {
-  deleteCookie(c, MEMBER_SESSION_COOKIE, { path: "/" })
+  const origin = c.req.header("origin") || ""
+  const isCrossSiteMogang = config.isProduction && origin.includes("mogang.siaa.kr")
+  deleteCookie(c, MEMBER_SESSION_COOKIE, {
+    path: "/",
+    secure: config.isProduction || isCrossSiteMogang,
+    sameSite: isCrossSiteMogang ? "None" : "Lax",
+  })
 }

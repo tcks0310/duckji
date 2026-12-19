@@ -273,23 +273,24 @@ export function Navbar({
         <nav aria-label="주요 메뉴" className="hidden xl:flex items-center gap-1 shrink-0">
           {SITE_MENU.map((group) => {
             const tone = MENU_TONES[group.tone]
-            const open = activeDropdown === group.id
+            const hasChildren = group.items.length > 0
+            const open = hasChildren && activeDropdown === group.id
             return (
               <div
                 key={group.id}
                 className="relative"
-                onMouseEnter={() => setActiveDropdown(group.id)}
+                onMouseEnter={() => hasChildren && setActiveDropdown(group.id)}
                 onMouseLeave={() => setActiveDropdown((prev) => (prev === group.id ? null : prev))}
               >
                 <a
                   href={group.href}
-                  onFocus={() => setActiveDropdown(group.id)}
-                  aria-haspopup="menu"
-                  aria-expanded={open}
+                  onFocus={() => hasChildren && setActiveDropdown(group.id)}
+                  aria-haspopup={hasChildren ? "menu" : undefined}
+                  aria-expanded={hasChildren ? open : undefined}
                   className={groupButtonClass(group, open)}
                 >
                   <span className="tracking-tight">{group.label}</span>
-                  <ChevronDown className={`w-3.5 h-3.5 text-zinc-500 transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
+                  {hasChildren && <ChevronDown className={`w-3.5 h-3.5 text-zinc-500 transition-transform duration-200 ${open ? "rotate-180" : ""}`} />}
                 </a>
 
                 <AnimatePresence>
@@ -496,7 +497,8 @@ export function Navbar({
             {SITE_MENU.map((group) => {
               const tone = MENU_TONES[group.tone]
               const GroupIcon = group.icon
-              const expanded = Boolean(mobileExpanded[group.id]) || hoverGroup === group.id
+              const hasChildren = group.items.length > 0
+              const expanded = hasChildren && (Boolean(mobileExpanded[group.id]) || hoverGroup === group.id)
               return (
                 <div
                   key={group.id}
@@ -515,6 +517,7 @@ export function Navbar({
                       <GroupIcon className={`w-4 h-4 ${tone.icon}`} />
                       <span className="font-black text-sm text-white">{group.label}</span>
                     </a>
+                    {hasChildren && (
                     <button
                       type="button"
                       onClick={() => toggleMobileAccordion(group.id)}
@@ -524,6 +527,7 @@ export function Navbar({
                     >
                       <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${expanded ? "rotate-180" : ""}`} />
                     </button>
+                    )}
                   </div>
 
                   <AnimatePresence initial={false}>

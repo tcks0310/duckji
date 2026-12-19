@@ -1,0 +1,37 @@
+# 백엔드 classes 서비스 (모두의 수강) CI/CD
+name: backend-classes
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "backend/src/services/classes/**"
+      - "backend/src/shared/**"
+      - "backend/package.json"
+      - "backend/scripts/**"
+      - "package-lock.json"
+      - ".github/workflows/backend-classes.yml"
+      - ".github/workflows/backend-service.yml"
+  pull_request:
+    paths:
+      - "backend/src/services/classes/**"
+      - "backend/src/shared/**"
+      - "backend/package.json"
+      - "backend/scripts/**"
+      - "package-lock.json"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: backend-classes-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  service:
+    uses: ./.github/workflows/backend-service.yml
+    with:
+      service: classes
+    secrets: inherit

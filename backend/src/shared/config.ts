@@ -1,8 +1,14 @@
+const rawFrontendOrigins = (process.env.FRONTEND_ORIGIN || "http://localhost:3000")
+  .split(",")
+  .map((o) => o.trim())
+  .filter(Boolean)
+
+// 모강(모두의 강의) 도메인 및 로컬 포트를 CORS 허용 목록에 항상 포함
+const mogangOrigins = ["https://mogang.siaa.kr", "http://localhost:3001"]
+const frontendOrigins = Array.from(new Set([...rawFrontendOrigins, ...mogangOrigins]))
+
 export const config = {
-  frontendOrigins: (process.env.FRONTEND_ORIGIN || "http://localhost:3000")
-    .split(",")
-    .map((o) => o.trim())
-    .filter(Boolean),
+  frontendOrigins,
   adminId: process.env.ADMIN_ID || "admin",
   adminPassword: process.env.ADMIN_PASSWORD || "",
   naverClientId: process.env.NAVER_CLIENT_ID || "",

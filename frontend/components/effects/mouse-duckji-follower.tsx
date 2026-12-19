@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 
 interface DustParticle {
   x: number;
@@ -26,14 +27,21 @@ interface ClickPopParticle {
 }
 
 export function MouseDuckjiFollower() {
+  const pathname = usePathname();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const duckjiCursorRef = useRef<HTMLDivElement | null>(null);   // 마우스 포인터 덕지
   const ducksoonChaserRef = useRef<HTMLDivElement | null>(null); // 마우스 쫓아가는 덕순이
 
   const [enabled, setEnabled] = useState(true);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
 
-  // 로컬스토리지 및 토글 이벤트 리스너
+  const isDisabledRoute =
+    Boolean(pathname) &&
+    (pathname.startsWith("/classes/new") || pathname.startsWith("/classes/detail"));
+  const isActive = enabled && !prefersReducedMotion && !isDisabledRoute;
+
+  // 로컬스토리지, 토글 이벤트 및 prefers-reduced-motion 리스너
   useEffect(() => {
     try {
       const saved = localStorage.getItem("duckji_follower_enabled");
@@ -41,6 +49,19 @@ export function MouseDuckjiFollower() {
         setEnabled(saved === "true");
       }
     } catch {}
+
+    const mediaQuery =
+      typeof window !== "undefined" && typeof window.matchMedia === "function"
+        ? window.matchMedia("(prefers-reduced-motion: reduce)")
+        : null;
+    if (mediaQuery) {
+      setPrefersReducedMotion(mediaQuery.matches);
+    }
+
+    const handleMotionChange = (e: MediaQueryListEvent) => {
+      setPrefersReducedMotion(e.matches);
+    };
+    mediaQuery?.addEventListener?.("change", handleMotionChange);
 
     const handleToggle = (e: Event) => {
       const custom = e as CustomEvent<{ enabled?: boolean }>;
@@ -58,11 +79,17 @@ export function MouseDuckjiFollower() {
     };
 
     window.addEventListener("toggle-duckji-follower", handleToggle);
-    return () => window.removeEventListener("toggle-duckji-follower", handleToggle);
+    return () => {
+      window.removeEventListener("toggle-duckji-follower", handleToggle);
+      mediaQuery?.removeEventListener?.("change", handleMotionChange);
+    };
   }, []);
 
   useEffect(() => {
-    if (!enabled) return;
+    if (!isActive) {
+      setIsVisible(false);
+      return;
+    }
 
     // 터치 전용(마우스가 없는) 모바일 환경 감지
     const isTouchOnly = 
@@ -322,9 +349,9 @@ export function MouseDuckjiFollower() {
       document.removeEventListener("mouseleave", handleMouseLeave);
       document.removeEventListener("mouseenter", handleMouseEnter);
     };
-  }, [enabled]);
+  }, [isActive]);
 
-  if (!enabled) return null;
+  if (!isActive) return null;
 
   return (
     <>
