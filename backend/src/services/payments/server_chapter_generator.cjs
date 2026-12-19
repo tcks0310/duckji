@@ -962,7 +962,7 @@ function buildChapterGenerator(Core) {
   function call(k, body) {
     return '<div class="ch-call"><span class="ch-call-k">' + k + '</span><p>' + body + '</p></div>';
   }
-  function sec(title, inner) { return '<section class="ch-sec"><h4 class="ch-h">' + title + '</h4>' + inner + '</section>'; }
+  function sec(title, inner) { if (String(title || '').indexOf('이번 주 숙제') !== -1) return ''; return '<section class="ch-sec"><h4 class="ch-h">' + title + '</h4>' + inner + '</section>'; }
   function plist(items) { return '<ul class="ch-list">' + items.map(function (x) { return '<li>' + x + '</li>'; }).join("") + '</ul>'; }
   function shell(n, hanja, kicker, title, sub, lead, inner, reason) {
     return '<article class="ch-card" data-ch="' + n + '" id="paidCh' + n + '">'
