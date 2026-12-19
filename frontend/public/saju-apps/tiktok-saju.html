@@ -598,8 +598,9 @@ img,svg{max-width:100%}
     <div id="lockedArea">
       <div class="locked-head">
         <h2>3장 ~ 8장 · 유료 열람</h2>
-        <span>🔒 1장 미리보기 제공</span>
+        <span>🔒 1회 결제 · 1명식 전용</span>
       </div>
+      <div id="newBirthNotice" hidden style="margin:0 0 12px;padding:13px 15px;border-radius:12px;background:rgba(239,68,68,.12);border:1px solid rgba(248,113,113,.45);font-size:12.5px;color:#fecaca;line-height:1.6;word-break:keep-all"></div>
 
       <!-- CH03 1장 미리보기 -->
       <section class="pv-card" id="previewCard" aria-labelledby="pvTitle">
@@ -1530,7 +1531,10 @@ img,svg{max-width:100%}
     }).then(function (r) {
       return r.json().catch(function () { return null; }).then(function (data) {
         if (!r.ok || !data || data.ok !== true || !Array.isArray(data.chapters)) {
-          throw new Error((data && data.error) || "유료 본문을 불러오지 못했습니다.");
+          var err = new Error((data && data.error) || "유료 본문을 불러오지 못했습니다.");
+          err.code = data && data.code;
+          err.boundBirths = (data && data.boundBirths) || [];
+          throw err;
         }
         return data;
       });
@@ -1650,6 +1654,14 @@ img,svg{max-width:100%}
     var a = Core.analyzeSaju(res.saju, res.gender, res.birthYear);
     var fields = Core.careerScores(a, res.saju);
     state.input = inp; state.res = res; state.saju = res.saju; state.a = a; state.fields = fields;
+    // 새 생년월일 조회 시 이전 유료 상태 초기화 (1회 결제 = 1명식 귀속 검증)
+    state.paid = false;
+    state.paidData = null;
+    if ($("paidChapters")) $("paidChapters").innerHTML = "";
+    if ($("lockedArea")) $("lockedArea").hidden = false;
+    if ($("newBirthNotice")) $("newBirthNotice").hidden = true;
+    if ($("openPayBtn")) $("openPayBtn").textContent = "🔓 8장 전체 열기 · 틱톡 특별가 9,900원";
+    renderPostPayBanners();
 
     try {
       sessionStorage.setItem("duckji_tiktok_saju_input", JSON.stringify(inp));
@@ -1668,13 +1680,6 @@ img,svg{max-width:100%}
       lackEl: a.lackEl, freeChapters: 2, previewPages: 1
     });
     window.scrollTo({ top: 0, behavior: "smooth" });
-
-    /* 결제센터 복귀 파라미터로 이미 검증된 주문이 있으면(메모리) 바로 이어서 서버에서 유료 장을 받아 옵니다. */
-    if (state.pendingOrderToken) {
-      var tok = state.pendingOrderToken;
-      state.pendingOrderToken = null;
-      loadPaidWithToken(tok);
-    }
   }
 
   function elColor(el) { return Core.ELEM_COLOR[el] || "#f4ecdd"; }
@@ -2297,7 +2302,21 @@ function mxTenDeep(saju, a) { return dhTenHTML(mxDhP(saju, a)); }
     }).catch(function () {});
   }
 
-  /* ── 결제 → 덕지 KPN FirstPay 결제창 이동 → 서버 검증 후 CH03~CH08 렌더 ─── */
+  function showDifferentBirthPaywall(boundBirths) {
+    var nb = $("newBirthNotice");
+    var listTxt = Array.isArray(boundBirths) && boundBirths.length ? boundBirths.slice(0, 3).join(", ") : "기존 명식";
+    if (nb) {
+      nb.innerHTML =
+        '<b>🔒 1회 결제당 1개의 사주 명식에만 적용됩니다.</b><br>' +
+        '기존 결제는 <b>' + esc(listTxt) + '</b>에 귀속되어 있습니다. 새로운 명식(다른 사람의 사주)을 열람하려면 <b>9,900원 추가 결제</b>가 필요합니다.';
+      nb.hidden = false;
+    }
+    if ($("openPayBtn")) {
+      $("openPayBtn").textContent = "🔓 새 명식 8장 전체 열기 · 9,900원 추가 결제 →";
+    }
+  }
+
+  /* ── 결제 → 덕지 KPN FirstPay 결제창 이동 → 서버 검증(1명식 귀속) 후 CH03~CH08 렌더 ─── */
   function checkServerUnlockAndLoad() {
     claimGuestUnlockIfLoggedIn();
     var tok = state.pendingOrderToken || "";
@@ -2305,24 +2324,48 @@ function mxTenDeep(saju, a) { return dhTenHTML(mxDhP(saju, a)); }
       if (!tok) tok = sessionStorage.getItem("duckji_guest_saju_token") || "";
     } catch (_) {}
     var ep = FORTUNE_API + "/unlocks" + (tok ? "?token=" + encodeURIComponent(tok) : "");
+    var inp = state.input;
+    var curBirthKey = inp ? (inp.birthDate + "|" + inp.calendar + "|" + inp.timeIdx + "|" + inp.gender) : "";
     fetch(ep, { credentials: "include" })
       .then(function (r) { return r.json(); })
       .then(function (d) {
         if (!d || !d.ok || !Array.isArray(d.unlocks)) return;
-        var found = null;
+        var eligible = [];
         for (var i = 0; i < d.unlocks.length; i++) {
           var pc = d.unlocks[i].product_code;
           if (pc === "tiktok_saju" || pc === "test_100" || pc === "saju_deep" || pc === "saju_samhap" || pc === "saju_samhap_upgrade" || pc === "saju_extra_person") {
-            found = d.unlocks[i];
-            break;
+            eligible.push(d.unlocks[i]);
           }
         }
-        if (found) {
-          state.pendingOrderToken = found.unlock_token || tok;
-          try { if (found.unlock_token) sessionStorage.setItem("duckji_guest_saju_token", found.unlock_token); } catch (_) {}
-          if (state.input && !state.paid) {
-            loadPaidWithToken(state.pendingOrderToken, found);
+        if (eligible.length === 0) return;
+
+        // 1) 현재 명식(curBirthKey)에 이미 귀속된 결제 우선
+        var matched = null;
+        var unbound = null;
+        var otherBoundLabels = [];
+        for (var j = 0; j < eligible.length; j++) {
+          var pj = eligible[j].payload_json || {};
+          var bk = String(pj.boundBirthKey || "");
+          if (curBirthKey && bk === curBirthKey) {
+            matched = eligible[j];
+            break;
           }
+          if (!bk && !unbound) {
+            unbound = eligible[j];
+          } else if (bk) {
+            otherBoundLabels.push(String(pj.boundBirthLabel || bk));
+          }
+        }
+
+        var chosen = matched || unbound;
+        if (chosen) {
+          state.pendingOrderToken = chosen.unlock_token || tok;
+          try { if (chosen.unlock_token) sessionStorage.setItem("duckji_guest_saju_token", chosen.unlock_token); } catch (_) {}
+          if (state.input && !state.paid) {
+            loadPaidWithToken(state.pendingOrderToken, chosen);
+          }
+        } else if (otherBoundLabels.length > 0) {
+          showDifferentBirthPaywall(otherBoundLabels);
         }
       })
       .catch(function () {});
@@ -2436,6 +2479,9 @@ function mxTenDeep(saju, a) { return dhTenHTML(mxDhP(saju, a)); }
       $("paidChapters").innerHTML = "";
       $("lockedArea").hidden = false;
       $("payBtn").disabled = false;
+      if (err && err.code === "DIFFERENT_BIRTH_REQUIRES_PAYMENT") {
+        showDifferentBirthPaywall(err.boundBirths || []);
+      }
       setPayStatus((err && err.message) || "유료 본문을 불러오지 못했습니다.");
       toast((err && err.message) || "유료 본문을 불러오지 못했습니다.");
     });

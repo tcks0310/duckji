@@ -154,46 +154,13 @@ fortuneRoutes.post("/records", async (c) => {
   return c.json({ ok: true, record: rows[0] })
 })
 
-// POST /fortune/saju-chapters — 결제 검증 후 서버 전용 유료 CH03~CH08 생성·반환 (클라이언트 HTML에 유료 본문 0건)
+// POST /fortune/saju-chapters — 결제 검증(1회 결제 = 1명식 귀속) 후 서버 전용 유료 CH03~CH08 생성·반환
 fortuneRoutes.post("/saju-chapters", async (c) => {
   c.header("Cache-Control", "no-store")
   const member = getOptionalMember(c)
   const body = await c.req.json<Record<string, unknown>>().catch(() => null)
   if (!body || typeof body.saju !== "object" || !body.saju) {
     return c.json({ ok: false, error: "사주 입력 정보(saju)가 필요합니다." }, 400)
-  }
-
-  const token = String(body.unlockToken || body.orderToken || "").trim()
-  let verifiedProduct: string | null = null
-
-  if (pool) {
-    if (token && UNLOCK_TOKEN_RE.test(token)) {
-      const { rows } = await pool.query<{ product_code: string; member_id: string | null }>(
-        `SELECT product_code, member_id FROM fortune_unlocks
-         WHERE unlock_token = $1 AND status = 'paid' LIMIT 1`,
-        [token]
-      )
-      const row = rows[0]
-      if (row && SAJU_CHAPTER_PRODUCTS.has(row.product_code)) {
-        if (!row.member_id || (member && member.id === row.member_id)) {
-          verifiedProduct = row.product_code
-        }
-      }
-    }
-    if (!verifiedProduct && member) {
-      const { rows } = await pool.query<{ product_code: string }>(
-        `SELECT product_code FROM fortune_unlocks
-         WHERE member_id = $1 AND status = 'paid'
-           AND product_code = ANY($2::text[])
-         ORDER BY paid_at DESC LIMIT 1`,
-        [member.id, Array.from(SAJU_CHAPTER_PRODUCTS)]
-      )
-      if (rows[0]) verifiedProduct = rows[0].product_code
-    }
-  }
-
-  if (!verifiedProduct) {
-    return c.json({ ok: false, error: "유료 사주 결제가 확인되지 않았습니다. 결제 후 열람해 주세요." }, 403)
   }
 
   const raw = body.saju as Record<string, unknown>
@@ -209,6 +176,119 @@ fortuneRoutes.post("/saju-chapters", async (c) => {
   const name = String(raw.name || "").trim().slice(0, 12)
   const focus = String(raw.focus || "").trim().slice(0, 20)
 
+  const birthKey = `${birthDate}|${calendar}|${timeIdx}|${gender}`
+  const birthLabel = `${birthDate} (${gender === "M" ? "남" : "여"})`
+  const token = String(body.unlockToken || body.orderToken || "").trim()
+
+  type UnlockRow = {
+    order_id: string
+    product_code: string
+    member_id: string | null
+    payload_json: Record<string, unknown> | null
+  }
+
+  let verifiedProduct: string | null = null
+  let boundOrderId: string | null = null
+
+  if (pool) {
+    const authResult = await tx(async (client) => {
+      const candidates: UnlockRow[] = []
+      const seen = new Set<string>()
+      const pushRow = (r: UnlockRow) => {
+        if (!SAJU_CHAPTER_PRODUCTS.has(r.product_code)) return
+        if (r.member_id && (!member || member.id !== r.member_id)) return
+        if (seen.has(r.order_id)) return
+        seen.add(r.order_id)
+        candidates.push(r)
+      }
+
+      if (token && UNLOCK_TOKEN_RE.test(token)) {
+        const { rows } = await client.query<UnlockRow>(
+          `SELECT order_id, product_code, member_id, payload_json
+           FROM fortune_unlocks
+           WHERE unlock_token = $1 AND status = 'paid'
+           FOR UPDATE`,
+          [token]
+        )
+        for (const r of rows) pushRow(r)
+      }
+
+      if (member) {
+        const { rows } = await client.query<UnlockRow>(
+          `SELECT order_id, product_code, member_id, payload_json
+           FROM fortune_unlocks
+           WHERE member_id = $1 AND status = 'paid'
+             AND product_code = ANY($2::text[])
+           ORDER BY paid_at DESC
+           LIMIT 50
+           FOR UPDATE`,
+          [member.id, Array.from(SAJU_CHAPTER_PRODUCTS)]
+        )
+        for (const r of rows) pushRow(r)
+      }
+
+      if (candidates.length === 0) {
+        return {
+          ok: false as const,
+          status: 403 as const,
+          code: "PAYMENT_REQUIRED",
+          error: "유료 사주 결제가 확인되지 않았습니다. 결제 후 열람해 주세요.",
+          boundBirths: [] as string[],
+        }
+      }
+
+      // 1) 이미 현재 명식(birthKey)에 귀속된 결제가 있으면 무료 재열람 허용
+      const exact = candidates.find((r) => String(r.payload_json?.boundBirthKey || "") === birthKey)
+      if (exact) {
+        return { ok: true as const, product: exact.product_code, orderId: exact.order_id }
+      }
+
+      // 2) 아직 어떤 명식에도 쓰이지 않은 신규 결제가 있으면 현재 명식에 영구 귀속
+      const unbound = candidates.find((r) => !String(r.payload_json?.boundBirthKey || ""))
+      if (unbound) {
+        await client.query(
+          `UPDATE fortune_unlocks
+           SET payload_json = COALESCE(payload_json, '{}'::jsonb) || $2::jsonb
+           WHERE order_id = $1`,
+          [
+            unbound.order_id,
+            JSON.stringify({
+              boundBirthKey: birthKey,
+              boundBirthLabel: birthLabel,
+              boundAt: new Date().toISOString(),
+            }),
+          ]
+        )
+        return { ok: true as const, product: unbound.product_code, orderId: unbound.order_id }
+      }
+
+      // 3) 기존 결제는 모두 다른 명식에 귀속됨 → 새 명식은 추가 결제 필요
+      const boundBirths = candidates
+        .map((r) => String(r.payload_json?.boundBirthLabel || r.payload_json?.boundBirthKey || ""))
+        .filter(Boolean)
+      return {
+        ok: false as const,
+        status: 402 as const,
+        code: "DIFFERENT_BIRTH_REQUIRES_PAYMENT",
+        error: "1회 결제당 1개의 사주 명식에만 적용됩니다. 새 명식(다른 사람 사주)을 열람하려면 9,900원 추가 결제가 필요합니다.",
+        boundBirths,
+      }
+    })
+
+    if (!authResult.ok) {
+      return c.json(
+        { ok: false, code: authResult.code, error: authResult.error, boundBirths: authResult.boundBirths },
+        authResult.status
+      )
+    }
+    verifiedProduct = authResult.product
+    boundOrderId = authResult.orderId
+  }
+
+  if (!verifiedProduct) {
+    return c.json({ ok: false, code: "PAYMENT_REQUIRED", error: "유료 사주 결제가 확인되지 않았습니다. 결제 후 열람해 주세요." }, 403)
+  }
+
   const out = generatePaidChapters({ birthDate, calendar, timeIdx, gender, name, focus })
   if (!out || !out.ok || !Array.isArray(out.chapters) || out.chapters.length !== 6) {
     return c.json({ ok: false, error: out?.error || "유료 감정서 생성에 실패했습니다." }, 400)
@@ -217,6 +297,8 @@ fortuneRoutes.post("/saju-chapters", async (c) => {
   return c.json({
     ok: true,
     sku: verifiedProduct,
+    orderId: boundOrderId,
+    boundBirthKey: birthKey,
     chapters: out.chapters,
     summary: out.summary,
     generatedAt: new Date().toISOString(),
