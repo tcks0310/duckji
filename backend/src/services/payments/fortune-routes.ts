@@ -2,9 +2,11 @@ import { Hono } from "hono"
 import { getOptionalMember, type MemberEnv } from "../../shared/auth/require-member"
 import { pool } from "../../shared/db/pool"
 import { tx } from "../users/members"
+import { generatePaidChapters } from "./server_chapter_generator.cjs"
 
 const UNLOCK_TOKEN_RE = /^ft_[a-f0-9]{24}$/
 const ALLOWED_RECORD_KINDS = new Set(["saju", "samhap", "mbti", "daily", "fortune2027", "gwansang"])
+const SAJU_CHAPTER_PRODUCTS = new Set(["tiktok_saju", "saju_deep", "saju_samhap", "saju_samhap_upgrade", "saju_extra_person"])
 
 export const fortuneRoutes = new Hono<MemberEnv>()
 
@@ -150,4 +152,73 @@ fortuneRoutes.post("/records", async (c) => {
     [member.id, kind, title, summary, yongsin, weakElement, payloadStr]
   )
   return c.json({ ok: true, record: rows[0] })
+})
+
+// POST /fortune/saju-chapters — 결제 검증 후 서버 전용 유료 CH03~CH08 생성·반환 (클라이언트 HTML에 유료 본문 0건)
+fortuneRoutes.post("/saju-chapters", async (c) => {
+  c.header("Cache-Control", "no-store")
+  const member = getOptionalMember(c)
+  const body = await c.req.json<Record<string, unknown>>().catch(() => null)
+  if (!body || typeof body.saju !== "object" || !body.saju) {
+    return c.json({ ok: false, error: "사주 입력 정보(saju)가 필요합니다." }, 400)
+  }
+
+  const token = String(body.unlockToken || body.orderToken || "").trim()
+  let verifiedProduct: string | null = null
+
+  if (pool) {
+    if (token && UNLOCK_TOKEN_RE.test(token)) {
+      const { rows } = await pool.query<{ product_code: string; member_id: string | null }>(
+        `SELECT product_code, member_id FROM fortune_unlocks
+         WHERE unlock_token = $1 AND status = 'paid' LIMIT 1`,
+        [token]
+      )
+      const row = rows[0]
+      if (row && SAJU_CHAPTER_PRODUCTS.has(row.product_code)) {
+        if (!row.member_id || (member && member.id === row.member_id)) {
+          verifiedProduct = row.product_code
+        }
+      }
+    }
+    if (!verifiedProduct && member) {
+      const { rows } = await pool.query<{ product_code: string }>(
+        `SELECT product_code FROM fortune_unlocks
+         WHERE member_id = $1 AND status = 'paid'
+           AND product_code = ANY($2::text[])
+         ORDER BY paid_at DESC LIMIT 1`,
+        [member.id, Array.from(SAJU_CHAPTER_PRODUCTS)]
+      )
+      if (rows[0]) verifiedProduct = rows[0].product_code
+    }
+  }
+
+  if (!verifiedProduct) {
+    return c.json({ ok: false, error: "유료 사주 결제가 확인되지 않았습니다. 결제 후 열람해 주세요." }, 403)
+  }
+
+  const raw = body.saju as Record<string, unknown>
+  const birthDate = String(raw.birthDate || "").trim()
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(birthDate)) {
+    return c.json({ ok: false, error: "생년월일을 YYYY-MM-DD 형식으로 넣어 주세요." }, 400)
+  }
+  const calRaw = String(raw.calendar || "solar")
+  const calendar = calRaw === "lunar" || calRaw === "leap" ? calRaw : "solar"
+  const timeIdxNum = Number(raw.timeIdx)
+  const timeIdx = Number.isFinite(timeIdxNum) && timeIdxNum >= -1 && timeIdxNum <= 11 ? Math.trunc(timeIdxNum) : -1
+  const gender = raw.gender === "M" ? "M" : "F"
+  const name = String(raw.name || "").trim().slice(0, 12)
+  const focus = String(raw.focus || "").trim().slice(0, 20)
+
+  const out = generatePaidChapters({ birthDate, calendar, timeIdx, gender, name, focus })
+  if (!out || !out.ok || !Array.isArray(out.chapters) || out.chapters.length !== 6) {
+    return c.json({ ok: false, error: out?.error || "유료 감정서 생성에 실패했습니다." }, 400)
+  }
+
+  return c.json({
+    ok: true,
+    sku: verifiedProduct,
+    chapters: out.chapters,
+    summary: out.summary,
+    generatedAt: new Date().toISOString(),
+  })
 })

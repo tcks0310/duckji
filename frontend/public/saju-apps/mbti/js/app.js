@@ -1482,6 +1482,9 @@ function sayBlock(res) {
     '</div>';
 }
 function chkBlock(res) {
+  return "";
+}
+function _unusedChkBlock(res) {
   const c = (res.mbti || {}).code || "";
   return '<div class="sf-chk" id="djMbtiFeedbackBox" style="padding:18px 16px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(245,195,106,.28);margin-top:14px">' +
     '<div class="sf-chk-top"><span class="sf-chk-k">정확도 체크 · 피드백 · 고민 남기기</span><span class="sf-chk-s">소중한 의견 ✓</span></div>' +
