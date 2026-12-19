@@ -351,7 +351,9 @@ const TIER_ORDER = ["신약", "신강", "최강"];
 
 /* 공유 링크의 기본 주소 — 덕지 사이트에 올릴 때 실제 경로로 바꾸세요.
    (?r=코드 로 열면 친구가 내 결과 카드를 바로 보고, 테스트로 유입됩니다) */
-const SHARE_BASE = "https://www.duckji.com/saju-mbti";
+const SHARE_BASE = (typeof window !== "undefined" && new URLSearchParams(window.location.search).get("mode") === "tiktok")
+  ? "https://www.duckji.com/tiktok/mbti"
+  : "https://www.duckji.com/saju-mbti";
 
 /* 덕순이 시그니처 — 결과지 마지막 인사 (화면 하단 · 복사 텍스트 맨 끝) */
 const SIGNATURE = "🌿 오늘 당신의 하루에 좋은 기운이 머물기를 바랍니다. 당신은 사랑받고 빛날 운명이에요 ✨ (덕업·댓글로 따뜻한 기운 함께 나눠요 💛)";
@@ -3764,7 +3766,7 @@ function duckhuCardHtml(res) {
           '</div>' +
           '<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:22px 18px;text-align:center;background:radial-gradient(circle,rgba(15,12,24,.82) 0%,rgba(11,9,18,.95) 100%);border:1px solid rgba(245,195,106,.42);border-radius:14px">' +
             '<span style="font-size:11.5px;font-weight:900;color:#fcd34d;background:rgba(245,195,106,.14);border:1px solid rgba(245,195,106,.35);padding:4px 11px;border-radius:999px">' +
-              (paidOnlyNeedBirth ? '✓ 틱톡 사주 결제 완료 · 사주 불러오기 대기' : '🔒 틱톡 크리에이티브 특별가 · 9,900원') +
+              (paidOnlyNeedBirth ? '✓ 틱톡 사주 결제 완료 · 사주 불러오기 대기' : '🔒 틱톡 크리에이터 특별가 · 9,900원') +
             '</span>' +
             '<p style="margin:0;font-size:14px;color:#f4f4f5;line-height:1.65;word-break:keep-all;max-width:380px">' +
               (paidOnlyNeedBirth
@@ -4825,17 +4827,17 @@ const FLIP_NOTE = {
       var funnelEl = document.getElementById("sfFunnel");
       if (funnelEl) {
         funnelEl.innerHTML =
-          '<span class="sf-funnel-k">🎁 크리에이티브 기념 · MBTI &amp; 멀티 궁합 무료</span>' +
+          '<span class="sf-funnel-k">🎁 크리에이터 기념 · MBTI &amp; 멀티 궁합 무료</span>' +
           '<h3>성향과 궁합 파악은 끝.<br>이제 <em>타고난 사주와 돈·타이밍</em>을 열어보세요</h3>' +
           '<p><b>틱톡 사주 특별 패키지(9,900원)</b> 하나로 <b>SAJU×MBTI 본체 비교 · 재물/돈 처방 · 심층 사주 CH 03~08 · 10년 대운</b>이 전부 함께 열립니다.</p>' +
           '<div class="sf-plans">' +
             '<a class="sf-plan g" href="/tiktok/saju/" target="_top" onclick="event.preventDefault();window.__djPaySaju(\'tiktok_saju\', \'/tiktok/saju/\');">' +
               '<span class="ico">🔮</span>' +
-              '<span class="tx"><b>틱톡 크리에이티브 특별 사주 패키지</b><span>SAJU×MBTI 본체 + 재물·돈 처방 + 심층 사주(CH 03~08) 전체</span></span>' +
+              '<span class="tx"><b>틱톡 크리에이터 특별 사주 패키지</b><span>SAJU×MBTI 본체 + 재물·돈 처방 + 심층 사주(CH 03~08) 전체</span></span>' +
               '<span class="pr" style="text-align:right;line-height:1.3">9,900원<br><small style="font-size:11px;opacity:.75;font-weight:600;text-decoration:line-through">19,800원</small></span>' +
             '</a>' +
           '</div>' +
-          '<p class="sf-free">심층 MBTI 기본 결과와 16유형 멀티 궁합은 크리에이티브 기념 무료입니다 🙌</p>';
+          '<p class="sf-free">심층 MBTI 기본 결과와 16유형 멀티 궁합은 크리에이터 기념 무료입니다 🙌</p>';
       }
     }
     if (el.resGaeun3) el.resGaeun3.innerHTML = "";

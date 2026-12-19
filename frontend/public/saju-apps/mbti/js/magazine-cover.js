@@ -5,9 +5,14 @@
   var LOGO_URL = "/images/logo-gold.png";
   var SAMPLE_MODELS = ["q_img/mag_model_m.jpg", "q_img/mag_model_f.jpg"];
   var chosenSampleUrl = SAMPLE_MODELS[Math.floor(Math.random() * SAMPLE_MODELS.length)];
+  var isTiktokMode = (function () {
+    try { return new URLSearchParams(window.location.search).get("mode") === "tiktok"; } catch (_) { return false; }
+  })();
+  var QR_TARGET_URL = isTiktokMode ? "https://www.duckji.com/tiktok/mbti/" : "https://www.duckji.com/saju-mbti/";
+  var QR_DISPLAY_HOST = isTiktokMode ? "duckji.com/tiktok/mbti" : "duckji.com/saju-mbti";
   var QR_URL =
     "https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=6&data=" +
-    encodeURIComponent("https://www.duckji.com/saju-mbti/");
+    encodeURIComponent(QR_TARGET_URL);
 
   var ENG_SUB = {
     INTJ: "THE ARCHITECT", INTP: "THE LOGICIAN", ENTJ: "THE COMMANDER", ENTP: "THE DEBATER",
@@ -78,7 +83,7 @@
       ".djmag-story{display:flex;flex-direction:column;gap:6px;text-align:left}" +
       ".djmag-kicker{font-size:9.5px;letter-spacing:.18em;font-weight:800;color:#ebd197;text-shadow:0 2px 10px rgba(0,0,0,.9)}" +
       ".djmag-model-name{font-size:clamp(22px,5.2vw,30px);font-weight:900;color:#ffffff;line-height:1.15;letter-spacing:-.02em;text-shadow:0 4px 16px rgba(0,0,0,.92)}" +
-      ".djmag-hash-main{font-size:clamp(19px,4.5vw,25px);font-weight:900;color:#ffffff;line-height:1.2;letter-spacing:-.02em;text-shadow:0 4px 16px rgba(0,0,0,.92)}" +
+      ".djmag-hash-main{font-size:clamp(16px,4vw,22px);font-weight:900;color:#ffffff;line-height:1.26;letter-spacing:-.025em;word-break:keep-all;overflow-wrap:normal;text-wrap:balance;text-shadow:0 4px 16px rgba(0,0,0,.92)}" +
       ".djmag-hash-sub{display:flex;flex-wrap:wrap;gap:6px;font-size:11px;font-weight:700;color:#ebd197;text-shadow:0 2px 10px rgba(0,0,0,.9)}" +
       ".djmag-quote{font-size:11.5px;line-height:1.5;color:rgba(255,255,255,.92);font-weight:500;word-break:keep-all;text-shadow:0 2px 12px rgba(0,0,0,.95);max-width:250px}" +
       ".djmag-stats{text-align:right;padding:0;background:none;border:none}" +
@@ -130,7 +135,7 @@
     return {
       code: code,
       nick: nick,
-      nickTag: "#" + nick.replace(/\s+/g, "_"),
+      nickTag: "#" + nick.trim(),
       miniTags: tagChips.slice(0, 3).map(function (t) { return "#" + t; }),
       quote: quote,
       stats: pctStats.slice(0, 5)
@@ -315,7 +320,7 @@
     g.fillText("QR 스캔 · 나도 심층 MBTI 테스트", 222, 1314);
     g.fillStyle = "rgba(255,255,255,0.74)";
     g.font = "500 18px Pretendard,sans-serif";
-    g.fillText("www.duckji.com/saju-mbti", 222, 1346);
+    g.fillText("www." + QR_DISPLAY_HOST, 222, 1346);
 
     g.textAlign = "right";
     g.fillStyle = "rgba(255,255,255,0.76)";
@@ -400,7 +405,7 @@
         '<div class="djmag-bot">' +
           '<div class="djmag-qr-wrap">' +
             '<img class="djmag-qr" src="' + QR_URL + '" alt="덕지 심층 MBTI QR코드" crossorigin="anonymous" />' +
-            '<div class="djmag-qr-tx"><b>DUCKJI · MBTI MAGAZINE</b>QR 스캔 · 심층 MBTI<br>duckji.com/saju-mbti</div>' +
+            '<div class="djmag-qr-tx"><b>DUCKJI · MBTI MAGAZINE</b>QR 스캔 · 심층 MBTI<br>' + QR_DISPLAY_HOST + '</div>' +
           '</div>' +
           '<div class="djmag-bot-r">DUCKJI · ATELIER</div>' +
         '</div>' +

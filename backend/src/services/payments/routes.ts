@@ -37,7 +37,7 @@ export const SAJU_INSTANT_PRODUCTS = {
   },
   tiktok_saju: {
     id: "tiktok_saju",
-    name: "틱톡 크리에이티브 특별가 · 심층 사주풀이 (SAJU×MBTI 본체 연동)",
+    name: "틱톡 크리에이터 특별가 · 심층 사주풀이 (SAJU×MBTI 본체 연동)",
     price: 9900,
     guestPrice: 9900,
     coins: 9900,

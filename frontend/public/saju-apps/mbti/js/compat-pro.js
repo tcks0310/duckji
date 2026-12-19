@@ -443,10 +443,10 @@
     host.innerHTML =
       (unlocked
         ? (isTiktokMode
-            ? "<div class='djcp-prem-bar'><span>🎁 크리에이티브 기념 무료 · 심층 멀티 궁합</span><span>✓ 16유형 전체 무료 확인</span></div>"
+            ? "<div class='djcp-prem-bar'><span>🎁 크리에이터 기념 무료 · 심층 멀티 궁합</span><span>✓ 16유형 전체 무료 확인</span></div>"
             : "<div class='djcp-prem-bar'><span>👑 PREMIUM · 결제 전용 심층 멀티 궁합</span><span>✓ 16유형 전체 무제한 확인</span></div>")
         : "") +
-      "<div class='djcp-kicker'>" + (unlocked ? (isTiktokMode ? "✨ 크리에이티브 기념 무료 오픈 · 심층 멀티 궁합" : "✨ 무료 기본 결과와 구분되는 유료 전용 리포트") : "💘 지금 떠오르는 그 사람과 몇 점일까?") + "</div>" +
+      "<div class='djcp-kicker'>" + (unlocked ? (isTiktokMode ? "✨ 크리에이터 기념 무료 오픈 · 심층 멀티 궁합" : "✨ 무료 기본 결과와 구분되는 유료 전용 리포트") : "💘 지금 떠오르는 그 사람과 몇 점일까?") + "</div>" +
       "<h3 class='djcp-h'>" + myMbti + " × " + partnerType + " 심층 궁합 리포트</h3>" +
       (!resultVisible
         ? "<p class='djcp-sub'>결제가 완료되어 50문항을 다시 풀지 않아도 아래에서 <b>내 MBTI와 상대방 MBTI</b>를 골라 바로 확인하실 수 있어요.</p>" +

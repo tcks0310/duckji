@@ -187,7 +187,7 @@
             "position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;text-align:center;background:rgba(11,9,18,.95);border-radius:16px;color:#fff";
           gate.innerHTML = needLogin
             ? "<div style='font-size:15px;font-weight:900;color:#fcd34d'>🔒 " + txt + " — 무료 회원가입 시 즉시 공개</div>" +
-              "<p style='margin:0;font-size:12.5px;color:#cbd5e1;max-width:340px;line-height:1.55'>10초 무료 가입하시면 <b>사전 질문 즉답 · 아홉 개의 감정실 · 대운 흐름</b>이 무료로 열리고, 유료 사주도 <b>회원 할인가(19,800원)</b>가 적용됩니다.</p>" +
+              "<p style='margin:0;font-size:12.5px;color:#cbd5e1;max-width:340px;line-height:1.55'>10초 무료 가입하시면 <b>사전 질문 즉답 · 아홉 개의 감정실 · 대운 흐름</b>이 무료로 열리고, 유료 사주도 <b>" + (isTiktokMode ? "틱톡 크리에이터 특별가(9,900원)" : "회원 할인가(19,800원)") + "</b>가 적용됩니다.</p>" +
               "<button type='button' class='djsc-btn gold' style='max-width:260px' data-gate-act='login'>10초 무료 가입하고 바로 열기 →</button>"
             : "<div style='font-size:15px;font-weight:900;color:#fcd34d'>👑 심층 사주풀이 결제 전용 최종 총평</div>" +
               "<p style='margin:0;font-size:12.5px;color:#cbd5e1;max-width:340px;line-height:1.55'>CH 03~08 여섯 장과 덕지·덕순 최종 총평을 한 번에 열람하실 수 있습니다.</p>" +
@@ -549,7 +549,7 @@
       "<li><b>CH 07</b> 향후 10년 대운 &amp; 2026~2027 세운 타이밍</li>" +
       "<li><b>CH 08</b> 내가 남긴 고민에 대한 1:1 맞춤 처방</li>" +
       "</ul></div>" +
-      "<div class='djsc-price'><div class='mem'><span>" + (isTiktokMode ? "틱톡 특별가 9,900원" : "회원가 19,800원") + "</span><s>" + (isTiktokMode ? "19,800원" : "24,800원") + "</s></div><div class='gst'>" + (isTiktokMode ? "틱톡 크리에이티브 특별가 · 결제 시 틱톡 MBTI SAJU×MBTI 본체 비교도 자동 해제" : "비회원 24,800원 · 회원가입 시 5,000원 즉시 할인") + "</div></div>" +
+      "<div class='djsc-price'><div class='mem'><span>" + (isTiktokMode ? "틱톡 특별가 9,900원" : "회원가 19,800원") + "</span><s>" + (isTiktokMode ? "19,800원" : "24,800원") + "</s></div><div class='gst'>" + (isTiktokMode ? "틱톡 크리에이터 특별가 · 결제 시 틱톡 MBTI SAJU×MBTI 본체 비교도 자동 해제" : "비회원 24,800원 · 회원가입 시 5,000원 즉시 할인") + "</div></div>" +
       "<button type='button' class='djsc-btn sub' id='djBuyDeep'>" + (unlockedDeep ? "✓ 심층 사주풀이 열람 중" : (isTiktokMode ? "틱톡 특별가 9,900원 바로 열기 →" : "심층 사주풀이 바로 열기 →")) + "</button>" +
       (isTiktokMode && unlockedDeep
         ? "<button type='button' class='djsc-btn gold' id='djBackTiktokMbti' style='margin-top:8px'>🧬 틱톡 MBTI로 돌아가서 SAJU×MBTI 본체 보기 →</button>"
