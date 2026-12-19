@@ -2322,6 +2322,11 @@ function mxTenDeep(saju, a) { return dhTenHTML(mxDhP(saju, a)); }
     var tok = state.pendingOrderToken || "";
     try {
       if (!tok) tok = sessionStorage.getItem("duckji_guest_saju_token") || "";
+      if (!tok && !isLocalLoggedIn()) {
+        var savedUl = JSON.parse(localStorage.getItem("duckji_fortune_unlocks") || "{}");
+        var hitUl = savedUl.tiktok_saju || savedUl.test_100 || savedUl.saju_deep || savedUl.saju_samhap;
+        if (hitUl && hitUl.token) tok = String(hitUl.token);
+      }
     } catch (_) {}
     var ep = FORTUNE_API + "/unlocks" + (tok ? "?token=" + encodeURIComponent(tok) : "");
     var inp = state.input;
