@@ -423,8 +423,9 @@ paymentsRoute.all("/firstpay/return", async (c) => {
     try {
       const approveRes = await fetch(fp.approveUrl, {
         method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "*/*" },
+        headers: { "Content-Type": "application/x-www-form-urlencoded;charset=euc-kr", Accept: "*/*" },
         body: params.toString(),
+        signal: AbortSignal.timeout(7000),
       })
       const rawText = (await approveRes.text()).trim()
       let resData: Record<string, string> | null = null
