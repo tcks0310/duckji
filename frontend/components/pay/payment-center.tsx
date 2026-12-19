@@ -278,6 +278,8 @@ export function PaymentCenter({ defaultTab = "dp" }: { defaultTab?: CenterTab })
     )
   }
 
+  const isTiktokCheckout = tab === "saju" && sajuProdId === "tiktok_saju"
+
   return (
     <div className="space-y-7 max-w-3xl">
       {/* 상단 보유 포인트 & 가맹점 인증 배지 */}
@@ -288,15 +290,21 @@ export function PaymentCenter({ defaultTab = "dp" }: { defaultTab?: CenterTab })
             DUCKJI 공식 결제 센터 · 한국결제네트웍스(FirstPay) 가맹점
           </p>
           <p className="mt-1 text-2xl font-black text-white">
-            {visibleBalance === null ? "비회원 결제 모드" : `${visibleBalance.toLocaleString()} DP`}
+            {isTiktokCheckout
+              ? "틱톡 크리에이터 특별가 · 9,900원"
+              : visibleBalance === null
+                ? "비회원 결제 모드"
+                : `${visibleBalance.toLocaleString()} DP`}
           </p>
           <p className="text-xs text-zinc-400 mt-0.5">
-            {visibleBalance === null
-              ? "비회원도 즉시 결제 가능 · 로그인 시 최대 5,000원 회원 할인 + 평생 보관"
-              : "1 DP = 1원 · 사주 풀이, 굿즈샵, 덕질 펀딩에서 바로 사용"}
+            {isTiktokCheckout
+              ? "회원·비회원 동일 9,900원 특별가 · 로그인 없이 바로 결제 후 즉시 열람"
+              : visibleBalance === null
+                ? "비회원도 즉시 결제 가능 · 로그인 시 최대 5,000원 회원 할인 + 평생 보관"
+                : "1 DP = 1원 · 사주 풀이, 굿즈샵, 덕질 펀딩에서 바로 사용"}
           </p>
         </div>
-        {visibleBalance === null && (
+        {visibleBalance === null && !isTiktokCheckout && (
           <Link
             href="/login/?next=%2Fpay%2F"
             className="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-zinc-950 font-bold text-sm transition-colors"
@@ -306,7 +314,8 @@ export function PaymentCenter({ defaultTab = "dp" }: { defaultTab?: CenterTab })
         )}
       </div>
 
-      {/* 탭 선택: 덕지 포인트(DP) 충전 vs 사주 즉시 결제 */}
+      {/* 탭 선택: 덕지 포인트(DP) 충전 vs 사주 즉시 결제 (틱톡 특가 단독 결제 시 숨김) */}
+      {!isTiktokCheckout && (
       <div className="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-zinc-900/80 border border-zinc-800">
         <button
           type="button"
@@ -329,6 +338,7 @@ export function PaymentCenter({ defaultTab = "dp" }: { defaultTab?: CenterTab })
           사주 즉시 결제
         </button>
       </div>
+      )}
 
       {tab === "dp" ? (
         <section className="space-y-3">
@@ -362,15 +372,19 @@ export function PaymentCenter({ defaultTab = "dp" }: { defaultTab?: CenterTab })
       ) : (
         <section className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-base font-bold text-white">심층 MBTI · 사주 즉시 결제 상품</h3>
-            {!isMember && (
+            <h3 className="text-base font-bold text-white">
+              {isTiktokCheckout ? "선택된 틱톡 크리에이터 특별 상품" : "심층 MBTI · 사주 즉시 결제 상품"}
+            </h3>
+            {!isMember && !isTiktokCheckout && (
               <span className="text-xs text-zinc-400">
                 로그인 없이 3초 즉시 결제 · 결제 후 가입 시 <b className="text-amber-300">3,000 DP 증정</b>
               </span>
             )}
           </div>
           <div className="space-y-2.5">
-            {SAJU_INSTANT_PRODUCTS.filter((prod) => prod.id !== "tiktok_saju" || sajuProdId === "tiktok_saju").map((prod) => {
+            {SAJU_INSTANT_PRODUCTS.filter((prod) =>
+              isTiktokCheckout ? prod.id === "tiktok_saju" : prod.id !== "tiktok_saju"
+            ).map((prod) => {
               const active = sajuProdId === prod.id
               const diffUp = isMember && hasSajuDeep && prod.id === "saju_samhap"
               const appliedPrice = diffUp ? 15000 : isMember ? prod.price : prod.guestPrice
@@ -502,6 +516,12 @@ export function PaymentCenter({ defaultTab = "dp" }: { defaultTab?: CenterTab })
           <CreditCard className="w-4 h-4" />
           {busy ? "결제 처리 중..." : `${payAmount.toLocaleString()}원 즉시 결제하기`}
         </button>
+
+        {isTiktokCheckout && (
+          <p className="text-[11.5px] text-zinc-400 text-center leading-relaxed break-keep">
+            💡 틱톡 앱 안에서 결제창이 열리지 않으면 우측 상단 <b className="text-zinc-200">⋯</b> → <b className="text-zinc-200">외부 브라우저(사파리/크롬)로 열기</b> 후 진행해 주세요.
+          </p>
+        )}
 
         {notice && <p className="text-sm text-amber-300 leading-relaxed">{notice}</p>}
         {done && (

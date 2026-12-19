@@ -418,6 +418,9 @@
           '<button type="button" class="djmag-up-btn" id="djMagUpBtn">📷 ' + (userPhotoDataUrl ? '사진 변경' : '내 사진 넣기') + '</button>' +
           '<button type="button" class="djmag-dl-btn" id="djMagDlBtn">🖼 잡지 표지 저장</button>' +
         '</div>' +
+        (isTiktokMode
+          ? '<div style="width:100%;font-size:11px;color:rgba(255,255,255,.68);line-height:1.45;word-break:keep-all">💡 틱톡 앱 안에서 이미지 저장이 안 되면 우측 상단 <b>⋯</b> → <b>외부 브라우저(사파리/크롬)로 열기</b> 후 저장해 주세요.</div>'
+          : '') +
       '</div>';
 
     var applyPhotoToDom = function () {
