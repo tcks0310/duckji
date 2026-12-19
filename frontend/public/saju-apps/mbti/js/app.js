@@ -4879,41 +4879,11 @@ const FLIP_NOTE = {
     if (el.resLove) el.resLove.innerHTML = shared ? "" : loveCardHtml(res);
     if (el.resPeople) el.resPeople.innerHTML = shared ? "" : peopleCardHtml(res);
     if (el.resHealth) {
-      el.resHealth.innerHTML = shared
-        ? ""
-        : '<section class="paper" aria-label="건강·멘탈·개운 처방 사주 유료 영역" style="border:1.5px solid rgba(212,175,55,.45);background:linear-gradient(165deg,#18121f,#0f0c16)">' +
-            '<span class="sig-k">SAJU PREMIUM · 사주 전용 유료 심층 영역</span>' +
-            '<span class="sig-h">🔒 건강·멘탈 · 10년 대운은 <em>심층 사주풀이</em>에서 열립니다</span>' +
-            '<p style="margin:10px 0 14px;font-size:13.5px;color:#d4d4d8;line-height:1.65;word-break:keep-all">' +
-              (isTiktokMode()
-                ? '<b>틱톡 사주(9,900원) 패키지 1회 결제</b>로 위에서 잠긴 <b>SAJU×MBTI 본체 비교 · 재물/돈 처방 · 건강·멘탈 · 향후 10년 대운(CH 03~08)</b>까지 한 번에 모두 열람하실 수 있습니다.'
-                : '체질별 건강·멘탈 관리, 향후 10년 대운 흐름과 2026~2027 세운은 MBTI가 아닌 <b>생년월일시 사주 원국</b>을 정밀 계산해 제공되는 유료 영역입니다.') +
-            '</p>' +
-            '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
-              (isTiktokMode()
-                ? '<button type="button" class="btn-primary" onclick="window.__djPaySaju(\'tiktok_saju\', \'/tiktok/saju/?from=mbti&mbti=' + encodeURIComponent(res.mbti.code) + '\')" style="flex:1;min-width:200px">🔓 틱톡 사주 패키지 전체 해금 (9,900원) →</button>' +
-                  '<button type="button" class="btn-ghost" onclick="window.__djGoSaju(\'/tiktok/saju/?from=mbti&mbti=' + encodeURIComponent(res.mbti.code) + '\')" style="flex:1;min-width:160px">틱톡 사주 먼저 보러가기</button>'
-                : '<button type="button" class="btn-primary" onclick="window.__djPaySaju(\'saju_deep\', \'/saju/\')" style="flex:1;min-width:200px">🔓 심층 사주풀이 바로 해금 (회원 19,800원) →</button>' +
-                  '<button type="button" class="btn-ghost" onclick="window.__djGoSaju(\'/saju/\')" style="flex:1;min-width:160px">먼저 무료 사주 맛보기</button>') +
-            '</div>' +
-          '</section>';
+      el.resHealth.innerHTML = shared ? "" : sajuHealthGateHtml(res);
     }
     if (isTiktokMode()) {
       var funnelEl = document.getElementById("sfFunnel");
-      if (funnelEl) {
-        funnelEl.innerHTML =
-          '<span class="sf-funnel-k">🎁 크리에이터 기념 · MBTI &amp; 멀티 궁합 무료</span>' +
-          '<h3>성향과 궁합 파악은 끝.<br>이제 <em>타고난 사주와 돈·타이밍</em>을 열어보세요</h3>' +
-          '<p><b>틱톡 사주 특별 패키지(9,900원)</b> 하나로 <b>SAJU×MBTI 본체 비교 · 재물/돈 처방 · 심층 사주 CH 03~08 · 10년 대운</b>이 전부 함께 열립니다.</p>' +
-          '<div class="sf-plans">' +
-            '<a class="sf-plan g" href="/tiktok/saju/?from=mbti&mbti=' + encodeURIComponent(res.mbti.code) + '" target="_top" onclick="event.preventDefault();window.__djPaySaju(\'tiktok_saju\', \'/tiktok/saju/?from=mbti&mbti=' + encodeURIComponent(res.mbti.code) + '\');">' +
-              '<span class="ico">🔮</span>' +
-              '<span class="tx"><b>틱톡 크리에이터 특별 사주 패키지</b><span>SAJU×MBTI 본체 + 재물·돈 처방 + 심층 사주(CH 03~08) 전체</span></span>' +
-              '<span class="pr" style="text-align:right;line-height:1.3">9,900원<br><small style="font-size:11px;opacity:.75;font-weight:600;text-decoration:line-through">19,800원</small></span>' +
-            '</a>' +
-          '</div>' +
-          '<p class="sf-free">심층 MBTI 기본 결과와 16유형 멀티 궁합은 크리에이터 기념 무료입니다 🙌</p>';
-      }
+      if (funnelEl) funnelEl.innerHTML = tiktokFunnelHtml(res);
     }
     if (el.resGaeun3) el.resGaeun3.innerHTML = "";
     if (el.resFolds) el.resFolds.innerHTML = "";
@@ -5445,12 +5415,75 @@ const FLIP_NOTE = {
     return true;
   }
 
+  function sajuHealthGateHtml(res) {
+    var code = (res && res.mbti && res.mbti.code) ? res.mbti.code : "INTJ";
+    var tiktok = isTiktokMode();
+    if (tiktok && window.__djTiktokSajuUnlocked) {
+      return '<section class="paper" aria-label="건강·멘탈·10년 대운 해금 완료" style="border:1.5px solid rgba(111,214,160,.45);background:linear-gradient(165deg,#131d19,#0f0c16)">' +
+        '<span class="sig-k" style="color:#6fd6a0">SAJU PREMIUM · 틱톡 사주 해금 완료 ✓</span>' +
+        '<span class="sig-h">✓ 건강·멘탈(7장) · 10년 대운(2~3장)이 <em>열려 있습니다</em></span>' +
+        '<p style="margin:10px 0 14px;font-size:13.5px;color:#d4d4d8;line-height:1.65;word-break:keep-all">' +
+          '틱톡 사주 결제가 확인되었습니다. 내 생년월일시 원국으로 계산된 <b>체질·건강·멘탈 사용설명서(7장)</b>와 <b>2026~2027 세운·12개월 달력(3~4장)</b>을 바로 확인하실 수 있습니다.' +
+        '</p>' +
+        '<button type="button" class="btn-primary" onclick="window.__djGoSaju(\'/tiktok/saju/?from=mbti&mbti=' + encodeURIComponent(code) + '\')" style="width:100%">🔮 내 심층 사주(건강·멘탈·10년 대운) 바로 보러가기 →</button>' +
+      '</section>';
+    }
+    return '<section class="paper" aria-label="건강·멘탈·개운 처방 사주 유료 영역" style="border:1.5px solid rgba(212,175,55,.45);background:linear-gradient(165deg,#18121f,#0f0c16)">' +
+      '<span class="sig-k">SAJU PREMIUM · 사주 전용 유료 심층 영역</span>' +
+      '<span class="sig-h">🔒 건강·멘탈 · 10년 대운은 <em>심층 사주풀이</em>에서 열립니다</span>' +
+      '<p style="margin:10px 0 14px;font-size:13.5px;color:#d4d4d8;line-height:1.65;word-break:keep-all">' +
+        (tiktok
+          ? '<b>틱톡 사주(9,900원) 패키지 1회 결제</b>로 위에서 잠긴 <b>SAJU×MBTI 본체 비교 · 재물/돈 처방 · 건강·멘탈 · 향후 10년 대운(CH 03~08)</b>까지 한 번에 모두 열람하실 수 있습니다.'
+          : '체질별 건강·멘탈 관리, 향후 10년 대운 흐름과 2026~2027 세운은 MBTI가 아닌 <b>생년월일시 사주 원국</b>을 정밀 계산해 제공되는 유료 영역입니다.') +
+      '</p>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+        (tiktok
+          ? '<button type="button" class="btn-primary" onclick="window.__djPaySaju(\'tiktok_saju\', \'/tiktok/saju/?from=mbti&mbti=' + encodeURIComponent(code) + '\')" style="flex:1;min-width:200px">🔓 틱톡 사주 패키지 전체 해금 (9,900원) →</button>' +
+            '<button type="button" class="btn-ghost" onclick="window.__djGoSaju(\'/tiktok/saju/?from=mbti&mbti=' + encodeURIComponent(code) + '\')" style="flex:1;min-width:160px">틱톡 사주 먼저 보러가기</button>'
+          : '<button type="button" class="btn-primary" onclick="window.__djPaySaju(\'saju_deep\', \'/saju/\')" style="flex:1;min-width:200px">🔓 심층 사주풀이 바로 해금 (회원 19,800원) →</button>' +
+            '<button type="button" class="btn-ghost" onclick="window.__djGoSaju(\'/saju/\')" style="flex:1;min-width:160px">먼저 무료 사주 맛보기</button>') +
+      '</div>' +
+    '</section>';
+  }
+
+  function tiktokFunnelHtml(res) {
+    var code = (res && res.mbti && res.mbti.code) ? res.mbti.code : "INTJ";
+    if (window.__djTiktokSajuUnlocked) {
+      return '<span class="sf-funnel-k" style="color:#6fd6a0">✓ 틱톡 사주 패키지 해금 완료</span>' +
+        '<h3>MBTI와 사주 본체 분석이<br><em>모두 열려 있습니다</em></h3>' +
+        '<p>내 생년월일시 원국 감정서(1~8장)와 황금 시간 · 행운 숫자 · 올해의 큰 흐름을 언제든 다시 확인하실 수 있습니다.</p>' +
+        '<div class="sf-plans">' +
+          '<a class="sf-plan g" href="/tiktok/saju/?from=mbti&mbti=' + encodeURIComponent(code) + '" target="_top" onclick="event.preventDefault();window.__djGoSaju(\'/tiktok/saju/?from=mbti&mbti=' + encodeURIComponent(code) + '\');">' +
+            '<span class="ico">🔮</span>' +
+            '<span class="tx"><b>내 틱톡 사주 감정서 (CH 01~08) 다시 보기</b><span>황금 시간 · 행운 숫자 · 12개월 달력 · 재물·연애·건강 전체</span></span>' +
+            '<span class="pr">열람 중 →</span>' +
+          '</a>' +
+        '</div>';
+    }
+    return '<span class="sf-funnel-k">🎁 크리에이터 기념 · MBTI &amp; 멀티 궁합 무료</span>' +
+      '<h3>성향과 궁합 파악은 끝.<br>이제 <em>타고난 사주와 돈·타이밍</em>을 열어보세요</h3>' +
+      '<p><b>틱톡 사주 특별 패키지(9,900원)</b> 하나로 <b>SAJU×MBTI 본체 비교 · 재물/돈 처방 · 심층 사주 CH 03~08 · 10년 대운</b>이 전부 함께 열립니다.</p>' +
+      '<div class="sf-plans">' +
+        '<a class="sf-plan g" href="/tiktok/saju/?from=mbti&mbti=' + encodeURIComponent(code) + '" target="_top" onclick="event.preventDefault();window.__djPaySaju(\'tiktok_saju\', \'/tiktok/saju/?from=mbti&mbti=' + encodeURIComponent(code) + '\');">' +
+          '<span class="ico">🔮</span>' +
+          '<span class="tx"><b>틱톡 크리에이터 특별 사주 패키지</b><span>SAJU×MBTI 본체 + 재물·돈 처방 + 심층 사주(CH 03~08) 전체</span></span>' +
+          '<span class="pr" style="text-align:right;line-height:1.3">9,900원<br><small style="font-size:11px;opacity:.75;font-weight:600;text-decoration:line-through">19,800원</small></span>' +
+        '</a>' +
+      '</div>' +
+      '<p class="sf-free">심층 MBTI 기본 결과와 16유형 멀티 궁합은 크리에이터 기념 무료입니다 🙌</p>';
+  }
+
   window.__saju = {
     openOwnResult: openOwnResult,
     rerenderCross: function () {
       var r = lastRes || (state && state.result);
       if (el.resCross && r) el.resCross.innerHTML = crossHtml(r, false);
       if (el.resMoney && r) el.resMoney.innerHTML = moneyCardHtml(r);
+      if (el.resHealth && r) el.resHealth.innerHTML = sajuHealthGateHtml(r);
+      if (isTiktokMode() && r) {
+        var fEl = document.getElementById("sfFunnel");
+        if (fEl) fEl.innerHTML = tiktokFunnelHtml(r);
+      }
     },
     getLastMbtiCode: function () {
       return (lastRes && lastRes.mbti && lastRes.mbti.code) ||

@@ -603,6 +603,9 @@ img,svg,video{max-width:100%}
       <div class="el-lack" id="elemLack"></div>
     </section>
 
+    <!-- 내 사주 황금 시간 · 행운 숫자 · 올해의 큰 흐름 (만세력 용신·대운 실계산) -->
+    <section class="card" id="luckyFlowCard" aria-labelledby="luckyFlowTitle" hidden></section>
+
     <!-- 무료 1장 -->
     <div id="ch01"></div>
     <!-- 무료 2장 -->
@@ -1713,6 +1716,7 @@ img,svg,video{max-width:100%}
     renderWonguk(saju, a);
     renderFromPreview(saju, a);
     renderElem(a);
+    renderLuckyFlow(saju, a);
     renderCh01(saju, a, state.fields, inp);
     renderCh02(saju, a);
     renderGoods(a);
@@ -1832,6 +1836,42 @@ img,svg,video{max-width:100%}
     $("elemLack").innerHTML = "가장 부족한 기운은 <b>" + a.lackEl + "(" + Core.ELEM_HANJA[a.lackEl] + ") " + a.elemCounts[a.lackEl] + "/8</b>입니다. "
       + "나를 살리는 기운은 <b>" + a.yongsinEl + "(" + Core.ELEM_HANJA[a.yongsinEl] + ")</b>, 도와주는 기운은 <b>" + a.heesinEl + "(" + Core.ELEM_HANJA[a.heesinEl] + ")</b>"
       + (a.gisinEls.length ? ", 조심할 기운은 <b>" + a.gisinEls.join("·") + "</b>" : "") + "입니다.";
+  }
+
+  function renderLuckyFlow(saju, a) {
+    var box = $("luckyFlowCard");
+    if (!box || !a || !a.lucky) return;
+    var lk = a.lucky;
+    var cur = a.nowDaeun || (a.daeun && a.daeun[0]) || null;
+    var daeunStr = cur ? (cur.age + "세 " + Core.STEM_HANJA[cur.stem] + Core.BRANCH_HANJA[cur.branch] + " 대운") : "현재 대운";
+    var yearFlow = (a.yongsinEl === "화" || a.heesinEl === "화")
+      ? "2026 병오(丙午)년의 강한 화(火) 기운이 내 용신·희신과 맞물려 <b>확장·성과·가시화</b>가 빠르게 붙는 상승 흐름입니다. 미루던 일을 상반기에 꺼내 놓을수록 값이 커집니다."
+      : (a.gisinEls && a.gisinEls.indexOf("화") >= 0)
+        ? "2026 병오(丙午)년의 뜨거운 화(火) 기운이 과열되기 쉬워 <b>속도 조절·계약 검증·현금 수비</b>가 핵심인 흐름입니다. 큰 결정은 황금 시간대에 문서로 정리한 뒤 움직이세요."
+        : "2026 병오(丙午)년은 판이 빠르게 바뀌는 전환기로, <b>" + a.yongsinEl + "(" + Core.ELEM_HANJA[a.yongsinEl] + ") 기운</b>을 생활에 채우며 핵심 1~2가지에 집중할 때 실속이 크게 남는 흐름입니다.";
+    box.innerHTML =
+      '<p class="kicker">GOLDEN TIMING · 만세력 용신(' + a.yongsinEl + '·' + Core.ELEM_HANJA[a.yongsinEl] + ') 실계산</p>' +
+      '<h2 id="luckyFlowTitle" style="font-size:19px">⏰ 황금 시간 · 행운 숫자 · 올해의 큰 흐름</h2>' +
+      '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px">' +
+        '<div style="padding:11px 8px;border-radius:12px;background:rgba(226,192,107,.09);border:1px solid rgba(226,192,107,.32);text-align:center">' +
+          '<div style="font-size:10.5px;font-weight:800;color:var(--gold);margin-bottom:4px">⏰ 황금 시간</div>' +
+          '<div style="font-size:13px;font-weight:900;color:#fff7e8;line-height:1.35;word-break:keep-all">' + esc(lk.time || "오전 9~11시") + '</div>' +
+        '</div>' +
+        '<div style="padding:11px 8px;border-radius:12px;background:rgba(226,192,107,.09);border:1px solid rgba(226,192,107,.32);text-align:center">' +
+          '<div style="font-size:10.5px;font-weight:800;color:var(--gold);margin-bottom:4px">🔢 행운 숫자</div>' +
+          '<div style="font-size:16px;font-weight:900;color:#fff7e8;line-height:1.3">' + esc(lk.number || "5, 0") + '</div>' +
+        '</div>' +
+        '<div style="padding:11px 8px;border-radius:12px;background:rgba(226,192,107,.09);border:1px solid rgba(226,192,107,.32);text-align:center">' +
+          '<div style="font-size:10.5px;font-weight:800;color:var(--gold);margin-bottom:4px">🧭 행운 방위</div>' +
+          '<div style="font-size:12.5px;font-weight:900;color:#fff7e8;line-height:1.35;word-break:keep-all">' + esc(lk.dir || "중앙") + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div style="margin-top:10px;padding:12px 13px;border-radius:12px;background:rgba(255,255,255,.035);border:1px solid var(--line2);font-size:13px;color:var(--ink2);line-height:1.6;word-break:keep-all">' +
+        '<div style="font-size:11px;font-weight:900;color:var(--gold2);margin-bottom:4px">🌊 2026 올해의 큰 흐름 (' + esc(daeunStr) + ' 기준)</div>' +
+        yearFlow +
+      '</div>' +
+      '<p class="fine" style="margin-top:8px">🎨 행운 컬러: <b style="color:var(--gold2)">' + esc(lk.color || "") + '</b> · 💡 개운 습관: ' + esc(lk.act || "") + '</p>';
+    box.hidden = false;
   }
 
 
