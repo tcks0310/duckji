@@ -1880,10 +1880,10 @@
   #screenQuiz .qcard{margin-top:4px !important; flex:1 1 auto !important; min-height:0 !important; display:flex !important; flex-direction:column !important}
   #screenQuiz .q-hero{
     width:100% !important; aspect-ratio:auto !important; height:auto !important;
-    flex:1 1 0 !important; min-height:96px !important; max-height:260px !important;
-    margin:0 0 5px !important;
+    flex:1 1 0 !important; min-height:140px !important; max-height:300px !important;
+    margin:0 0 6px !important; background:#14101d !important;
   }
-  #screenQuiz .q-hero .q-img{position:absolute !important; inset:0 !important; width:100% !important; height:100% !important; object-fit:cover; object-position:50% 42%}
+  #screenQuiz .q-hero .q-img{position:absolute !important; inset:0 !important; width:100% !important; height:100% !important; object-fit:contain !important; object-position:center center !important; background:#14101d !important}
   #screenQuiz .q-hero .q-top{padding:6px 10px}
   #screenQuiz .q-hero .q-no{font-size:12.8px; letter-spacing:.2em}
   #screenQuiz .q-hero .q-icon{width:32px; height:32px}
