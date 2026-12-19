@@ -3690,11 +3690,12 @@ function duckhuCardHtml(res) {
     } catch (_) {}
   }
   function isLocalLoggedIn() {
+    if (window.__djServerLoggedIn) return true;
     try {
       var raw = localStorage.getItem("dukji_user");
       if (!raw || raw === "null" || raw === "undefined") return false;
       var u = JSON.parse(raw);
-      return Boolean(u && (u.id || u.email || u.nickname));
+      return Boolean(u && (u.id || u.email || u.nickname || u.name));
     } catch (_) { return false; }
   }
 
@@ -3710,8 +3711,8 @@ function duckhuCardHtml(res) {
         if (!loggedIn) return null;
       }
       var p = JSON.parse(localStorage.getItem("duckji_saju_real_profile") || "null");
-      // 사용자가 직접 생년월일을 입력해 저장한 실제 사주만 인정 (기본 예시 날짜 1995-05-15 / 1992-05-14 제외)
-      if (!p || !p.birth || p.userSubmitted !== true || p.birth === "1995-05-15" || p.birth === "1992-05-14" || typeof p.dayStemIdx !== "number" || !p.tgCounts) return null;
+      // 사용자가 직접 생년월일을 입력해 저장한 실제 사주만 인정
+      if (!p || !p.birth || p.userSubmitted !== true || typeof p.dayStemIdx !== "number" || !p.tgCounts) return null;
       var tg = p.tgCounts || {};
       var n = function (k) { return Number(tg[k] || 0); };
       var ds = p.dayStemIdx;
@@ -5333,7 +5334,9 @@ const FLIP_NOTE = {
         if (hit && hit.token) tok = String(hit.token);
       }
     } catch (_) {}
-    if (!loggedIn && !tok) return;
+    if (!loggedIn && !tok) {
+      // 비로그인으로 보이더라도 서버 세션 쿠키가 있을 수 있으므로 1회 확인
+    }
     var claimPromise = (loggedIn && tok)
       ? fetch(FORTUNE_API_BASE + "/claim", {
           method: "POST",
@@ -5349,6 +5352,7 @@ const FLIP_NOTE = {
       .then(function (r) { return r.json(); })
       .then(function (d) {
         if (!d || !d.ok || !Array.isArray(d.unlocks)) return;
+        if (d.isMember) window.__djServerLoggedIn = true;
         var foundSaju = false;
         for (var i = 0; i < d.unlocks.length; i++) {
           var pc = d.unlocks[i].product_code;
@@ -5360,11 +5364,18 @@ const FLIP_NOTE = {
             break;
           }
         }
-        if (foundSaju) {
-          window.__djTiktokSajuUnlocked = true;
+        if (foundSaju || d.isMember) {
+          if (foundSaju) window.__djTiktokSajuUnlocked = true;
           if (window.__saju && typeof window.__saju.rerenderCross === "function") {
             window.__saju.rerenderCross();
           }
+          try {
+            if (new URLSearchParams(window.location.search).get("focus") === "cross" && el.resCross) {
+              setTimeout(function () {
+                try { el.resCross.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (_) {}
+              }, 120);
+            }
+          } catch (_) {}
         }
       })
       .catch(function () {});
@@ -5424,6 +5435,13 @@ const FLIP_NOTE = {
     state.result = res;
     renderResult(res, false);
     if (el.result) show(el.result);
+    try {
+      if (new URLSearchParams(window.location.search).get("focus") === "cross" && el.resCross) {
+        setTimeout(function () {
+          try { el.resCross.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (_) {}
+        }, 180);
+      }
+    } catch (_) {}
     return true;
   }
 

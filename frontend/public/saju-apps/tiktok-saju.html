@@ -2436,10 +2436,12 @@ function mxTenDeep(saju, a) { return dhTenHTML(mxDhP(saju, a)); }
       var paidIdx = 0;
       var host = $("paidChapters");
       function goTiktokMbti() {
+        try { sessionStorage.setItem("duckji_mbti_return_result", "1"); } catch (_) {}
+        var targetHref = "/tiktok/mbti/?focus=cross";
         if (window.parent && window.parent !== window) {
-          window.parent.postMessage({ type: "DUCKJI_NAVIGATE", href: "/tiktok/mbti/" }, window.location.origin);
+          window.parent.postMessage({ type: "DUCKJI_NAVIGATE", href: targetHref }, window.location.origin);
         } else {
-          location.href = "/tiktok/mbti/";
+          location.href = targetHref;
         }
       }
       function renderPaidSlide(scrollToTop) {

@@ -38,19 +38,19 @@ fortuneRoutes.get("/unlocks", async (c) => {
     // 회원 귀속 주문은 해당 회원 본인 로그인 상태에서만 열람 허용 (로그아웃한 비회원에게 열람 노출 방지)
     if (row && (!row.member_id || (member && member.id === row.member_id))) {
       if (!member) {
-        return c.json({ ok: true, unlocks: [row] })
+        return c.json({ ok: true, isMember: false, unlocks: [row] })
       }
     } else if (!member) {
-      return c.json({ ok: true, unlocks: [] })
+      return c.json({ ok: true, isMember: false, unlocks: [] })
     }
   }
-  if (!member) return c.json({ ok: true, unlocks: [] })
+  if (!member) return c.json({ ok: true, isMember: false, unlocks: [] })
   const { rows } = await pool.query(
     `SELECT order_id, product_code, amount, is_member_price, unlock_token, payload_json, paid_at
      FROM fortune_unlocks WHERE member_id = $1 AND status = 'paid' ORDER BY paid_at DESC LIMIT 50`,
     [member.id]
   )
-  return c.json({ ok: true, unlocks: rows })
+  return c.json({ ok: true, isMember: true, unlocks: rows })
 })
 
 // POST /fortune/claim — 비회원 결제 토큰을 로그인한 회원 계정에 귀속 + 최초 사후가입 3,000 DP 지급
