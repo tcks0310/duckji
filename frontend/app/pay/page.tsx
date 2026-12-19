@@ -11,9 +11,9 @@ export const metadata: Metadata = {
 
 export default function PaymentCenterPage() {
   return (
-    <div className="min-h-screen bg-transparent text-zinc-100 flex flex-col">
+    <div className="min-h-[100dvh] bg-transparent text-zinc-100 flex flex-col overflow-x-hidden">
       <SubPageHeader groupId="store" itemId="pay-center" />
-      <main className="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 pt-8 pb-24 space-y-6">
+      <main className="flex-1 w-full max-w-4xl mx-auto px-3.5 sm:px-6 pt-6 sm:pt-8 pb-[calc(6rem+env(safe-area-inset-bottom))] space-y-5 sm:space-y-6">
         <div className="space-y-1.5">
           <p className="text-xs font-bold text-amber-300">DUCKJI PAYMENT CENTER</p>
           <h1 className="text-2xl sm:text-3xl font-black text-white">덕지 결제 센터</h1>

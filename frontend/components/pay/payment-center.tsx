@@ -301,13 +301,13 @@ export function PaymentCenter({ defaultTab = "dp" }: { defaultTab?: CenterTab })
   return (
     <div className="space-y-7 max-w-3xl">
       {/* 상단 보유 포인트 & 가맹점 인증 배지 */}
-      <div className="rounded-2xl border border-amber-400/30 bg-gradient-to-br from-zinc-900/90 to-zinc-950/90 p-5 flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <p className="text-xs text-amber-300 font-semibold flex items-center gap-1.5">
-            <ShieldCheck className="w-4 h-4" />
+      <div className="rounded-2xl border border-amber-400/30 bg-gradient-to-br from-zinc-900/90 to-zinc-950/90 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 sm:gap-4">
+        <div className="min-w-0">
+          <p className="text-[11px] sm:text-xs text-amber-300 font-semibold flex items-center gap-1.5">
+            <ShieldCheck className="w-4 h-4 shrink-0" />
             DUCKJI 공식 결제 센터 · 한국결제네트웍스(FirstPay) 가맹점
           </p>
-          <p className="mt-1 text-2xl font-black text-white">
+          <p className="mt-1 text-xl sm:text-2xl font-black text-white break-keep">
             {isTiktokCheckout
               ? sajuProdId === "test_100"
                 ? "덕지 AI 플랫폼 이용료 · 결제 테스트 100원"
@@ -414,7 +414,7 @@ export function PaymentCenter({ defaultTab = "dp" }: { defaultTab?: CenterTab })
                   key={prod.id}
                   type="button"
                   onClick={() => setSajuProdId(prod.id)}
-                  className={`w-full p-4 rounded-xl border text-left transition-all flex items-center justify-between gap-4 ${
+                  className={`w-full p-3.5 sm:p-4 rounded-xl border text-left transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 ${
                     active
                       ? "border-amber-400 bg-amber-400/10 text-white shadow-[0_0_16px_rgba(251,191,36,0.18)]"
                       : "border-zinc-800 bg-zinc-900/50 text-zinc-300 hover:border-zinc-600"
@@ -444,7 +444,7 @@ export function PaymentCenter({ defaultTab = "dp" }: { defaultTab?: CenterTab })
                           : `회원가 ${prod.price.toLocaleString()}원 · 비회원가 ${prod.guestPrice.toLocaleString()}원${saved > 0 ? ` (회원 ${saved.toLocaleString()}원 할인)` : ""}`}
                     </p>
                   </div>
-                  <div className="text-right shrink-0">
+                  <div className="flex sm:block items-baseline justify-between gap-2 pt-2 sm:pt-0 border-t border-zinc-800/70 sm:border-0 sm:text-right shrink-0">
                     <div className="text-lg font-black text-amber-300">{appliedPrice.toLocaleString()}원</div>
                     <div className="text-[11px] text-zinc-400">
                       {diffUp ? "차액 업그레이드" : isMember ? "회원 할인가 적용" : "비회원 바로결제"}
@@ -494,7 +494,7 @@ export function PaymentCenter({ defaultTab = "dp" }: { defaultTab?: CenterTab })
               key={id}
               type="button"
               onClick={() => setMethod(id)}
-              className={`h-11 rounded-xl border text-xs sm:text-sm font-bold transition-colors ${
+              className={`h-11 px-1.5 rounded-xl border text-[12px] sm:text-sm font-bold whitespace-nowrap transition-colors ${
                 method === id ? "border-amber-400 bg-amber-400/10 text-white" : "border-zinc-800 text-zinc-300 hover:border-zinc-600"
               }`}
             >
@@ -505,15 +505,15 @@ export function PaymentCenter({ defaultTab = "dp" }: { defaultTab?: CenterTab })
       </section>
 
       {/* 결제 요약 및 버튼 */}
-      <section className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-5 space-y-4">
-        <dl className="space-y-2 text-sm">
-          <div className="flex justify-between gap-4">
+      <section className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4 sm:p-5 space-y-4">
+        <dl className="space-y-2 text-xs sm:text-sm">
+          <div className="flex justify-between gap-3">
             <dt className="text-zinc-400 shrink-0">{tab === "dp" ? "충전 상품" : "선택한 감정서"}</dt>
-            <dd className="text-zinc-100 font-bold text-right">{tab === "dp" ? `덕지 포인트 ${dpAmount.toLocaleString()} DP` : selectedSaju.name}</dd>
+            <dd className="text-zinc-100 font-bold text-right break-keep min-w-0">{tab === "dp" ? `덕지 포인트 ${dpAmount.toLocaleString()} DP` : selectedSaju.name}</dd>
           </div>
-          <div className="flex justify-between gap-4">
+          <div className="flex justify-between gap-3">
             <dt className="text-zinc-400 shrink-0">결제 후 제공</dt>
-            <dd className="text-amber-300 font-semibold text-right">{creditLabel}</dd>
+            <dd className="text-amber-300 font-semibold text-right break-keep min-w-0">{creditLabel}</dd>
           </div>
           {savedAmount > 0 && (
             <div className="flex justify-between gap-4">

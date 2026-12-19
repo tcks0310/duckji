@@ -33,18 +33,19 @@
 html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:var(--font);}
 html{scroll-behavior:smooth}
 body{
-  min-height:100vh;
+  min-height:100dvh;
   background:
     radial-gradient(900px 480px at 50% -120px, rgba(226,192,107,.18), transparent 62%),
     radial-gradient(600px 420px at 100% 30%, rgba(120,80,200,.08), transparent 70%),
     var(--bg);
   font-size:16px; line-height:1.62; letter-spacing:-.01em;
   overflow-x:hidden; word-break:keep-all; overflow-wrap:anywhere;
+  -webkit-text-size-adjust:100%;
 }
-button{font-family:inherit}
+button{font-family:inherit;touch-action:manipulation}
 a{color:var(--gold2)}
-img,svg{max-width:100%}
-.wrap{max-width:480px;margin:0 auto;padding:0 16px 60px;}
+img,svg,video{max-width:100%}
+.wrap{max-width:480px;margin:0 auto;padding:0 14px calc(68px + env(safe-area-inset-bottom));}
 
 /* ── 상단 브랜드 ── */
 .topbar{padding:22px 2px 12px;display:flex;align-items:center;gap:12px;}
@@ -72,7 +73,7 @@ img,svg{max-width:100%}
 .date-row{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:8px;}
 .date-row select,.time-select,#nameInput{
   width:100%;min-height:46px;padding:9px 10px;border-radius:12px;border:1px solid var(--line2);
-  background:#0e0c14;color:var(--ink);font-size:15.5px;font-weight:700;font-family:inherit;outline:none;}
+  background:#0e0c14;color:var(--ink);font-size:16px;font-weight:700;font-family:inherit;outline:none;}
 .date-row select:focus,.time-select:focus,#nameInput:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(226,192,107,.16);}
 .time-select{margin-top:0}
 #nameInput::placeholder{color:var(--dim);font-weight:500}
@@ -457,17 +458,30 @@ img,svg{max-width:100%}
   .sig-seal{display:grid;place-items:center;width:36px;height:36px;border-radius:8px;background:linear-gradient(145deg,#b91c1c,#7f1d1d);border:1.5px solid #f4d692;color:#fef3c7;font-family:"Hahmlet",serif;font-size:11px;font-weight:900;line-height:1.05;letter-spacing:.04em;box-shadow:0 6px 16px rgba(0,0,0,.6)}
   /* ── 유료 3~8장 좌우 페이지 넘김(다음 버튼) 레이아웃 ── */
   .paid-pager{margin-top:14px}
-  .paid-tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-bottom:10px}
-  .paid-tab{padding:8px 4px;border-radius:10px;border:1px solid rgba(244,214,146,.22);background:rgba(255,255,255,.04);color:var(--dim);font-size:12px;font-weight:800;cursor:pointer;transition:all .16s}
+  .paid-tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin-bottom:10px}
+  .paid-tab{padding:9px 2px;border-radius:10px;border:1px solid rgba(244,214,146,.22);background:rgba(255,255,255,.04);color:var(--dim);font-size:12px;font-weight:800;cursor:pointer;transition:all .16s;min-width:0}
   .paid-tab.on{background:linear-gradient(135deg,#f4d692,#d9a441);color:#171104;border-color:#f4d692;box-shadow:0 4px 12px rgba(217,164,65,.3)}
   .paid-stage{position:relative;overflow:hidden}
   .paid-slide{animation:paidSlideIn .24s ease both}
   @keyframes paidSlideIn{from{opacity:.25;transform:translateX(16px)}to{opacity:1;transform:none}}
-  .paid-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;padding:12px 14px;border-radius:14px;background:rgba(20,16,30,.92);border:1px solid rgba(244,214,146,.28)}
-  .paid-nav-btn{padding:11px 16px;border-radius:11px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#f4f4f5;font-size:13px;font-weight:800;cursor:pointer;transition:all .15s}
+  .paid-nav{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:12px;padding:10px 10px;border-radius:14px;background:rgba(20,16,30,.92);border:1px solid rgba(244,214,146,.28);max-width:100%}
+  .paid-nav-btn{flex:0 0 auto;padding:11px 12px;border-radius:11px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#f4f4f5;font-size:12.5px;font-weight:800;cursor:pointer;transition:all .15s;white-space:nowrap}
   .paid-nav-btn:disabled{opacity:.35;cursor:not-allowed}
-  .paid-nav-btn.next{flex:1;border:none;background:linear-gradient(135deg,#f4d692,#d9a441);color:#171104;font-weight:900;box-shadow:0 8px 20px rgba(217,164,65,.28)}
-  .paid-nav-cnt{font-size:12px;font-weight:800;color:#f4d692;white-space:nowrap;padding:0 6px}
+  .paid-nav-btn.next{flex:1 1 auto;min-width:0;border:none;background:linear-gradient(135deg,#f4d692,#d9a441);color:#171104;font-weight:900;box-shadow:0 8px 20px rgba(217,164,65,.28);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:11px 12px}
+  .paid-nav-cnt{flex:0 0 auto;font-size:11.5px;font-weight:800;color:#f4d692;white-space:nowrap;padding:0 3px}
+  @media (max-width:430px){
+    .topbar{padding:16px 0 10px;gap:10px}
+    .emblem{width:40px;height:40px;font-size:18px}
+    .brand-title{font-size:17px}
+    .card,.ch-card{padding:16px 13px}
+    .res-hero{padding:14px 13px}
+    .res-hero .who b{font-size:18px}
+    .cta{font-size:15.5px;min-height:50px}
+    .sig-pill{font-size:10px;padding:5px 10px}
+    .sig-seal{width:32px;height:32px;font-size:10px}
+    .pv-actions{flex-wrap:wrap}
+    .pv-actions .pv-btn{flex:1 1 130px;min-height:42px}
+  }
 
 </style>
 </head>

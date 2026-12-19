@@ -114,18 +114,18 @@ export function SajuAppFrame({
   }, [src, campaign])
 
   return (
-    <div className="fixed inset-0 z-[60] flex flex-col bg-[#0d0a14] text-zinc-100">
-      <header className="min-h-11 shrink-0 flex items-center justify-between gap-1.5 px-2 sm:px-4 py-1.5 bg-[#0d0a14]/95 border-b border-[#D4AF37]/25 backdrop-blur-md">
+    <div className="fixed inset-0 z-[60] flex flex-col h-[100dvh] w-full overflow-hidden bg-[#0d0a14] text-zinc-100">
+      <header className="min-h-11 shrink-0 flex items-center justify-between gap-1.5 px-2 sm:px-4 py-1.5 pt-[max(0.375rem,env(safe-area-inset-top))] bg-[#0d0a14]/95 border-b border-[#D4AF37]/25 backdrop-blur-md">
         <Link
           href="/"
-          className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] sm:text-xs font-extrabold text-[#f4d692] hover:bg-[#D4AF37]/15 transition-colors shrink-0"
+          className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-[11px] sm:text-xs font-extrabold text-[#f4d692] hover:bg-[#D4AF37]/15 transition-colors shrink-0"
         >
           <Home className="w-3.5 h-3.5" />
           <span className="hidden sm:inline">DUCKJI 홈</span>
           <span className="sm:hidden">홈</span>
         </Link>
 
-        <nav aria-label="덕지 운세 메뉴" className={`flex-1 min-w-0 grid ${campaign?.startsWith("tiktok") ? "grid-cols-2 max-w-[260px]" : "grid-cols-5"} sm:flex sm:flex-none items-center gap-1`}>
+        <nav aria-label="덕지 운세 메뉴" className={`flex-1 min-w-0 grid ${campaign?.startsWith("tiktok") ? "grid-cols-2 max-w-[240px]" : "grid-cols-5"} sm:flex sm:flex-none items-center gap-1`}>
           {(campaign?.startsWith("tiktok")
             ? [
                 { id: "saju-mbti" as SajuAppId, label: "🧬 심층 MBTI", shortLabel: "🧬 MBTI", href: "/tiktok/mbti/" },
@@ -138,7 +138,7 @@ export function SajuAppFrame({
               <Link
                 key={t.id}
                 href={t.href}
-                className={`px-1 sm:px-2.5 py-1 rounded-lg text-[10.5px] sm:text-xs font-bold text-center truncate transition-colors ${
+                className={`px-1.5 sm:px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold text-center truncate transition-colors ${
                   active
                     ? "bg-[#D4AF37] text-[#140e04]"
                     : "text-zinc-200 hover:text-white hover:bg-white/10"
@@ -157,7 +157,7 @@ export function SajuAppFrame({
         src={iframeSrc}
         title={title}
         onLoad={bindIframePointerBridge}
-        className="w-full flex-1 border-0 block bg-[#0d0a14]"
+        className="w-full flex-1 min-h-0 border-0 block bg-[#0d0a14]"
         allow="clipboard-write; web-share; autoplay; camera"
       />
     </div>
