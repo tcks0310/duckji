@@ -2438,6 +2438,12 @@ function mxTenDeep(saju, a) { return dhTenHTML(mxDhP(saju, a)); }
       function goTiktokMbti() {
         try { sessionStorage.setItem("duckji_mbti_return_result", "1"); } catch (_) {}
         var targetHref = "/tiktok/mbti/?focus=cross";
+        try {
+          if (window.top && window.top !== window) {
+            window.top.location.href = targetHref;
+            return;
+          }
+        } catch (_) {}
         if (window.parent && window.parent !== window) {
           window.parent.postMessage({ type: "DUCKJI_NAVIGATE", href: targetHref }, window.location.origin);
         } else {

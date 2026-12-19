@@ -3,7 +3,7 @@
 import * as React from "react"
 import { useCallback, useEffect, useRef, useState } from "react"
 import Link from "next/link"
-import { Home } from "lucide-react"
+import { Home, LogIn, UserCheck, UserPlus } from "lucide-react"
 
 export type SajuAppId = "saju" | "saju-mbti" | "fortune-daily" | "fortune-2027" | "fortune-objet" | "gwansang" | "saju-dice"
 
@@ -27,8 +27,35 @@ export function SajuAppFrame({
   campaign?: string
 }) {
   const [iframeSrc, setIframeSrc] = useState(src)
+  const [authUser, setAuthUser] = useState<{ name?: string; email?: string; id?: string } | null>(null)
+  const [currentHref, setCurrentHref] = useState("/")
   const iframeRef = useRef<HTMLIFrameElement | null>(null)
   const cleanupRef = useRef<(() => void) | null>(null)
+
+  useEffect(() => {
+    if (typeof window === "undefined") return
+    setCurrentHref(`${window.location.pathname}${window.location.search}`)
+    const syncUser = () => {
+      try {
+        const raw = localStorage.getItem("dukji_user")
+        if (!raw || raw === "null" || raw === "undefined") {
+          setAuthUser(null)
+          return
+        }
+        const u = JSON.parse(raw)
+        if (u && (u.id || u.email || u.name || u.nickname)) {
+          setAuthUser({ id: u.id, email: u.email, name: u.name || u.nickname || (u.email ? String(u.email).split("@")[0] : "회원") })
+        } else {
+          setAuthUser(null)
+        }
+      } catch {
+        setAuthUser(null)
+      }
+    }
+    syncUser()
+    window.addEventListener("storage", syncUser)
+    return () => window.removeEventListener("storage", syncUser)
+  }, [])
 
   // iframe 내부에서 마우스/포인터가 움직일 때도 부모 창의 덕지·덕순 마우스 캐릭터가 그대로 따라오도록 좌표 전달
   const bindIframePointerBridge = useCallback(() => {
@@ -125,7 +152,7 @@ export function SajuAppFrame({
           <span className="sm:hidden">홈</span>
         </Link>
 
-        <nav aria-label="덕지 운세 메뉴" className={`flex-1 min-w-0 grid ${campaign?.startsWith("tiktok") ? "grid-cols-2 max-w-[240px]" : "grid-cols-5"} sm:flex sm:flex-none items-center gap-1`}>
+        <nav aria-label="덕지 운세 메뉴" className={`flex-1 min-w-0 grid ${campaign?.startsWith("tiktok") ? "grid-cols-2 max-w-[170px] sm:max-w-none" : "grid-cols-5"} sm:flex sm:flex-none items-center gap-1`}>
           {(campaign?.startsWith("tiktok")
             ? [
                 { id: "saju-mbti" as SajuAppId, label: "🧬 심층 MBTI", shortLabel: "🧬 MBTI", href: "/tiktok/mbti/" },
@@ -150,6 +177,38 @@ export function SajuAppFrame({
             )
           })}
         </nav>
+
+        <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+          {authUser ? (
+            <Link
+              href="/mypage/"
+              title="내 계정 (로그인됨)"
+              className="inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-200 text-[10.5px] sm:text-xs font-bold hover:bg-emerald-500/25 transition-colors max-w-[130px] sm:max-w-[200px]"
+            >
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
+              <UserCheck className="w-3 h-3 hidden sm:inline shrink-0" />
+              <span className="truncate">{authUser.name || "회원"}</span>
+              <span className="hidden md:inline text-[10px] text-emerald-300/90 shrink-0">로그인됨</span>
+            </Link>
+          ) : (
+            <>
+              <Link
+                href={`/login/?next=${encodeURIComponent(currentHref)}`}
+                className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-lg border border-zinc-700 bg-zinc-900/80 text-zinc-200 hover:text-white hover:border-zinc-500 text-[10.5px] sm:text-xs font-bold transition-colors whitespace-nowrap"
+              >
+                <LogIn className="w-3 h-3 hidden sm:inline" />
+                로그인
+              </Link>
+              <Link
+                href={`/join/?next=${encodeURIComponent(currentHref)}`}
+                className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-lg bg-[#D4AF37]/20 border border-[#D4AF37]/55 text-[#f4d692] hover:bg-[#D4AF37]/30 text-[10.5px] sm:text-xs font-extrabold transition-colors whitespace-nowrap"
+              >
+                <UserPlus className="w-3 h-3 hidden sm:inline" />
+                회원가입
+              </Link>
+            </>
+          )}
+        </div>
       </header>
 
       <iframe
