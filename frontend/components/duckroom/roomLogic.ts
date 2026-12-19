@@ -58,7 +58,7 @@ export function sanitizePlacement(
 
 /** 카탈로그 → 배열 (굿즈 → 미니어처 → 소품 → 캐릭터, 이름순) */
 export function catalogList(catalog: Catalog): CatalogItem[] {
-  const order: Record<CatalogItem['kind'], number> = { goods: 0, mini: 1, decor: 2, char: 3 };
+  const order: Record<CatalogItem['kind'], number> = { goods: 0, mini: 1, decor: 2, char: 3, badge: 4 };
   return Object.keys(catalog)
     .map((id) => catalog[id])
     .sort((a, b) => order[a.kind] - order[b.kind] || a.name.localeCompare(b.name, 'ko'));

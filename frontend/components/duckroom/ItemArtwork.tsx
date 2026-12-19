@@ -18,7 +18,7 @@ export function ItemArtwork({ item, lazy = true }: ItemArtworkProps) {
       alt={item.name}
       loading={lazy ? 'lazy' : undefined}
       draggable={false}
-      className={item.kind === 'mini' ? 'is-mini' : undefined}
+      className={item.kind === 'mini' ? 'is-mini' : item.kind === 'badge' ? 'is-badge' : undefined}
     />
   );
 }

@@ -3,11 +3,12 @@
 /* 선물가게 — 덕포인트 지갑 · 상품 · 선물함(선물/조르기) · 이용 내역 */
 
 import { useEffect, useMemo, useState } from 'react';
-import type { AvatarLook, BegRecord, GiftRecord, LedgerEntry, ShopCategory } from '../../data/duckroomData';
-import { dateLabel, formatWon } from '../../data/duckroomData';
+import type { AvatarLook, BegRecord, GiftRecord, LedgerEntry, SeasonalKey, ShopCategory } from '../../data/duckroomData';
+import { SEASONAL_INFO, dateLabel, formatWon, isSeasonActive } from '../../data/duckroomData';
 import { SHOP_CATEGORIES, SHOP_ITEMS, SHOP_ITEM_MAP } from '../../data/shopCatalog';
 import { Dp, DpCoin } from './Dp';
 import { ShopPreview } from './ShopPreview';
+import { propImageUrl } from '../../data/propCatalog';
 
 export type ShopSub = 'items' | 'gifts' | 'ledger';
 
@@ -77,13 +78,29 @@ export function ShopPane({
   const [now, setNow] = useState(0);
   useEffect(() => setNow(Date.now()), []);
 
+  /** 지금 진행 중인 시즌 (now 가 정해지기 전 서버 렌더에서는 없음) */
+  const liveSeason = useMemo<SeasonalKey | null>(() => {
+    if (!now) return null;
+    const keys = Object.keys(SEASONAL_INFO) as SeasonalKey[];
+    return keys.find((key) => SEASONAL_INFO[key].start && isSeasonActive(key, now)) ?? null;
+  }, [now]);
+  const liveCount = useMemo(() => (liveSeason ? SHOP_ITEMS.filter((item) => item.price > 0 && item.season === liveSeason).length : 0), [liveSeason]);
+
   const items = useMemo(() => {
     const badgeRank = (badge?: string): number => (badge === '한정' ? 0 : badge === 'HOT' ? 1 : badge === 'NEW' ? 2 : 3);
+    /* 추천순: 진행 중인 시즌 상품이 맨 앞, 지난 시즌 상품은 뒤로 */
+    const seasonRank = (season?: SeasonalKey): number => (!season ? 1 : season === liveSeason ? 0 : now && !isSeasonActive(season, now) ? 2 : 1);
     return SHOP_ITEMS.filter((item) => item.price > 0)
-      .filter((item) => category === 'all' || item.category === category)
+      .filter((item) => category === 'all' || item.category === category || (category === 'season' && Boolean(item.season)))
       .filter((item) => !hideOwned || !owns(item.id))
-      .sort((a, b) => (sort === 'low' ? a.price - b.price : sort === 'high' ? b.price - a.price : badgeRank(a.badge) - badgeRank(b.badge) || b.price - a.price));
-  }, [category, hideOwned, owns, sort]);
+      .sort((a, b) =>
+        sort === 'low'
+          ? a.price - b.price
+          : sort === 'high'
+            ? b.price - a.price
+            : seasonRank(a.season) - seasonRank(b.season) || badgeRank(a.badge) - badgeRank(b.badge) || b.price - a.price,
+      );
+  }, [category, hideOwned, owns, sort, liveSeason, now]);
 
   const pendingBegs = begs.filter((beg) => beg.direction === 'in' && beg.status === 'pending');
   const spentThisMonth = ledger
@@ -125,6 +142,20 @@ export function ShopPane({
 
       {sub === 'items' ? (
         <>
+          {liveSeason && category !== 'season' ? (
+            <button type="button" className={`dk-season-banner s-${liveSeason}`} onClick={() => setCategory('season')}>
+              <span className="art" aria-hidden="true">
+                {liveSeason === 'winter2026' ? <img src={propImageUrl(assetBasePath, 'minitree.svg')} alt="" /> : null}
+              </span>
+              <span className="txt">
+                <b>{SEASONAL_INFO[liveSeason].banner ?? `${SEASONAL_INFO[liveSeason].name} 시즌`}</b>
+                <small>
+                  {SEASONAL_INFO[liveSeason].name} 한정 {liveCount}종 · {SEASONAL_INFO[liveSeason].period}
+                </small>
+              </span>
+              <span className="go">구경하기</span>
+            </button>
+          ) : null}
           <div className="dk-shop-filters">
             <div className="dk-chips scroll" role="tablist" aria-label="카테고리">
               {SHOP_CATEGORIES.map((item) => (

@@ -14,12 +14,12 @@
 /** 방 안 자리의 종류 (벽 / 선반 / 책상 / 바닥) */
 export type SlotKind = 'wall' | 'shelf' | 'desk' | 'floor';
 
-/** 방에 놓이는 아이템 분류 (구매 굿즈 / 소품 / 캐릭터 피규어 / 내가 만든 미니어처) */
-export type ItemKind = 'goods' | 'decor' | 'char' | 'mini';
+/** 방에 놓이는 아이템 분류 (구매 굿즈 / 소품 / 캐릭터 피규어 / 내가 만든 미니어처 / 레벨 뱃지) */
+export type ItemKind = 'goods' | 'decor' | 'char' | 'mini' | 'badge';
 
 /** 덕룸 메뉴 */
 /** 덕룸 메뉴 탭 (진열장·굿즈·덕캐·덕질 일기·사진·방명록·관리) */
-export type TabId = 'home' | 'goods' | 'avatar' | 'diary' | 'photos' | 'guest' | 'admin';
+export type TabId = 'home' | 'badges' | 'goods' | 'avatar' | 'diary' | 'photos' | 'guest' | 'admin';
 
 /** 지금 화면을 보는 사람 — 방 주인 / 방문자(덕메·손님) */
 export type ViewerMode = 'owner' | 'visitor';
@@ -80,6 +80,7 @@ export interface WallpaperDef {
   desc: string;
   /** DuckroomPage.css 에 정의된 배경 클래스명 */
   className: string;
+  season?: SeasonalKey;
 }
 
 export interface FloorDef {
@@ -87,6 +88,7 @@ export interface FloorDef {
   name: string;
   desc: string;
   className: string;
+  season?: SeasonalKey;
 }
 
 /** 굿즈샵 구매 이력 1건 = 방에 전시할 수 있는 자랑템 1종 */
@@ -225,7 +227,11 @@ export type AvatarSlot =
   | 'shoes'
   | 'glasses'
   | 'hand'
-  | 'effect';
+  | 'effect'
+  /** 캐릭터 뒤에 뜨는 오라·후광 */
+  | 'aura'
+  /** 머리 위 칭호 뱃지 */
+  | 'title';
 
 /** 색을 바꿀 수 있는 파츠 */
 export type TintSlot = 'body' | 'hat' | 'outfit' | 'shoes' | 'glasses' | 'hand';
@@ -247,6 +253,11 @@ export type AvatarLook = Record<AvatarSlot, string> & {
   /** 파츠별 색 (#rrggbb). 없으면 원래 색 */
   tint?: Partial<Record<TintSlot, string>>;
   stickers?: AvatarSticker[];
+  /**
+   * 아바타 베이스 — 'duck'(기본 도트 덕캐) 또는 레벨 뱃지로 해금한 세계관 캐릭터 id
+   * (data/duckjiBadgeCatalog.ts 의 avatarBase: 'duckji' | 'ducksoon' | 'blaze' …)
+   */
+  base?: string;
 };
 
 export interface AvatarPart {
@@ -256,13 +267,64 @@ export interface AvatarPart {
   /** 덕포인트 가격. 0이면 기본 지급 */
   price: number;
   badge?: ShopBadge;
+  /** 시즌 한정 파츠 (선물가게 '시즌' 카테고리로 분류) */
+  season?: SeasonalKey;
+  /** 이 파츠를 쓸 수 있는 덕지 레벨 (없으면 제한 없음) */
+  minLevel?: number;
+  /** 오라·칭호 파츠의 강조색 (#rrggbb) */
+  color?: string;
+}
+
+/** 시즌 한정 상품 묶음 */
+export type SeasonalKey = 'winter2026' | 'newyear2027' | 'festival2026' | 'halloween2026' | 'cyberpunk';
+
+export const SEASONAL_INFO: Record<SeasonalKey, { name: string; desc: string; period: string; start?: string; end?: string; banner?: string }> = {
+  winter2026: {
+    name: '2026 크리스마스',
+    desc: '산타·루돌프 덕캐 · 반짝이는 룸 소품 · 눈 내리는 진열실',
+    period: '2026.11 ~ 2027.02',
+    start: '2026-11-15',
+    end: '2027-02-28',
+    banner: '메리 덕스마스! 산타 덕캐부터 반짝이는 트리 소품까지',
+  },
+  newyear2027: { name: '새해 설날', desc: '색동 한복 · 세배 인사 · 복주머니 소품', period: '2027.01 ~ 2027.02', start: '2027-01-01', end: '2027-02-28' },
+  festival2026: { name: '덕후 페스티벌', desc: '아이돌 무대의상 · 응원봉 · 스팟라이트 무드', period: '2026.10 ~ 2026.12', start: '2026-10-01', end: '2026-12-31' },
+  halloween2026: { name: '할로윈', desc: '코스프레 망토 · 호박 랜턴 · 유령 오라', period: '2026.10', start: '2026-10-01', end: '2026-11-05' },
+  cyberpunk: { name: '사이버펑크', desc: '네온 롱코트 · 글리치 오라 · 홀로그램 명찰', period: '상시 (시즌 컬렉션)' },
+};
+
+/** 지금 진행 중인 시즌인지 (start·end 가 없으면 상시) — now 는 epoch ms. 날짜는 한국 시간 기준 하루 전체 */
+export function isSeasonActive(key: SeasonalKey, now: number): boolean {
+  const info = SEASONAL_INFO[key];
+  if (!info.start || !info.end) return true;
+  const start = Date.parse(`${info.start}T00:00:00+09:00`);
+  const end = Date.parse(`${info.end}T23:59:59+09:00`);
+  return now >= start && now <= end;
 }
 
 /* ---------------------------- 덕포인트 · 상점 ---------------------------- */
 
-export type ShopBadge = 'NEW' | 'HOT' | '한정' | '기간제';
+export type ShopBadge = 'NEW' | 'HOT' | '한정' | '기간제' | '시즌' | '레벨';
 
-export type ShopCategory = 'minimi' | 'room' | 'light' | 'wall' | 'figure' | 'bgm' | 'skin' | 'bubble';
+export type ShopCategory =
+  | 'minimi'
+  | 'room'
+  | 'light'
+  | 'wall'
+  | 'figure'
+  | 'bgm'
+  | 'skin'
+  | 'bubble'
+  /** 시즌 한정 의상·소품 */
+  | 'season'
+  /** 룸 소품 — 진열실 아무 데나 놓는 장식 (트리·스노우볼 …) */
+  | 'prop'
+  /** 단독 진열대 (쇼케이스·좌대) */
+  | 'showcase'
+  /** 오디오 가구 (턴테이블·주크박스) */
+  | 'audio'
+  /** 레벨 뱃지 (레벨업으로만 획득) */
+  | 'badge';
 
 /**
  * 상점 아이템 id 규칙 — `종류:원본id`
@@ -280,6 +342,8 @@ export interface ShopItem {
   durationDays?: number;
   /** 선물 가능 여부 (기본 true) */
   giftable?: boolean;
+  /** 시즌 상품 — 원래 분류 탭과 '시즌 한정' 탭에 함께 보여요 */
+  season?: SeasonalKey;
 }
 
 /** 보유 아이템 1건 */
@@ -357,6 +421,14 @@ export interface BegRecord {
 
 /* ------------------------------ BGM · 스킨 ------------------------------ */
 
+/**
+ * BGM 음원 출처
+ * - synth    : 코드로 만든 8비트 사운드 (파일 없음)
+ * - original : 덕지가 만든 자작곡 파일 (수노 등 AI 도구 포함 — aiGenerated로 표시)
+ * - partner  : 나중에 스트리밍사·권리자와 계약한 제휴 음원 (DuckroomPage의 resolveTrackSrc로 주소를 받아 재생)
+ */
+export type BgmOrigin = 'synth' | 'original' | 'partner';
+
 /** BGM 곡. src가 있으면 오디오 파일, 없으면 melody/bass로 Web Audio 합성 */
 export interface BgmTrack {
   id: string;
@@ -368,7 +440,143 @@ export interface BgmTrack {
   stepMs: number;
   wave: 'sine' | 'square' | 'triangle' | 'sawtooth';
   src?: string;
+  /** 분위기 태그 (로파이·신스웨이브 등) */
+  mood?: string;
+  /** 시즌 한정 음원 */
+  season?: SeasonalKey;
+  /** 사지 않은 사람이 들을 수 있는 미리듣기 길이 (기본 30초) */
+  previewSeconds?: number;
+  /** 음원 출처 (없으면 src 유무로 synth/original 판단) */
+  origin?: BgmOrigin;
+  /** AI(수노 등)로 만든 곡 — 화면에 'AI 오리지널'을 표시합니다 (AI 기본법 투명성 대비) */
+  aiGenerated?: boolean;
+  /** 제작·권리 근거 메모 — 화면에 안 보임 (예: 'Suno Premier · 2026-12-14 정식 다운로드 · 가사 직접 작성') */
+  license?: string;
+  /** 제휴 음원의 제휴사 id (origin: 'partner') */
+  partner?: string;
 }
+
+/** 음원 출처 판단 */
+export function trackOrigin(track: BgmTrack): BgmOrigin {
+  return track.origin ?? (track.src ? 'original' : 'synth');
+}
+
+/** 미리듣기 길이 (초) */
+export function trackPreviewSeconds(track: BgmTrack | undefined): number {
+  const value = track?.previewSeconds;
+  return typeof value === 'number' && value > 0 ? Math.min(60, value) : 30;
+}
+
+/** 곡에 붙이는 표시 — 'AI 오리지널' · '덕지 오리지널' · '8비트 사운드' · '제휴 음원' */
+export function trackLabel(track: BgmTrack): string {
+  const origin = trackOrigin(track);
+  if (origin === 'partner') return '제휴 음원';
+  if (origin === 'original') return track.aiGenerated ? 'AI 오리지널' : '덕지 오리지널';
+  return '8비트 사운드';
+}
+
+/* ---------------------- BGM 소스 ---------------------- */
+
+/**
+ * BGM 소스 — 덕지 BGM(합성·자작곡·제휴) · 유튜브 공식 플레이어
+ * (v7) 스포티파이 임베드는 뺐습니다 — 스포티파이 개발자 정책상 결제가 있는 상업 서비스에서 쓰기 어렵습니다.
+ */
+export type BgmSourceKind = 'builtin' | 'youtube';
+
+export interface BgmSource {
+  kind: BgmSourceKind;
+  /** builtin = BgmTrack.id, youtube = 11자리 영상 ID */
+  id: string;
+  title?: string;
+  /** 볼륨 0~100 */
+  volume?: number;
+}
+
+export const DEFAULT_BGM_SOURCE: BgmSource = { kind: 'builtin', id: 'walk', volume: 60 };
+
+/** 저장된 BGM 소스 정리 — 예전 'spotify' 등 모르는 값은 기본 BGM으로 */
+export function normalizeBgmSource(input: unknown): BgmSource {
+  if (!input || typeof input !== 'object') return DEFAULT_BGM_SOURCE;
+  const value = input as Partial<BgmSource> & { kind?: string };
+  const volume = typeof value.volume === 'number' ? Math.max(0, Math.min(100, Math.round(value.volume))) : 60;
+  if (value.kind === 'youtube' && typeof value.id === 'string' && /^[a-zA-Z0-9_-]{11}$/.test(value.id)) {
+    return { kind: 'youtube', id: value.id, title: typeof value.title === 'string' ? value.title.slice(0, 60) : undefined, volume };
+  }
+  if (value.kind === 'builtin' && typeof value.id === 'string' && value.id) return { kind: 'builtin', id: value.id, volume };
+  return { ...DEFAULT_BGM_SOURCE, volume };
+}
+
+/** 이 방의 테마곡 — 음원은 틀지 않고, 각 스트리밍 앱의 '듣기' 링크로 보냅니다 (data/musicProviders.ts) */
+export interface ThemeSong {
+  title: string;
+  artist: string;
+  /** 서비스 id → https 링크 (허용된 주소만) */
+  links: Partial<Record<string, string>>;
+  /** 주인이 남기는 한 줄 */
+  note?: string;
+}
+
+/** 레벨업으로 열리는 덕지 세계관 캐릭터 뱃지 (data/duckjiBadgeCatalog.ts) */
+export interface LevelBadgeState {
+  /** 장착(대표) 뱃지 id */
+  equipped?: string;
+  /** 사용자가 직접 고른 순서 (없으면 레벨순) */
+  pinned?: string[];
+}
+
+/* ---------------------- 덕지 본 사이트 회원 연동 ---------------------- */
+
+/**
+ * duckji.com 본 사이트 회원 정보 — 덕룸은 이 값으로 레벨·칭호·뱃지를 그립니다.
+ * 서버 컴포넌트에서 duckji 세션/DB로 읽어 props로 넘기세요 (클라이언트 계산 금지).
+ */
+export interface DuckjiAccount {
+  /** duckji.com 회원 번호 */
+  userId: number;
+  nickname: string;
+  /** 덕지 레벨 (1~50+) */
+  level: number;
+  /** 현재 레벨에서 쌓은 덕력 EXP */
+  exp: number;
+  /** 다음 레벨까지 필요한 EXP (0이면 만렙) */
+  nextExp: number;
+  /** 덕력 칭호 (예: '성수동 덕후') */
+  title: string;
+  /** 누적 덕력 포인트 */
+  points: number;
+  /** 회원 등급 (예: '덕후', '덕지 VIP') */
+  grade: string;
+}
+
+export const DEFAULT_DUCKJI_ACCOUNT: DuckjiAccount = {
+  userId: 0,
+  nickname: '덕후',
+  level: 1,
+  exp: 0,
+  nextExp: 100,
+  title: '아기 덕후',
+  points: 0,
+  grade: '덕후',
+};
+
+/** 레벨에 따라 열리는 혜택 (README·뱃지 도감에 표시) */
+export interface LevelPerk {
+  level: number;
+  label: string;
+  desc: string;
+}
+
+export const LEVEL_PERKS: LevelPerk[] = [
+  { level: 3, label: '진열 칸 +1', desc: 'Lv.3 부터 진열 칸을 하나 더 세울 수 있어요 (덕포인트 구매)' },
+  { level: 5, label: '덕순 뱃지', desc: '덕순(大利) 황금 뱃지 + 아바타 베이스 해금' },
+  { level: 10, label: '덕지 뱃지', desc: '덕지(大吉) 마스터 뱃지 + 아바타 베이스 해금' },
+  { level: 15, label: '덕크라운 입문', desc: '블레이즈 뱃지 · 열정 오라 · 진열 칸 +1' },
+  { level: 20, label: '덕크라운 바다', desc: '세이렌 뱃지 · 바다 오라 해금' },
+  { level: 25, label: '덕크라운 밤', desc: '녹스 뱃지 · 별자리 오라 해금' },
+  { level: 30, label: '덕크라운 미스터리', desc: '클로우 뱃지 · 글리치 오라 해금' },
+  { level: 40, label: '사방신 수호', desc: '사방신·11지신 수호 뱃지 · 황금 용기운 오라' },
+  { level: 50, label: '천상계', desc: '수호황룡 덕용 · 제작자 덕수리 신화 뱃지' },
+];
 
 /** 스킨 = 화면 색·무늬 토큰 묶음. 새 스킨은 데이터만 추가하면 됩니다 (CSS 수정 불필요) */
 export interface SkinTokens {
@@ -402,6 +610,9 @@ export interface HompySkin {
   dark?: boolean;
   /** 화면 오른쪽 아래에 서 있는 캐릭터 그림 (chars/ 폴더 파일명) */
   art?: string;
+  /** 화면 전체 효과 — 'snow' 면 함박눈이 내려요 (움직임 줄이기 설정이면 멈춤) */
+  fx?: 'snow';
+  season?: SeasonalKey;
 }
 
 export interface BubbleStyle {
@@ -431,6 +642,39 @@ export interface MiniatureRecord {
   createdAt: number;
   /** 사용자가 올린 사진 기반 — 거래·선물 불가, 내 방 전시만 */
   personalUseOnly: true;
+  /** 미니어처 받침/프레임 (아크릴 스탠드 · 피규어 베이스 · 홀로그램 카드) */
+  stand?: MiniatureStand;
+  /** 자랑 게시글 id (goods_post) */
+  postId?: string;
+}
+
+/** 미니어처 받침 종류 */
+export type MiniatureStand = 'acrylic' | 'figure' | 'hologram' | 'none';
+
+/**
+ * 원스톱 자랑 게시글 — 굿즈 사진 → 미니어처 → 자랑 글 → 덕지 갤러리 공유.
+ * 서버에서는 goods_post 테이블에 저장하고, gallery_post_id로 덕지 갤러리와 잇습니다.
+ */
+export interface GoodsPost {
+  id: string;
+  /** 미니어처 id (사진으로 만든 경우) */
+  miniId?: string;
+  /** 구매 굿즈 id (덕지샵 구매품인 경우) */
+  goodsId?: string;
+  title: string;
+  /** 구매처 / 시리즈 */
+  source: string;
+  price: number;
+  /** 한줄 자랑 스토리 */
+  story: string;
+  tags: string[];
+  /** 진열된 미니어처 이미지 (포토카드용) */
+  image: string;
+  /** 덕지 갤러리에 함께 올리기로 했는지 */
+  shareToGallery: boolean;
+  /** 덕지 갤러리 글 id (공유 성공 시 서버가 채움) */
+  galleryPostId?: string;
+  createdAt: number;
 }
 
 /* ------------------------------ 소셜 ------------------------------ */
@@ -581,6 +825,12 @@ export const WALLPAPERS: WallpaperDef[] = [
   { id: 'walnut', name: '월넛 우드 패널', desc: '짙은 원목 세로 패널', className: 'sw-walnut' },
   { id: 'night', name: '도시 야경 창', desc: '통유리 너머 밤의 도시', className: 'sw-night' },
   { id: 'space', name: '우주 정거장', desc: '별과 행성이 떠 있는 창', className: 'sw-space' },
+  { id: 'retro', name: '레트로 도트', desc: '8비트 오락실 도트 벽', className: 'sw-retro' },
+  { id: 'cyber', name: '사이버 네온 벽', desc: '네온 그리드가 흐르는 사이버 벽', className: 'sw-cyber' },
+  { id: 'hanji', name: '한지 창호', desc: '은은한 한지 무늬와 창살', className: 'sw-hanji' },
+  { id: 'aurora', name: '오로라 스카이', desc: '밤하늘에 오로라가 흐르는 벽', className: 'sw-aurora' },
+  { id: 'xmas', name: '크리스마스 벽지', desc: '호랑가시나무 무늬 레드 벽 + 금빛 리본 가랜드', className: 'sw-xmas', season: 'winter2026' },
+  { id: 'snowwin', name: '눈 내리는 창가', desc: '격자 창 너머로 함박눈이 내리는 겨울밤', className: 'sw-snowwin', season: 'winter2026' },
 ];
 
 /** 진열실 바닥 */
@@ -589,6 +839,11 @@ export const FLOORS: FloorDef[] = [
   { id: 'marble', name: '화이트 대리석', desc: '반질반질 대리석', className: 'sf-marble' },
   { id: 'black', name: '블랙 유광', desc: '진열장이 비치는 검은 바닥', className: 'sf-black' },
   { id: 'carpet', name: '레드 카펫', desc: '시상식 레드 카펫', className: 'sf-carpet' },
+  { id: 'terrazzo', name: '테라조', desc: '감각적인 테라조 패턴', className: 'sf-terrazzo' },
+  { id: 'neon', name: '네온 그리드', desc: '빛이 흐르는 사이버 그리드', className: 'sf-neon' },
+  { id: 'sand', name: '화이트 샌드', desc: '미니멀한 모래빛 바닥', className: 'sf-sand' },
+  { id: 'xmasrug', name: '레드 체크 러그', desc: '포근한 레드·그린 타탄 체크', className: 'sf-xmasrug', season: 'winter2026' },
+  { id: 'snow', name: '소복소복 눈밭', desc: '발자국이 찍힐 것 같은 하얀 눈 바닥', className: 'sf-snow', season: 'winter2026' },
 ];
 
 /* --------------------------- 방 주인 프로필 --------------------------- */

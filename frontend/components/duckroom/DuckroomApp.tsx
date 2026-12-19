@@ -265,9 +265,15 @@ function DuckroomInner() {
         mood={st.mood}
         hompySkin={st.hompySkin}
         bgmTrack={st.bgmTrack}
+        initialBgmSource={st.bgmSource}
+        badgeState={st.equippedBadge ? { equipped: st.equippedBadge } : undefined}
+        level={st.duckjiLevel ?? 1}
         owned={st.owned}
         wallet={{ balance: memberPoints.balance ?? 0, ledger: [] }}
         baseVisits={roomData.visits}
+        shareUrl={`https://www.duckji.com/duckroom/?member=${encodeURIComponent(roomData.member.id)}`}
+        onBadgeEquip={(badgeId) => void savePatch({ equippedBadge: badgeId })}
+        onBgmSourceChange={(bgmSource) => void savePatch({ bgmSource })}
         storage={memoryStorage}
         handlers={handlers}
         showGuideOnFirstVisit={false}

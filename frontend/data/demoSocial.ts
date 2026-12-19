@@ -35,6 +35,8 @@ export const DEMO_FRIENDS: IlchonFriend[] = [
       glasses: 'glasses_none',
       hand: 'hand_fan',
       effect: 'effect_none',
+      aura: 'aura_none',
+      title: 'title_none',
     },
     statusText: '구름방 리모델링 완료 ☁️',
     room: {
@@ -69,6 +71,8 @@ export const DEMO_FRIENDS: IlchonFriend[] = [
       glasses: 'glasses_sun',
       hand: 'hand_egg',
       effect: 'effect_flame',
+      aura: 'aura_ember',
+      title: 'title_none',
     },
     statusText: '지하계 아지트 오픈. 오락기 대기중',
     room: {
@@ -103,6 +107,8 @@ export const DEMO_FRIENDS: IlchonFriend[] = [
       glasses: 'glasses_none',
       hand: 'hand_icecream',
       effect: 'effect_notes',
+      aura: 'aura_petal',
+      title: 'title_none',
     },
     statusText: '8길 수문장 출근 완료',
     room: {
@@ -138,6 +144,8 @@ export const DEMO_ILCHON_REQUESTS: IlchonRequest[] = [
       glasses: 'glasses_round',
       hand: 'hand_flag',
       effect: 'effect_none',
+      aura: 'aura_none',
+      title: 'title_none',
     },
     theirNameForMe: '태권브이 선생님',
     myNameForThem: '성수 제자',

@@ -6,9 +6,12 @@
    · 상점 id: cb:<진열장> · lt:<조명> · ex:<칸> · wp:<벽> · fl:<바닥>
    ===================================================================== */
 
-import type { ShopBadge } from './duckroomData';
+import type { SeasonalKey, ShopBadge } from './duckroomData';
+import { josa } from './duckroomData';
+import { AUDIO_FURNITURE_MAP } from './audioFurniture';
+import { PROP_MAP } from './propCatalog';
 
-export type CabinetKind = 'wood' | 'glass' | 'black' | 'pedestal' | 'stage' | 'acrylic';
+export type CabinetKind = 'wood' | 'glass' | 'black' | 'pedestal' | 'stage' | 'acrylic' | 'turn360' | 'dome' | 'neon' | 'float' | 'astep';
 
 export interface CabinetDef {
   id: string;
@@ -29,12 +32,18 @@ export const CABINETS: CabinetDef[] = [
   { id: 'black', name: '블랙 미러 진열장', desc: '거울 뒷판 + 블랙 프레임 · 4단 12자리', price: 4500, kind: 'black', shelves: [3, 3, 3, 3], badge: 'NEW' },
   { id: 'acrylic', name: '아크릴 벽선반', desc: '키링·뱃지·미니 굿즈용 5단 20자리', price: 2500, kind: 'acrylic', shelves: [4, 4, 4, 4, 4] },
   { id: 'stage', name: '대형 피규어 스테이지', desc: '큰 피규어 3개를 계단식으로', price: 4000, kind: 'stage', shelves: [1, 2], big: true },
+  /* -------------------- 단독 진열대 (쇼케이스) 라인업 -------------------- */
   { id: 'pedestal', name: '뮤지엄 좌대 + 유리돔', desc: '최애 하나만 주인공으로', price: 3500, kind: 'pedestal', shelves: [1], big: true },
+  { id: 'turn360', name: '360° 회전 턴테이블 좌대', desc: '조명을 받으며 천천히 도는 회전 좌대', price: 5500, badge: 'HOT', kind: 'turn360', shelves: [1], big: true },
+  { id: 'dome', name: '뮤지엄 프리미엄 원형 유리돔', desc: '황금 테두리 원형 돔 + 대리석 좌대', price: 6500, badge: 'NEW', kind: 'dome', shelves: [1], big: true },
+  { id: 'neon', name: 'LED 네온 엣지 단독 쇼케이스', desc: '네온 테두리가 빛나는 1점 전용 쇼케이스', price: 6000, badge: 'NEW', kind: 'neon', shelves: [1], big: true },
+  { id: 'float', name: '플로팅 반중력 거치대', desc: '공중에 떠 있는 듯한 마그네틱 단독 거치대', price: 7000, badge: '한정', kind: 'float', shelves: [1], big: true },
+  { id: 'astep', name: '아크릴 계단형 3단 스탠드', desc: '뱃지·키링을 계단처럼 쌓는 투명 스탠드', price: 4000, kind: 'astep', shelves: [1, 1, 1] },
 ];
 
 export const CABINET_MAP: Record<string, CabinetDef> = Object.fromEntries(CABINETS.map((item) => [item.id, item]));
 
-export type LightKind = 'basic' | 'warm' | 'led' | 'spot' | 'rgb';
+export type LightKind = 'basic' | 'warm' | 'led' | 'spot' | 'rgb' | 'dawn' | 'moon' | 'crystal' | 'fairy' | 'snowfall';
 
 export interface LightDef {
   id: string;
@@ -47,6 +56,7 @@ export interface LightDef {
   ambient: number;
   /** LED 색을 고를 수 있는지 */
   colorable?: boolean;
+  season?: SeasonalKey;
 }
 
 export const LIGHTS: LightDef[] = [
@@ -55,6 +65,11 @@ export const LIGHTS: LightDef[] = [
   { id: 'led', name: 'LED 선반 조명', desc: '선반마다 LED 바 · 색 고르기', price: 4000, kind: 'led', ambient: 0.5, colorable: true, badge: 'HOT' },
   { id: 'spot', name: '갤러리 스포트라이트', desc: '어두운 방, 굿즈에만 빛 기둥', price: 5000, kind: 'spot', ambient: 0.72 },
   { id: 'rgb', name: 'RGB 네온 쇼케이스', desc: '색이 흐르는 네온 + LED', price: 6000, kind: 'rgb', ambient: 0.62, colorable: true, badge: 'NEW' },
+  { id: 'dawn', name: '빈티지 스탠드 램프', desc: '성수 카페 감성 황동 스탠드 · 색 고르기', price: 3500, kind: 'dawn', ambient: 0.38, colorable: true },
+  { id: 'moon', name: '달빛 루나 조명', desc: '푸른 달빛이 내려앉는 밤 진열실', price: 4500, kind: 'moon', ambient: 0.56 },
+  { id: 'crystal', name: '크리스탈 샹들리에', desc: '반짝반짝 빛 조각이 흩어지는 프리미엄 샹들리에', price: 5500, badge: '한정', kind: 'crystal', ambient: 0.46 },
+  { id: 'fairy', name: '트리 전구 가랜드', desc: '진열장마다 알전구 줄이 반짝 · 색 고르기', price: 3500, badge: '시즌', kind: 'fairy', ambient: 0.44, colorable: true, season: 'winter2026' },
+  { id: 'snowfall', name: '눈 내리는 조명', desc: '푸른 겨울빛 아래 진열실에 함박눈', price: 4500, badge: '시즌', kind: 'snowfall', ambient: 0.5, season: 'winter2026' },
 ];
 
 export const LIGHT_MAP: Record<string, LightDef> = Object.fromEntries(LIGHTS.map((item) => [item.id, item]));
@@ -72,12 +87,40 @@ export const LED_COLORS: { id: string; name: string; hex: string }[] = [
 
 /** 기본 칸 수 · 최대 칸 수 · 칸 늘리기 상품 */
 export const BASE_BAYS = 3;
-export const MAX_BAYS = 6;
-export const BAY_EXPANSIONS: { id: string; bay: number; name: string; price: number }[] = [
+/** 한 화면에 들어가는 진열장 칸 수 — 화면 단위로 사고 넘깁니다 (휴대폰 홈 화면처럼) */
+export const BAYS_PER_PAGE = 3;
+/** 최대 화면 수 (기본 1화면 + 유료 3화면) */
+export const MAX_PAGES = 4;
+export const MAX_BAYS = BAYS_PER_PAGE * MAX_PAGES;
+
+/**
+ * 화면 늘리기 — 한 번 사면 진열장 3칸짜리 화면이 통째로 하나 더 생깁니다.
+ * 가격은 여기서만 바꾸면 상점·서버 검증에 함께 반영돼요.
+ */
+export const PAGE_EXPANSIONS: { id: string; page: number; name: string; price: number }[] = [
+  { id: 'page2', page: 2, name: '진열실 화면 늘리기 (2번째 화면)', price: 12000 },
+  { id: 'page3', page: 3, name: '진열실 화면 늘리기 (3번째 화면)', price: 15000 },
+  { id: 'page4', page: 4, name: '진열실 화면 늘리기 (4번째 화면)', price: 18000 },
+];
+
+/** v4·v5에서 한 칸씩 팔던 칸 늘리기 — 더는 팔지 않지만, 산 사람은 그대로 1칸씩 인정 */
+export const LEGACY_BAY_EXPANSIONS: { id: string; bay: number; name: string; price: number }[] = [
   { id: 'bay4', bay: 4, name: '진열 칸 늘리기 (4번째 칸)', price: 5000 },
   { id: 'bay5', bay: 5, name: '진열 칸 늘리기 (5번째 칸)', price: 5000 },
   { id: 'bay6', bay: 6, name: '진열 칸 늘리기 (6번째 칸)', price: 7000 },
 ];
+
+/** 보유한 화면·칸 늘리기로 계산한 칸 수 (ownsShopItem: 'ex:page2' 같은 상점 id를 받음) */
+export function maxBaysFor(ownsShopItem: (shopItemId: string) => boolean): number {
+  const pages = PAGE_EXPANSIONS.filter((item) => ownsShopItem(`ex:${item.id}`)).length;
+  const legacy = LEGACY_BAY_EXPANSIONS.filter((item) => ownsShopItem(`ex:${item.id}`)).length;
+  return Math.min(MAX_BAYS, BASE_BAYS + pages * BAYS_PER_PAGE + legacy);
+}
+
+/** 지금 칸 수에서 다음으로 살 수 있는 화면 (없으면 undefined) — 화면은 순서대로만 삽니다 */
+export function nextPageExpansion(ownsShopItem: (shopItemId: string) => boolean): (typeof PAGE_EXPANSIONS)[number] | undefined {
+  return PAGE_EXPANSIONS.find((item) => !ownsShopItem(`ex:${item.id}`));
+}
 
 /* ------------------------------ 배치 상태 ------------------------------ */
 
@@ -95,6 +138,86 @@ export interface ShowroomState {
   ledColor: string;
   /** 전시 라벨(이름표) 보이기 */
   labels?: boolean;
+  /** 진열한 굿즈별 미세 조절 — 크기(s) · 좌우 반전(f) · 좌우 위치(dx %) */
+  mods?: Record<string, ItemMod>;
+  /** 진열실 오디오 가구 — 보유한 가구만 배치, 유튜브 ID로 재생 */
+  audio?: ShowroomAudio;
+  /** 룸 소품 — 싸이월드 미니룸처럼 진열실 아무 데나 놓는 장식 (뒤에 있을수록 앞에 그려짐) */
+  props?: RoomProp[];
+}
+
+/** 오디오 가구 배치 상태 */
+export interface ShowroomAudio {
+  furniture: string;
+  youtubeId?: string;
+  /** 방 안에 보이기 */
+  visible?: boolean;
+}
+
+/**
+ * 진열실에 놓은 룸 소품 하나.
+ * x = 칸 단위 가로 위치 (0 = 1번 칸 왼쪽 끝, 1.5 = 2번 칸 가운데) — 화면을 늘려도, 휴대폰에서도 같은 자리.
+ * y = 진열실 위에서부터 % (소품 발끝 기준) · s = 크기 배율 · f = 좌우 반전 · back = 진열장 뒤로
+ */
+export interface RoomProp {
+  id: string;
+  x: number;
+  y: number;
+  s: number;
+  f?: boolean;
+  back?: boolean;
+}
+
+/** 한 방에 놓을 수 있는 룸 소품 수 */
+export const MAX_ROOM_PROPS = 24;
+export const PROP_SCALE_MIN = 0.6;
+export const PROP_SCALE_MAX = 1.8;
+
+/** 소품 위치·크기를 진열실 안으로 정리 (바깥 값·이상한 값 방어) */
+export function clampRoomProp(prop: RoomProp, bays: number): RoomProp {
+  const num = (value: unknown, fallback: number): number => (typeof value === 'number' && Number.isFinite(value) ? value : fallback);
+  return {
+    id: prop.id,
+    x: Math.round(Math.min(Math.max(0.04, bays - 0.04), Math.max(0.04, num(prop.x, 0.5))) * 1000) / 1000,
+    y: Math.round(Math.min(100, Math.max(12, num(prop.y, 92))) * 10) / 10,
+    s: Math.round(Math.min(PROP_SCALE_MAX, Math.max(PROP_SCALE_MIN, num(prop.s, 1))) * 100) / 100,
+    ...(prop.f ? { f: true } : {}),
+    ...(prop.back ? { back: true } : {}),
+  };
+}
+
+/** 진열장 안 아이템 하나의 미세 조절값 */
+export interface ItemMod {
+  /** 크기 0.6 ~ 1.8 */
+  s: number;
+  /** 좌우 반전 */
+  f: boolean;
+  /** 좌우 미세 이동 (-18 ~ 18 %) */
+  dx: number;
+}
+
+export const DEFAULT_MOD: ItemMod = { s: 1, f: false, dx: 0 };
+
+export function itemMod(state: ShowroomState, itemId: string): ItemMod {
+  const mod = state.mods?.[itemId];
+  if (!mod) return DEFAULT_MOD;
+  return {
+    s: Math.min(1.8, Math.max(0.6, Number(mod.s) || 1)),
+    f: Boolean(mod.f),
+    dx: Math.min(18, Math.max(-18, Number(mod.dx) || 0)),
+  };
+}
+
+/** 아이템 미세 조절 — 진열 중인 아이템만 보관 */
+export function setItemMod(state: ShowroomState, itemId: string, patch: Partial<ItemMod>): ShowroomState {
+  if (!findItem(state, itemId)) return state;
+  const current = itemMod(state, itemId);
+  const next: ItemMod = {
+    s: Math.min(1.8, Math.max(0.6, Math.round((patch.s ?? current.s) * 100) / 100)),
+    f: patch.f ?? current.f,
+    dx: Math.min(18, Math.max(-18, Math.round((patch.dx ?? current.dx) * 10) / 10)),
+  };
+  return { ...state, mods: { ...(state.mods ?? {}), [itemId]: next } };
 }
 
 export interface SlotRef {
@@ -132,6 +255,13 @@ export const DEMO_SHOWROOM: ShowroomState = {
   light: 'warm',
   ledColor: '#ffd15c',
   labels: false,
+  /* 크리스마스 룸 소품 — 진열장 앞 바닥에 */
+  props: [
+    { id: 'p_bigtree', x: 0.24, y: 100, s: 0.72 },
+    { id: 'p_gifttower', x: 0.99, y: 99.5, s: 0.8 },
+    { id: 'p_candles', x: 1.5, y: 99.6, s: 0.8 },
+    { id: 'p_snowduck', x: 2.02, y: 99.5, s: 0.82 },
+  ],
 };
 
 export interface NormalizeOptions {
@@ -140,6 +270,10 @@ export interface NormalizeOptions {
   ownsLight: (lightId: string) => boolean;
   /** 진열할 수 있는(=가진) 아이템인지 */
   canShow: (itemId: string) => boolean;
+  /** 오디오 가구 보유 여부 (없으면 허용) */
+  ownsFurniture?: (furnitureId: string) => boolean;
+  /** 룸 소품 보유 여부 (없으면 모르는 소품만 걸러요) */
+  ownsProp?: (propId: string) => boolean;
 }
 
 /**
@@ -168,7 +302,49 @@ export function normalizeShowroom(input: ShowroomState | null | undefined, optio
   }
   const light = LIGHT_MAP[source.light] && options.ownsLight(source.light) ? source.light : 'basic';
   const ledColor = /^#[0-9a-fA-F]{6}$/.test(source.ledColor ?? '') ? source.ledColor : LED_COLORS[2].hex;
-  return { bays, light, ledColor, labels: Boolean(source.labels) };
+  /* 미세 조절(크기·반전·위치)은 실제로 진열 중인 아이템만 남깁니다 */
+  const mods: Record<string, ItemMod> = {};
+  if (source.mods && typeof source.mods === 'object') {
+    Object.keys(source.mods).forEach((itemId) => {
+      if (!seen[itemId]) return;
+      const mod = source.mods?.[itemId];
+      if (!mod || typeof mod !== 'object') return;
+      mods[itemId] = {
+        s: Math.min(1.8, Math.max(0.6, Number(mod.s) || 1)),
+        f: Boolean(mod.f),
+        dx: Math.min(18, Math.max(-18, Number(mod.dx) || 0)),
+      };
+    });
+  }
+  /* 룸 소품 — 아는 소품 · 가진 소품 · 한 종류에 하나 · 최대 개수 */
+  const props: RoomProp[] = [];
+  if (Array.isArray(source.props)) {
+    const seenProps: Record<string, true> = {};
+    source.props.forEach((raw) => {
+      if (props.length >= MAX_ROOM_PROPS || !raw || typeof raw !== 'object' || typeof raw.id !== 'string') return;
+      if (seenProps[raw.id] || !PROP_MAP[raw.id] || (options.ownsProp && !options.ownsProp(raw.id))) return;
+      seenProps[raw.id] = true;
+      props.push(clampRoomProp(raw, bays.length));
+    });
+  }
+  return {
+    bays,
+    light,
+    ledColor,
+    labels: Boolean(source.labels),
+    mods: Object.keys(mods).length > 0 ? mods : undefined,
+    audio: normalizeAudio(source.audio, options),
+    ...(props.length > 0 ? { props } : {}),
+  };
+}
+
+/** 오디오 가구 상태 정리 — 모르는 가구·미보유 가구는 버립니다 */
+function normalizeAudio(input: ShowroomAudio | undefined, options: NormalizeOptions): ShowroomAudio | undefined {
+  if (!input || typeof input !== 'object' || typeof input.furniture !== 'string') return undefined;
+  if (!AUDIO_FURNITURE_MAP[input.furniture]) return undefined;
+  if (options.ownsFurniture && !options.ownsFurniture(input.furniture)) return undefined;
+  const youtubeId = typeof input.youtubeId === 'string' && /^[a-zA-Z0-9_-]{11}$/.test(input.youtubeId) ? input.youtubeId : undefined;
+  return { furniture: input.furniture, youtubeId, visible: input.visible !== false };
 }
 
 export function displayedIds(state: ShowroomState): Set<string> {
@@ -186,7 +362,7 @@ export function findItem(state: ShowroomState, itemId: string): SlotRef | null {
 }
 
 function clone(state: ShowroomState): ShowroomState {
-  return { ...state, bays: state.bays.map((bay) => ({ ...bay, items: bay.items.slice() })) };
+  return { ...state, bays: state.bays.map((bay) => ({ ...bay, items: bay.items.slice() })), mods: state.mods ? { ...state.mods } : undefined };
 }
 
 /** 아이템을 자리로 — 이미 진열된 아이템이면 자리를 맞바꿉니다 */
@@ -221,6 +397,42 @@ export function firstEmpty(state: ShowroomState, preferBig = false): SlotRef | n
 }
 
 /** 진열장 바꾸기 — 자리 수가 줄면 넘치는 아이템은 보관함으로 */
+/** 칸에 진열된 굿즈 수 */
+export function bayItemCount(state: ShowroomState, bayIndex: number): number {
+  return state.bays[bayIndex]?.items.filter(Boolean).length ?? 0;
+}
+
+/** 아무것도 안 바뀌는 '빈 칸' — 무료 원목 선반이면서 진열한 굿즈가 없는 첫 칸 (없으면 -1) */
+export function freeBay(state: ShowroomState): number {
+  return state.bays.findIndex((bay) => bay.cabinet === 'wood' && bay.items.every((id) => !id));
+}
+
+/** 진열장을 놓을 때 추천 칸: 빈 칸 → 굿즈가 없는 칸 → 굿즈가 가장 적은 원목 칸 (모두 아니면 -1) */
+export function recommendedBay(state: ShowroomState, cabinetId: string): number {
+  const free = freeBay(state);
+  if (free >= 0) return free;
+  const empty = state.bays.findIndex((bay) => bay.cabinet !== cabinetId && bay.items.every((id) => !id));
+  if (empty >= 0) return empty;
+  let best = -1;
+  state.bays.forEach((bay, index) => {
+    if (bay.cabinet !== 'wood') return;
+    if (best < 0 || bayItemCount(state, index) < bayItemCount(state, best)) best = index;
+  });
+  return best;
+}
+
+/** 진열장을 칸에 세운 결과를 사람이 읽는 문장으로 */
+export function cabinetSwapMessage(before: ShowroomState, bayIndex: number, cabinetId: string, returned: string[]): string {
+  const next = CABINET_MAP[cabinetId];
+  const prev = CABINET_MAP[before.bays[bayIndex]?.cabinet ?? ''];
+  const parts = [`${bayIndex + 1}번 칸에 ${josa(next?.name ?? '진열장', '을/를')} 세웠어요`];
+  if (prev && prev.id !== cabinetId && prev.price > 0) parts.push(`원래 있던 ${josa(prev.name, '은/는')} 가진 진열장에 그대로 있어요`);
+  const moved = bayItemCount(before, bayIndex) - returned.length;
+  if (moved > 0 && prev && prev.id !== cabinetId) parts.push(`굿즈 ${moved}개는 새 진열장으로 옮겼어요`);
+  if (returned.length > 0) parts.push(`${returned.length}개는 자리가 모자라 내 굿즈로 돌아갔어요`);
+  return parts.join(' · ');
+}
+
 export function setCabinet(state: ShowroomState, bayIndex: number, cabinetId: string): { state: ShowroomState; returned: string[] } {
   const next = clone(state);
   const bay = next.bays[bayIndex];

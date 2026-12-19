@@ -6,17 +6,18 @@ import type { ReactNode } from 'react';
 import type {
   CharacterRecord,
   GoldEggRecord,
+  GoodsPost,
   GoodsRecord,
   LockedCollectionItem,
   MiniatureRecord,
   PilgrimageProgress,
   ViewerMode,
 } from '../../data/duckroomData';
-import { formatWon } from '../../data/duckroomData';
+import { dateLabel, formatWon } from '../../data/duckroomData';
 import { MINIATURE_STYLE_INFO } from '../../data/shopCatalog';
 import type { Catalog } from './roomLogic';
 
-export type GoodsSub = 'mine' | 'studio' | 'collection';
+export type GoodsSub = 'mine' | 'studio' | 'collection' | 'feed';
 
 interface GoodsPaneProps {
   viewer: ViewerMode;
@@ -31,6 +32,10 @@ interface GoodsPaneProps {
   onOpenGoods: (goodsId: string) => void;
   onOpenMini: (miniId: string) => void;
   studio: ReactNode;
+  /** 자랑 게시글 */
+  posts?: GoodsPost[];
+  onOpenPost?: (postId: string) => void;
+  onStartStudio?: () => void;
   locked: LockedCollectionItem[];
   goldEggs: GoldEggRecord[];
   characters: CharacterRecord[];
@@ -49,6 +54,9 @@ export function GoodsPane({
   onOpenGoods,
   onOpenMini,
   studio,
+  posts = [],
+  onOpenPost,
+  onStartStudio,
   locked,
   goldEggs,
   characters,
@@ -64,10 +72,12 @@ export function GoodsPane({
       ? [
           { id: 'mine', label: '내 굿즈' },
           { id: 'studio', label: '📸 미니어처 공방' },
+          { id: 'feed', label: `✨ 자랑 피드 ${posts.length}` },
           { id: 'collection', label: '컬렉션' },
         ]
       : [
           { id: 'mine', label: '굿즈' },
+          { id: 'feed', label: '자랑 피드' },
           { id: 'collection', label: '컬렉션' },
         ];
 
@@ -143,16 +153,58 @@ export function GoodsPane({
               );
             })}
             {viewer === 'owner' ? (
-              <button type="button" className="dk-gcard add" onClick={() => onSubChange('studio')}>
+              <button type="button" className="dk-gcard add" onClick={() => (onStartStudio ? onStartStudio() : onSubChange('studio'))}>
                 <span className="ic" aria-hidden="true">
                   ＋
                 </span>
                 <b>사진으로 미니어처 만들기</b>
-                <small>내가 산 굿즈를 찍어서 진열장에 세워요</small>
+                <small>찍어 올리면 AI 누끼 → 자랑 글 → 진열까지 한 번에</small>
               </button>
             ) : null}
           </div>
         </>
+      ) : null}
+
+      {sub === 'feed' ? (
+        <div className="dk-feed">
+          <div className="dk-pills">
+            <span>
+              자랑 글 <b>{posts.length}</b>개
+            </span>
+            <span>
+              덕지 갤러리 공유 <b>{posts.filter((post) => post.shareToGallery).length}</b>건
+            </span>
+          </div>
+          {posts.length === 0 ? (
+            <div className="dk-empty">
+              <b>아직 자랑 글이 없어요</b>
+              <br />
+              [미니어처 공방]에서 굿즈 사진을 올리면 AI 누끼 → 자랑 글 → 진열장 배치까지 한 번에 끝나요.
+            </div>
+          ) : (
+            <div className="dk-feed-grid">
+              {posts.map((post) => (
+                <article key={post.id} className="dk-post-card">
+                  <button type="button" className="art" onClick={() => onOpenPost?.(post.id)} aria-label={`${post.title} 자랑 글 열기`}>
+                    {post.image ? <img src={post.image} alt="" loading="lazy" /> : <span className="ph">🧸</span>}
+                    {post.shareToGallery ? <span className="badge-gallery">덕지 갤러리</span> : null}
+                  </button>
+                  <div className="tx">
+                    <b>{post.title}</b>
+                    {post.source ? <small>{post.source}</small> : null}
+                    {post.story ? <p>“{post.story}”</p> : null}
+                    <div className="dk-tags">
+                      {post.tags.map((tag) => (
+                        <span key={tag}>#{tag}</span>
+                      ))}
+                    </div>
+                    <span className="tiny">{dateLabel(post.createdAt)}</span>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+        </div>
       ) : null}
 
       {sub === 'studio' && viewer === 'owner' ? studio : null}

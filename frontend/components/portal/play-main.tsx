@@ -1,14 +1,12 @@
 "use client"
 
 import * as React from "react"
-import { useEffect, useState } from "react"
 import Link from "next/link"
 import { ArrowRight } from "lucide-react"
 import { SubPageHeader } from "@/components/portal/sub-page-header"
 import { Footer } from "@/components/footer"
 import { SITE_MENU } from "@/lib/site-menu"
 import { SAJU_DAILY } from "@/lib/saju-ai"
-import { fetchQuizCatalog, type QuizCatalog } from "@/lib/rewards"
 
 // 운세·놀이 대분류 메인 (/play/) — 덕지 통일 브랜드 토큰(#0d0a14 + #D4AF37) 및 무료/유료 경계 명확화
 const PRICING_BADGES: Record<string, { label: string; meta: string; detail: string; isPaid?: boolean }> = {
@@ -42,15 +40,7 @@ const PRICING_BADGES: Record<string, { label: string; meta: string; detail: stri
 }
 
 export function PlayMain() {
-  const [quiz, setQuiz] = useState<QuizCatalog | null | undefined>(undefined)
-  useEffect(() => {
-    fetchQuizCatalog().then(setQuiz)
-  }, [])
-
   const items = SITE_MENU.find((g) => g.id === "play")?.items ?? []
-  const versions = (quiz?.topics ?? []).flatMap((t) => t.versions.map((v) => ({ ...v, topicTitle: t.title })))
-  const maxDp = versions.reduce((n, v) => n + v.maxRewardDp, 0)
-  const hasQuizData = versions.length > 0
 
   return (
     <div className="min-h-screen bg-[#0d0a14] text-zinc-100">
@@ -94,9 +84,6 @@ export function PlayMain() {
             <dl className="grid grid-cols-2 sm:grid-cols-3 gap-6 pt-6 mt-2 border-t border-white/10 max-w-xl">
               <Stat label="핵심 운세 메뉴" value={`${items.length}종`} />
               <Stat label="오늘의 운세" value={`${SAJU_DAILY.length}가지`} />
-              {hasQuizData && (
-                <Stat label="퀴즈 리워드" value={`최대 ${maxDp.toLocaleString()} DP`} small />
-              )}
             </dl>
           </div>
 
@@ -171,37 +158,6 @@ export function PlayMain() {
             })}
           </div>
         </section>
-
-        {/* 덕력 퀴즈 — 실데이터가 있을 때만 표시 (빈 0개 통계·준비 중 문구 숨김) */}
-        {hasQuizData && (
-          <section className="space-y-6">
-            <div className="flex items-end justify-between gap-4">
-              <div className="space-y-1">
-                <h2 className="text-xl sm:text-2xl font-bold text-white">덕력 퀴즈</h2>
-                <p className="text-sm text-zinc-300">회원은 퀴즈마다 처음 한 번 DP를 받을 수 있어요.</p>
-              </div>
-              <Link href="/play/quiz/" className="text-sm text-[#f4d692] hover:underline inline-flex items-center gap-1 shrink-0">
-                퀴즈 전체
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
-            </div>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              {versions.slice(0, 4).map((v) => (
-                <Link
-                  key={v.id}
-                  href={`/play/quiz/?v=${v.id}`}
-                  className="group rounded-2xl border border-white/12 bg-[#15101f] p-5 hover:border-[#D4AF37]/60 transition-colors flex flex-col"
-                >
-                  <p className="text-xs text-[#f4d692] truncate">{v.topicTitle}</p>
-                  <p className="mt-1 text-base font-semibold text-white leading-snug line-clamp-2 group-hover:underline underline-offset-4">{v.title}</p>
-                  <p className="mt-auto pt-4 text-xs text-zinc-300">
-                    {v.mine ? `푼 퀴즈 · ${v.mine.correct}/${v.mine.total} 정답` : `${v.questionCount}문제 · 최대 ${v.maxRewardDp.toLocaleString()} DP`}
-                  </p>
-                </Link>
-              ))}
-            </div>
-          </section>
-        )}
 
         {/* 하단 연결 */}
         <section className="grid md:grid-cols-3 gap-6 border-t border-white/10 pt-10 text-sm">

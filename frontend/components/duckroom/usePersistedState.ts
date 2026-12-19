@@ -40,10 +40,14 @@ export function usePersistedState<T>(
     setReady(true);
   }, [storage, name]);
 
-  /* 서버가 새 초기값을 내려주면 교체 */
+  /* 서버가 '내용이 다른' 새 초기값을 내려주면 교체.
+     부모가 다시 그려지며 같은 내용의 새 객체를 넘긴 경우는 무시합니다 — 그렇지 않으면
+     사용자가 방금 적용한 진열장·조명 등이 초기값으로 되돌아가 "사라져" 보입니다. */
   useEffect(() => {
     if (firstInitial.current === initial) return;
+    const before = toJson(firstInitial.current);
     firstInitial.current = initial;
+    if (before !== null && before === toJson(initial)) return;
     setValue(initial);
   }, [initial]);
 
@@ -55,4 +59,12 @@ export function usePersistedState<T>(
   }, [ready, storage, name, value]);
 
   return [value, setValue, ready];
+}
+
+function toJson(value: unknown): string | null {
+  try {
+    return JSON.stringify(value) ?? null;
+  } catch {
+    return null;
+  }
 }

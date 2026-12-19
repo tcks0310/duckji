@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from "react"
 import { Crown, Medal, RefreshCw, Trophy } from "lucide-react"
 import { apiFetch } from "@/lib/api"
 
-export type MiniGameId = "ticketing" | "wonder-duckji" | "pang-duckji" | "duckjiduckji" | "duckguri" | "ecard" | "saju-dice" | "quiz"
+export type MiniGameId = "stork-walk" | "ticketing" | "wonder-duckji" | "pang-duckji" | "duckjiduckji" | "duckguri" | "ecard" | "saju-dice" | "quiz"
 
 export interface GameRankingRow {
   rank: number
@@ -30,6 +30,7 @@ export const MINI_GAME_META: Record<
   MiniGameId,
   { label: string; unit: string; href: string; accent: string }
 > = {
+  "stork-walk": { label: "덕지 황새 걷기", unit: "m", href: "/play/stork-walk/", accent: "text-amber-300" },
   ticketing: { label: "덕지 광클 티켓팅", unit: "점", href: "/play/ticketing/", accent: "text-pink-300" },
   "wonder-duckji": { label: "덕지 팡팡", unit: "점", href: "/play/wonder-duckji/", accent: "text-amber-300" },
   "pang-duckji": { label: "덕지 악당", unit: "점", href: "/play/pang-duckji/", accent: "text-rose-300" },

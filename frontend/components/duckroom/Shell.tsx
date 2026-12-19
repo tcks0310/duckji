@@ -2,17 +2,21 @@
 
 /* =====================================================================
    덕룸 화면 틀 (덕지 브랜드)
-   · TopBar      : 버건디 헤더 — 덕룸 이름 · 방문 수 · BGM · 덕포인트 · 선물가게
+   · TopBar      : 버건디 헤더 — 덕룸 이름 · 레벨 뱃지 · 방문 수 · BGM 플레이어 · 덕포인트
    · NavPills    : 메뉴 알약 탭
-   · ProfileCard : 덕캐 액자 · 기분 · 한마디 · 소개 · 덕력 지수 · 덕메 · 덕룸 투어
+   · ProfileCard : 덕캐 액자 · 덕지 레벨/덕력 · 대표 뱃지 · 덕력 지수 · 덕메 · 덕룸 투어
    ===================================================================== */
 
 import { useState } from 'react';
-import type { AvatarLook, BgmTrack, DuckroomOwner, IlchonFriend, TabId, ViewerMode } from '../../data/duckroomData';
+import type { AvatarLook, BgmSource, BgmTrack, DuckroomOwner, IlchonFriend, TabId, ViewerMode } from '../../data/duckroomData';
 import { formatWon } from '../../data/duckroomData';
+import type { LevelBadgeDef } from '../../data/duckjiBadgeCatalog';
+import { isBadgeSecretLocked, nextBadge } from '../../data/duckjiBadgeCatalog';
 import { Dp } from './Dp';
 import { MinimiAvatar } from './MinimiAvatar';
 import { MOODS } from './MinimiPane';
+import { BadgePin, badgeProgress } from './BadgePin';
+import { BgmPlayer } from './BgmPlayer';
 
 export interface HistoryLine {
   date: string;
@@ -27,6 +31,26 @@ export interface DuckStat {
 
 /* ------------------------------ 헤더 ------------------------------ */
 
+export interface TopBarBgmProps {
+  source: BgmSource;
+  track: BgmTrack | undefined;
+  trackCount: number;
+  playing: boolean;
+  volume: number;
+  ownsTrack: (id: string) => boolean;
+  allowYoutube?: boolean;
+  onToggle: () => void;
+  onNext: () => void;
+  onVolume: (volume: number) => void;
+  onBuyTrack: (trackId: string) => void;
+  onOpenStore: () => void;
+  onOpenFurniture: () => void;
+  onSourceChange: (source: BgmSource) => void;
+  onToast: (message: string) => void;
+  onReport?: (report: { kind: 'youtube'; id: string }) => void;
+  onYoutubePlayingChange?: (playing: boolean) => void;
+}
+
 interface TopBarProps {
   viewer: ViewerMode;
   ownerName: string;
@@ -34,17 +58,22 @@ interface TopBarProps {
   today: number;
   total: number;
   balance: number;
-  track: BgmTrack | undefined;
-  tracks: BgmTrack[];
-  playing: boolean;
   begCount: number;
-  onToggleBgm: () => void;
-  onNextBgm: () => void;
+  /** 덕지 본 사이트 레벨 */
+  level: number;
+  levelTitle: string;
+  /** 공식 캐릭터 이미지 기본 경로 */
+  assetBasePath?: string;
+  badge?: LevelBadgeDef;
+  bgm: TopBarBgmProps;
   onOpenShop: () => void;
   onCharge: () => void;
   onGiftOwner: () => void;
   onApplyIlchon: () => void;
   onGuide: () => void;
+  onCopyAddress: () => void;
+  onShare: () => void;
+  onOpenBadges: () => void;
   onToggleViewer?: () => void;
 }
 
@@ -55,17 +84,20 @@ export function TopBar({
   today,
   total,
   balance,
-  track,
-  tracks,
-  playing,
   begCount,
-  onToggleBgm,
-  onNextBgm,
+  level,
+  levelTitle,
+  assetBasePath,
+  badge,
+  bgm,
   onOpenShop,
   onCharge,
   onGiftOwner,
   onApplyIlchon,
   onGuide,
+  onCopyAddress,
+  onShare,
+  onOpenBadges,
   onToggleViewer,
 }: TopBarProps) {
   const isOwner = viewer === 'owner';
@@ -81,26 +113,29 @@ export function TopBar({
           </span>
         </div>
         <div className="dk-top-title">
-          <h1>{ownerName}의 덕룸</h1>
+          <h1>
+            {ownerName}의 덕룸
+            <button type="button" className="dk-level-chip" onClick={onOpenBadges} title="덕지 레벨 · 캐릭터 뱃지 도감">
+              <BadgePin badge={badge} size={22} assetBasePath={assetBasePath} level={level} />
+              <b>Lv.{level}</b>
+              <span>{levelTitle}</span>
+            </button>
+          </h1>
           <p>
-            <span className="url">duckji.com/{handle}</span>
+            <button type="button" className="url" onClick={onCopyAddress} title="내 덕룸 주소 복사">
+              duckji.com/{handle}
+              <i aria-hidden="true">⧉</i>
+            </button>
+            <button type="button" className="share" onClick={onShare} title="덕룸 공유 카드">
+              🔗 공유
+            </button>
             <span className="visits">
               오늘 <b>{formatWon(today)}</b> · 누적 <b>{formatWon(total)}</b>
             </span>
           </p>
         </div>
 
-        <div className={`dk-top-bgm${playing ? ' playing' : ''}`}>
-          <button type="button" className="ctl" onClick={onToggleBgm} aria-pressed={playing} aria-label={playing ? '배경음악 멈춤' : '배경음악 재생'} data-bgm-control="">
-            {playing ? '❚❚' : '▶'}
-          </button>
-          <span className="t" title={track ? `${track.title} - ${track.artist}` : undefined}>
-            <span className="run">{track ? `♪ ${track.title} — ${track.artist}` : '♪ BGM 없음'}</span>
-          </span>
-          <button type="button" className="ctl" onClick={onNextBgm} aria-label="다음 곡" disabled={tracks.length < 2} data-bgm-control="">
-            ⏭
-          </button>
-        </div>
+        <BgmPlayer viewer={viewer} {...bgm} />
 
         <div className="dk-top-actions">
           {isOwner ? (
@@ -141,6 +176,7 @@ export function TopBar({
 
 export const TAB_META: Record<TabId, { label: string; icon: string }> = {
   home: { label: '진열장', icon: '🏛' },
+  badges: { label: '뱃지', icon: '🎖️' },
   goods: { label: '굿즈', icon: '🎁' },
   avatar: { label: '덕캐', icon: '🐥' },
   diary: { label: '덕질 일기', icon: '📔' },
@@ -176,6 +212,17 @@ interface ProfileCardProps {
   history: HistoryLine[];
   friends: IlchonFriend[];
   requestCount: number;
+  /** 공식 캐릭터 이미지 기본 경로 */
+  assetBasePath?: string;
+  /** 덕지 본 사이트 레벨·덕력 */
+  level: number;
+  exp: number;
+  nextExp: number;
+  levelTitle: string;
+  /** 덕지 덕력 포인트 */
+  points: number;
+  badge?: LevelBadgeDef;
+  badgeCount: number;
   onMoodChange: (mood: string) => void;
   onEditAvatar: () => void;
   onEditProfile: () => void;
@@ -183,6 +230,9 @@ interface ProfileCardProps {
   onApplyIlchon: () => void;
   onVisitFriend: (friendId: string) => void;
   onRandom: () => void;
+  onOpenBadges: () => void;
+  onCopyAddress: () => void;
+  onShare: () => void;
 }
 
 export function ProfileCard({
@@ -196,6 +246,14 @@ export function ProfileCard({
   history,
   friends,
   requestCount,
+  assetBasePath,
+  level,
+  exp,
+  nextExp,
+  levelTitle,
+  points,
+  badge,
+  badgeCount,
   onMoodChange,
   onEditAvatar,
   onEditProfile,
@@ -203,15 +261,27 @@ export function ProfileCard({
   onApplyIlchon,
   onVisitFriend,
   onRandom,
+  onOpenBadges,
+  onCopyAddress,
+  onShare,
 }: ProfileCardProps) {
   const [historyOpen, setHistoryOpen] = useState(false);
   const isOwner = viewer === 'owner';
   const moods = MOODS.includes(mood) ? MOODS : [mood, ...MOODS];
+  const progress = badgeProgress(level);
+  const upcoming = nextBadge(level);
+  const expPercent = nextExp > 0 ? Math.min(100, Math.round((exp / nextExp) * 100)) : 100;
 
   return (
     <div className="dk-card dk-profile">
       <div className="dk-frame">
-        <MinimiAvatar look={look} title={`${owner.name} 덕캐`} />
+        <MinimiAvatar look={look} title={`${owner.name} 덕캐`} assetBasePath={assetBasePath} />
+        {badge ? (
+          <button type="button" className="dk-frame-badge" onClick={onOpenBadges} title={`${badge.name} · ${badge.material}`}>
+            <BadgePin badge={badge} size={40} assetBasePath={assetBasePath} level={level} />
+            <i>{badge.name}</i>
+          </button>
+        ) : null}
         {isOwner ? (
           <button type="button" className="edit" onClick={onEditAvatar}>
             덕캐 꾸미기
@@ -221,9 +291,33 @@ export function ProfileCard({
 
       <div className="dk-id">
         <b>{owner.name}</b>
-        <span className="lv">Lv.{owner.level}</span>
+        <span className="lv">Lv.{level}</span>
+        <span className="dk-level-title">{levelTitle}</span>
       </div>
       {statusText ? <p className="dk-say">“{statusText}”</p> : null}
+
+      <div className="dk-levelbar" role="group" aria-label="덕지 레벨 진행">
+        <div className="dk-levelbar-head">
+          <span>덕지 레벨 {level} · 덕력 {formatWon(points)}P</span>
+          <small>{nextExp > 0 ? `${formatWon(exp)} / ${formatWon(nextExp)} EXP` : 'MAX'}</small>
+        </div>
+        <span className="dk-levelbar-track">
+          <i style={{ width: `${expPercent}%` }} />
+        </span>
+        <div className="dk-levelbar-foot">
+          {upcoming ? (
+            <button type="button" className="dk-textlink" onClick={onOpenBadges}>
+              다음 뱃지 · {isBadgeSecretLocked(upcoming, level) ? '시크릿 뱃지' : upcoming.name} (Lv.{upcoming.level})
+            </button>
+          ) : (
+            <span className="tiny">모든 캐릭터 뱃지를 모았어요 👑</span>
+          )}
+          <button type="button" className="dk-badgecount" onClick={onOpenBadges}>
+            <BadgePin badge={badge} size={18} assetBasePath={assetBasePath} level={level} /> 뱃지 {badgeCount}
+          </button>
+        </div>
+        {progress.next ? <span className="dk-levelbar-next">{progress.percent}%</span> : null}
+      </div>
 
       <div className="dk-mood">
         <span>오늘 기분</span>
@@ -260,6 +354,15 @@ export function ProfileCard({
           </li>
         ))}
       </ul>
+
+      <div className="dk-share-address">
+        <button type="button" className="dk-mini-btn" onClick={onCopyAddress} title="duckji.com/@handle/duckroom">
+          ⧉ 덕룸 주소 복사
+        </button>
+        <button type="button" className="dk-mini-btn" onClick={onShare}>
+          🔗 공유 카드
+        </button>
+      </div>
 
       <div className="dk-history">
         <button type="button" className="hd" aria-expanded={historyOpen} onClick={() => setHistoryOpen((value) => !value)}>

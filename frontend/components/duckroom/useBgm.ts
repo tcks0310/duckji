@@ -1,7 +1,7 @@
 'use client';
 
 /* =====================================================================
-   BGM BGM — Web Audio 합성(파일 없이) 또는 오디오 파일(src)
+   덕룸 BGM — Web Audio 합성(파일 없이) · 덕지 자작곡 파일(src) · 제휴 음원(resolveSrc)
    ---------------------------------------------------------------------
    · AudioContext/Audio는 사용자의 첫 제스처 이후에만 만듭니다 (자동재생 정책).
    · 저장된 설정이 'on'이면 화면을 처음 누르는 순간 조용히 시작합니다.
@@ -27,7 +27,14 @@ function midiToFreq(note: number): number {
   return 440 * Math.pow(2, (note - 69) / 12);
 }
 
-export function useBgm(track: BgmTrack | undefined, onChange?: (playing: boolean) => void): BgmApi {
+export interface BgmOptions {
+  /** 볼륨 0~100 (기본 60) */
+  volume?: number;
+  /** 제휴 음원(origin: 'partner')처럼 주소를 서버에서 받아야 하는 곡 */
+  resolveSrc?: (track: BgmTrack) => Promise<string | null>;
+}
+
+export function useBgm(track: BgmTrack | undefined, onChange?: (playing: boolean) => void, options: BgmOptions = {}): BgmApi {
   const [playing, setPlaying] = useState(false);
   const [autoStart, setAutoStart] = useState(false);
 
@@ -40,6 +47,14 @@ export function useBgm(track: BgmTrack | undefined, onChange?: (playing: boolean
   const trackRef = useRef<BgmTrack | undefined>(track);
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
+  const volumeRef = useRef(options.volume ?? 60);
+  volumeRef.current = Math.max(0, Math.min(100, options.volume ?? 60));
+  const resolveRef = useRef(options.resolveSrc);
+  resolveRef.current = options.resolveSrc;
+  /** 주소를 받아오는 중 곡이 바뀌면 이전 응답은 버림 */
+  const requestRef = useRef(0);
+  const fileVolume = (): number => 0.75 * (volumeRef.current / 100);
+  const synthVolume = (): number => 0.85 * (volumeRef.current / 100);
 
   const clearTimer = (): void => {
     if (timerRef.current !== null) {
@@ -84,23 +99,42 @@ export function useBgm(track: BgmTrack | undefined, onChange?: (playing: boolean
 
   const stopSound = (): void => {
     clearTimer();
+    requestRef.current += 1;
     if (audioRef.current) {
       audioRef.current.pause();
     }
+  };
+
+  const playFile = (src: string): void => {
+    if (!audioRef.current) audioRef.current = new Audio();
+    const audio = audioRef.current;
+    audio.loop = true;
+    audio.preload = 'auto';
+    audio.volume = fileVolume();
+    if (audio.src !== new URL(src, window.location.href).toString()) audio.src = src;
+    void audio.play().catch(() => undefined);
   };
 
   const startSound = (): boolean => {
     if (typeof window === 'undefined') return false;
     const current = trackRef.current;
     if (!current) return false;
+    requestRef.current += 1;
 
     if (current.src) {
-      if (!audioRef.current) audioRef.current = new Audio();
-      const audio = audioRef.current;
-      audio.loop = true;
-      audio.volume = 0.45;
-      if (audio.src !== current.src) audio.src = current.src;
-      void audio.play().catch(() => undefined);
+      playFile(current.src);
+      return true;
+    }
+    if (current.origin === 'partner') {
+      const resolve = resolveRef.current;
+      if (!resolve) return false;
+      const request = requestRef.current;
+      void resolve(current)
+        .then((src) => {
+          if (request !== requestRef.current || !playingRef.current) return;
+          if (src) playFile(src);
+        })
+        .catch(() => undefined);
       return true;
     }
 
@@ -109,7 +143,7 @@ export function useBgm(track: BgmTrack | undefined, onChange?: (playing: boolean
     if (!ctxRef.current) {
       const ctx = new Ctor();
       const out = ctx.createGain();
-      out.gain.value = 0.5;
+      out.gain.value = synthVolume();
       out.connect(ctx.destination);
       ctxRef.current = ctx;
       gainRef.current = out;
@@ -149,6 +183,13 @@ export function useBgm(track: BgmTrack | undefined, onChange?: (playing: boolean
   }, [start, stop]);
 
   const requestAutoStart = useCallback((): void => setAutoStart(true), []);
+
+  /* 볼륨 */
+  useEffect(() => {
+    if (audioRef.current) audioRef.current.volume = fileVolume();
+    if (gainRef.current) gainRef.current.gain.value = synthVolume();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [options.volume]);
 
   /* 곡이 바뀌면 이어서 재생 */
   useEffect(() => {

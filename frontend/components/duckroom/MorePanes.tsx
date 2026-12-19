@@ -5,7 +5,7 @@
 import type { ReactNode } from 'react';
 import { useEffect, useState } from 'react';
 import type { AvatarLook, BgmTrack, DuckroomOwner, HompySkin, ViewerMode } from '../../data/duckroomData';
-import { formatWon } from '../../data/duckroomData';
+import { formatWon, trackLabel } from '../../data/duckroomData';
 import { SHOP_ITEM_MAP, shopId } from '../../data/shopCatalog';
 import { Dp } from './Dp';
 import { MinimiAvatar } from './MinimiAvatar';
@@ -147,7 +147,9 @@ export function JukeboxPane({ viewer, owned, current, playing, onPlay, onOpenSho
                 <td>
                   {isCurrent ? <b className="now">{playing ? '♪ 재생 중' : '대표곡'}</b> : null} {track.title}
                 </td>
-                <td className="dim">{track.artist}</td>
+                <td className="dim">
+                  {track.artist} <em className={`dk-track-tag${track.aiGenerated ? ' ai' : ''}`}>{trackLabel(track)}</em>
+                </td>
                 <td className="act">
                   {viewer === 'owner' ? (
                     <button type="button" className="dk-mini-btn" onClick={() => onPlay(track.id)} disabled={isCurrent && playing}>

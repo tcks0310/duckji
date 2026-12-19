@@ -127,8 +127,20 @@ function categoryLabel(itemId: string): string {
       return 'BGM';
     case 'skin':
       return '스킨';
-    default:
+    case 'prop':
+      return '룸 소품';
+    case 'light':
+      return '조명';
+    case 'wall':
+      return '벽·바닥';
+    case 'showcase':
+      return '진열대';
+    case 'audio':
+      return '음악 가구';
+    case 'bubble':
       return '말풍선';
+    default:
+      return '아이템';
   }
 }
 

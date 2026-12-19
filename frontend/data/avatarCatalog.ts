@@ -6,7 +6,8 @@
    · 상점 아이템 id는 `av:<파츠id>` 입니다. (shopCatalog.ts 가 자동 생성)
    ===================================================================== */
 
-import type { AvatarLook, AvatarPart, AvatarSlot, AvatarSticker, ShopBadge, TintSlot } from './duckroomData';
+import type { AvatarLook, AvatarPart, AvatarSlot, AvatarSticker, SeasonalKey, ShopBadge, TintSlot } from './duckroomData';
+import { AVATAR_BASE_MAP } from './duckjiBadgeCatalog';
 
 export const AVATAR_SLOTS: { slot: AvatarSlot; label: string; icon: string }[] = [
   { slot: 'body', label: '몸 색', icon: '🐥' },
@@ -19,6 +20,8 @@ export const AVATAR_SLOTS: { slot: AvatarSlot; label: string; icon: string }[] =
   { slot: 'glasses', label: '안경', icon: '🕶️' },
   { slot: 'hand', label: '손 아이템', icon: '🪄' },
   { slot: 'effect', label: '효과', icon: '✨' },
+  { slot: 'aura', label: '오라·후광', icon: '🌌' },
+  { slot: 'title', label: '칭호 뱃지', icon: '🏅' },
 ];
 
 export const AVATAR_PARTS: AvatarPart[] = [
@@ -111,6 +114,66 @@ export const AVATAR_PARTS: AvatarPart[] = [
   { id: 'effect_wings', slot: 'effect', name: '천사 날개', price: 2500, badge: 'NEW' },
   { id: 'effect_halo', slot: 'effect', name: '황금 후광', price: 2000 },
   { id: 'effect_flame', slot: 'effect', name: '불꽃 오라', price: 2500 },
+
+  /* 오라·후광 (캐릭터 뒤) — 레벨 뱃지로도 해금 */
+  { id: 'aura_none', slot: 'aura', name: '없음', price: 0 },
+  { id: 'aura_neon', slot: 'aura', name: '네온 링', price: 1200, badge: 'NEW', color: '#3dffe0' },
+  { id: 'aura_dragon', slot: 'aura', name: '황금 용기운', price: 3000, badge: '한정', color: '#ffd15c' },
+  { id: 'aura_constellation', slot: 'aura', name: '별자리 반짝임', price: 2000, color: '#9fb0ff' },
+  { id: 'aura_petal', slot: 'aura', name: '벚꽃 흐날림', price: 1500, color: '#ffb6cc' },
+  { id: 'aura_glitch', slot: 'aura', name: '사이버 글리치', price: 2200, badge: 'NEW', color: '#ff4fd8' },
+  { id: 'aura_halo', slot: 'aura', name: '천상 후광', price: 1800, color: '#ffe9a8' },
+  { id: 'aura_sparkle', slot: 'aura', name: '꿍실한 별가루', price: 1000, color: '#ffe066' },
+  { id: 'aura_ember', slot: 'aura', name: '열정 불티', price: 1200, color: '#ff6a1a' },
+  { id: 'aura_wave', slot: 'aura', name: '바다 파도', price: 1500, color: '#7fd6ff' },
+  { id: 'aura_snow', slot: 'aura', name: '눈꽃 오라', price: 900, season: 'winter2026', color: '#dff2ff' },
+
+  /* 칭호 뱃지 (머리 위) */
+  { id: 'title_none', slot: 'title', name: '없음', price: 0 },
+  { id: 'title_newbie', slot: 'title', name: '새싹 덕후', price: 0, color: '#9bd65b' },
+  { id: 'title_master', slot: 'title', name: '덕지 마스터', price: 2000, color: '#c9a24a' },
+  { id: 'title_curator', slot: 'title', name: '구름방 큐레이터', price: 2000, color: '#ffb6cc' },
+  { id: 'title_collector', slot: 'title', name: '굿즈 수집가', price: 1800, color: '#b07a4a' },
+  { id: 'title_night', slot: 'title', name: '밤샘 덕후', price: 1800, color: '#7b4fd6' },
+  { id: 'title_sage', slot: 'title', name: '수호현자', price: 3000, badge: '한정', color: '#f7cf5b' },
+  { id: 'title_creator', slot: 'title', name: '세계관 제작자', price: 4000, badge: '한정', color: '#a9c4ff' },
+  { id: 'title_king', slot: 'title', name: '덕질 군주', price: 5000, badge: '한정', color: '#ffd15c' },
+  { id: 'title_season_winter', slot: 'title', name: '2026 겨울 덕후', price: 500, season: 'winter2026', color: '#dff2ff' },
+  { id: 'title_season_idol', slot: 'title', name: '페스티벌 스테이지', price: 700, season: 'festival2026', color: '#ff7ad9' },
+
+  /* 천상계 후광 모자 */
+  { id: 'hat_halo', slot: 'hat', name: '천상계 후광', price: 2000, badge: 'NEW' },
+
+  /* 시즌 한정 — 의상 */
+  { id: 'outfit_santa', slot: 'outfit', name: '산타 패딩', price: 1800, badge: '시즌', season: 'winter2026' },
+  { id: 'outfit_reindeer', slot: 'outfit', name: '루돌프 털옷 (방울 목걸이)', price: 1800, badge: '시즌', season: 'winter2026' },
+  { id: 'outfit_elf', slot: 'outfit', name: '산타 요정 엘프 옷', price: 1600, badge: '시즌', season: 'winter2026' },
+  { id: 'outfit_xmas_sweater', slot: 'outfit', name: '크리스마스 니트', price: 1400, badge: '시즌', season: 'winter2026' },
+  { id: 'outfit_newhanbok', slot: 'outfit', name: '새해 색동 한복', price: 2500, badge: '시즌', season: 'newyear2027' },
+  { id: 'outfit_idol', slot: 'outfit', name: '아이돌 무대의상', price: 3000, badge: '시즌', season: 'festival2026' },
+  { id: 'outfit_halloween', slot: 'outfit', name: '할로윈 망토', price: 2000, badge: '시즌', season: 'halloween2026' },
+  { id: 'outfit_cyber', slot: 'outfit', name: '사이버펑크 롱코트', price: 2600, badge: '시즌', season: 'cyberpunk' },
+
+  /* 시즌 한정 — 모자 */
+  { id: 'hat_santa', slot: 'hat', name: '산타 모자', price: 1200, badge: '시즌', season: 'winter2026' },
+  { id: 'hat_reindeer', slot: 'hat', name: '루돌프 뿔 머리띠', price: 900, badge: '시즌', season: 'winter2026' },
+  { id: 'hat_elf', slot: 'hat', name: '엘프 방울 모자', price: 1000, badge: '시즌', season: 'winter2026' },
+  { id: 'hat_pumpkin', slot: 'hat', name: '호박 랜턴', price: 1000, badge: '시즌', season: 'halloween2026' },
+  { id: 'hat_cyber', slot: 'hat', name: '네온 바이저', price: 1400, badge: '시즌', season: 'cyberpunk' },
+
+  /* 시즌 한정 — 손 소품 */
+  { id: 'hand_giftbox', slot: 'hand', name: '선물 상자', price: 600, badge: '시즌', season: 'winter2026' },
+  { id: 'hand_candycane', slot: 'hand', name: '지팡이 사탕', price: 500, badge: '시즌', season: 'winter2026' },
+  { id: 'hand_gingerbread', slot: 'hand', name: '진저브레드 덕 쿠키', price: 600, badge: '시즌', season: 'winter2026' },
+  { id: 'hand_bell', slot: 'hand', name: '징글벨', price: 700, badge: '시즌', season: 'winter2026' },
+
+  /* 시즌 한정 — 얼굴·신발·효과 */
+  { id: 'glasses_rudolph', slot: 'glasses', name: '루돌프 빨간 코', price: 700, badge: '시즌', season: 'winter2026' },
+  { id: 'shoes_santa', slot: 'shoes', name: '산타 부츠', price: 900, badge: '시즌', season: 'winter2026' },
+  { id: 'effect_snow', slot: 'effect', name: '펑펑 눈 내림', price: 1200, badge: '시즌', season: 'winter2026' },
+  { id: 'hand_boba', slot: 'hand', name: '버블티', price: 600, badge: '시즌', season: 'festival2026' },
+  { id: 'hand_pumpkin', slot: 'hand', name: '호박 사탕', price: 500, badge: '시즌', season: 'halloween2026' },
+  { id: 'hand_holo', slot: 'hand', name: '홀로그램 명찰', price: 900, badge: '시즌', season: 'cyberpunk' },
 ];
 
 export const AVATAR_PART_MAP: Record<string, AvatarPart> = AVATAR_PARTS.reduce<Record<string, AvatarPart>>(
@@ -133,6 +196,9 @@ export const DEFAULT_LOOK: AvatarLook = {
   glasses: 'glasses_none',
   hand: 'hand_none',
   effect: 'effect_none',
+  aura: 'aura_none',
+  title: 'title_none',
+  base: 'base_duck',
 };
 
 /** 데모 방 주인의 덕캐 (덕지 코스프레) */
@@ -147,6 +213,9 @@ export const DEMO_OWNER_LOOK: AvatarLook = {
   glasses: 'glasses_none',
   hand: 'hand_lightstick',
   effect: 'effect_none',
+  aura: 'aura_sparkle',
+  title: 'title_master',
+  base: 'base_duck',
 };
 
 /** 받은 데이터에 빠진 슬롯·없는 파츠를 기본값으로 메웁니다. */
@@ -167,6 +236,7 @@ export interface StickerDef {
   name: string;
   price: number;
   badge?: ShopBadge;
+  season?: SeasonalKey;
 }
 
 export const AVATAR_STICKERS: StickerDef[] = [
@@ -183,6 +253,11 @@ export const AVATAR_STICKERS: StickerDef[] = [
   { id: 'st_badge', name: '덕 배지', price: 500, badge: 'NEW' },
   { id: 'st_crown', name: '왕관', price: 1000, badge: '한정' },
   { id: 'st_egg', name: '황금알', price: 1000, badge: '한정' },
+  /* 크리스마스 시즌 */
+  { id: 'st_snowflake', name: '눈송이', price: 300, badge: '시즌', season: 'winter2026' },
+  { id: 'st_holly', name: '호랑가시나무', price: 300, badge: '시즌', season: 'winter2026' },
+  { id: 'st_ornament', name: '트리 방울', price: 300, badge: '시즌', season: 'winter2026' },
+  { id: 'st_xmastree', name: '미니 트리', price: 500, badge: '시즌', season: 'winter2026' },
 ];
 
 export const STICKER_MAP: Record<string, StickerDef> = Object.fromEntries(AVATAR_STICKERS.map((item) => [item.id, item]));
@@ -197,6 +272,7 @@ export function normalizeLook(look: Partial<AvatarLook> | null | undefined): Ava
     const id = look[slot];
     if (typeof id === 'string' && AVATAR_PART_MAP[id] && AVATAR_PART_MAP[id].slot === slot) result[slot] = id;
   });
+  if (typeof look.base === 'string' && AVATAR_BASE_MAP[look.base]) result.base = look.base;
   if (look.tint && typeof look.tint === 'object') {
     const tint: Partial<Record<TintSlot, string>> = {};
     TINT_SLOTS.forEach(({ slot }) => {
@@ -223,9 +299,17 @@ export function normalizeLook(look: Partial<AvatarLook> | null | undefined): Ava
 
 /** 덕캐에 쓰인 상점 아이템 id 전부 (파츠 + 스티커) */
 export function lookItemIds(look: AvatarLook): string[] {
-  const ids = (Object.keys(DEFAULT_LOOK) as AvatarSlot[]).map((slot) => `av:${look[slot]}`);
+  const ids = (Object.keys(DEFAULT_LOOK) as string[]).filter((slot) => slot !== 'base').map((slot) => `av:${look[slot as AvatarSlot]}`);
   (look.stickers ?? []).forEach((sticker) => ids.push(`av:${sticker.id}`));
   return Array.from(new Set(ids));
+}
+
+/** 레벨 뱃지로 자동 해금되는 파츠 id (구매 불필요) */
+export function levelRewardPartIds(aura?: string, title?: string): string[] {
+  const ids: string[] = [];
+  if (aura) ids.push(`av:${aura}`);
+  if (title) ids.push(`av:${title}`);
+  return ids;
 }
 
 export function partsOfSlot(slot: AvatarSlot): AvatarPart[] {

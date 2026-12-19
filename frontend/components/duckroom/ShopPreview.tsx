@@ -8,6 +8,8 @@ import { DEMO_CHARACTERS, FLOORS, WALLPAPERS, characterImageUrl } from '../../da
 import { CABINET_MAP, LIGHT_MAP } from '../../data/showroomCatalog';
 import { AVATAR_PART_MAP, DEFAULT_LOOK } from '../../data/avatarCatalog';
 import { BGM_TRACKS, BUBBLE_STYLES, HOMPY_SKINS, splitShopId } from '../../data/shopCatalog';
+import { AUDIO_FURNITURE_MAP } from '../../data/audioFurniture';
+import { PROP_MAP, propImageUrl } from '../../data/propCatalog';
 import { DecorArtwork } from './DecorArtwork';
 import { MinimiAvatar, StickerIcon } from './MinimiAvatar';
 
@@ -74,7 +76,11 @@ export function ShopPreview({ itemId, assetBasePath, baseLook }: ShopPreviewProp
     case 'ex':
       return (
         <div className="dk-pv dk-pv-cab">
-          <span className="pv plus">＋</span>
+          <span className="pv page-pv" aria-hidden="true">
+            <i />
+            <i />
+            <i className="new">＋</i>
+          </span>
         </div>
       );
     case 'dc':
@@ -88,6 +94,26 @@ export function ShopPreview({ itemId, assetBasePath, baseLook }: ShopPreviewProp
       return (
         <div className="dk-pv dk-pv-art">
           {ch ? <img src={characterImageUrl(assetBasePath, ch.image)} alt="" loading="lazy" draggable={false} /> : null}
+        </div>
+      );
+    }
+    case 'pr': {
+      const prop = PROP_MAP[id];
+      return (
+        <div className="dk-pv dk-pv-art dk-pv-prop">
+          {prop ? <img src={propImageUrl(assetBasePath, prop.image)} alt="" loading="lazy" draggable={false} /> : null}
+        </div>
+      );
+    }
+    case 'af': {
+      const furniture = AUDIO_FURNITURE_MAP[id];
+      return (
+        <div className={`dk-pv dk-pv-audio af-${furniture?.kind ?? 'turntable'}`}>
+          <span className="cab" aria-hidden="true">
+            <i className="platter" />
+            <i className="light" />
+          </span>
+          <small>{furniture?.name ?? '오디오 가구'}</small>
         </div>
       );
     }

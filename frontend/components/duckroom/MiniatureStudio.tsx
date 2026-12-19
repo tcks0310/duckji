@@ -11,7 +11,7 @@
 
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { MiniatureRecord, MiniatureSize, MiniatureStyle, PhotoRecord, WalletSnapshot } from '../../data/duckroomData';
+import type { GoodsPost, MiniatureRecord, MiniatureSize, MiniatureStand, MiniatureStyle, PhotoRecord, WalletSnapshot } from '../../data/duckroomData';
 import { assetUrl, formatWon } from '../../data/duckroomData';
 import { MINIATURE_STYLE_INFO } from '../../data/shopCatalog';
 import { Dp } from './Dp';
@@ -66,11 +66,13 @@ interface MiniatureStudioProps {
   onWalletSync: (wallet: WalletSnapshot) => void;
   onSavePhoto: (image: string, title: string) => void;
   onPlace: () => void;
+  /** 자랑 게시글 등록 — 덕지 갤러리 공유 연동 */
+  onGoodsPostCreate?: (post: GoodsPost) => void;
   onNeedCharge: (shortfall: number) => void;
   onToast: (message: string) => void;
 }
 
-type Step = 'pick' | 'mask' | 'style' | 'done';
+type Step = 'pick' | 'mask' | 'style' | 'post' | 'done';
 type Tool = 'erase' | 'restore';
 type Method = 'ai' | 'color';
 type AiState = 'idle' | 'working' | 'ready' | 'failed';
@@ -81,6 +83,14 @@ const SIZE_OPTIONS: { id: MiniatureSize; label: string }[] = [
   { id: 'small', label: '선반·책상용' },
   { id: 'large', label: '바닥용 (큼)' },
   { id: 'wall', label: '벽걸이' },
+];
+
+/** 미니어처 받침 */
+const STAND_OPTIONS: { id: MiniatureStand; label: string; desc: string }[] = [
+  { id: 'acrylic', label: '아크릴 스탠드', desc: '투명 받침에 세운 아크릴' },
+  { id: 'figure', label: '피규어 베이스', desc: '둥근 블랙 베이스' },
+  { id: 'hologram', label: '홀로그램 카드', desc: '빗빛나는 카드 프레임' },
+  { id: 'none', label: '받침 없음', desc: '그대로 진열' },
 ];
 
 /** 예시 사진: 굿즈 PNG를 책상 위 사진처럼 합성 (배경 지우기 체험용) */
@@ -133,6 +143,7 @@ export function MiniatureStudio({
   onCreate,
   onSavePhoto,
   onPlace,
+  onGoodsPostCreate,
   onNeedCharge,
   onToast,
   onWalletSync,
@@ -143,6 +154,15 @@ export function MiniatureStudio({
   const [method, setMethod] = useState<Method>(aiAvailable ? 'ai' : 'color');
   const [aiState, setAiState] = useState<AiState>('idle');
   const [sourceHasAlpha, setSourceHasAlpha] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [stand, setStand] = useState<MiniatureStand>('acrylic');
+  const [postTitle, setPostTitle] = useState('');
+  const [postSource, setPostSource] = useState('');
+  const [postPrice, setPostPrice] = useState('');
+  const [postStory, setPostStory] = useState('');
+  const [postTags, setPostTags] = useState('');
+  const [shareGallery, setShareGallery] = useState(true);
+  const [createdImage, setCreatedImage] = useState('');
   const [tolerance, setTolerance] = useState(DEFAULT_TOLERANCE[aiAvailable ? 'ai' : 'color']);
   const [tool, setTool] = useState<Tool>('erase');
   const [brush, setBrush] = useState(16);
@@ -166,6 +186,18 @@ export function MiniatureStudio({
   const drawingRef = useRef<{ x: number; y: number } | null>(null);
   const frameRef = useRef<number | null>(null);
   const handledInitial = useRef<string | null>(null);
+
+  /* AI 누끼 진행률 — 모델을 받는 동안 부드럽게 차오르는 표시 (완료 시 100%) */
+  useEffect(() => {
+    if (aiState === 'working') {
+      setProgress(6);
+      const timer = setInterval(() => setProgress((value) => (value >= 92 ? value : value + Math.max(1, Math.round((92 - value) / 8)))), 260);
+      return () => clearInterval(timer);
+    }
+    if (aiState === 'ready') setProgress(100);
+    if (aiState === 'failed') setProgress(0);
+    return undefined;
+  }, [aiState]);
 
   const redraw = useCallback((): void => {
     if (frameRef.current !== null) return;
@@ -428,7 +460,7 @@ export function MiniatureStudio({
       } else {
         image = canvasToPng(stylizeSticker(cut, size === 'large' ? 320 : 260));
       }
-      const outcome = await onCreate({ name: name.trim() || '내 굿즈 미니어처', style: styleId, size, image, modelUrl }, chargeHere);
+      const outcome = await onCreate({ name: name.trim() || '내 굿즈 미니어처', style: styleId, size, image, modelUrl, stand }, chargeHere);
       if (outcome === 'ok') {
         if (saveToAlbum && !pickedFromAlbum && sourceUrlRef.current) {
           try {
@@ -437,7 +469,10 @@ export function MiniatureStudio({
             /* 사진첩 저장 실패는 미니어처 생성에 영향 없음 */
           }
         }
-        setStep('done');
+        setCreatedImage(image);
+        setPostTitle(name.trim() || '내 굿즈 미니어처');
+        setPostPrice('');
+        setStep('post');
       } else if (outcome === 'insufficient') {
         onNeedCharge(info.price - balance);
       } else {
@@ -463,12 +498,12 @@ export function MiniatureStudio({
     setStep('pick');
   };
 
-  const stepIndex = ['pick', 'mask', 'style', 'done'].indexOf(step);
+  const stepIndex = ['pick', 'mask', 'style', 'post', 'done'].indexOf(step);
 
   return (
     <div className="dk-studio">
       <ol className="dk-steps" aria-label="진행 단계">
-        {['사진 고르기', '배경 지우기', '스타일', '완성'].map((label, index) => (
+        {['사진 고르기', '배경 지우기', '스타일·받침', '자랑 글', '완성'].map((label, index) => (
           <li key={label} className={index === stepIndex ? 'on' : index < stepIndex ? 'done' : undefined}>
             <i>{index + 1}</i>
             {label}
@@ -524,7 +559,10 @@ export function MiniatureStudio({
             {aiState === 'working' ? (
               <div className="dk-ai-wait" role="status">
                 <span className="spin" aria-hidden="true" />
-                AI가 굿즈 모양을 찾고 있어요
+                AI가 굿즈 모양을 찾고 있어요 {progress > 0 ? `${progress}%` : ''}
+                <span className="dk-ai-progress" aria-hidden="true">
+                  <i style={{ width: `${progress}%` }} />
+                </span>
                 <small>처음 한 번은 모델(약 5MB)을 받느라 조금 걸려요</small>
               </div>
             ) : null}
@@ -640,6 +678,14 @@ export function MiniatureStudio({
                 </button>
               ))}
             </div>
+            <p className="dk-label">받침 · 프레임</p>
+            <div className="dk-chips">
+              {STAND_OPTIONS.map((option) => (
+                <button key={option.id} type="button" className={stand === option.id ? 'on' : undefined} onClick={() => setStand(option.id)} title={option.desc}>
+                  {option.label}
+                </button>
+              ))}
+            </div>
             {!pickedFromAlbum ? (
               <label className="dk-check">
                 <input type="checkbox" checked={saveToAlbum} onChange={(event) => setSaveToAlbum(event.target.checked)} />
@@ -660,6 +706,73 @@ export function MiniatureStudio({
               {busy ? '만드는 중…' : MINIATURE_STYLE_INFO[styleId].price > 0 ? `${formatWon(MINIATURE_STYLE_INFO[styleId].price)}P로 만들기` : '무료로 만들기'}
             </button>
           </div>
+        </div>
+      ) : null}
+
+      {step === 'post' ? (
+        <div className="dk-studio-post">
+          <div className="dk-post-hero">
+            <span className={`dk-post-photo stand-${stand}`}>
+              <img src={createdImage} alt="" className={styleId === 'pixel' ? 'pixelated' : undefined} />
+            </span>
+            <div className="dk-post-hero-tx">
+              <b>한줄 자랑을 쓰면 진열장에 바로 세워드려요</b>
+              <p>제목·구매처·스토리·태그를 쓰면 자랑 포토카드와 함께 덕지 갤러리로 공유할 수 있어요.</p>
+            </div>
+          </div>
+          <label className="dk-field">
+            <span>굿즈 이름</span>
+            <input value={postTitle} maxLength={40} onChange={(event) => setPostTitle(event.target.value)} placeholder="예) 태권브이 50주년 35cm" />
+          </label>
+          <div className="dk-row wrap">
+            <label className="dk-field grow">
+              <span>구매처 · 시리즈</span>
+              <input value={postSource} maxLength={40} onChange={(event) => setPostSource(event.target.value)} placeholder="예) siaa.kr/shop · 태권브이" />
+            </label>
+            <label className="dk-field grow">
+              <span>가격(원)</span>
+              <input value={postPrice} inputMode="numeric" maxLength={9} onChange={(event) => setPostPrice(event.target.value.replace(/[^0-9]/g, ''))} placeholder="138000" />
+            </label>
+          </div>
+          <label className="dk-field">
+            <span>한줄 자랑 스토리 ({postStory.length}/80)</span>
+            <textarea rows={2} value={postStory} maxLength={80} onChange={(event) => setPostStory(event.target.value)} placeholder="예) 3종 다 샀다. 셋이 나란히 서 있으면 방이 성지가 됨." />
+          </label>
+          <label className="dk-field">
+            <span>태그 (쉼표로 구분)</span>
+            <input value={postTags} maxLength={80} onChange={(event) => setPostTags(event.target.value)} placeholder="태권브이, 50주년, 대형피규어" />
+          </label>
+          <label className="dk-check">
+            <input type="checkbox" checked={shareGallery} onChange={(event) => setShareGallery(event.target.checked)} />
+            덕지 갤러리에도 같이 올리기 (내 덕질 피드)
+          </label>
+          <div className="dk-row">
+            <button type="button" className="dk-btn" onClick={() => setStep('done')}>
+              나중에 쓰기
+            </button>
+            <button
+              type="button"
+              className="dk-btn main"
+              onClick={() => {
+                const post: GoodsPost = {
+                  id: `gp_${Date.now().toString(36)}`,
+                  title: postTitle.trim() || name.trim() || '내 굿즈',
+                  source: postSource.trim(),
+                  price: Number(postPrice) || 0,
+                  story: postStory.trim(),
+                  tags: postTags.split(',').map((tag) => tag.trim()).filter(Boolean).slice(0, 8),
+                  image: createdImage,
+                  shareToGallery: shareGallery,
+                  createdAt: Date.now(),
+                };
+                onGoodsPostCreate?.(post);
+                setStep('done');
+              }}
+            >
+              자랑 글 등록하기
+            </button>
+          </div>
+          <p className="dk-legal">직접 찍은 내 굿즈만 올려주세요. 만든 미니어처는 거래·선물할 수 없어요.</p>
         </div>
       ) : null}
 

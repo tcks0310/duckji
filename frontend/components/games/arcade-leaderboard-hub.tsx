@@ -6,10 +6,10 @@ import Link from "next/link"
 import { ArrowRight, Trophy } from "lucide-react"
 import { GameLeaderboard, MINI_GAME_META, type MiniGameId } from "@/components/games/game-leaderboard"
 
-const GAME_TABS: MiniGameId[] = ["ticketing", "duckjiduckji", "duckguri", "wonder-duckji", "pang-duckji", "ecard", "saju-dice", "quiz"]
+const GAME_TABS: MiniGameId[] = ["stork-walk", "ticketing", "duckjiduckji", "duckguri", "wonder-duckji", "pang-duckji", "ecard"]
 
 export function ArcadeLeaderboardHub() {
-  const [active, setActive] = useState<MiniGameId>("wonder-duckji")
+  const [active, setActive] = useState<MiniGameId>("stork-walk")
   const meta = MINI_GAME_META[active]
 
   return (

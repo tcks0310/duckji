@@ -7,6 +7,7 @@ import { useMemo, useRef, useState } from 'react';
 import type { AvatarLook, AvatarSlot, AvatarSticker, TintSlot } from '../../data/duckroomData';
 import { formatWon } from '../../data/duckroomData';
 import { AVATAR_SLOTS, AVATAR_STICKERS, DEFAULT_LOOK, MAX_STICKERS, TINT_PALETTE, TINT_SLOTS, lookItemIds, partsOfSlot } from '../../data/avatarCatalog';
+import { AVATAR_BASES, AVATAR_BASE_MAP, BADGE_MAP, CHARACTER_MAP, avatarBasesForLevel } from '../../data/duckjiBadgeCatalog';
 import { BUBBLE_STYLES, SHOP_ITEM_MAP, shopId } from '../../data/shopCatalog';
 import { Dp } from './Dp';
 import { MinimiAvatar, StickerIcon } from './MinimiAvatar';
@@ -14,13 +15,17 @@ import { SpeechBubble } from './SpeechBubble';
 
 export const MOODS = ['😎 기분 최고', '🥰 설렘', '😆 신남', '😴 졸림', '🤩 득템', '😭 텅장', '🔥 덕질 중', '☕ 여유'];
 
-type Mode = 'parts' | 'color' | 'sticker' | 'talk';
+type Mode = 'parts' | 'color' | 'sticker' | 'talk' | 'base';
 
 interface MinimiPaneProps {
   look: AvatarLook;
   bubbleStyle: string;
   statusText: string;
   mood: string;
+  /** 덕지 레벨 — 레벨 뱃지로 열리는 베이스·오라·칭호 */
+  level?: number;
+  /** 공식 캐릭터 이미지 기본 경로 */
+  assetBasePath?: string;
   owns: (itemId: string) => boolean;
   /** 안 가진 파츠·스티커를 사고 저장 (결제 확인 창) */
   onCheckout: (draft: AvatarLook, itemIds: string[]) => void;
@@ -29,26 +34,30 @@ interface MinimiPaneProps {
   onBuyBubble: (styleId: string) => void;
   onStatusChange: (text: string) => void;
   onMoodChange: (mood: string) => void;
+  onOpenBadges?: () => void;
 }
 
 function sameLook(a: AvatarLook, b: AvatarLook): boolean {
   return JSON.stringify(a) === JSON.stringify(b);
 }
 
-export function MinimiPane({ look, bubbleStyle, statusText, mood, owns, onCheckout, onSave, onBubbleChange, onBuyBubble, onStatusChange, onMoodChange }: MinimiPaneProps) {
+export function MinimiPane({ look, bubbleStyle, statusText, mood, level = 1, assetBasePath, owns, onCheckout, onSave, onBubbleChange, onBuyBubble, onStatusChange, onMoodChange, onOpenBadges }: MinimiPaneProps) {
   const [draft, setDraft] = useState<AvatarLook>(look);
   const [mode, setMode] = useState<Mode>('parts');
   const [slot, setSlot] = useState<AvatarSlot>('hat');
   const [tintSlot, setTintSlot] = useState<TintSlot>('outfit');
   const [ownedOnly, setOwnedOnly] = useState(false);
+  const [seasonalOnly, setSeasonalOnly] = useState(false);
   const [picked, setPicked] = useState<number | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
   const dragRef = useRef<{ index: number; pointerId: number } | null>(null);
+  const bases = avatarBasesForLevel(level);
+  const activeBase = AVATAR_BASE_MAP[draft.base ?? 'base_duck'] ?? AVATAR_BASES[0];
 
   const unowned = useMemo(() => lookItemIds(draft).filter((itemId) => !owns(itemId)), [draft, owns]);
   const unownedTotal = unowned.reduce((sum, itemId) => sum + (SHOP_ITEM_MAP[itemId]?.price ?? 0), 0);
   const changed = !sameLook(draft, look);
-  const parts = partsOfSlot(slot).filter((part) => !ownedOnly || owns(shopId('av', part.id)));
+  const parts = partsOfSlot(slot).filter((part) => (!ownedOnly || owns(shopId('av', part.id))) && (!seasonalOnly || Boolean(part.season)));
   const stickers = draft.stickers ?? [];
   const current = picked !== null ? stickers[picked] : undefined;
 
@@ -80,6 +89,25 @@ export function MinimiPane({ look, bubbleStyle, statusText, mood, owns, onChecko
     const [x, y] = spots[stickers.length % spots.length];
     setDraft((prev) => ({ ...prev, stickers: [...(prev.stickers ?? []), { id, x, y, s: 1, r: 0 }] }));
     setPicked(stickers.length);
+  };
+
+  const applyBase = (baseId: string): void => {
+    const base = AVATAR_BASE_MAP[baseId];
+    if (!base) return;
+    /* 프리셋은 AVATAR_BASES 또는 캐릭터 정의(CHARACTERS)에 있습니다 */
+    const presetSource = base.preset ?? CHARACTER_MAP[base.character]?.preset;
+    setDraft((prev) => {
+      const next: AvatarLook = { ...prev, base: baseId };
+      if (presetSource) {
+        const preset = presetSource as Record<string, unknown>;
+        const mutable = next as unknown as Record<string, unknown>;
+        Object.keys(preset).forEach((key) => {
+          const value = preset[key];
+          if (typeof value === 'string') mutable[key] = value;
+        });
+      }
+      return next;
+    });
   };
 
   const randomize = (): void => {
@@ -134,7 +162,7 @@ export function MinimiPane({ look, bubbleStyle, statusText, mood, owns, onChecko
           <div className="stage-box">
             <SpeechBubble text={statusText} styleId={bubbleStyle} className="stage-bubble" />
             <div className="stage" ref={stageRef}>
-              <MinimiAvatar look={draft} animate={false} title="꾸미는 중인 덕캐" />
+              <MinimiAvatar look={draft} animate={false} title="꾸미는 중인 덕캐" assetBasePath={assetBasePath} />
               {mode === 'sticker'
                 ? stickers.map((sticker, index) => (
                     <button
@@ -162,6 +190,7 @@ export function MinimiPane({ look, bubbleStyle, statusText, mood, owns, onChecko
             </div>
           </div>
           <div className="stage-tools">
+            <span className="dk-base-chip">베이스 · {activeBase.name}</span>
             <button type="button" className="dk-btn sm" onClick={() => setDraft(look)} disabled={!changed}>
               ↺ 원래대로
             </button>
@@ -198,6 +227,7 @@ export function MinimiPane({ look, bubbleStyle, statusText, mood, owns, onChecko
           <div className="dk-seg wide" role="tablist" aria-label="꾸미기 종류">
             {(
               [
+                ['base', '🧬 베이스'],
                 ['parts', '👕 파츠'],
                 ['color', '🎨 색'],
                 ['sticker', `✨ 스티커 ${stickers.length}/${MAX_STICKERS}`],
@@ -210,6 +240,51 @@ export function MinimiPane({ look, bubbleStyle, statusText, mood, owns, onChecko
             ))}
           </div>
 
+          {mode === 'base' ? (
+            <div className="dk-bases">
+              <p className="dk-fineprint">
+                레벨 뱃지를 얻으면 덕지 세계관 캐릭터가 아바타 베이스로 열려요. 5대 핵심 라인업은{' '}
+                <b>덕용 → 덕바우 → 덕냥이 → 덕수리 → 덕킹</b> 순서로 Lv.10·20·30·40·50에 열립니다.{' '}
+                {onOpenBadges ? (
+                  <button type="button" className="dk-textlink" onClick={onOpenBadges}>
+                    뱃지 도감 보기
+                  </button>
+                ) : null}
+              </p>
+              <div className="dk-base-grid">
+                {AVATAR_BASES.map((base) => {
+                  const unlocked = bases.some((item) => item.id === base.id);
+                  const active = (draft.base ?? 'base_duck') === base.id;
+                  const preset = base.preset ?? CHARACTER_MAP[base.character]?.preset;
+                  const preview: AvatarLook =
+                    base.kind === 'preset' && preset ? { ...DEFAULT_LOOK, ...preset, base: base.id } : { ...draft, base: base.id };
+                  return (
+                    <button
+                      key={base.id}
+                      type="button"
+                      className={['dk-base', active ? 'on' : '', unlocked ? '' : 'locked'].filter(Boolean).join(' ')}
+                      onClick={() => {
+                        if (!unlocked) {
+                          onOpenBadges?.();
+                          return;
+                        }
+                        applyBase(base.id);
+                      }}
+                      aria-pressed={active}
+                    >
+                      {unlocked ? null : <em className="lk">🔒 Lv.{BADGE_MAP[base.badgeId]?.level ?? 1}</em>}
+                      <span className="pv">
+                        <MinimiAvatar look={preview} animate={false} assetBasePath={assetBasePath} />
+                      </span>
+                      <b>{base.name}</b>
+                      <small>{unlocked ? base.desc : '레벨 뱃지로 해금'}</small>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ) : null}
+
           {mode === 'parts' ? (
             <>
               <div className="dk-slot-tabs" role="tablist" aria-label="파츠 종류">
@@ -220,10 +295,16 @@ export function MinimiPane({ look, bubbleStyle, statusText, mood, owns, onChecko
                   </button>
                 ))}
               </div>
-              <label className="dk-toggle">
-                <input type="checkbox" checked={ownedOnly} onChange={(event) => setOwnedOnly(event.target.checked)} />
-                가진 것만 보기
-              </label>
+              <div className="dk-drawer-tools">
+                <label className="dk-toggle">
+                  <input type="checkbox" checked={ownedOnly} onChange={(event) => setOwnedOnly(event.target.checked)} />
+                  가진 것만 보기
+                </label>
+                <label className="dk-toggle season">
+                  <input type="checkbox" checked={seasonalOnly} onChange={(event) => setSeasonalOnly(event.target.checked)} />
+                  시즌 한정만
+                </label>
+              </div>
               <div className="dk-part-grid" role="listbox" aria-label={`${AVATAR_SLOTS.find((item) => item.slot === slot)?.label} 파츠`}>
                 {parts.map((part) => {
                   const itemId = shopId('av', part.id);
@@ -240,7 +321,7 @@ export function MinimiPane({ look, bubbleStyle, statusText, mood, owns, onChecko
                     >
                       {part.badge ? <em className={`badge b-${part.badge}`}>{part.badge}</em> : null}
                       <span className="pv">
-                        <MinimiAvatar look={{ ...draft, stickers: undefined, [slot]: part.id }} animate={false} />
+                        <MinimiAvatar look={{ ...draft, stickers: undefined, [slot]: part.id }} animate={false} assetBasePath={assetBasePath} />
                       </span>
                       <span className="nm">{part.name}</span>
                       <span className="pr">{have ? <span className="have">보유</span> : <Dp value={part.price} />}</span>
