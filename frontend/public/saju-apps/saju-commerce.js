@@ -519,7 +519,7 @@
           "<p style='margin:8px 0 0'><b>1) 세 가지가 일치하는 확실한 무기:</b> 사주의 살리는 기운(<b>" + yongsin + "</b>)과 관상의 <b>" + samhapState.eyes + "</b>, 손금의 <b>" + samhapState.moneyLine + "</b> 흐름이 하나로 맞물려 있습니다. 중요한 선택에서 본인의 첫 판단을 밀어붙일 때 가장 큰 성과가 터집니다.</p>" +
           "<p style='margin:8px 0 0'><b>2) 지금 당장 막아야 할 누수 포인트:</b> 관상 재물궁(<b>" + samhapState.nose + "</b>)과 손금 감정선(<b>" + samhapState.heartLine + "</b>)을 교차해 보면, 가까운 사람에 대한 정 때문에 금전·감정 에너지가 새기 쉬운 구간입니다. 큰 지출·계약은 하루 숙성 후 확정하세요.</p>" +
           "<p style='margin:8px 0 0'><b>3) 즉각적인 개운 처방:</b> 지금 사주에서 가장 필요한 <b>" + yongsin + "</b> 기운을 일상 공간에 채워주면 사주·관상·손금 3축의 흐름이 한 번에 열립니다.</p>" +
-          "<button type='button' id='djGoObjetBtn' class='djsc-btn gold' style='margin-top:12px'>✨ 내 부족 기운(" + yongsin + ") 채우는 개운 오브제 보러가기 →</button>" +
+          (isTiktokMode ? "" : "<button type='button' id='djGoObjetBtn' class='djsc-btn gold' style='margin-top:12px'>✨ 내 부족 기운(" + yongsin + ") 채우는 개운 오브제 보러가기 →</button>") +
           "</div>"
         : "<button type='button' id='djUnlockSamhapBtn' class='djsc-btn gold'>🔓 삼합 올인원 바로 열기 (회원가 34,800원 · 5,000원 할인)</button>") +
       "</div>";
@@ -563,7 +563,7 @@
       "<li><b>심층 사주 CH 01~08</b> 전체 포함</li>" +
       "<li><b>얼굴 관상 5관</b> + <b>손바닥 손금 5대선</b> 정밀 분석</li>" +
       "<li><b>사주 × 관상 × 손금 3중 교차 종합 감정서</b></li>" +
-      "<li>내 부족 오행(<b>" + yongsin + "</b>) 맞춤 개운 오브제 처방</li>" +
+      (isTiktokMode ? "" : "<li>내 부족 오행(<b>" + yongsin + "</b>) 맞춤 개운 오브제 처방</li>") +
       "</ul></div>" +
       "<div class='djsc-price'><div class='mem'><span>" + (unlockedDeep && !unlockedSamhap ? "차액 업그레이드 15,000원" : "회원가 34,800원") + "</span><s>" + (unlockedDeep && !unlockedSamhap ? "34,800원" : "39,800원") + "</s></div><div class='gst'>" + (unlockedDeep && !unlockedSamhap ? "심층 사주 보유 회원 전용 · 차액만 내고 관상+손금 추가" : "비회원 39,800원 · 3종 개별 대비 45% 절약") + "</div></div>" +
       "<button type='button' class='djsc-btn gold' id='djBuySamhap'>" + (unlockedSamhap ? "✓ 삼합 올인원 열람 중" : (unlockedDeep ? "차액 15,000원으로 삼합 업그레이드 →" : "삼합 올인원 패키지 바로 열기 →")) + "</button>" +

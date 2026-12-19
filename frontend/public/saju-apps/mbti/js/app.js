@@ -3830,27 +3830,60 @@ function duckhuCardHtml(res) {
     '</section>';
   }
 
-  /* ---------- 돈 ---------- */
+  /* ---------- 돈 (사주 연동 잠금 · 9,900원 틱톡 사주 / 심층 사주 패키지 포함) ---------- */
   function moneyCardHtml(res) {
     const mny = MONEY[res.ten] || {};
     const info = MBTI_MAP[res.mbti.code] || {};
     const t = res.type || {};
-    const L = res.tenPct ? luckOf(res) : null;
+    const tiktok = isTiktokMode();
+    const sajuPath = tiktok ? "/tiktok/saju/" : "/saju/";
+    const unlockedMoney = Boolean(window.__djTiktokSajuUnlocked);
     const row = function (cls, tagCls, tag, body) {
       return '<div class="mny-row' + (cls ? " " + cls : "") + '">' +
         '<div class="mny-l"><span class="bdg ' + tagCls + '">' + tag + '</span></div>' +
         '<p class="mny-p">' + body + '</p></div>';
     };
-    return '<section class="paper mny" aria-label="돈 처방">' +
-      '<span class="sig-k">MONEY · 돈 처방</span>' +
-      '<span class="sig-h">돈은 <em>여기서</em> 들어오고, <em>여기서</em> 샙니다</span>' +
+    const innerRows =
       row("", "gold", "돈줄", mark(esc(t.money || info.money || ""))) +
       row("", "line", "쓰는 결", mark(esc(info.money || ""))) +
       row("leak", "red", "새는 곳", mark(esc(mny.leak || ""))) +
-      row("", "line", "막는 법", mark(esc(mny.habit || ""))) +
+      row("", "line", "막는 법", mark(esc(mny.habit || "")));
+
+    if (!unlockedMoney) {
+      return '<section class="paper mny" aria-label="돈 처방 (사주 유료 영역)" style="position:relative;overflow:hidden">' +
+        '<span class="sig-k">MONEY · 재물 · 돈 처방</span>' +
+        '<span class="sig-h">🔒 돈은 <em>여기서</em> 들어오고, <em>여기서</em> 샙니다</span>' +
+        '<div style="position:relative;margin-top:10px;border-radius:14px;overflow:hidden;min-height:240px">' +
+          '<div style="filter:blur(6px);user-select:none;pointer-events:none;opacity:.4">' +
+            innerRows +
+          '</div>' +
+          '<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:11px;padding:22px 18px;text-align:center;background:radial-gradient(circle,rgba(15,12,24,.84) 0%,rgba(11,9,18,.96) 100%);border:1px solid rgba(245,195,106,.42);border-radius:14px">' +
+            '<span style="font-size:11.5px;font-weight:900;color:#fcd34d;background:rgba(245,195,106,.14);border:1px solid rgba(245,195,106,.35);padding:4px 11px;border-radius:999px">' +
+              (tiktok ? '🔒 틱톡 사주 9,900원 패키지 포함' : '🔒 심층 사주풀이 전용 재물 영역') +
+            '</span>' +
+            '<p style="margin:0;font-size:13.5px;color:#f4f4f5;line-height:1.65;word-break:keep-all;max-width:380px">' +
+              (tiktok
+                ? '내 <b>돈줄 · 소비 패턴 · 재물 새는 곳 · 황금 시간/행운 숫자</b>는 생년월일시 만세력으로 정밀 분석됩니다.<br><b>틱톡 사주(9,900원) 패키지</b>에 포함되어 결제 시 함께 열립니다.'
+                : '내 <b>돈줄 · 소비 패턴 · 재물 새는 곳 · 황금 시간/행운 숫자</b>는 생년월일시(만세력) 사주 원국에서만 정확히 계산됩니다.') +
+            '</p>' +
+            '<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;width:100%;max-width:360px">' +
+              (tiktok
+                ? '<button type="button" class="btn-primary" onclick="window.__djPaySaju(\'tiktok_saju\', \'/tiktok/saju/\')" style="width:100%">🔮 틱톡 사주(9,900원) 결제하고 재물 처방 열기 →</button>' +
+                  '<button type="button" class="btn-ghost" onclick="window.__djGoSaju(\'/tiktok/saju/\')" style="width:100%">틱톡 사주 먼저 보러가기</button>'
+                : '<button type="button" class="btn-primary" onclick="window.__djGoSaju(\'/saju/\')" style="width:100%">🔮 사주에서 내 재물 처방·황금 시간 보기 →</button>') +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+      '</section>';
+    }
+
+    return '<section class="paper mny" aria-label="돈 처방">' +
+      '<span class="sig-k">MONEY · 재물 · 돈 처방 (해금 완료)</span>' +
+      '<span class="sig-h">돈은 <em>여기서</em> 들어오고, <em>여기서</em> 샙니다</span>' +
+      innerRows +
       '<div style="margin-top:16px;padding:15px 16px;border-radius:14px;background:rgba(245,195,106,.07);border:1px solid rgba(245,195,106,.32);display:flex;flex-direction:column;gap:10px;font-family:Pretendard,-apple-system,BlinkMacSystemFont,sans-serif">' +
-        '<p style="margin:0;font-size:13.5px;line-height:1.65;color:#e4e4e7;word-break:keep-all">⏰ <strong style="color:#fcd34d;font-weight:800">기운이 모이는 시간 · 행운 숫자 · 올해의 큰 흐름</strong>은 MBTI 질문만으로 임의 추정할 수 없으며, <strong style="color:#fff;font-weight:800">내 생년월일시(만세력) 사주 원국</strong>에서만 정확히 계산됩니다.</p>' +
-        '<button type="button" onclick="window.__djGoSaju(\'/saju/\')" style="align-self:flex-start;padding:9px 15px;border-radius:10px;border:none;background:linear-gradient(135deg,#f8d479,#e5a62d);color:#191104;font-size:12.5px;font-weight:900;cursor:pointer;font-family:inherit">🔮 사주에서 내 진짜 황금 시간·행운 숫자·큰 흐름 보기 →</button>' +
+        '<p style="margin:0;font-size:13.5px;line-height:1.65;color:#e4e4e7;word-break:keep-all">⏰ <strong style="color:#fcd34d;font-weight:800">기운이 모이는 시간 · 행운 숫자 · 올해의 큰 흐름</strong>은 내 생년월일시 사주 원국에서 상세히 확인하실 수 있습니다.</p>' +
+        '<button type="button" onclick="window.__djGoSaju(\'' + sajuPath + '\')" style="align-self:flex-start;padding:9px 15px;border-radius:10px;border:none;background:linear-gradient(135deg,#f8d479,#e5a62d);color:#191104;font-size:12.5px;font-weight:900;cursor:pointer;font-family:inherit">🔮 사주에서 내 진짜 황금 시간·행운 숫자·큰 흐름 보기 →</button>' +
       '</div>' +
     '</section>';
   }
@@ -3892,7 +3925,7 @@ function duckhuCardHtml(res) {
       '</div>' +
       '<div style="grid-column:1 / -1;margin-top:4px;padding:14px 16px;border-radius:14px;background:rgba(255,255,255,.04);border:1px dashed rgba(245,195,106,.35);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">' +
         '<p style="margin:0;font-size:12.5px;color:#cbd5e1;line-height:1.55;word-break:keep-all">※ 참고: 위 내용은 MBTI 성향 기준의 가벼운 참고용이며 <b>정확한 궁합 결과가 아닙니다.</b><br>두 사람의 생년월일시로 <b>더 정확히 상대방과의 궁합을 알고 싶다면?</b></p>' +
-        '<button type="button" onclick="window.__djGoSaju(\'/saju/\')" style="padding:9px 14px;border-radius:10px;border:none;background:#f5c36a;color:#191104;font-size:12px;font-weight:900;cursor:pointer;white-space:nowrap">💞 사주로 정확한 궁합 보기 →</button>' +
+        '<button type="button" onclick="window.__djGoSaju(\'' + (isTiktokMode() ? "/tiktok/saju/" : "/saju/") + '\')" style="padding:9px 14px;border-radius:10px;border:none;background:#f5c36a;color:#191104;font-size:12px;font-weight:900;cursor:pointer;white-space:nowrap">💞 사주로 정확한 궁합 보기 →</button>' +
       '</div>' +
     '</section>';
   }
@@ -4194,19 +4227,19 @@ const FLIP_NOTE = {
     '</section>';
   }
 
-  /* ---------- 목차 (옆으로 넘기는 가로 스와이프) ---------- */
+  /* ---------- 목차 (문맥 흐름순: 지금의 나 → 연애·인간관계 → 궁합 → 사주 프리미엄 → 마무리) ---------- */
   const TOC_DEF = [
-    { id: "resCctv", n: "00", label: "지금의 나", red: true },
-    { id: "resVerdict", n: "01", label: "한줄 풀이" },
-    { id: "resFact", n: "02", label: "하루 3장면" },
-    { id: "resSW", n: "03", label: "강점·주의" },
-    { id: "resCross", n: "04", label: "본체 비교", red: true },
-    { id: "resDuckhu", n: "05", label: "단체에서의 역할", red: true },
-    { id: "resMoney", n: "06", label: "돈" },
-    { id: "resLove", n: "07", label: "연애" },
-    { id: "resPeople", n: "08", label: "사람" },
-    { id: "resHealth", n: "09", label: "사주 심층 영역" },
-    { id: "resBody", n: "10", label: "반응·공유" }
+    { id: "resCctv", n: "01", label: "지금의 나", red: true },
+    { id: "resVerdict", n: "02", label: "한줄 풀이" },
+    { id: "resFact", n: "03", label: "하루 3장면" },
+    { id: "resSW", n: "04", label: "강점·주의" },
+    { id: "resDuckhu", n: "05", label: "단체 역할" },
+    { id: "resLove", n: "06", label: "연애 스타일" },
+    { id: "resPeople", n: "07", label: "인간관계" },
+    { id: "resCross", n: "08", label: "본체 비교(사주)", red: true },
+    { id: "resMoney", n: "09", label: "재물 처방(사주)", red: true },
+    { id: "resHealth", n: "10", label: "사주 심층 패키지" },
+    { id: "resBody", n: "11", label: "반응·공유" }
   ];
   let tocList = [];
   let tocBound = false;
@@ -4765,18 +4798,37 @@ const FLIP_NOTE = {
         ? ""
         : '<section class="paper" aria-label="건강·멘탈·개운 처방 사주 유료 영역" style="border:1.5px solid rgba(212,175,55,.45);background:linear-gradient(165deg,#18121f,#0f0c16)">' +
             '<span class="sig-k">SAJU PREMIUM · 사주 전용 유료 심층 영역</span>' +
-            '<span class="sig-h">🔒 건강·멘탈 · 개운 처방 · 10년 대운은 <em>심층 사주풀이</em>에서 열립니다</span>' +
+            '<span class="sig-h">🔒 건강·멘탈 · 10년 대운은 <em>심층 사주풀이</em>에서 열립니다</span>' +
             '<p style="margin:10px 0 14px;font-size:13.5px;color:#d4d4d8;line-height:1.65;word-break:keep-all">' +
-              '체질별 건강·멘탈 관리, 내 부족한 오행(용신) 개운 처방, 향후 10년 대운 흐름은 MBTI가 아닌 <b>생년월일시 사주 원국</b>을 정밀 계산해 제공되는 유료 영역입니다.' +
+              (isTiktokMode()
+                ? '<b>틱톡 사주(9,900원) 패키지 1회 결제</b>로 위에서 잠긴 <b>SAJU×MBTI 본체 비교 · 재물/돈 처방 · 건강·멘탈 · 향후 10년 대운(CH 03~08)</b>까지 한 번에 모두 열람하실 수 있습니다.'
+                : '체질별 건강·멘탈 관리, 향후 10년 대운 흐름과 2026~2027 세운은 MBTI가 아닌 <b>생년월일시 사주 원국</b>을 정밀 계산해 제공되는 유료 영역입니다.') +
             '</p>' +
             '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
               (isTiktokMode()
-                ? '<button type="button" class="btn-primary" onclick="window.__djPaySaju(\'tiktok_saju\', \'/tiktok/saju/\')" style="flex:1;min-width:200px">🔓 틱톡 사주 특별가 바로 해금 (9,900원) →</button>' +
+                ? '<button type="button" class="btn-primary" onclick="window.__djPaySaju(\'tiktok_saju\', \'/tiktok/saju/\')" style="flex:1;min-width:200px">🔓 틱톡 사주 패키지 전체 해금 (9,900원) →</button>' +
                   '<button type="button" class="btn-ghost" onclick="window.__djGoSaju(\'/tiktok/saju/\')" style="flex:1;min-width:160px">틱톡 사주 먼저 보러가기</button>'
                 : '<button type="button" class="btn-primary" onclick="window.__djPaySaju(\'saju_deep\', \'/saju/\')" style="flex:1;min-width:200px">🔓 심층 사주풀이 바로 해금 (회원 19,800원) →</button>' +
                   '<button type="button" class="btn-ghost" onclick="window.__djGoSaju(\'/saju/\')" style="flex:1;min-width:160px">먼저 무료 사주 맛보기</button>') +
             '</div>' +
           '</section>';
+    }
+    if (isTiktokMode()) {
+      var funnelEl = document.getElementById("sfFunnel");
+      if (funnelEl) {
+        funnelEl.innerHTML =
+          '<span class="sf-funnel-k">🎁 크리에이티브 기념 · MBTI &amp; 멀티 궁합 무료</span>' +
+          '<h3>성향과 궁합 파악은 끝.<br>이제 <em>타고난 사주와 돈·타이밍</em>을 열어보세요</h3>' +
+          '<p><b>틱톡 사주 특별 패키지(9,900원)</b> 하나로 <b>SAJU×MBTI 본체 비교 · 재물/돈 처방 · 심층 사주 CH 03~08 · 10년 대운</b>이 전부 함께 열립니다.</p>' +
+          '<div class="sf-plans">' +
+            '<a class="sf-plan g" href="/tiktok/saju/" target="_top" onclick="event.preventDefault();window.__djPaySaju(\'tiktok_saju\', \'/tiktok/saju/\');">' +
+              '<span class="ico">🔮</span>' +
+              '<span class="tx"><b>틱톡 크리에이티브 특별 사주 패키지</b><span>SAJU×MBTI 본체 + 재물·돈 처방 + 심층 사주(CH 03~08) 전체</span></span>' +
+              '<span class="pr" style="text-align:right;line-height:1.3">9,900원<br><small style="font-size:11px;opacity:.75;font-weight:600;text-decoration:line-through">19,800원</small></span>' +
+            '</a>' +
+          '</div>' +
+          '<p class="sf-free">심층 MBTI 기본 결과와 16유형 멀티 궁합은 크리에이티브 기념 무료입니다 🙌</p>';
+      }
     }
     if (el.resGaeun3) el.resGaeun3.innerHTML = "";
     if (el.resFolds) el.resFolds.innerHTML = "";
@@ -5239,6 +5291,7 @@ const FLIP_NOTE = {
     openOwnResult: openOwnResult,
     rerenderCross: function () {
       if (el.resCross && lastRes) el.resCross.innerHTML = crossHtml(lastRes, false);
+      if (el.resMoney && lastRes) el.resMoney.innerHTML = moneyCardHtml(lastRes);
     },
     getLastMbtiCode: function () {
       return (lastRes && lastRes.mbti && lastRes.mbti.code) ||

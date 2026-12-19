@@ -125,8 +125,14 @@ export function SajuAppFrame({
           <span className="sm:hidden">홈</span>
         </Link>
 
-        <nav aria-label="덕지 운세 메뉴" className="flex-1 min-w-0 grid grid-cols-5 sm:flex sm:flex-none items-center gap-1">
-          {TABS.map((t) => {
+        <nav aria-label="덕지 운세 메뉴" className={`flex-1 min-w-0 grid ${campaign?.startsWith("tiktok") ? "grid-cols-2 max-w-[260px]" : "grid-cols-5"} sm:flex sm:flex-none items-center gap-1`}>
+          {(campaign?.startsWith("tiktok")
+            ? [
+                { id: "saju-mbti" as SajuAppId, label: "🧬 심층 MBTI", shortLabel: "🧬 MBTI", href: "/tiktok/mbti/" },
+                { id: "saju" as SajuAppId, label: "🔮 심층 사주풀이", shortLabel: "🔮 사주", href: "/tiktok/saju/" },
+              ]
+            : TABS
+          ).map((t) => {
             const active = t.id === activeId
             return (
               <Link

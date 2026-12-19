@@ -381,8 +381,8 @@
       host = document.createElement("section");
       host.id = "djCompatProHost";
       if (resultVisible) {
-        // 결과지 상단(한줄 풀이 바로 아래)에 배치해 이탈 전 즉흥 결제 전환율 극대화
-        var anchor = document.getElementById("resVerdict") || document.getElementById("resHero") || resultScreen.firstChild;
+        // 연애·인간관계(#resPeople) 바로 아래, 사주 프리미엄(#resCross/#resMoney) 바로 위로 문맥상 자연스럽게 배치
+        var anchor = document.getElementById("resPeople") || document.getElementById("resVerdict") || document.getElementById("resHero") || resultScreen.firstChild;
         if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(host, anchor.nextSibling);
         else resultScreen.appendChild(host);
       } else {
