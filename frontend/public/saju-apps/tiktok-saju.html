@@ -1696,7 +1696,8 @@ img,svg,video{max-width:100%}
       calendar: inp.calendar, hasTime: inp.timeIdx >= 0, focus: inp.focus || "none",
       lackEl: a.lackEl, freeChapters: 2, previewPages: 1
     });
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo(0, 0);
+    try { document.documentElement.scrollTop = 0; document.body.scrollTop = 0; } catch (_) {}
   }
 
   function elColor(el) { return Core.ELEM_COLOR[el] || "#f4ecdd"; }
@@ -2541,7 +2542,7 @@ function mxTenDeep(saju, a) { return dhTenHTML(mxDhP(saju, a)); }
       $("payBtn").disabled = false;
       if ($("paySheet").classList.contains("open")) closeSheet();
       toast("🔓 3~8장이 열렸습니다");
-      try { host.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) { }
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }).catch(function (err) {
       /* 실패 시 유료 본문을 절대 노출하지 않는다 */
       state.paid = false;
