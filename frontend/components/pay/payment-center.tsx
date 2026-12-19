@@ -196,11 +196,15 @@ export function PaymentCenter({ defaultTab = "dp" }: { defaultTab?: CenterTab })
             setNotice("")
             if (res.productCode && res.unlockToken) {
               saveUnlockLocally(res.productCode, res.unlockToken)
+              const appendTok = (base: string) =>
+                `${base}${base.includes("?") ? "&" : "?"}unlock=${encodeURIComponent(res.unlockToken!)}&pkg=${encodeURIComponent(res.productCode!)}`
               const target =
                 res.productCode === "mbti_compat"
                   ? `/saju-mbti/?unlock=${encodeURIComponent(res.unlockToken)}`
                   : res.productCode === "tiktok_saju" || res.productCode === "test_100"
-                    ? `/tiktok/saju/?unlock=${encodeURIComponent(res.unlockToken)}&pkg=${encodeURIComponent(res.productCode)}`
+                    ? back && (back.startsWith("/tiktok/saju/") || back.startsWith("/tiktok/mbti/"))
+                      ? appendTok(back)
+                      : `/tiktok/saju/?unlock=${encodeURIComponent(res.unlockToken)}&pkg=${encodeURIComponent(res.productCode)}`
                     : res.productCode === "fortune_mini"
                       ? `${back && back.startsWith("/fortune/") ? back : "/fortune/daily/"}?unlock=${encodeURIComponent(res.unlockToken)}`
                       : `/saju/?unlock=${encodeURIComponent(res.unlockToken)}&pkg=${encodeURIComponent(res.productCode)}`
@@ -221,7 +225,7 @@ export function PaymentCenter({ defaultTab = "dp" }: { defaultTab?: CenterTab })
     }
   }, [])
 
-  const handlePay = async () => {
+  const handlePay = async (overrideMethod?: FirstPayMethod) => {
     if (!agreed) return setNotice("결제 및 환불 규정에 동의해 주세요.")
     setNotice("")
     setDone("")
@@ -230,11 +234,17 @@ export function PaymentCenter({ defaultTab = "dp" }: { defaultTab?: CenterTab })
 
     try {
       const productType: FirstPayProductType = tab === "dp" ? "dp_charge" : sajuProdId
+      const chosenMethod = overrideMethod ?? method
+      let creatorRef = ""
+      try {
+        creatorRef = sessionStorage.getItem("duckji_creator_ref") || ""
+      } catch {}
       const prepared = await prepareFirstPay({
         productType,
         amount: tab === "dp" ? dpAmount : undefined,
-        payMethod: (tab === "dp" || !isMember) && method === "DP" ? "CARD" : method,
+        payMethod: (tab === "dp" || !isMember) && chosenMethod === "DP" ? "CARD" : chosenMethod,
         returnUrl: `${window.location.origin}${window.location.pathname}`,
+        meta: creatorRef ? { creatorRef } : undefined,
       })
       if (!prepared.ok) {
         setNotice(prepared.error)
@@ -244,11 +254,15 @@ export function PaymentCenter({ defaultTab = "dp" }: { defaultTab?: CenterTab })
       if (prepared.data.provider === "dp" && prepared.data.paid && prepared.data.unlockToken) {
         saveUnlockLocally(productType, prepared.data.unlockToken)
         loadPoints().catch(() => {})
+        const appendTok = (base: string) =>
+          `${base}${base.includes("?") ? "&" : "?"}unlock=${encodeURIComponent(prepared.data.unlockToken!)}&pkg=${encodeURIComponent(productType)}`
         const target =
           productType === "mbti_compat"
             ? `/saju-mbti/?unlock=${encodeURIComponent(prepared.data.unlockToken)}`
             : productType === "tiktok_saju" || productType === "test_100"
-              ? `/tiktok/saju/?unlock=${encodeURIComponent(prepared.data.unlockToken)}&pkg=${encodeURIComponent(productType)}`
+              ? next && (next.startsWith("/tiktok/saju/") || next.startsWith("/tiktok/mbti/"))
+                ? appendTok(next)
+                : `/tiktok/saju/?unlock=${encodeURIComponent(prepared.data.unlockToken)}&pkg=${encodeURIComponent(productType)}`
               : productType === "fortune_mini"
                 ? `${next && next.startsWith("/fortune/") ? next : "/fortune/daily/"}?unlock=${encodeURIComponent(prepared.data.unlockToken)}`
                 : `/saju/?unlock=${encodeURIComponent(prepared.data.unlockToken)}&pkg=${encodeURIComponent(productType)}`
@@ -440,6 +454,27 @@ export function PaymentCenter({ defaultTab = "dp" }: { defaultTab?: CenterTab })
         </section>
       )}
 
+      {/* 보유 DP 충분한 로그인 회원(크리에이터 등)용 1클릭 즉시 해금 배너 */}
+      {tab === "saju" && isMember && (visibleBalance ?? 0) >= payAmount && (
+        <section className="rounded-2xl border-2 border-amber-400/70 bg-gradient-to-br from-amber-500/15 via-zinc-900/90 to-zinc-950 p-5 space-y-3 shadow-[0_0_24px_rgba(251,191,36,0.16)]">
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <span className="text-xs font-extrabold text-amber-300">🪙 보유 DP 즉시 해금 가능 · PG 결제창 이동 없음</span>
+            <span className="text-xs text-zinc-300">보유 <b className="text-amber-200">{(visibleBalance ?? 0).toLocaleString()} DP</b></span>
+          </div>
+          <p className="text-xs text-zinc-300 leading-relaxed">
+            카드 입력 없이 보유 중인 <b>{payAmount.toLocaleString()} DP</b>를 바로 차감하고 CH 03~08 사주 본문과 틱톡 MBTI 본체 비교를 즉시 열 수 있습니다.
+          </p>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => handlePay("DP")}
+            className="w-full h-12 rounded-xl bg-gradient-to-r from-amber-300 to-amber-500 text-zinc-950 font-black text-sm sm:text-base hover:brightness-105 transition disabled:opacity-50"
+          >
+            {busy ? "DP 차감 및 해금 중..." : `🪙 보유 DP로 바로 열기 (${payAmount.toLocaleString()} DP 차감)`}
+          </button>
+        </section>
+      )}
+
       {/* 결제 수단 선택 (한국결제네트웍스 KPN FirstPay 직접 연동 + 보유 DP 결제) */}
       <section className="space-y-2">
         <h3 className="text-sm font-bold text-zinc-200">결제 수단 (한국결제네트웍스 FirstPay{tab === "saju" && isMember ? " · 보유 DP" : ""})</h3>
@@ -514,7 +549,7 @@ export function PaymentCenter({ defaultTab = "dp" }: { defaultTab?: CenterTab })
 
         <button
           type="button"
-          onClick={handlePay}
+          onClick={() => handlePay()}
           disabled={busy}
           className="w-full h-12 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-zinc-950 font-extrabold text-sm flex items-center justify-center gap-2 disabled:opacity-60 transition-all"
         >

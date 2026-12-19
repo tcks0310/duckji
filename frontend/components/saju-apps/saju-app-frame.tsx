@@ -77,11 +77,15 @@ export function SajuAppFrame({
   // + iframe 내부에서 결제/로그인 요청 시 부모 창(top-level)에서 KPN FirstPay/로그인 이동 (카톡 인앱 팝업 차단 방지)
   useEffect(() => {
     if (typeof window === "undefined") return
-    if (campaign) {
-      try {
+    try {
+      const sp = new URLSearchParams(window.location.search)
+      const creatorParam = sp.get("c") || sp.get("creator_ref") || ""
+      if (creatorParam) {
+        sessionStorage.setItem("duckji_creator_ref", creatorParam.slice(0, 48))
+      } else if (campaign && !sessionStorage.getItem("duckji_creator_ref")) {
         sessionStorage.setItem("duckji_creator_ref", campaign)
-      } catch {}
-    }
+      }
+    } catch {}
     const qs = window.location.search
     if (qs) {
       const sep = src.includes("?") ? "&" : "?"
@@ -90,21 +94,17 @@ export function SajuAppFrame({
     const onMessage = (e: MessageEvent) => {
       if (e.origin !== window.location.origin || !e.data || typeof e.data !== "object") return
       const msg = e.data as { type?: string; product?: string; next?: string; href?: string }
+      const currentFull = `${window.location.pathname}${window.location.search}`
       if (msg.type === "DUCKJI_OPEN_PAY" && msg.product) {
-        const nextPath = campaign
-          ? window.location.pathname
-          : msg.next && msg.next.startsWith("/")
-            ? msg.next
-            : window.location.pathname
+        const nextPath = msg.next && msg.next.startsWith("/") ? msg.next : currentFull
         const refParam = campaign ? `&ref=${encodeURIComponent(campaign)}` : ""
         window.location.href = `/pay/?tab=saju&product=${encodeURIComponent(msg.product)}&next=${encodeURIComponent(nextPath)}${refParam}`
       } else if (msg.type === "DUCKJI_OPEN_LOGIN") {
-        const nextPath = campaign
-          ? window.location.pathname
-          : msg.next && msg.next.startsWith("/")
-            ? msg.next
-            : window.location.pathname
+        const nextPath = msg.next && msg.next.startsWith("/") ? msg.next : currentFull
         window.location.href = `/login/?next=${encodeURIComponent(nextPath)}`
+      } else if (msg.type === "DUCKJI_OPEN_SIGNUP") {
+        const nextPath = msg.next && msg.next.startsWith("/") ? msg.next : currentFull
+        window.location.href = `/join/?next=${encodeURIComponent(nextPath)}`
       } else if (msg.type === "DUCKJI_NAVIGATE" && msg.href && msg.href.startsWith("/")) {
         window.location.href = msg.href
       }

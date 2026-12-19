@@ -3744,7 +3744,7 @@ function duckhuCardHtml(res) {
     const curCode = String(m.code || "INTJ");
     const tiktok = isTiktokMode();
     const sajuBone = !shared ? sajuBoneMbtiFromSaved() : null;
-    const sajuPath = tiktok ? "/tiktok/saju/" : "/saju/";
+    const sajuPath = tiktok ? ("/tiktok/saju/?from=mbti&mbti=" + encodeURIComponent(curCode)) : "/saju/";
 
     if (tiktok && (!window.__djTiktokSajuUnlocked || !sajuBone)) {
       const paidOnlyNeedBirth = Boolean(window.__djTiktokSajuUnlocked && !sajuBone);
@@ -3776,7 +3776,7 @@ function duckhuCardHtml(res) {
                 ? '결제가 확인되었습니다! <b>틱톡 사주</b>에서 생년월일시를 입력하면 <b>SAJU × MBTI 본체 결과</b>가 자동으로 열립니다.'
                 : '<b>타고난 본체(사주) vs 지금의 나(' + esc(curCode) + ')</b> 교차 분석은 블러 잠금 중입니다.<br><b>틱톡 사주(9,900원)</b> 결제 후 내 사주 결과를 불러오면 바로 확인할 수 있습니다.') +
             '</p>' +
-            '<button type="button" class="btn-primary" onclick="window.__djGoSaju(\'/tiktok/saju/\')" style="width:100%;max-width:340px">' +
+            '<button type="button" class="btn-primary" onclick="window.__djGoSaju(\'' + sajuPath + '\')" style="width:100%;max-width:340px">' +
               (paidOnlyNeedBirth ? '🔮 틱톡 사주에서 내 사주 불러오기 →' : '🔮 틱톡 사주로 가서 결제하고 결과 열기 (9,900원) →') +
             '</button>' +
           '</div>' +
@@ -3847,7 +3847,8 @@ function duckhuCardHtml(res) {
     const info = MBTI_MAP[res.mbti.code] || {};
     const t = res.type || {};
     const tiktok = isTiktokMode();
-    const sajuPath = tiktok ? "/tiktok/saju/" : "/saju/";
+    const curCode = String((res.mbti && res.mbti.code) || "INTJ");
+    const sajuPath = tiktok ? ("/tiktok/saju/?from=money&mbti=" + encodeURIComponent(curCode)) : "/saju/";
     const unlockedMoney = Boolean(window.__djTiktokSajuUnlocked);
     const row = function (cls, tagCls, tag, body) {
       return '<div class="mny-row' + (cls ? " " + cls : "") + '">' +
@@ -3879,8 +3880,8 @@ function duckhuCardHtml(res) {
             '</p>' +
             '<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;width:100%;max-width:360px">' +
               (tiktok
-                ? '<button type="button" class="btn-primary" onclick="window.__djPaySaju(\'tiktok_saju\', \'/tiktok/saju/\')" style="width:100%">🔮 틱톡 사주(9,900원) 결제하고 재물 처방 열기 →</button>' +
-                  '<button type="button" class="btn-ghost" onclick="window.__djGoSaju(\'/tiktok/saju/\')" style="width:100%">틱톡 사주 먼저 보러가기</button>'
+                ? '<button type="button" class="btn-primary" onclick="window.__djPaySaju(\'tiktok_saju\', \'' + sajuPath + '\')" style="width:100%">🔮 틱톡 사주(9,900원) 결제하고 재물 처방 열기 →</button>' +
+                  '<button type="button" class="btn-ghost" onclick="window.__djGoSaju(\'' + sajuPath + '\')" style="width:100%">틱톡 사주 먼저 보러가기</button>'
                 : '<button type="button" class="btn-primary" onclick="window.__djGoSaju(\'/saju/\')" style="width:100%">🔮 사주에서 내 재물 처방·황금 시간 보기 →</button>') +
             '</div>' +
           '</div>' +
@@ -3923,6 +3924,9 @@ function duckhuCardHtml(res) {
     const info = MBTI_MAP[res.mbti.code] || {};
     if (!info.best || !info.worst) return "";
     const bp = MBTI_MAP[info.best[0]] || {}, wp = MBTI_MAP[info.worst[0]] || {};
+    const tiktok = isTiktokMode();
+    const curCode = String((res.mbti && res.mbti.code) || "INTJ");
+    const loveSajuPath = tiktok ? ("/tiktok/saju/?from=love&mbti=" + encodeURIComponent(curCode)) : "/saju/";
     return '<section class="ppl" aria-label="곁에 둘 사람">' +
       '<div class="ppl-card gold">' +
         '<span class="bdg gold">곁에 두면 이득</span>' +
@@ -3935,8 +3939,14 @@ function duckhuCardHtml(res) {
         '<p>' + esc(info.worst[1]) + '</p>' +
       '</div>' +
       '<div style="grid-column:1 / -1;margin-top:4px;padding:14px 16px;border-radius:14px;background:rgba(255,255,255,.04);border:1px dashed rgba(245,195,106,.35);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">' +
-        '<p style="margin:0;font-size:12.5px;color:#cbd5e1;line-height:1.55;word-break:keep-all">※ 참고: 위 내용은 MBTI 성향 기준의 가벼운 참고용이며 <b>정확한 궁합 결과가 아닙니다.</b><br>두 사람의 생년월일시로 <b>더 정확히 상대방과의 궁합을 알고 싶다면?</b></p>' +
-        '<button type="button" onclick="window.__djGoSaju(\'' + (isTiktokMode() ? "/tiktok/saju/" : "/saju/") + '\')" style="padding:9px 14px;border-radius:10px;border:none;background:#f5c36a;color:#191104;font-size:12px;font-weight:900;cursor:pointer;white-space:nowrap">💞 사주로 정확한 궁합 보기 →</button>' +
+        '<p style="margin:0;font-size:12.5px;color:#cbd5e1;line-height:1.55;word-break:keep-all">' +
+          (tiktok
+            ? '※ 참고: 위 내용은 MBTI 성향 기준의 가벼운 참고용입니다.<br>내 생년월일시로 <b>타고난 연애 패턴과 인연 타이밍을 정확히 알고 싶다면?</b>'
+            : '※ 참고: 위 내용은 MBTI 성향 기준의 가벼운 참고용이며 <b>정확한 궁합 결과가 아닙니다.</b><br>두 사람의 생년월일시로 <b>더 정확히 상대방과의 궁합을 알고 싶다면?</b>') +
+        '</p>' +
+        '<button type="button" onclick="window.__djGoSaju(\'' + loveSajuPath + '\')" style="padding:9px 14px;border-radius:10px;border:none;background:#f5c36a;color:#191104;font-size:12px;font-weight:900;cursor:pointer;white-space:nowrap">' +
+          (tiktok ? '💞 사주로 내 연애운·인연 타이밍 보기 →' : '💞 사주로 정확한 궁합 보기 →') +
+        '</button>' +
       '</div>' +
     '</section>';
   }
@@ -4819,8 +4829,8 @@ const FLIP_NOTE = {
             '</p>' +
             '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
               (isTiktokMode()
-                ? '<button type="button" class="btn-primary" onclick="window.__djPaySaju(\'tiktok_saju\', \'/tiktok/saju/\')" style="flex:1;min-width:200px">🔓 틱톡 사주 패키지 전체 해금 (9,900원) →</button>' +
-                  '<button type="button" class="btn-ghost" onclick="window.__djGoSaju(\'/tiktok/saju/\')" style="flex:1;min-width:160px">틱톡 사주 먼저 보러가기</button>'
+                ? '<button type="button" class="btn-primary" onclick="window.__djPaySaju(\'tiktok_saju\', \'/tiktok/saju/?from=mbti&mbti=' + encodeURIComponent(res.mbti.code) + '\')" style="flex:1;min-width:200px">🔓 틱톡 사주 패키지 전체 해금 (9,900원) →</button>' +
+                  '<button type="button" class="btn-ghost" onclick="window.__djGoSaju(\'/tiktok/saju/?from=mbti&mbti=' + encodeURIComponent(res.mbti.code) + '\')" style="flex:1;min-width:160px">틱톡 사주 먼저 보러가기</button>'
                 : '<button type="button" class="btn-primary" onclick="window.__djPaySaju(\'saju_deep\', \'/saju/\')" style="flex:1;min-width:200px">🔓 심층 사주풀이 바로 해금 (회원 19,800원) →</button>' +
                   '<button type="button" class="btn-ghost" onclick="window.__djGoSaju(\'/saju/\')" style="flex:1;min-width:160px">먼저 무료 사주 맛보기</button>') +
             '</div>' +
@@ -4834,7 +4844,7 @@ const FLIP_NOTE = {
           '<h3>성향과 궁합 파악은 끝.<br>이제 <em>타고난 사주와 돈·타이밍</em>을 열어보세요</h3>' +
           '<p><b>틱톡 사주 특별 패키지(9,900원)</b> 하나로 <b>SAJU×MBTI 본체 비교 · 재물/돈 처방 · 심층 사주 CH 03~08 · 10년 대운</b>이 전부 함께 열립니다.</p>' +
           '<div class="sf-plans">' +
-            '<a class="sf-plan g" href="/tiktok/saju/" target="_top" onclick="event.preventDefault();window.__djPaySaju(\'tiktok_saju\', \'/tiktok/saju/\');">' +
+            '<a class="sf-plan g" href="/tiktok/saju/?from=mbti&mbti=' + encodeURIComponent(res.mbti.code) + '" target="_top" onclick="event.preventDefault();window.__djPaySaju(\'tiktok_saju\', \'/tiktok/saju/?from=mbti&mbti=' + encodeURIComponent(res.mbti.code) + '\');">' +
               '<span class="ico">🔮</span>' +
               '<span class="tx"><b>틱톡 크리에이터 특별 사주 패키지</b><span>SAJU×MBTI 본체 + 재물·돈 처방 + 심층 사주(CH 03~08) 전체</span></span>' +
               '<span class="pr" style="text-align:right;line-height:1.3">9,900원<br><small style="font-size:11px;opacity:.75;font-weight:600;text-decoration:line-through">19,800원</small></span>' +

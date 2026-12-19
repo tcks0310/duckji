@@ -48,9 +48,11 @@ const CREATOR_REF_KEY = "duckji_creator_ref"
 function detectRefTag(path: string): string | null {
   try {
     const params = new URLSearchParams(window.location.search)
-    const fromQuery = (params.get("ref") || params.get("utm_source") || "").trim()
+    const fromQuery = (params.get("c") || params.get("ref") || params.get("utm_source") || "").trim()
     let tag = fromQuery
     if (!tag) {
+      const existing = sessionStorage.getItem(CREATOR_REF_KEY)
+      if (existing) return existing
       if (path.startsWith("/tiktok/mbti")) tag = "tiktok-mbti"
       else if (path.startsWith("/tiktok/saju")) tag = "tiktok-saju"
     }

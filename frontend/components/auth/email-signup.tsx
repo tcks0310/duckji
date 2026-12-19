@@ -5,7 +5,7 @@ import { useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { loginWithEmail, needsCode, SIGNUP_PATH, signupWithEmail } from "@/lib/member-auth"
-import { AuthShell, AuthTitle, CheckRow, Field, fieldClass, finishLogin, Notice, PasswordInput, PrimaryButton, SocialButtons, StepBar } from "@/components/auth/auth-shell"
+import { AuthShell, AuthTitle, CheckRow, Field, fieldClass, finishLogin, nextPath, Notice, PasswordInput, PrimaryButton, SocialButtons, StepBar } from "@/components/auth/auth-shell"
 import { EmailCodeStep } from "@/components/auth/email-code-step"
 
 // 내국인 회원가입 (/join/korean): 약관 동의 → 정보 입력 → 이메일 인증 → 휴대폰 본인인증(/signup)
@@ -57,7 +57,7 @@ export function EmailSignup() {
       setExisting(Boolean(r.existing))
       return setStep(2)
     }
-    if (r.success) return finishLogin(router, r.user) // Cognito 없는 로컬 개발
+    if (r.success) return finishLogin(router, r.user, nextPath()) // Cognito 없는 로컬 개발
     if (r.signupRequired) return router.push(SIGNUP_PATH)
     setError(r.error)
   }
@@ -66,7 +66,7 @@ export function EmailSignup() {
   const afterVerified = async () => {
     setError("")
     const r = await loginWithEmail(email, password)
-    if (r.success) return finishLogin(router, r.user)
+    if (r.success) return finishLogin(router, r.user, nextPath())
     if (!needsCode(r) && r.signupRequired) return router.push(SIGNUP_PATH)
     setError(
       existing

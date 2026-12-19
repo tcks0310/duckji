@@ -17,7 +17,7 @@ type Summary = {
   hourly: { hour: number; sessions: number }[]
   countries: { country: string; visitors: number; sessions: number; signups: number }[]
   sources: { source: string; sessions: number; signups: number }[]
-  refTags?: { tag: string; visitors: number; sessions: number; pageviews: number; payVisits: number; signups: number }[]
+  refTags?: { tag: string; visitors: number; sessions: number; pageviews: number; payVisits: number; paidOrders?: number; paidRevenue?: number; signups: number }[]
   devices: { device: string; sessions: number }[]
   pages: { path: string; pageviews: number; visitors: number }[]
   searches: { query: string; count: number; visitors: number }[]
@@ -411,6 +411,7 @@ export function AdminDashboard({ stats }: { stats: DashboardStat[] }) {
                   <th className="pb-2 pr-3 font-medium text-right">방문</th>
                   <th className="pb-2 pr-3 font-medium text-right">조회수</th>
                   <th className="pb-2 pr-3 font-medium text-right">결제창 진입</th>
+                  <th className="pb-2 pr-3 font-medium text-right">결제 완료</th>
                   <th className="pb-2 font-medium text-right">가입</th>
                 </tr>
               </thead>
@@ -427,6 +428,7 @@ export function AdminDashboard({ stats }: { stats: DashboardStat[] }) {
                     <td className="py-2 pr-3 text-right tabular-nums text-zinc-300">{n(t.sessions)}</td>
                     <td className="py-2 pr-3 text-right tabular-nums text-zinc-400">{n(t.pageviews)}</td>
                     <td className="py-2 pr-3 text-right tabular-nums text-amber-300 font-semibold">{t.payVisits ? n(t.payVisits) : "-"}</td>
+                    <td className="py-2 pr-3 text-right tabular-nums text-sky-300 font-semibold">{t.paidOrders ? `${n(t.paidOrders)}건 (${n(t.paidRevenue || 0)}원)` : "-"}</td>
                     <td className="py-2 text-right tabular-nums text-emerald-300 font-semibold">{t.signups ? n(t.signups) : "-"}</td>
                   </tr>
                 ))}

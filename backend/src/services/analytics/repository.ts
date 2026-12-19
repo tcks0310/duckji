@@ -91,6 +91,24 @@ export const analyticsRepository = {
       ORDER BY sessions DESC
       LIMIT 30`)
 
+    let paidByTag: Record<string, { orders: number; revenue: number }> = {}
+    try {
+      const paidRows = await q(`
+        SELECT COALESCE(payload_json->>'creatorRef', '') AS tag,
+               COUNT(*) AS paid_orders,
+               COALESCE(SUM(amount), 0) AS paid_revenue
+        FROM fortune_unlocks
+        WHERE status = 'paid'
+          AND paid_at >= ${SINCE}
+          AND COALESCE(payload_json->>'creatorRef', '') <> ''
+        GROUP BY 1`)
+      for (const r of paidRows) {
+        paidByTag[String(r.tag)] = { orders: num(r.paid_orders), revenue: num(r.paid_revenue) }
+      }
+    } catch {
+      paidByTag = {}
+    }
+
     const devices = await q(`${SESSIONS}
       SELECT COALESCE(device, 'unknown') AS device, COUNT(*) AS sessions FROM sessions GROUP BY 1 ORDER BY sessions DESC`)
 
@@ -121,14 +139,20 @@ export const analyticsRepository = {
       hourly: Array.from({ length: 24 }, (_, hour) => ({ hour, sessions: num(hourly.find((r) => num(r.hour) === hour)?.sessions) })),
       countries: countries.map((r) => ({ country: String(r.country), visitors: num(r.visitors), sessions: num(r.sessions), signups: num(r.signups) })),
       sources: sources.map((r) => ({ source: String(r.source), sessions: num(r.sessions), signups: num(r.signups) })),
-      refTags: refTags.map((r) => ({
-        tag: String(r.tag),
-        visitors: num(r.visitors),
-        sessions: num(r.sessions),
-        pageviews: num(r.pageviews),
-        payVisits: num(r.pay_visits),
-        signups: num(r.signups),
-      })),
+      refTags: refTags.map((r) => {
+        const tag = String(r.tag)
+        const paid = paidByTag[tag] || { orders: 0, revenue: 0 }
+        return {
+          tag,
+          visitors: num(r.visitors),
+          sessions: num(r.sessions),
+          pageviews: num(r.pageviews),
+          payVisits: num(r.pay_visits),
+          paidOrders: paid.orders,
+          paidRevenue: paid.revenue,
+          signups: num(r.signups),
+        }
+      }),
       devices: devices.map((r) => ({ device: String(r.device), sessions: num(r.sessions) })),
       pages: pages.map((r) => ({ path: String(r.path), pageviews: num(r.pageviews), visitors: num(r.visitors) })),
       searches: searches.map((r) => ({ query: String(r.query), count: num(r.count), visitors: num(r.visitors) })),

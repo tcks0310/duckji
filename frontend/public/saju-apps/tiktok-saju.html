@@ -563,6 +563,12 @@ img,svg{max-width:100%}
       </div>
     </div>
 
+    <!-- 비회원 결제 직후 평생 보관 가입 유도 배너 -->
+    <div id="guestSaveBanner" hidden style="margin:0 0 12px;padding:14px 16px;border-radius:14px;background:linear-gradient(135deg,rgba(245,195,106,.16),rgba(239,68,68,.12));border:1.5px solid rgba(245,195,106,.55)"></div>
+
+    <!-- 로그인 결제 완료 회원(크리에이터) 전용 홍보 링크 복사 박스 -->
+    <div id="creatorShareBox" hidden style="margin:0 0 12px;padding:14px 16px;border-radius:14px;background:linear-gradient(135deg,rgba(212,175,55,.12),rgba(17,13,28,.9));border:1px solid rgba(212,175,55,.42)"></div>
+
     <!-- 원국표 -->
     <section class="card" id="wongukCard" aria-labelledby="wgTitle">
       <p class="kicker">원국표 · 四柱八字</p>
@@ -571,6 +577,9 @@ img,svg{max-width:100%}
       <p class="wg-cap" id="wgCap"></p>
       <div class="wg-tags" id="wgTags"></div>
     </section>
+
+    <!-- 틱톡 MBTI 유입 맥락별 무료 1줄 맛보기 카드 (?from=money|love|mbti) -->
+    <section class="card" id="fromPreviewCard" hidden style="border:1.5px solid rgba(245,195,106,.55);background:linear-gradient(155deg,rgba(245,195,106,.12),rgba(17,13,28,.96))"></section>
 
     <!-- 오행 분포 -->
     <section class="card" id="elemCard" aria-labelledby="elemTitle">
@@ -644,7 +653,7 @@ img,svg{max-width:100%}
     <!-- 환불·약관 안내 -->
     <div class="policy" id="policyNote">
       <a href="/refund/" id="refundLink" rel="noopener">환불 및 이용약관 →</a>
-      <p>디지털 콘텐츠 열람 및 1:1 상담 개시 후에는 전자상거래법상 청약철회가 제한될 수 있습니다 (법률 검토 후 확정)</p>
+      <p>디지털 콘텐츠 열람 및 1:1 상담 개시 후에는 전자상거래법상 청약철회가 제한될 수 있습니다.</p>
     </div>
   </div>
 
@@ -677,20 +686,19 @@ img,svg{max-width:100%}
     <div class="sheet-h">
       <div>
         <small>DUCKJI · DUCKSOON ATELIER</small>
-        <h3 id="payTitle">상품 6종 중 선택</h3>
+        <h3 id="payTitle">틱톡 크리에이터 특별 패키지</h3>
       </div>
       <button class="sheet-x" id="sheetClose" type="button" aria-label="결제 시트 닫기">✕</button>
     </div>
 
-    <div class="sku-list" id="skuList" role="radiogroup" aria-label="상품 6종"></div>
-    <p class="sku-note">※ 2027 신년운세(기준 29,000~39,000원)와 광고 없는 구독의 가격은 <b>가정 표기</b>이며 최종 확정 전입니다.</p>
+    <div class="sku-list" id="skuList" role="radiogroup" aria-label="틱톡 크리에이터 특별 패키지"></div>
 
     <button class="cta sheet-pay" id="payBtn" type="button">선택한 상품으로 결제하고 열람하기</button>
     <p class="fine" id="payStatus" role="status" aria-live="polite" style="text-align:center"></p>
 
     <div class="policy" style="margin-top:12px">
       <a href="/refund/" id="refundLink2" rel="noopener">환불 및 이용약관 →</a>
-      <p>디지털 콘텐츠 열람 및 1:1 상담 개시 후에는 전자상거래법상 청약철회가 제한될 수 있습니다 (법률 검토 후 확정)</p>
+      <p>디지털 콘텐츠 열람 및 1:1 상담 개시 후에는 전자상거래법상 청약철회가 제한될 수 있습니다.</p>
       <p>결제는 결제센터에서 진행되며, 결제 완료 후 서버가 결제를 검증한 경우에만 본문이 열립니다.</p>
     </div>
   </div>
@@ -1643,6 +1651,10 @@ img,svg{max-width:100%}
     var fields = Core.careerScores(a, res.saju);
     state.input = inp; state.res = res; state.saju = res.saju; state.a = a; state.fields = fields;
 
+    try {
+      sessionStorage.setItem("duckji_tiktok_saju_input", JSON.stringify(inp));
+    } catch (_) {}
+
     trackEvent("input_complete", {
       calendar: inp.calendar, hasTime: inp.timeIdx >= 0,
       focus: inp.focus || "none"
@@ -1680,6 +1692,7 @@ img,svg{max-width:100%}
     $("resMeta").textContent = metaTxt;
 
     renderWonguk(saju, a);
+    renderFromPreview(saju, a);
     renderElem(a);
     renderCh01(saju, a, state.fields, inp);
     renderCh02(saju, a);
@@ -2109,8 +2122,184 @@ function mxTenDeep(saju, a) { return dhTenHTML(mxDhP(saju, a)); }
   }
   function setPayStatus(msg) { $("payStatus").textContent = msg || ""; }
 
+  function getLocalUser() {
+    try {
+      var raw = localStorage.getItem("dukji_user");
+      if (!raw) return null;
+      var u = JSON.parse(raw);
+      return u && (u.id || u.email || u.nickname) ? u : null;
+    } catch (_) { return null; }
+  }
+  function isLocalLoggedIn() { return Boolean(getLocalUser()); }
+
+  function calcSajuBoneMbti(saju, a) {
+    var ds = Number(saju.day.stem);
+    var tg = {};
+    ["year", "month", "day", "hour"].forEach(function (k) {
+      var pil = saju[k];
+      if (!pil) return;
+      if (k !== "day") {
+        var stg = Core.getTenGod(ds, pil.stem);
+        tg[stg] = (tg[stg] || 0) + 1;
+      }
+      var btg = Core.getTenGod(ds, Core.BRANCH_MAIN_STEM[pil.branch]);
+      tg[btg] = (tg[btg] || 0) + 1;
+    });
+    var eScore = (ds % 2 === 0 ? 1.2 : -1.2) + ((tg["식신"] || 0) + (tg["상관"] || 0) + (tg["겁재"] || 0)) * 0.7 - ((tg["정인"] || 0) + (tg["편인"] || 0)) * 0.7;
+    var nScore = ((tg["편인"] || 0) + (tg["상관"] || 0) + (tg["식신"] || 0)) * 0.8 - ((tg["정재"] || 0) + (tg["정관"] || 0) + (tg["편재"] || 0)) * 0.7;
+    var tScore = ((tg["정관"] || 0) + (tg["편관"] || 0) + (tg["편재"] || 0) + (tg["비견"] || 0)) * 0.7 - ((tg["식신"] || 0) + (tg["정인"] || 0) + (tg["편인"] || 0)) * 0.6;
+    var jScore = ((tg["정관"] || 0) + (tg["정재"] || 0) + (tg["정인"] || 0)) * 0.85 - ((tg["편관"] || 0) + (tg["편재"] || 0) + (tg["상관"] || 0) + (tg["겁재"] || 0)) * 0.65;
+    return (eScore >= 0 ? "E" : "I") + (nScore >= 0 ? "N" : "S") + (tScore >= 0 ? "T" : "F") + (jScore >= 0 ? "J" : "P");
+  }
+
+  function renderFromPreview(saju, a) {
+    var box = $("fromPreviewCard");
+    if (!box) return;
+    if (state.paid) { box.hidden = true; return; }
+    var from = "";
+    var mbti = "";
+    try {
+      from = sessionStorage.getItem("duckji_tiktok_saju_from") || "";
+      mbti = (sessionStorage.getItem("duckji_tiktok_saju_mbti") || "").toUpperCase();
+    } catch (_) {}
+    if (!from || (from !== "money" && from !== "love" && from !== "mbti")) {
+      box.hidden = true;
+      return;
+    }
+    var badge = "", title = "", line = "", ctaText = "";
+    if (from === "money") {
+      var gisin = (a.gisinEls && a.gisinEls[0]) ? a.gisinEls[0] : a.lackEl;
+      badge = "💰 6장 재물 수비 · 무료 1줄 맛보기";
+      title = "내 사주에서 돈이 붙는 방향과 새는 구멍";
+      line = "일간 <b>" + Core.STEM_KOR[saju.day.stem] + "(" + a.myEl + ") · " + esc(a.gyeok) + "</b> 기준, 돈이 붙는 통로는 <b>" + a.yongsinEl + " 기운</b>(" + esc((a.lucky && a.lucky.act) || "정산·문서화") + ") 쪽이며 <b>" + gisin + " 기운</b>이 과해지는 달에 충동 지출·계약 누수가 커집니다.";
+      ctaText = "🔓 전체 재물 처방은 9,900원 결제 시 열립니다 →";
+    } else if (from === "love") {
+      var relMode = (a.strength === "신강") ? "주도적으로 먼저 이끌고 확신을 주는 연애형" : (a.strength === "신약") ? "신뢰와 안정감이 쌓일수록 깊어지는 정착형" : "대화와 호흡이 맞을 때 빠르게 몰입하는 교감형";
+      badge = "💞 5장 연애·인연 · 무료 1줄 맛보기";
+      title = "타고난 연애 패턴과 인연 타이밍 요약";
+      line = "원국 기준 타고난 연애 결은 <b>" + relMode + "</b>이며, 나를 살리는 <b>" + a.yongsinEl + "·" + a.heesinEl + " 기운</b>이 들어오는 시기에 오래 가는 인연과 귀인이 강하게 열립니다.";
+      ctaText = "🔓 전체 연애운·인연 풀이는 9,900원 결제 시 열립니다 →";
+    } else if (from === "mbti") {
+      var boneCode = calcSajuBoneMbti(saju, a);
+      var curMbti = /^[EI][NS][TF][JP]$/.test(mbti) ? mbti : "";
+      var hit = 0;
+      if (curMbti) {
+        for (var bi = 0; bi < 4; bi++) { if (curMbti[bi] === boneCode[bi]) hit++; }
+      }
+      badge = "🧬 SAJU × MBTI · 무료 1줄 본체 비교";
+      title = curMbti ? ("방금 나온 " + curMbti + " vs 만세력 사주 본체 " + boneCode) : ("만세력으로 계산한 내 사주 본체: " + boneCode);
+      line = curMbti
+        ? ("방금 검사한 <b>" + curMbti + "</b>와 타고난 만세력 본체 <b>" + boneCode + "</b>는 4축 중 <b>" + hit + "개 축이 일치</b>합니다. " + (hit >= 3 ? "타고난 기질과 현재 성향이 같은 방향으로 밀어주는 흐름입니다." : "환경에 맞춰 새로운 무기를 꺼내 쓰고 있어, 지칠 때 본체(" + boneCode + ") 쪽으로 회복 전략이 필요합니다."))
+        : ("일간 <b>" + Core.STEM_KOR[saju.day.stem] + "(" + a.myEl + ") · " + esc(a.gyeok) + "</b> 기준 타고난 사주 본체 기질은 <b>" + boneCode + "</b>에 가깝습니다.");
+      ctaText = "🔓 4축 정밀 교차 분석은 9,900원 결제 시 열립니다 →";
+    }
+    box.innerHTML =
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px">' +
+        '<span style="font-size:11px;font-weight:900;color:#fcd34d;background:rgba(245,195,106,.16);border:1px solid rgba(245,195,106,.38);padding:4px 10px;border-radius:999px">' + badge + '</span>' +
+        '<span style="font-size:11px;color:#a1a1aa">틱톡 MBTI 연동</span>' +
+      '</div>' +
+      '<h3 style="margin:0 0 8px;font-size:16.5px;color:#fff;line-height:1.4">' + title + '</h3>' +
+      '<p style="margin:0 0 12px;font-size:13.5px;color:#e4e4e7;line-height:1.65;word-break:keep-all">' + line + '</p>' +
+      '<button type="button" id="fromPreviewCta" class="cta" style="margin:0;min-height:44px;font-size:13.5px">' + ctaText + '</button>';
+    box.hidden = false;
+    var btn = $("fromPreviewCta");
+    if (btn) btn.addEventListener("click", openSheet);
+  }
+
+  function renderPostPayBanners() {
+    var guestBox = $("guestSaveBanner");
+    var creatorBox = $("creatorShareBox");
+    if (!state.paid) {
+      if (guestBox) guestBox.hidden = true;
+      if (creatorBox) creatorBox.hidden = true;
+      return;
+    }
+    var user = getLocalUser();
+    var tok = state.pendingOrderToken || "";
+    try { if (!tok) tok = sessionStorage.getItem("duckji_guest_saju_token") || ""; } catch (_) {}
+
+    if (!user) {
+      if (creatorBox) creatorBox.hidden = true;
+      if (guestBox) {
+        var nextUrl = "/tiktok/saju/" + (tok ? ("?unlock=" + encodeURIComponent(tok)) : "");
+        guestBox.innerHTML =
+          '<p style="margin:0 0 10px;font-size:13px;color:#fef3c7;line-height:1.6;word-break:keep-all">' +
+            '<b>⚠️ 브라우저를 닫으면 결과가 사라질 수 있어요!</b><br>' +
+            '10초 무료 가입하고 내 <b>9,900원 사주 평생 보관하기</b> (가입 즉시 자동 귀속)' +
+          '</p>' +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+            '<button type="button" id="guestSignupSaveBtn" class="cta" style="margin:0;flex:1;min-width:190px;min-height:40px;font-size:13px">10초 무료 가입 · 평생 보관 →</button>' +
+            '<button type="button" id="guestLoginSaveBtn" class="pv-btn" style="flex:0 0 auto;min-height:40px;font-size:12px;padding:0 12px">이미 회원이면 로그인</button>' +
+          '</div>';
+        guestBox.hidden = false;
+        var sBtn = $("guestSignupSaveBtn");
+        if (sBtn) sBtn.addEventListener("click", function () {
+          try { sessionStorage.setItem("duckji_tiktok_saju_autorun", "1"); } catch (_) {}
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({ type: "DUCKJI_OPEN_SIGNUP", next: nextUrl }, window.location.origin);
+          } else {
+            location.href = "/join/?next=" + encodeURIComponent(nextUrl);
+          }
+        });
+        var lBtn = $("guestLoginSaveBtn");
+        if (lBtn) lBtn.addEventListener("click", function () {
+          try { sessionStorage.setItem("duckji_tiktok_saju_autorun", "1"); } catch (_) {}
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({ type: "DUCKJI_OPEN_LOGIN", next: nextUrl }, window.location.origin);
+          } else {
+            location.href = "/login/?next=" + encodeURIComponent(nextUrl);
+          }
+        });
+      }
+    } else {
+      if (guestBox) guestBox.hidden = true;
+      if (creatorBox) {
+        var rawId = String(user.nickname || user.id || user.email || "creator").replace(/[^a-zA-Z0-9가-힣_-]/g, "").slice(0, 24) || "creator";
+        var mbtiLink = "https://www.duckji.com/tiktok/mbti/?c=" + encodeURIComponent(rawId);
+        var sajuLink = "https://www.duckji.com/tiktok/saju/?c=" + encodeURIComponent(rawId);
+        creatorBox.innerHTML =
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">' +
+            '<span style="font-size:11.5px;font-weight:900;color:#fcd34d">🎬 내 틱톡 크리에이터 홍보 링크</span>' +
+            '<span style="font-size:11px;color:#a1a1aa">유입·결제 자동 집계</span>' +
+          '</div>' +
+          '<p style="margin:0 0 10px;font-size:12.5px;color:#d4d4d8;line-height:1.55">아래 전용 링크를 틱톡 프로필/댓글에 올리면 팔로워 유입 수와 9,900원 결제 전환이 내 태그(<b>' + esc(rawId) + '</b>)로 자동 집계됩니다.</p>' +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+            '<button type="button" id="copyCreatorMbtiBtn" class="pv-btn gold" style="flex:1;min-width:140px;min-height:38px;font-size:12px">🧬 틱톡 MBTI 링크 복사</button>' +
+            '<button type="button" id="copyCreatorSajuBtn" class="pv-btn" style="flex:1;min-width:140px;min-height:38px;font-size:12px">🔮 틱톡 사주 링크 복사</button>' +
+          '</div>';
+        creatorBox.hidden = false;
+        var cm = $("copyCreatorMbtiBtn");
+        if (cm) cm.addEventListener("click", function () {
+          if (navigator.clipboard) navigator.clipboard.writeText(mbtiLink).then(function () { toast("✓ 틱톡 MBTI 홍보 링크가 복사되었습니다!"); }).catch(function () {});
+        });
+        var cs = $("copyCreatorSajuBtn");
+        if (cs) cs.addEventListener("click", function () {
+          if (navigator.clipboard) navigator.clipboard.writeText(sajuLink).then(function () { toast("✓ 틱톡 사주 홍보 링크가 복사되었습니다!"); }).catch(function () {});
+        });
+      }
+    }
+  }
+
+  function claimGuestUnlockIfLoggedIn() {
+    if (!isLocalLoggedIn()) return;
+    var tok = state.pendingOrderToken || "";
+    try { if (!tok) tok = sessionStorage.getItem("duckji_guest_saju_token") || ""; } catch (_) {}
+    if (!tok) return;
+    fetch(FORTUNE_API + "/claim", {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ unlockToken: tok })
+    }).then(function (r) { return r.json(); }).then(function (d) {
+      if (d && d.ok) {
+        try { sessionStorage.removeItem("duckji_guest_saju_token"); } catch (_) {}
+      }
+    }).catch(function () {});
+  }
+
   /* ── 결제 → 덕지 KPN FirstPay 결제창 이동 → 서버 검증 후 CH03~CH08 렌더 ─── */
   function checkServerUnlockAndLoad() {
+    claimGuestUnlockIfLoggedIn();
     var tok = state.pendingOrderToken || "";
     try {
       if (!tok) tok = sessionStorage.getItem("duckji_guest_saju_token") || "";
@@ -2142,6 +2331,7 @@ function mxTenDeep(saju, a) { return dhTenHTML(mxDhP(saju, a)); }
   function payAndLoad() {
     var sku = SKUS.filter(function (s) { return s.id === state.selectedSku; })[0] || SKUS[0];
     if (!state.res) { toast("먼저 생년월일을 넣어 사주를 열어 주세요"); return; }
+    try { sessionStorage.setItem("duckji_tiktok_saju_autorun", "1"); } catch (_) {}
     trackEvent("checkout_attempt", { sku: sku.id, price: sku.price, currency: "KRW" });
     var msg = { type: "DUCKJI_OPEN_PAY", product: "tiktok_saju", next: "/tiktok/saju/" };
     if (window.parent && window.parent !== window) {
@@ -2231,6 +2421,9 @@ function mxTenDeep(saju, a) { return dhTenHTML(mxDhP(saju, a)); }
       }
       renderPaidSlide(false);
       $("lockedArea").hidden = true;
+      var fpBox = $("fromPreviewCard");
+      if (fpBox) fpBox.hidden = true;
+      renderPostPayBanners();
       setPayStatus("");
       $("payBtn").disabled = false;
       if ($("paySheet").classList.contains("open")) closeSheet();
@@ -2248,16 +2441,59 @@ function mxTenDeep(saju, a) { return dhTenHTML(mxDhP(saju, a)); }
     });
   }
 
-  /* 결제센터 복귀 파라미터(?unlock=...)가 있으면 서버 검증 후 메모리 보관 */
+  /* 결제센터 복귀 파라미터(?unlock=...) 및 MBTI 유입 파라미터(?from=...&mbti=...) 처리 */
   function handleReturnParams() {
     var q = new URLSearchParams(location.search);
+    var fromP = (q.get("from") || "").toLowerCase();
+    var mbtiP = (q.get("mbti") || "").toUpperCase();
+    if (fromP === "money" || fromP === "love" || fromP === "mbti") {
+      try { sessionStorage.setItem("duckji_tiktok_saju_from", fromP); } catch (_) {}
+    }
+    if (/^[EI][NS][TF][JP]$/.test(mbtiP)) {
+      try { sessionStorage.setItem("duckji_tiktok_saju_mbti", mbtiP); } catch (_) {}
+    }
     var unlockTok = q.get("unlock") || "";
     if (unlockTok) {
       state.pendingOrderToken = unlockTok;
       state.selectedSku = "tiktok_saju";
-      try { sessionStorage.setItem("duckji_guest_saju_token", unlockTok); } catch (_) {}
+      try {
+        sessionStorage.setItem("duckji_guest_saju_token", unlockTok);
+        sessionStorage.setItem("duckji_tiktok_saju_autorun", "1");
+      } catch (_) {}
       trackEvent("checkout_complete", { sku: "tiktok_saju", price: 9900, currency: "KRW" });
-      toast("결제가 확인되었습니다! 생년월일을 넣으면 3~8장이 바로 열립니다.");
+    }
+    claimGuestUnlockIfLoggedIn();
+  }
+
+  function tryRestoreSavedInputAndAutoCalc() {
+    var shouldAuto = false;
+    var saved = null;
+    try {
+      var raw = sessionStorage.getItem("duckji_tiktok_saju_input");
+      if (raw) saved = JSON.parse(raw);
+      if (sessionStorage.getItem("duckji_tiktok_saju_autorun") === "1" || state.pendingOrderToken) {
+        shouldAuto = true;
+        sessionStorage.removeItem("duckji_tiktok_saju_autorun");
+      }
+    } catch (_) {}
+    if (!saved || !saved.birthDate || !saved.gender) {
+      if (state.pendingOrderToken) {
+        toast("결제가 확인되었습니다! 생년월일을 넣으면 3~8장이 바로 열립니다.");
+      }
+      return;
+    }
+    var parts = String(saved.birthDate).split("-");
+    if (parts.length === 3) {
+      if ($("birthY")) $("birthY").value = String(Number(parts[0]));
+      if ($("birthM")) $("birthM").value = String(Number(parts[1]));
+      if ($("birthD")) $("birthD").value = String(Number(parts[2]));
+    }
+    if (saved.calendar) setCal(saved.calendar);
+    if (saved.gender) setGender(saved.gender);
+    if (typeof saved.timeIdx === "number" && $("timeIdx")) $("timeIdx").value = String(saved.timeIdx);
+    if (saved.name && $("nameInput")) $("nameInput").value = saved.name;
+    if (shouldAuto) {
+      handleCalc();
     }
   }
 
@@ -2265,6 +2501,7 @@ function mxTenDeep(saju, a) { return dhTenHTML(mxDhP(saju, a)); }
   function boot() {
     initForm();
     handleReturnParams();
+    tryRestoreSavedInputAndAutoCalc();
     trackEvent("visit", { source: document.referrer ? "referral" : "direct" });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);

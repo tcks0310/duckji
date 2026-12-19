@@ -154,6 +154,7 @@ export async function prepareFirstPay(params: {
   amount?: number
   payMethod: FirstPayMethod
   returnUrl?: string
+  meta?: Record<string, unknown>
 }): Promise<{ ok: true; data: FirstPayPreparePayload } | { ok: false; status: number; error: string }> {
   try {
     const res = await apiFetch("/api/users/me/points/payments/firstpay/prepare", {

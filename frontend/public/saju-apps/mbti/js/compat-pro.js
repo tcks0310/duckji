@@ -540,7 +540,9 @@
     var payG = document.getElementById("djcpPayGuest");
     if (payG) payG.addEventListener("click", function () { openParentPay("mbti_compat"); });
     var goS = document.getElementById("djcpGoSaju");
-    if (goS) goS.addEventListener("click", function () { navigateParent(isTiktokMode ? "/tiktok/saju/" : "/saju/"); });
+    if (goS) goS.addEventListener("click", function () {
+      navigateParent(isTiktokMode ? ("/tiktok/saju/?from=love&mbti=" + encodeURIComponent(myType || "INTJ")) : "/saju/");
+    });
   }
 
   checkUnlockStatus(function () {

@@ -11,7 +11,7 @@ import { cancelSignup, completeSignup, getPendingSignup, type PendingSignup } fr
 import { PhoneVerification, type PhoneState } from "@/components/auth/phone-verification"
 import { userService } from "@/lib/user-service"
 import { loadPoints } from "@/lib/member-points"
-import { AuthShell, AuthTitle, StepBar } from "@/components/auth/auth-shell"
+import { AuthShell, AuthTitle, StepBar, claimCreatorWelcomeDpIfNeeded, consumeNextPath } from "@/components/auth/auth-shell"
 import { SIGNUP_STEPS } from "@/components/auth/email-signup"
 import { checkReferralCode, forgetReferralCode, normalizeReferralCode, rememberedReferralCode, type ReferralCheck } from "@/lib/referral"
 
@@ -131,8 +131,9 @@ export default function SignupPage() {
     localStorage.setItem("dukji_user", JSON.stringify(r.user))
     userService.registerOrUpdateUser(r.user)
     trackSignup()
+    await claimCreatorWelcomeDpIfNeeded()
     loadPoints() // 가입 전엔 비회원으로 불러 둔 잔액이라 새로 불러옴
-    router.push("/")
+    router.push(consumeNextPath())
   }
 
   const handleCancel = async () => {
