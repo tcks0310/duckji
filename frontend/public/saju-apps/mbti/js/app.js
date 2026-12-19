@@ -5375,6 +5375,7 @@ const FLIP_NOTE = {
       const lastCode = myCodeParam || localStorage.getItem("duckji_mbti_last_code") || "";
 
       if ((myCodeParam || unlockParam || isLoggedIn || returnFlag) && lastCode) {
+        try { sessionStorage.removeItem("duckji_mbti_return_result"); } catch (_) {}
         if (openOwnResult(lastCode)) return;
       }
 

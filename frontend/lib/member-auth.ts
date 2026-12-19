@@ -191,6 +191,30 @@ export async function logoutMember() {
     // 서버 연결 실패해도 화면 로그아웃은 진행
   }
   forgetAdminMember()
+  // 로그아웃 시 직전 회원의 MBTI·사주 결과 및 결제 토큰 캐시도 함께 초기화
+  if (typeof window !== "undefined") {
+    const lsKeys = [
+      "duckji_mbti_last_code",
+      "duckji_saju_real_profile",
+      "duckji_fortune_unlocks",
+      "duckji_saju_mbti_draft_v3",
+    ]
+    const ssKeys = [
+      "duckji_mbti_return_result",
+      "duckji_guest_saju_token",
+      "duckji_guest_mbti_token",
+      "duckji_tiktok_saju_input",
+      "duckji_tiktok_saju_autorun",
+      "duckji_tiktok_saju_from",
+      "duckji_tiktok_saju_mbti",
+    ]
+    for (const k of lsKeys) {
+      try { localStorage.removeItem(k) } catch {}
+    }
+    for (const k of ssKeys) {
+      try { sessionStorage.removeItem(k) } catch {}
+    }
+  }
 }
 
 // ---- 회원가입 완료 (/signup) ----
