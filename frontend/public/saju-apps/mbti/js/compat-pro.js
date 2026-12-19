@@ -2,7 +2,7 @@
   if (window.__DUCKJI_MBTI_COMPAT_PRO) return;
   window.__DUCKJI_MBTI_COMPAT_PRO = true;
 
-  var API_BASE = "https://api.duckji.com/api/users/me/points/payments";
+  var API_BASE = (/duckji\.com$/i.test(window.location.hostname) ? "" : "https://api.duckji.com") + "/api/users/me/points/payments";
   var TYPES = [
     "INTJ", "INTP", "ENTJ", "ENTP",
     "INFJ", "INFP", "ENFJ", "ENFP",
@@ -184,7 +184,7 @@
 
   function checkUnlockStatus(cb) {
     unlocked = isTiktokMode;
-    window.__djTiktokSajuUnlocked = false;
+    window.__djTiktokSajuUnlocked = Boolean(window.__djTiktokSajuUnlocked);
     var params = new URLSearchParams(window.location.search);
     var urlToken = params.get("unlock") || "";
     var loggedIn = isLocalLoggedIn();
@@ -196,6 +196,11 @@
         if (urlToken) sessionStorage.setItem("duckji_guest_mbti_token", urlToken);
         else verifyToken = sessionStorage.getItem("duckji_guest_mbti_token") || "";
         sajuGuestToken = sessionStorage.getItem("duckji_guest_saju_token") || "";
+        if (!sajuGuestToken) {
+          var savedUl = JSON.parse(localStorage.getItem("duckji_fortune_unlocks") || "{}");
+          var hitUl = savedUl.tiktok_saju || savedUl.test_100 || savedUl.saju_deep || savedUl.saju_samhap;
+          if (hitUl && hitUl.token) sajuGuestToken = String(hitUl.token);
+        }
       } catch (_) {}
     }
 
@@ -223,8 +228,8 @@
             }
           }
         }
-        window.__djTiktokSajuUnlocked = foundSaju;
-        if (foundSaju && window.__saju && typeof window.__saju.rerenderCross === "function") {
+        window.__djTiktokSajuUnlocked = Boolean(window.__djTiktokSajuUnlocked || foundSaju);
+        if (window.__djTiktokSajuUnlocked && window.__saju && typeof window.__saju.rerenderCross === "function") {
           window.__saju.rerenderCross();
         }
         if (found) {

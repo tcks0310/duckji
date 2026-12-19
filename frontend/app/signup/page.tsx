@@ -11,7 +11,7 @@ import { cancelSignup, completeSignup, getPendingSignup, type PendingSignup } fr
 import { PhoneVerification, type PhoneState } from "@/components/auth/phone-verification"
 import { userService } from "@/lib/user-service"
 import { loadPoints } from "@/lib/member-points"
-import { AuthShell, AuthTitle, StepBar, claimCreatorWelcomeDpIfNeeded, consumeNextPath } from "@/components/auth/auth-shell"
+import { AuthShell, AuthTitle, StepBar, CREATOR_SIGNUP_KEY, claimCreatorWelcomeDpIfNeeded, consumeNextPath } from "@/components/auth/auth-shell"
 import { SIGNUP_STEPS } from "@/components/auth/email-signup"
 import { checkReferralCode, forgetReferralCode, normalizeReferralCode, rememberedReferralCode, type ReferralCheck } from "@/lib/referral"
 
@@ -106,7 +106,14 @@ export default function SignupPage() {
       alert(pending.verificationMode === "identity" ? "본인인증을 먼저 완료해주세요." : pending.verificationMode === "sms" ? "휴대폰 인증을 먼저 완료해주세요." : "휴대폰 번호를 확인해주세요.")
       return
     }
-    const referralCode = pending.reverify ? null : normalizeReferralCode(referral)
+    const rawRef = referral.trim().toUpperCase()
+    const isCreatorInviteCode = rawRef === "TIKTOK9900" || rawRef === "CREATOR9900" || rawRef === "DUCKJICREATOR"
+    if (isCreatorInviteCode) {
+      try {
+        sessionStorage.setItem(CREATOR_SIGNUP_KEY, "1")
+      } catch {}
+    }
+    const referralCode = pending.reverify || isCreatorInviteCode ? null : normalizeReferralCode(referral)
     if (referralCode) {
       const checked = referralCheck?.input === referralCode ? referralCheck : await verifyReferral(referralCode)
       if (!checked?.valid) {

@@ -3643,7 +3643,15 @@ function duckhuCardHtml(res) {
     '</div>';
   }
 
+  function markReturnToResult() {
+    try {
+      sessionStorage.setItem("duckji_mbti_return_result", "1");
+      var c = (lastRes && lastRes.code) || (state && state.result && state.result.code) || "";
+      if (c) localStorage.setItem("duckji_mbti_last_code", String(c));
+    } catch (_) {}
+  }
   function goSajuParent(path) {
+    markReturnToResult();
     if (window.parent && window.parent !== window) {
       window.parent.postMessage({ type: "DUCKJI_NAVIGATE", href: path }, window.location.origin);
     } else {
@@ -3651,6 +3659,7 @@ function duckhuCardHtml(res) {
     }
   }
   function openSajuPayParent(product, nextPath) {
+    markReturnToResult();
     if (window.parent && window.parent !== window) {
       window.parent.postMessage({ type: "DUCKJI_OPEN_PAY", product: product, next: nextPath || "/saju/" }, window.location.origin);
     } else {
@@ -5256,8 +5265,52 @@ const FLIP_NOTE = {
 
   /* 덕지 연결 — 결과지 하단 배너는 <a href="https://www.duckji.com"> 직접 링크 (파라미터 없음) */
 
+  var FORTUNE_API_BASE = (/duckji\.com$/i.test(window.location.hostname) ? "" : "https://api.duckji.com") + "/api/users/me/points/payments/fortune";
+  var __sajuUnlockSynced = false;
+  function syncTiktokSajuUnlock(force) {
+    if (__sajuUnlockSynced && !force) return;
+    __sajuUnlockSynced = true;
+    var loggedIn = isLocalLoggedIn();
+    var tok = "";
+    try {
+      var sp = new URLSearchParams(window.location.search);
+      tok = sp.get("unlock") || sessionStorage.getItem("duckji_guest_saju_token") || "";
+      if (!tok) {
+        var ul = JSON.parse(localStorage.getItem("duckji_fortune_unlocks") || "{}");
+        var hit = ul.tiktok_saju || ul.test_100 || ul.saju_deep || ul.saju_samhap;
+        if (hit && hit.token) tok = String(hit.token);
+      }
+    } catch (_) {}
+    if (!loggedIn && !tok) return;
+    var ep = FORTUNE_API_BASE + "/unlocks" + (tok ? "?token=" + encodeURIComponent(tok) : "");
+    fetch(ep, { credentials: "include" })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d || !d.ok || !Array.isArray(d.unlocks)) return;
+        var foundSaju = false;
+        for (var i = 0; i < d.unlocks.length; i++) {
+          var pc = d.unlocks[i].product_code;
+          if (pc === "tiktok_saju" || pc === "test_100" || pc === "saju_deep" || pc === "saju_samhap" || pc === "saju_samhap_upgrade" || pc === "saju_extra_person") {
+            foundSaju = true;
+            if (d.unlocks[i].unlock_token) {
+              try { sessionStorage.setItem("duckji_guest_saju_token", String(d.unlocks[i].unlock_token)); } catch (_) {}
+            }
+            break;
+          }
+        }
+        if (foundSaju) {
+          window.__djTiktokSajuUnlocked = true;
+          if (window.__saju && typeof window.__saju.rerenderCross === "function") {
+            window.__saju.rerenderCross();
+          }
+        }
+      })
+      .catch(function () {});
+  }
+
   /* 공유 링크 ?r=코드 / #r=코드 로 바로 결과 열기 */
   (function bootEntry() {
+    syncTiktokSajuUnlock(false);
     let code = "";
     try {
       const q = new URLSearchParams(location.search).get("r");
@@ -5269,21 +5322,22 @@ const FLIP_NOTE = {
       if (m) code = m[1];
     }
     if (code && openShared(code)) { writeInvite(code); return; }
-    // 회원/보관함(?mycode=...) 및 결제 완료 복귀(?unlock=...) 시 저장된 본인 결과 즉시 복원 (50문항 재풀이 방지)
+    // 회원/보관함(?mycode=...) 및 사주/결제 이동 후 복귀 시 저장된 본인 결과 즉시 복원 (20/50문항 재풀이 방지)
     try {
       const sp = new URLSearchParams(location.search);
       const myCodeParam = sp.get("mycode") || "";
       const unlockParam = sp.get("unlock") || "";
       const isLoggedIn = Boolean(localStorage.getItem("dukji_user"));
+      const returnFlag = sessionStorage.getItem("duckji_mbti_return_result") === "1" || Boolean(sessionStorage.getItem("duckji_guest_saju_token"));
       const lastCode = myCodeParam || localStorage.getItem("duckji_mbti_last_code") || "";
 
-      if ((myCodeParam || unlockParam || isLoggedIn) && lastCode) {
+      if ((myCodeParam || unlockParam || isLoggedIn || returnFlag) && lastCode) {
         if (openOwnResult(lastCode)) return;
       }
 
       // 로그인 회원인데 이 브라우저에 lastCode가 없다면 서버 DB 보관함(/fortune/records)에서 최신 MBTI 코드 자동 복원
       if (isLoggedIn) {
-        fetch("https://api.duckji.com/api/users/me/points/payments/fortune/records", { credentials: "include" })
+        fetch(FORTUNE_API_BASE + "/records", { credentials: "include" })
           .then(function (r) { return r.json(); })
           .then(function (d) {
             if (!d || !d.ok || !Array.isArray(d.records)) return;

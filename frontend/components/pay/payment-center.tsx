@@ -267,7 +267,10 @@ export function PaymentCenter({ defaultTab = "dp" }: { defaultTab?: CenterTab })
                 ? `${next && next.startsWith("/fortune/") ? next : "/fortune/daily/"}?unlock=${encodeURIComponent(prepared.data.unlockToken)}`
                 : `/saju/?unlock=${encodeURIComponent(prepared.data.unlockToken)}&pkg=${encodeURIComponent(productType)}`
         setUnlockHref(target)
-        setDone(`보유 DP(${prepared.data.amount.toLocaleString()} DP)로 결제가 완료됐어요! 바로 결과를 열람할 수 있습니다.`)
+        setDone(`보유 DP(${prepared.data.amount.toLocaleString()} DP)로 해금이 완료됐어요! 잠시 후 결과 페이지로 자동 이동합니다.`)
+        window.setTimeout(() => {
+          window.location.href = target
+        }, 1200)
         return
       }
       if (!prepared.data.configured) {
