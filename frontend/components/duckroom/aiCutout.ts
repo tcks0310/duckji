@@ -39,7 +39,8 @@ const sessions = new Map<string, Promise<Session>>();
 
 function loadOrt(wasmBaseUrl: string): Promise<OrtModule> {
   if (!ortPromise) {
-    ortPromise = import('onnxruntime-web/wasm').then((ort) => {
+    const modName = ['onnxruntime-web', 'wasm'].join('/');
+    ortPromise = (import(/* webpackIgnore: true */ modName) as Promise<OrtModule>).then((ort) => {
       /* .wasm 파일만 지정 — 자바스크립트 쪽 런타임은 번들에 들어 있음 */
       ort.env.wasm.wasmPaths = { wasm: `${wasmBaseUrl}ort-wasm-simd-threaded.wasm` };
       /* SharedArrayBuffer(교차 출처 격리)가 없는 일반 페이지에서도 돌도록 단일 스레드 */

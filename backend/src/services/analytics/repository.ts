@@ -19,12 +19,15 @@ const SESSIONS = `
            MAX(created_at) AS ended_at,
            COUNT(*) FILTER (WHERE kind = 'pageview') AS pageviews,
            ARRAY_REMOVE(ARRAY_AGG(DISTINCT search_query), NULL) AS searches,
-           BOOL_OR(kind = 'signup') AS signed_up
+           BOOL_OR(kind = 'signup') AS signed_up,
+           BOOL_OR(path LIKE '/pay%') AS visited_pay,
+           (ARRAY_REMOVE(ARRAY_AGG(utm_source ORDER BY created_at), NULL))[1] AS session_utm
     FROM ev GROUP BY session_id
   ),
   sessions AS (
-    SELECT f.*, a.ended_at, a.pageviews, a.searches, a.signed_up,
-           COALESCE(f.utm_source, f.referrer_host, 'direct') AS source
+    SELECT f.*, a.ended_at, a.pageviews, a.searches, a.signed_up, a.visited_pay,
+           COALESCE(a.session_utm, f.utm_source) AS ref_tag,
+           COALESCE(a.session_utm, f.utm_source, f.referrer_host, 'direct') AS source
     FROM first f JOIN agg a USING (session_id)
   )`
 
@@ -75,6 +78,19 @@ export const analyticsRepository = {
       SELECT source, COUNT(*) AS sessions, COUNT(*) FILTER (WHERE signed_up) AS signups
       FROM sessions GROUP BY 1 ORDER BY sessions DESC LIMIT 15`)
 
+    const refTags = await q(`${SESSIONS}
+      SELECT ref_tag AS tag,
+             COUNT(DISTINCT visitor_id) AS visitors,
+             COUNT(*) AS sessions,
+             COALESCE(SUM(pageviews), 0) AS pageviews,
+             COUNT(*) FILTER (WHERE visited_pay) AS pay_visits,
+             COUNT(*) FILTER (WHERE signed_up) AS signups
+      FROM sessions
+      WHERE ref_tag IS NOT NULL AND ref_tag <> ''
+      GROUP BY 1
+      ORDER BY sessions DESC
+      LIMIT 30`)
+
     const devices = await q(`${SESSIONS}
       SELECT COALESCE(device, 'unknown') AS device, COUNT(*) AS sessions FROM sessions GROUP BY 1 ORDER BY sessions DESC`)
 
@@ -105,6 +121,14 @@ export const analyticsRepository = {
       hourly: Array.from({ length: 24 }, (_, hour) => ({ hour, sessions: num(hourly.find((r) => num(r.hour) === hour)?.sessions) })),
       countries: countries.map((r) => ({ country: String(r.country), visitors: num(r.visitors), sessions: num(r.sessions), signups: num(r.signups) })),
       sources: sources.map((r) => ({ source: String(r.source), sessions: num(r.sessions), signups: num(r.signups) })),
+      refTags: refTags.map((r) => ({
+        tag: String(r.tag),
+        visitors: num(r.visitors),
+        sessions: num(r.sessions),
+        pageviews: num(r.pageviews),
+        payVisits: num(r.pay_visits),
+        signups: num(r.signups),
+      })),
       devices: devices.map((r) => ({ device: String(r.device), sessions: num(r.sessions) })),
       pages: pages.map((r) => ({ path: String(r.path), pageviews: num(r.pageviews), visitors: num(r.visitors) })),
       searches: searches.map((r) => ({ query: String(r.query), count: num(r.count), visitors: num(r.visitors) })),

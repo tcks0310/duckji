@@ -17,6 +17,7 @@ type Summary = {
   hourly: { hour: number; sessions: number }[]
   countries: { country: string; visitors: number; sessions: number; signups: number }[]
   sources: { source: string; sessions: number; signups: number }[]
+  refTags?: { tag: string; visitors: number; sessions: number; pageviews: number; payVisits: number; signups: number }[]
   devices: { device: string; sessions: number }[]
   pages: { path: string; pageviews: number; visitors: number }[]
   searches: { query: string; count: number; visitors: number }[]
@@ -49,7 +50,12 @@ const PERIODS = [
 ]
 
 const DEVICE_LABELS: Record<string, string> = { mobile: "휴대폰", tablet: "태블릿", desktop: "PC", unknown: "알 수 없음" }
-const SOURCE_LABELS: Record<string, string> = { direct: "직접 방문·즐겨찾기", qr: "현장 QR" }
+const SOURCE_LABELS: Record<string, string> = {
+  direct: "직접 방문·즐겨찾기",
+  qr: "현장 QR",
+  "tiktok-mbti": "틱톡 · 심층 MBTI",
+  "tiktok-saju": "틱톡 · 심층 사주풀이",
+}
 // 기기 비율 막대 색 (차분한 계열)
 const DEVICE_COLORS = ["bg-sky-500", "bg-sky-300", "bg-zinc-400", "bg-zinc-600"]
 
@@ -388,6 +394,44 @@ export function AdminDashboard({ stats }: { stats: DashboardStat[] }) {
                 {showAllPages ? "10개만 보기" : `${pages.length}개 모두 보기`}
               </button>
             )}
+          </div>
+        )}
+      </Panel>
+
+      <Panel title="유입 태그별 성과 (틱톡 · 크리에이터 · 캠페인)">
+        {(summary?.refTags || []).length === 0 ? (
+          <Empty text="아직 유입 태그(?ref= · /tiktok/mbti · /tiktok/saju) 방문 기록이 없습니다." />
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="text-left text-xs text-zinc-500 border-b border-zinc-800">
+                  <th className="pb-2 pr-3 font-medium">유입 태그</th>
+                  <th className="pb-2 pr-3 font-medium text-right">방문자</th>
+                  <th className="pb-2 pr-3 font-medium text-right">방문</th>
+                  <th className="pb-2 pr-3 font-medium text-right">조회수</th>
+                  <th className="pb-2 pr-3 font-medium text-right">결제창 진입</th>
+                  <th className="pb-2 font-medium text-right">가입</th>
+                </tr>
+              </thead>
+              <tbody>
+                {summary!.refTags!.map((t) => (
+                  <tr key={t.tag} className="border-b border-zinc-800/60 last:border-0">
+                    <td className="py-2 pr-3 text-zinc-100">
+                      <span className="font-semibold">{SOURCE_LABELS[t.tag] || t.tag}</span>
+                      {SOURCE_LABELS[t.tag] && (
+                        <span className="ml-2 text-[11px] font-mono text-zinc-500">({t.tag})</span>
+                      )}
+                    </td>
+                    <td className="py-2 pr-3 text-right tabular-nums text-zinc-200">{n(t.visitors)}</td>
+                    <td className="py-2 pr-3 text-right tabular-nums text-zinc-300">{n(t.sessions)}</td>
+                    <td className="py-2 pr-3 text-right tabular-nums text-zinc-400">{n(t.pageviews)}</td>
+                    <td className="py-2 pr-3 text-right tabular-nums text-amber-300 font-semibold">{t.payVisits ? n(t.payVisits) : "-"}</td>
+                    <td className="py-2 text-right tabular-nums text-emerald-300 font-semibold">{t.signups ? n(t.signups) : "-"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         )}
       </Panel>

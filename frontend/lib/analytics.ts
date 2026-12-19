@@ -43,6 +43,27 @@ const endpoint = () =>
     ? `${window.location.origin}/api/analytics/events`
     : `${API_BASE_URL}/api/analytics/events`
 
+const CREATOR_REF_KEY = "duckji_creator_ref"
+
+function detectRefTag(path: string): string | null {
+  try {
+    const params = new URLSearchParams(window.location.search)
+    const fromQuery = (params.get("ref") || params.get("utm_source") || "").trim()
+    let tag = fromQuery
+    if (!tag) {
+      if (path.startsWith("/tiktok/mbti")) tag = "tiktok-mbti"
+      else if (path.startsWith("/tiktok/saju")) tag = "tiktok-saju"
+    }
+    if (tag) {
+      sessionStorage.setItem(CREATOR_REF_KEY, tag)
+      return tag
+    }
+    return sessionStorage.getItem(CREATOR_REF_KEY) || null
+  } catch {
+    return null
+  }
+}
+
 function send(kind: Kind, extra: Record<string, string> = {}) {
   if (typeof window === "undefined" || navigator.webdriver) return
   const path = window.location.pathname
@@ -51,12 +72,11 @@ function send(kind: Kind, extra: Record<string, string> = {}) {
   if (!id) return
 
   const body: Record<string, string> = { kind, visitorId: id.visitorId, sessionId: id.sessionId, path, lang: navigator.language || "", ...extra }
-  // 유입 경로는 방문의 첫 기록에만: 다른 사이트에서 왔으면 그 주소, ?utm_source= / ?ref= (QR 등)
+  // 유입 태그(?ref= / ?utm_source= / /tiktok/...)는 세션 전체에 유지해 관리자 페이지에 정확히 집계
+  const refTag = detectRefTag(path)
+  if (refTag) body.utmSource = refTag
   if (id.isNewSession) {
     if (document.referrer && !document.referrer.startsWith(window.location.origin)) body.referrer = document.referrer
-    const params = new URLSearchParams(window.location.search)
-    const utm = params.get("utm_source") || params.get("ref")
-    if (utm) body.utmSource = utm
   }
 
   fetch(endpoint(), {
