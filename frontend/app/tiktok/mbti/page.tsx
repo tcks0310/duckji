@@ -11,18 +11,18 @@ export const metadata: Metadata = {
     title: "덕지 심층 MBTI — 무료 20문항·50문항 검사 & 2인 멀티 궁합 | DUCKJI",
     description:
       "로그인 없이 개인정보 입력 없이 1분 무료 MBTI 검사. 잡지 표지 결과 카드 저장 및 2인 멀티 궁합 분석.",
-    url: "https://www.duckji.com/tt/mbti-1/",
+    url: "https://www.duckji.com/tiktok/mbti/",
     images: [{ url: "https://www.duckji.com/logo.png", width: 512, height: 512, alt: "DUCKJI 심층 MBTI" }],
   },
 }
 
-export default function TiktokMbtiClone1Page() {
+export default function TiktokMbtiPage() {
   return (
     <SajuAppFrame
       activeId="saju-mbti"
       src="/saju-apps/mbti/index.html"
       title="덕지 심층 MBTI"
-      campaign="tt-mbti-1"
+      campaign="tiktok-mbti"
     />
   )
 }

@@ -6,7 +6,7 @@ User-agent: *
 Allow: /
 Disallow: /admin
 Disallow: /api/
-Disallow: /tt/
+Disallow: /tiktok/
 
 # Domestic Search & AI Agents (Naver, Kakao/Daum)
 User-agent: Yeti

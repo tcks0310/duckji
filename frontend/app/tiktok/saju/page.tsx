@@ -11,18 +11,18 @@ export const metadata: Metadata = {
     title: "덕지·덕순 심층 사주풀이 & 삼합 올인원 | DUCKJI",
     description:
       "만세력 원국 8글자와 핵심 풀이 무료 체험. 재물·연애·귀인·10년 대운 및 관상·손금 3중 교차 종합 감정.",
-    url: "https://www.duckji.com/tt/saju-1/",
+    url: "https://www.duckji.com/tiktok/saju/",
     images: [{ url: "https://www.duckji.com/logo.png", width: 512, height: 512, alt: "DUCKJI 실전 사주풀이" }],
   },
 }
 
-export default function TiktokSajuClone1Page() {
+export default function TiktokSajuPage() {
   return (
     <SajuAppFrame
       activeId="saju"
       src="/saju-apps/saju-main.html"
       title="덕지·덕순 도사 실전 사주풀이"
-      campaign="tt-saju-1"
+      campaign="tiktok-saju"
     />
   )
 }
