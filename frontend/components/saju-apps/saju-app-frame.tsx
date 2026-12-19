@@ -19,10 +19,12 @@ export function SajuAppFrame({
   activeId,
   src,
   title,
+  campaign,
 }: {
   activeId: SajuAppId
   src: string
   title: string
+  campaign?: string
 }) {
   const [iframeSrc, setIframeSrc] = useState(src)
   const iframeRef = useRef<HTMLIFrameElement | null>(null)
@@ -75,6 +77,11 @@ export function SajuAppFrame({
   // + iframe 내부에서 결제/로그인 요청 시 부모 창(top-level)에서 KPN FirstPay/로그인 이동 (카톡 인앱 팝업 차단 방지)
   useEffect(() => {
     if (typeof window === "undefined") return
+    if (campaign) {
+      try {
+        sessionStorage.setItem("duckji_creator_ref", campaign)
+      } catch {}
+    }
     const qs = window.location.search
     if (qs) {
       setIframeSrc(`${src}${qs}`)
@@ -83,10 +90,19 @@ export function SajuAppFrame({
       if (e.origin !== window.location.origin || !e.data || typeof e.data !== "object") return
       const msg = e.data as { type?: string; product?: string; next?: string; href?: string }
       if (msg.type === "DUCKJI_OPEN_PAY" && msg.product) {
-        const nextPath = msg.next && msg.next.startsWith("/") ? msg.next : window.location.pathname
-        window.location.href = `/pay/?tab=saju&product=${encodeURIComponent(msg.product)}&next=${encodeURIComponent(nextPath)}`
+        const nextPath = campaign
+          ? window.location.pathname
+          : msg.next && msg.next.startsWith("/")
+            ? msg.next
+            : window.location.pathname
+        const refParam = campaign ? `&ref=${encodeURIComponent(campaign)}` : ""
+        window.location.href = `/pay/?tab=saju&product=${encodeURIComponent(msg.product)}&next=${encodeURIComponent(nextPath)}${refParam}`
       } else if (msg.type === "DUCKJI_OPEN_LOGIN") {
-        const nextPath = msg.next && msg.next.startsWith("/") ? msg.next : window.location.pathname
+        const nextPath = campaign
+          ? window.location.pathname
+          : msg.next && msg.next.startsWith("/")
+            ? msg.next
+            : window.location.pathname
         window.location.href = `/login/?next=${encodeURIComponent(nextPath)}`
       } else if (msg.type === "DUCKJI_NAVIGATE" && msg.href && msg.href.startsWith("/")) {
         window.location.href = msg.href
@@ -94,7 +110,7 @@ export function SajuAppFrame({
     }
     window.addEventListener("message", onMessage)
     return () => window.removeEventListener("message", onMessage)
-  }, [src])
+  }, [src, campaign])
 
   return (
     <div className="fixed inset-0 z-[60] flex flex-col bg-[#0d0a14] text-zinc-100">
