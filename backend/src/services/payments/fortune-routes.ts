@@ -6,7 +6,7 @@ import { generatePaidChapters } from "./server_chapter_generator.cjs"
 
 const UNLOCK_TOKEN_RE = /^ft_[a-f0-9]{24}$/
 const ALLOWED_RECORD_KINDS = new Set(["saju", "samhap", "mbti", "daily", "fortune2027", "gwansang"])
-const SAJU_CHAPTER_PRODUCTS = new Set(["tiktok_saju", "saju_deep", "saju_samhap", "saju_samhap_upgrade", "saju_extra_person"])
+const SAJU_CHAPTER_PRODUCTS = new Set(["tiktok_saju", "test_100", "saju_deep", "saju_samhap", "saju_samhap_upgrade", "saju_extra_person"])
 
 export const fortuneRoutes = new Hono<MemberEnv>()
 

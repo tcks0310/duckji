@@ -37,10 +37,17 @@ export const SAJU_INSTANT_PRODUCTS = {
   },
   tiktok_saju: {
     id: "tiktok_saju",
-    name: "틱톡 크리에이터 특별가 · 심층 사주풀이 (SAJU×MBTI 본체 연동)",
+    name: "덕지 AI 플랫폼 이용료",
     price: 9900,
     guestPrice: 9900,
     coins: 9900,
+  },
+  test_100: {
+    id: "test_100",
+    name: "덕지 AI 플랫폼 이용료",
+    price: 100,
+    guestPrice: 100,
+    coins: 100,
   },
   saju_samhap: {
     id: "saju_samhap",
@@ -157,6 +164,7 @@ paymentsRoute.post("/firstpay/prepare", async (c) => {
     productType === "mbti_compat" ||
     productType === "saju_deep" ||
     productType === "tiktok_saju" ||
+    productType === "test_100" ||
     productType === "saju_samhap" ||
     productType === "saju_samhap_upgrade" ||
     productType === "saju_extra_person"

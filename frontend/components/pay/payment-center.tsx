@@ -116,6 +116,7 @@ export function PaymentCenter({ defaultTab = "dp" }: { defaultTab?: CenterTab })
       prodParam === "mbti_compat" ||
       prodParam === "saju_deep" ||
       prodParam === "tiktok_saju" ||
+      prodParam === "test_100" ||
       prodParam === "saju_samhap" ||
       prodParam === "saju_extra_person" ||
       prodParam === "saju_light" ||
@@ -150,8 +151,8 @@ export function PaymentCenter({ defaultTab = "dp" }: { defaultTab?: CenterTab })
         const target =
           prodCode === "mbti_compat"
             ? `/saju-mbti/?unlock=${encodeURIComponent(unlockTok)}`
-            : prodCode === "tiktok_saju"
-              ? `/tiktok/saju/?unlock=${encodeURIComponent(unlockTok)}&pkg=tiktok_saju`
+            : prodCode === "tiktok_saju" || prodCode === "test_100"
+              ? `/tiktok/saju/?unlock=${encodeURIComponent(unlockTok)}&pkg=${encodeURIComponent(prodCode)}`
               : prodCode === "fortune_mini"
                 ? `${back && back.startsWith("/fortune/") ? back : "/fortune/daily/"}?unlock=${encodeURIComponent(unlockTok)}`
                 : `/saju/?unlock=${encodeURIComponent(unlockTok)}&pkg=${encodeURIComponent(prodCode)}`
@@ -198,8 +199,8 @@ export function PaymentCenter({ defaultTab = "dp" }: { defaultTab?: CenterTab })
               const target =
                 res.productCode === "mbti_compat"
                   ? `/saju-mbti/?unlock=${encodeURIComponent(res.unlockToken)}`
-                  : res.productCode === "tiktok_saju"
-                    ? `/tiktok/saju/?unlock=${encodeURIComponent(res.unlockToken)}&pkg=tiktok_saju`
+                  : res.productCode === "tiktok_saju" || res.productCode === "test_100"
+                    ? `/tiktok/saju/?unlock=${encodeURIComponent(res.unlockToken)}&pkg=${encodeURIComponent(res.productCode)}`
                     : res.productCode === "fortune_mini"
                       ? `${back && back.startsWith("/fortune/") ? back : "/fortune/daily/"}?unlock=${encodeURIComponent(res.unlockToken)}`
                       : `/saju/?unlock=${encodeURIComponent(res.unlockToken)}&pkg=${encodeURIComponent(res.productCode)}`
@@ -246,8 +247,8 @@ export function PaymentCenter({ defaultTab = "dp" }: { defaultTab?: CenterTab })
         const target =
           productType === "mbti_compat"
             ? `/saju-mbti/?unlock=${encodeURIComponent(prepared.data.unlockToken)}`
-            : productType === "tiktok_saju"
-              ? `/tiktok/saju/?unlock=${encodeURIComponent(prepared.data.unlockToken)}&pkg=tiktok_saju`
+            : productType === "tiktok_saju" || productType === "test_100"
+              ? `/tiktok/saju/?unlock=${encodeURIComponent(prepared.data.unlockToken)}&pkg=${encodeURIComponent(productType)}`
               : productType === "fortune_mini"
                 ? `${next && next.startsWith("/fortune/") ? next : "/fortune/daily/"}?unlock=${encodeURIComponent(prepared.data.unlockToken)}`
                 : `/saju/?unlock=${encodeURIComponent(prepared.data.unlockToken)}&pkg=${encodeURIComponent(productType)}`
@@ -278,7 +279,7 @@ export function PaymentCenter({ defaultTab = "dp" }: { defaultTab?: CenterTab })
     )
   }
 
-  const isTiktokCheckout = tab === "saju" && sajuProdId === "tiktok_saju"
+  const isTiktokCheckout = tab === "saju" && (sajuProdId === "tiktok_saju" || sajuProdId === "test_100")
 
   return (
     <div className="space-y-7 max-w-3xl">
@@ -291,7 +292,9 @@ export function PaymentCenter({ defaultTab = "dp" }: { defaultTab?: CenterTab })
           </p>
           <p className="mt-1 text-2xl font-black text-white">
             {isTiktokCheckout
-              ? "틱톡 크리에이터 특별가 · 9,900원"
+              ? sajuProdId === "test_100"
+                ? "덕지 AI 플랫폼 이용료 · 결제 테스트 100원"
+                : "덕지 AI 플랫폼 이용료 · 9,900원"
               : visibleBalance === null
                 ? "비회원 결제 모드"
                 : `${visibleBalance.toLocaleString()} DP`}
@@ -383,7 +386,7 @@ export function PaymentCenter({ defaultTab = "dp" }: { defaultTab?: CenterTab })
           </div>
           <div className="space-y-2.5">
             {SAJU_INSTANT_PRODUCTS.filter((prod) =>
-              isTiktokCheckout ? prod.id === "tiktok_saju" : prod.id !== "tiktok_saju"
+              isTiktokCheckout ? prod.id === sajuProdId : prod.id !== "tiktok_saju"
             ).map((prod) => {
               const active = sajuProdId === prod.id
               const diffUp = isMember && hasSajuDeep && prod.id === "saju_samhap"
@@ -419,7 +422,9 @@ export function PaymentCenter({ defaultTab = "dp" }: { defaultTab?: CenterTab })
                     <p className="text-[11px] font-semibold text-emerald-300">
                       {diffUp
                         ? "심층 사주(19,800원) 보유 회원 · 차액 15,000원만 결제하고 관상+손금 3중 종합 업그레이드!"
-                        : `회원가 ${prod.price.toLocaleString()}원 · 비회원가 ${prod.guestPrice.toLocaleString()}원${saved > 0 ? ` (회원 ${saved.toLocaleString()}원 할인)` : ""}`}
+                        : isTiktokCheckout
+                          ? `회원·비회원 동일 ${prod.price.toLocaleString()}원 · 로그인 없이 즉시 결제`
+                          : `회원가 ${prod.price.toLocaleString()}원 · 비회원가 ${prod.guestPrice.toLocaleString()}원${saved > 0 ? ` (회원 ${saved.toLocaleString()}원 할인)` : ""}`}
                     </p>
                   </div>
                   <div className="text-right shrink-0">

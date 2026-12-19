@@ -218,7 +218,7 @@
             if (pc === "mbti_compat") {
               found = d.unlocks[i];
             }
-            if (pc === "tiktok_saju" || pc === "saju_deep" || pc === "saju_samhap" || pc === "saju_samhap_upgrade") {
+            if (pc === "tiktok_saju" || pc === "test_100" || pc === "saju_deep" || pc === "saju_samhap" || pc === "saju_samhap_upgrade") {
               foundSaju = true;
             }
           }

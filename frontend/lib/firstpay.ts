@@ -12,6 +12,7 @@ export type FirstPayProductType =
   | "mbti_compat"
   | "saju_deep"
   | "tiktok_saju"
+  | "test_100"
   | "saju_samhap"
   | "saju_samhap_upgrade"
   | "saju_extra_person"
@@ -88,13 +89,24 @@ export const SAJU_INSTANT_PRODUCTS: SajuInstantProduct[] = [
   },
   {
     id: "tiktok_saju",
-    name: "틱톡 크리에이터 특별가 · 심층 사주풀이 (SAJU×MBTI 본체 연동)",
+    name: "덕지 AI 플랫폼 이용료 (틱톡 크리에이터 특별가)",
     shortLabel: "틱톡 특별가 9,900원",
     desc: "틱톡 크리에이터 전용 특가! 심층 사주풀이(CH 03~08) 전체 해금 및 틱톡 MBTI SAJU×MBTI 본체 교차 비교 즉시 잠금 해제",
     price: 9900,
     guestPrice: 9900,
     coins: 9900,
     badge: "틱톡 특가",
+    returnPath: "/tiktok/saju/",
+  },
+  {
+    id: "test_100",
+    name: "덕지 AI 플랫폼 이용료 (결제 테스트용 100원)",
+    shortLabel: "결제 테스트 100원",
+    desc: "실결제 승인 · 유료 해금 · 당일 취소 검증용 100원 테스트 상품 (결제 시 틱톡 사주 CH 03~08 및 SAJU×MBTI 즉시 해금)",
+    price: 100,
+    guestPrice: 100,
+    coins: 100,
+    badge: "TEST 100원",
     returnPath: "/tiktok/saju/",
   },
 ]
@@ -184,7 +196,7 @@ export function submitFirstPayGatewayForm(payload: FirstPayPreparePayload) {
     ["MxID", payload.mxId],
     ["MxIssueNO", payload.mxIssueNo],
     ["MxIssueDate", payload.mxIssueDate || ""],
-    ["CcProdDesc", sanitize(payload.orderName || "덕지 결제")],
+    ["CcProdDesc", "덕지 AI 플랫폼 이용료"],
     ["Amount", String(payload.amount)],
     ["rtnUrl", payload.returnUrl || "https://www.duckji.com/pay/"],
     ["ItemInfo", "2"], // 2: 디지털 컨텐츠
@@ -207,7 +219,8 @@ export function submitFirstPayGatewayForm(payload: FirstPayPreparePayload) {
   const form = document.createElement("form")
   form.method = "POST"
   form.action = actionUrl
-  form.acceptCharset = "UTF-8"
+  form.acceptCharset = "euc-kr"
+  form.setAttribute("accept-charset", "euc-kr")
 
   const input = document.createElement("input")
   input.type = "hidden"
