@@ -4800,6 +4800,10 @@ const FLIP_NOTE = {
   }
 
   function renderResult(res, shared, invCode) {
+    if (!shared && res) {
+      lastRes = res;
+      if (state) state.result = res;
+    }
     if (!shared && res && res.code) {
       try { localStorage.setItem("duckji_mbti_last_code", String(res.code)); } catch (_) {}
     }
@@ -5339,7 +5343,7 @@ const FLIP_NOTE = {
         }).catch(function () {})
       : Promise.resolve();
     claimPromise.then(function () {
-      var ep = FORTUNE_API_BASE + "/unlocks" + (tok ? "?token=" + encodeURIComponent(tok) : "");
+      var ep = FORTUNE_API_BASE + "/unlocks" + (!loggedIn && tok ? "?token=" + encodeURIComponent(tok) : "");
       return fetch(ep, { credentials: "include" });
     })
       .then(function (r) { return r.json(); })
@@ -5416,6 +5420,7 @@ const FLIP_NOTE = {
   function openOwnResult(code) {
     const res = resFromCode(code);
     if (!res) return false;
+    lastRes = res;
     state.result = res;
     renderResult(res, false);
     if (el.result) show(el.result);
@@ -5425,8 +5430,9 @@ const FLIP_NOTE = {
   window.__saju = {
     openOwnResult: openOwnResult,
     rerenderCross: function () {
-      if (el.resCross && lastRes) el.resCross.innerHTML = crossHtml(lastRes, false);
-      if (el.resMoney && lastRes) el.resMoney.innerHTML = moneyCardHtml(lastRes);
+      var r = lastRes || (state && state.result);
+      if (el.resCross && r) el.resCross.innerHTML = crossHtml(r, false);
+      if (el.resMoney && r) el.resMoney.innerHTML = moneyCardHtml(r);
     },
     getLastMbtiCode: function () {
       return (lastRes && lastRes.mbti && lastRes.mbti.code) ||

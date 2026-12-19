@@ -36,10 +36,13 @@ fortuneRoutes.get("/unlocks", async (c) => {
     )
     const row = rows[0]
     // 회원 귀속 주문은 해당 회원 본인 로그인 상태에서만 열람 허용 (로그아웃한 비회원에게 열람 노출 방지)
-    if (!row || (row.member_id && (!member || member.id !== row.member_id))) {
+    if (row && (!row.member_id || (member && member.id === row.member_id))) {
+      if (!member) {
+        return c.json({ ok: true, unlocks: [row] })
+      }
+    } else if (!member) {
       return c.json({ ok: true, unlocks: [] })
     }
-    return c.json({ ok: true, unlocks: [row] })
   }
   if (!member) return c.json({ ok: true, unlocks: [] })
   const { rows } = await pool.query(

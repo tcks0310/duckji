@@ -211,7 +211,7 @@
       return;
     }
 
-    var endpoint = API_BASE + "/fortune/unlocks" + (effectiveToken ? "?token=" + encodeURIComponent(effectiveToken) : "");
+    var endpoint = API_BASE + "/fortune/unlocks" + (!loggedIn && effectiveToken ? "?token=" + encodeURIComponent(effectiveToken) : "");
     fetch(endpoint, { credentials: "include" })
       .then(function (r) { return r.json(); })
       .then(function (d) {
