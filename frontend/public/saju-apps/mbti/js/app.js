@@ -3658,6 +3658,12 @@ function duckhuCardHtml(res) {
   function isTiktokMode() {
     try { return new URLSearchParams(window.location.search).get("mode") === "tiktok"; } catch (_) { return false; }
   }
+  if (isTiktokMode()) {
+    try {
+      var introMeta = document.getElementById("introMetaLine");
+      if (introMeta) introMeta.textContent = "로그인 없이 · 개인정보 입력 없음 · 결과 & 멀티 궁합 무료";
+    } catch (_) {}
+  }
   function isLocalLoggedIn() {
     try {
       var raw = localStorage.getItem("dukji_user");
@@ -4737,10 +4743,12 @@ const FLIP_NOTE = {
       qb.style.cssText = "display:flex;flex-direction:column;gap:8px;margin:12px 0 4px";
       var doneN = (state && state.realAnsweredCount) || (state.fastMode ? 20 : 50);
       qb.innerHTML =
-        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
-          '<button type="button" id="djQuickShareBtn" style="height:44px;border-radius:12px;border:1px solid rgba(212,175,55,.45);background:rgba(212,175,55,.12);color:#f4d692;font-size:13px;font-weight:800;cursor:pointer">📤 결과 링크 공유</button>' +
-          '<button type="button" id="djQuickCompatBtn" style="height:44px;border-radius:12px;border:none;background:linear-gradient(135deg,#f4d692,#D4AF37);color:#161004;font-size:13px;font-weight:900;cursor:pointer">💘 2인 궁합 보기 →</button>' +
-        '</div>' +
+        (isTiktokMode()
+          ? '<button type="button" id="djQuickShareBtn" style="width:100%;height:44px;border-radius:12px;border:1px solid rgba(212,175,55,.45);background:rgba(212,175,55,.12);color:#f4d692;font-size:13px;font-weight:800;cursor:pointer">📤 결과 링크 공유</button>'
+          : '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
+              '<button type="button" id="djQuickShareBtn" style="height:44px;border-radius:12px;border:1px solid rgba(212,175,55,.45);background:rgba(212,175,55,.12);color:#f4d692;font-size:13px;font-weight:800;cursor:pointer">📤 결과 링크 공유</button>' +
+              '<button type="button" id="djQuickCompatBtn" style="height:44px;border-radius:12px;border:none;background:linear-gradient(135deg,#f4d692,#D4AF37);color:#161004;font-size:13px;font-weight:900;cursor:pointer">💘 2인 궁합 보기 →</button>' +
+            '</div>') +
         (state.fastMode && doneN <= 25
           ? '<button type="button" id="djInlineUp50" style="width:100%;padding:10px 12px;border-radius:11px;border:1px dashed rgba(255,255,255,.22);background:rgba(255,255,255,.04);color:#d4d4d8;font-size:12px;font-weight:700;cursor:pointer">✨ 현재 ' + doneN + '문항 결과 · 30문항 더 풀고 50문항 정밀도 높이기 →</button>'
           : '');
@@ -4764,10 +4772,10 @@ const FLIP_NOTE = {
         renderQ();
       });
     }
-    // 본문 스크롤 중 하단 고정 공유·궁합 CTA 바
+    // 본문 스크롤 중 하단 고정 공유·궁합 CTA 바 (틱톡 모드에서는 2인 궁합·금액 바 미노출)
     var oldSticky = document.getElementById("djMbtiStickyBar");
     if (oldSticky) oldSticky.remove();
-    if (!shared) {
+    if (!shared && !isTiktokMode()) {
       var sb = document.createElement("div");
       sb.id = "djMbtiStickyBar";
       sb.style.cssText = "position:fixed;left:10px;right:10px;bottom:10px;z-index:950;max-width:540px;margin:0 auto;padding:8px 10px;border-radius:14px;background:rgba(13,10,20,.95);backdrop-filter:blur(10px);border:1px solid rgba(212,175,55,.45);box-shadow:0 12px 28px rgba(0,0,0,.6);display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:center";
