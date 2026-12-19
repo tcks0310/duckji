@@ -2,7 +2,7 @@
   if (window.__DUCKJI_MBTI_COMPAT_PRO) return;
   window.__DUCKJI_MBTI_COMPAT_PRO = true;
 
-  var API_BASE = (/duckji\.com$/i.test(window.location.hostname) ? "" : "https://api.duckji.com") + "/api/users/me/points/payments";
+  var API_BASE = "https://api.duckji.com/api/users/me/points/payments";
   var TYPES = [
     "INTJ", "INTP", "ENTJ", "ENTP",
     "INFJ", "INFP", "ENFJ", "ENFP",

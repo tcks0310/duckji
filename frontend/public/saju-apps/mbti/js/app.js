@@ -5318,7 +5318,7 @@ const FLIP_NOTE = {
 
   /* 덕지 연결 — 결과지 하단 배너는 <a href="https://www.duckji.com"> 직접 링크 (파라미터 없음) */
 
-  var FORTUNE_API_BASE = (/duckji\.com$/i.test(window.location.hostname) ? "" : "https://api.duckji.com") + "/api/users/me/points/payments/fortune";
+  var FORTUNE_API_BASE = "https://api.duckji.com/api/users/me/points/payments/fortune";
   var __sajuUnlockSynced = false;
   function syncTiktokSajuUnlock(force) {
     if (__sajuUnlockSynced && !force) return;
