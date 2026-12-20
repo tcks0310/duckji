@@ -442,8 +442,10 @@ paymentsRoute.all("/firstpay/return", async (c) => {
       }
       approvedTxId = String(resData.AuthNO || fdtid).slice(0, 100)
       approvedPayMethod = String(resData.PayMethod || "CARD").slice(0, 20)
-    } catch {
-      return redirectWithError("PG 승인 서버와 통신 중 오류가 발생했습니다. 잠시 후 다시 확인해 주세요.")
+    } catch (err: unknown) {
+      const e = err as { name?: string; message?: string; cause?: { code?: string } } | null
+      const code = e?.cause?.code || e?.name || "FETCH_ERR"
+      return redirectWithError(`PG 승인 서버와 통신 중 오류가 발생했습니다. (${code}) 잠시 후 다시 확인해 주세요.`)
     }
   }
 
@@ -577,5 +579,43 @@ paymentsRoute.post("/firstpay/approve", async (c) => {
       balance: balRows[0]?.balance ?? charge.amount,
       alreadyProcessed: true,
     },
+  })
+})
+
+// GET /firstpay/diag — Lambda 외부 아웃바운드(일반 인터넷 vs KPN 승인 서버) 연결 진단 (비밀키 노출 없음)
+paymentsRoute.get("/firstpay/diag", async (c) => {
+  c.header("Cache-Control", "no-store")
+  const fp = firstPayConfig()
+  const probe = async (url: string) => {
+    const t0 = Date.now()
+    try {
+      const r = await fetch(url, { method: "GET", signal: AbortSignal.timeout(3500) })
+      return { ok: true, status: r.status, ms: Date.now() - t0, err: null as string | null }
+    } catch (err: unknown) {
+      const e = err as { name?: string; message?: string; cause?: { code?: string; message?: string } } | null
+      return {
+        ok: false,
+        status: 0,
+        ms: Date.now() - t0,
+        err: [e?.name, e?.cause?.code, e?.message].filter(Boolean).join(" | ").slice(0, 160),
+      }
+    }
+  }
+  const [internet, kpn] = await Promise.all([
+    probe("https://www.google.com/generate_204"),
+    probe(fp.approveUrl),
+  ])
+  return c.json({
+    ok: true,
+    configured: fp.configured,
+    approveHost: (() => {
+      try {
+        return new URL(fp.approveUrl).host
+      } catch {
+        return "invalid"
+      }
+    })(),
+    internet,
+    kpn,
   })
 })
