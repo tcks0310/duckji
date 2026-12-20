@@ -4,19 +4,16 @@
   "private": true,
   "workspaces": [
     "frontend",
-    "backend",
-    "mogang"
+    "backend"
   ],
   "scripts": {
     "dev:frontend": "npm run dev -w @duckji/frontend",
     "dev:backend": "npm run dev -w @duckji/backend",
-    "dev:mogang": "npm run dev -w @siaa/mogang",
     "build": "npm run build -w @duckji/frontend",
-    "build:all": "npm run build -w @duckji/backend && npm run build -w @duckji/frontend && npm run build -w @siaa/mogang",
+    "build:all": "npm run build -w @duckji/backend && npm run build -w @duckji/frontend",
     "build:frontend": "npm run build -w @duckji/frontend",
     "build:backend": "npm run build -w @duckji/backend",
-    "build:mogang": "npm run build -w @siaa/mogang",
     "build:lambda": "npm run build:lambda -w @duckji/backend",
-    "typecheck": "npm run typecheck -w @duckji/frontend && npm run typecheck -w @duckji/backend && npm run typecheck -w @siaa/mogang"
+    "typecheck": "npm run typecheck -w @duckji/frontend && npm run typecheck -w @duckji/backend"
   }
 }

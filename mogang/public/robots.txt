@@ -1,6 +1,0 @@
-User-agent: *
-Allow: /
-Disallow: /my/
-Disallow: /admin/
-
-Sitemap: https://mogang.siaa.kr/sitemap.xml
