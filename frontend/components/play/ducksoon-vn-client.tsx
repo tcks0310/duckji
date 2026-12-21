@@ -187,7 +187,7 @@ export function DucksoonVnClient() {
         ecosystemLink: {
           tag: "유흥 · DP 적립",
           title: "덕지 미니게임 한 판 즐기기",
-          href: "/games/",
+          href: "https://games.duckji.com/",
           cta: "게임 가기 →",
         },
       })
@@ -245,7 +245,7 @@ export function DucksoonVnClient() {
       ecosystemLink: {
         tag: "무료로 DP 모으기",
         title: "덕지 미니게임 한 판하고 DP 챙기기",
-        href: "/games/",
+        href: "https://games.duckji.com/",
         cta: "게임 가기 →",
       },
     })
@@ -475,7 +475,7 @@ export function DucksoonVnClient() {
         <section className="grid grid-cols-2 gap-2">
           <EcoMini icon={<Compass className="w-3.5 h-3.5" />} label="데이트" target="덕지순례" href="/popups/pilgrimage/" />
           <EcoMini icon={<MessageSquare className="w-3.5 h-3.5" />} label="주제 대화" target="덕지 게시판" href="/community/gallery/" />
-          <EcoMini icon={<Gamepad2 className="w-3.5 h-3.5" />} label="유흥 · DP" target="덕지 게임" href="/games/" />
+          <EcoMini icon={<Gamepad2 className="w-3.5 h-3.5" />} label="유흥 · DP" target="덕지 게임" href="https://games.duckji.com/" />
           <EcoMini icon={<Gift className="w-3.5 h-3.5" />} label="선물 · 개운" target="오브제 · 덕룸" href="/play/objet/" />
         </section>
       </main>

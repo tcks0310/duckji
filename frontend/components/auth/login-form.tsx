@@ -6,7 +6,7 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { loginWithEmail, logoutMember, needsCode, SIGNUP_PATH } from "@/lib/member-auth"
 import type { UserProfile } from "@/components/auth/types"
-import { AuthShell, AuthTitle, Field, fieldClass, finishLogin, nextPath, Notice, PasswordInput, PrimaryButton, SocialButtons } from "@/components/auth/auth-shell"
+import { AuthShell, AuthTitle, Field, fieldClass, finishLogin, goNext, nextPath, Notice, PasswordInput, PrimaryButton, SocialButtons } from "@/components/auth/auth-shell"
 import { EmailCodeStep } from "@/components/auth/email-code-step"
 
 // 로그인 페이지 (/login, 로그인 뒤 ?next= 주소로 돌아감)
@@ -55,7 +55,7 @@ export function LoginForm() {
       <AuthShell>
         <AuthTitle title="이미 로그인되어 있어요" sub={`${current.name} 님${current.email ? ` (${current.email})` : ""}`} />
         <div className="space-y-3">
-          <PrimaryButton onClick={() => router.push(nextPath())}>계속하기</PrimaryButton>
+          <PrimaryButton onClick={() => goNext(router, nextPath())}>계속하기</PrimaryButton>
           <button
             type="button"
             onClick={async () => {

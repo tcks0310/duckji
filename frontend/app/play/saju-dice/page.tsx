@@ -5,13 +5,13 @@ export const metadata: Metadata = {
   title: "12지지 천운 주사위 (윷놀이)",
   description:
     "12간지 동물 기운과 사주 오행으로 즐기는 천운 주사위 윷놀이 미니게임! 하루 10회 무료 도전.",
-  alternates: { canonical: "https://www.duckji.com/games/saju-dice/" },
+  alternates: { canonical: "https://www.duckji.com/play/saju-dice/" },
   openGraph: {
     type: "website",
     title: "12지지 천운 주사위 (윷놀이) | DUCKJI",
     description:
       "12간지 동물 기운과 사주 오행으로 즐기는 천운 주사위 윷놀이 미니게임! 하루 10회 무료 도전.",
-    url: "https://www.duckji.com/games/saju-dice/",
+    url: "https://www.duckji.com/play/saju-dice/",
     images: [{ url: "https://www.duckji.com/logo.png", width: 512, height: 512, alt: "DUCKJI 12지지 천운 주사위" }],
   },
   twitter: {

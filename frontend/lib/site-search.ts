@@ -8,7 +8,7 @@ import { useEffect, useState } from "react"
 import { apiFetch } from "@/lib/api"
 import { trackSearch } from "@/lib/analytics"
 import { fetchMapRanking, trackMapSearch, type MapRankingItem } from "@/lib/map-stats"
-import { SITE_MENU, PARTNER_MENU, GAME_ITEMS } from "@/lib/site-menu"
+import { SITE_MENU, PARTNER_MENU } from "@/lib/site-menu"
 import type { PartyEvent } from "@/lib/party-api"
 import type { FundingProject } from "@/types/funding"
 import type { PopupEvent } from "@/data/popup-data"
@@ -108,12 +108,6 @@ const EXTRA_KEYWORDS: Record<string, string> = {
   "saju-main": "사주 실전사주 만세력 명리 대운 조후 용신 운세 9번 치트키 도사 덕지 덕순 사주풀이",
   "ducknyang-saju": "AI사주 덕순이 사주풀이 타로 심리학 운세 운명 치트키",
   gwansang: "관상 사주 얼굴 5관 눈 코 입 이마 턱 관상풀이 관상사주",
-  "stork-walk": "황새 황새걷기 덕지황새걷기 천상계 균형 롱다리 미니게임 아케이드",
-  ticketing: "티켓팅 광클 포도알 좌석 대기열 보안문자 콘서트 예매 30초 미니게임",
-  duckjiduckji: "덕지덕지 아케이드 보스 액션 스테이지 미니게임",
-  duckguri: "덕구리 사다리 클래식 어드벤처 함정 미니게임",
-  "wonder-duckji": "덕지팡팡 원더덕지 여덟황금알 러닝 오토런 액션 미니게임",
-  "pang-duckji": "덕지악당 콤보어택 두더지 30초 보스 미니게임",
   exhibition: "3D갤러리 덕지갤러리 AI갤러리 3D전시장 400평 전시회 쇼케이스 바이올린 아이노브 AINOV AI도슨트 이터니티 IITERNITI 영에서",
   duckroom: "덕룸 내덕룸 쇼룸 진열장 굿즈진열 피규어 덕캐",
   goods: "굿즈샵 스토어 굿즈 피규어 레진킷 프라모델 컬렉션 한정판 쇼핑 럭키박스",
@@ -127,11 +121,19 @@ const STATIC_EXTRA_PAGES: SitePageSearchItem[] = [
   {
     id: "page-games-hub",
     category: "덕지게임",
-    title: "덕지 미니게임 · 실시간 리더보드",
-    description: "덕지 광클 티켓팅, 덕지덕지, 덕구리, 덕지 팡팡, 덕지 악당, 주사위, 퀴즈와 전체 게임 랭킹",
-    href: "/games/",
-    badge: "ARCADE",
-    keywords: "미니게임 게임 아케이드 랭킹 리더보드 순위 점수",
+    title: "덕지게임 ↗ · 게임과 랭킹",
+    description: "덕지 로그라이크, 천명 E-CARD, 덕지 황새 걷기, 덕지 광클 티켓팅, 덕지덕지, 덕구리, 덕지 팡팡, 덕지 악당과 랭킹 (games.duckji.com)",
+    href: "https://games.duckji.com/",
+    badge: "GAME",
+    keywords: "덕지게임 미니게임 게임 아케이드 랭킹 리더보드 순위 점수 로그라이크 카드게임 이카드 황새걷기 티켓팅 광클 포도알 덕지덕지 덕구리 덕지팡팡 덕지악당",
+  },
+  {
+    id: "page-saju-dice",
+    category: "운세·놀이",
+    title: "12지지 천운 주사위",
+    description: "12지지 윷놀이 주사위로 보는 오늘의 천운",
+    href: "/play/saju-dice/",
+    keywords: "주사위 천운 12지지 윷놀이 운세 사주",
   },
   {
     id: "page-mypage",
@@ -201,17 +203,6 @@ export function getSitePagesIndex(): SitePageSearchItem[] {
         })
       }
     }
-  }
-  for (const game of GAME_ITEMS) {
-    push({
-      id: `game-${game.id}`,
-      category: "덕지게임",
-      title: game.label,
-      description: game.desc,
-      href: game.href,
-      badge: game.badge,
-      keywords: `덕지게임 미니게임 ${game.label} ${game.desc} ${EXTRA_KEYWORDS[game.id] || ""}`,
-    })
   }
   for (const p of PARTNER_MENU) {
     push({

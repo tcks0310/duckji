@@ -40,7 +40,7 @@ try {
     const prio =
       p === "/popups/" || p === "/funding/" || p === "/play/saju-deep/" || p === "/play/mbti/" || p === "/play/ducknyang/"
         ? "0.9"
-        : p === "/popups/pilgrimage/" || p === "/community/gallery/" || p === "/games/saju-dice/"
+        : p === "/popups/pilgrimage/" || p === "/community/gallery/" || p === "/play/saju-dice/"
           ? "0.8"
           : "0.7"
     const freq = p.includes("/popups/") || p.includes("/funding/") || p.includes("/community/") ? "daily" : "weekly"

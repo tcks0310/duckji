@@ -22,6 +22,27 @@ import type { UserProfile } from "@/components/auth/types"
 
 export const AUTH_NEXT_KEY = "duckji_auth_next"
 
+// 로그인 뒤 돌아갈 수 있는 다른 덕지 사이트 (덕지게임). 그 밖의 다른 사이트 주소는 무시
+const NEXT_ORIGINS = ["https://games.duckji.com"]
+
+// 이 사이트 안 주소(/...) 또는 덕지게임 주소면 true
+export function isAllowedNext(n: string | null | undefined): n is string {
+  if (!n) return false
+  if (n.startsWith("/")) return !n.startsWith("//") && !n.startsWith("/\\")
+  try {
+    const u = new URL(n)
+    return NEXT_ORIGINS.includes(u.origin) && n.startsWith(u.origin + "/")
+  } catch {
+    return false
+  }
+}
+
+// 다음 주소로 이동. 덕지게임처럼 다른 주소거나 앱이면 화면을 새로 엶
+export function goNext(router: ReturnType<typeof useRouter>, target: string) {
+  if (!target.startsWith("/") || isAppMode()) window.location.href = target
+  else router.push(target)
+}
+
 export function AuthShell({ children, wide = false }: { children: React.ReactNode; wide?: boolean }) {
   const shortcuts = useMyPageShortcuts()
 
@@ -30,7 +51,7 @@ export function AuthShell({ children, wide = false }: { children: React.ReactNod
     try {
       const sp = new URLSearchParams(window.location.search)
       const n = sp.get("next")
-      if (n && n.startsWith("/") && !n.startsWith("//")) {
+      if (isAllowedNext(n)) {
         sessionStorage.setItem(AUTH_NEXT_KEY, n)
       }
     } catch {}
@@ -150,20 +171,19 @@ export function Notice({ tone = "error", children }: { tone?: "error" | "info" |
 export function finishLogin(router: ReturnType<typeof useRouter>, user: UserProfile, next?: string) {
   localStorage.setItem("dukji_user", JSON.stringify(user))
   userService.registerOrUpdateUser(user)
-  const target = next && next.startsWith("/") && !next.startsWith("//") && next !== "/" ? next : consumeNextPath()
+  const target = isAllowedNext(next) && next !== "/" ? next : consumeNextPath()
   // 덕지 앱은 화면을 새로 열어 상단·메뉴까지 로그인 상태로 바꿈
-  if (isAppMode()) window.location.href = target
-  else router.push(target)
+  goNext(router, target)
 }
 
-// 로그인 뒤 돌아갈 주소 (/login?next=/play/tiktok-saju/). 다른 사이트 주소는 무시, 세션에도 유지
+// 로그인 뒤 돌아갈 주소 (/login?next=/play/tiktok-saju/, 덕지게임 주소도 됨). 다른 사이트 주소는 무시, 세션에도 유지
 export function nextPath() {
   if (typeof window === "undefined") return "/"
   const fromQuery = new URLSearchParams(window.location.search).get("next")
-  if (fromQuery && fromQuery.startsWith("/") && !fromQuery.startsWith("//")) return fromQuery
+  if (isAllowedNext(fromQuery)) return fromQuery
   try {
     const saved = sessionStorage.getItem(AUTH_NEXT_KEY)
-    if (saved && saved.startsWith("/") && !saved.startsWith("//")) return saved
+    if (isAllowedNext(saved)) return saved
   } catch {}
   return "/"
 }

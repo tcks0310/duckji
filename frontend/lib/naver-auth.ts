@@ -94,7 +94,7 @@ export async function loginWithNaver(): Promise<NaverUserProfile> {
   // 덕지 앱(웹뷰)은 새 창을 열지 않음 → 이 화면에서 바로 네이버 로그인으로
   if (isAppMode()) {
     const next = new URLSearchParams(window.location.search).get("next")
-    if (next && next.startsWith("/") && !next.startsWith("//")) sessionStorage.setItem(NAVER_NEXT_KEY, next)
+    if (next && ((next.startsWith("/") && !next.startsWith("//")) || next.startsWith("https://games.duckji.com/"))) sessionStorage.setItem(NAVER_NEXT_KEY, next)
     else sessionStorage.removeItem(NAVER_NEXT_KEY)
     window.location.href = naverAuthUrl
     return new Promise(() => {})

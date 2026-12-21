@@ -5,7 +5,8 @@ import { useCallback, useEffect, useState } from "react"
 import { Crown, Medal, RefreshCw, Trophy } from "lucide-react"
 import { apiFetch } from "@/lib/api"
 
-export type MiniGameId = "stork-walk" | "ticketing" | "wonder-duckji" | "pang-duckji" | "duckjiduckji" | "duckguri" | "saju-dice" | "quiz"
+// 덕지 사이트 안에서 기록하는 놀이 (미니게임 6개는 덕지게임 games.duckji.com 으로 옮김)
+export type MiniGameId = "saju-dice" | "quiz"
 
 export interface GameRankingRow {
   rank: number
@@ -30,13 +31,7 @@ export const MINI_GAME_META: Record<
   MiniGameId,
   { label: string; unit: string; href: string; accent: string }
 > = {
-  "stork-walk": { label: "덕지 황새 걷기", unit: "m", href: "/games/stork-walk/", accent: "text-amber-300" },
-  ticketing: { label: "덕지 광클 티켓팅", unit: "점", href: "/games/ticketing/", accent: "text-pink-300" },
-  "wonder-duckji": { label: "덕지 팡팡", unit: "점", href: "/games/wonder-duckji/", accent: "text-amber-300" },
-  "pang-duckji": { label: "덕지 악당", unit: "점", href: "/games/pang-duckji/", accent: "text-rose-300" },
-  duckjiduckji: { label: "덕지덕지", unit: "점", href: "/games/duckjiduckji/", accent: "text-cyan-300" },
-  duckguri: { label: "덕구리", unit: "점", href: "/games/duckguri/", accent: "text-emerald-300" },
-  "saju-dice": { label: "12지지 천운 주사위", unit: "점", href: "/games/saju-dice/", accent: "text-emerald-300" },
+  "saju-dice": { label: "12지지 천운 주사위", unit: "점", href: "/play/saju-dice/", accent: "text-emerald-300" },
   quiz: { label: "덕력 퀴즈", unit: "점", href: "/play/quiz/", accent: "text-violet-300" },
 }
 
