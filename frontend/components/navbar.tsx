@@ -409,9 +409,6 @@ export function Navbar({
         </div>
       </div>
 
-      {/* 상단 메뉴 아래에 매달린 크리스마스 장식(초록 가랜드·전구). 관리자 화면 제외 */}
-      {!currentPath.startsWith("/admin") && <ChristmasGarland className={`absolute left-0 right-0 top-full transition-opacity duration-200 ${menuOpen ? "opacity-0" : "opacity-100"}`} />}
-
       {/* 전체 메뉴 (hj 12-21): 대분류에 마우스를 올리면 하나씩이 아니라 모든 대분류의 하위 메뉴가 한꺼번에 내려옴.
           판은 화면 양옆을 꽉 채우고, 하위 메뉴는 각 대분류 글자 바로 아래 세로줄에 맞춰 놓임(대분류 이름을 다시 쓰지 않음).
           흰색(라이트)·검정(다크) 바탕 */}
@@ -767,6 +764,15 @@ export function Navbar({
         )}
       </AnimatePresence>,
       document.body
+      )}
+      {/* 상단 메뉴 아래에 매달린 크리스마스 장식(초록 가랜드·전구). 관리자 화면 제외.
+          메뉴는 화면에 고정이지만 장식은 페이지 맨 위에 붙어 있어 스크롤하면 같이 올라가 사라짐 (hj 12-21) → body 에 포털 */}
+      {isMounted && !currentPath.startsWith("/admin") && createPortal(
+        <ChristmasGarland
+          className={`${onHome ? "" : "phone-hide "}absolute left-0 right-0 z-[45] transition-opacity duration-200 ${menuOpen ? "opacity-0" : "opacity-100"}`}
+          style={{ top: "var(--site-header-h, 64px)" }}
+        />,
+        document.body,
       )}
     </header>
   )

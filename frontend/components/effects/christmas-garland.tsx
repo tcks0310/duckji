@@ -1,12 +1,13 @@
 "use client"
 
+import type React from "react"
 import { useEffect, useRef, useState } from "react"
 
 // 상단 메뉴 바로 아래에 매달린 크리스마스 장식 (hj 12-21): 초록 솔잎 가랜드 + 빨간 리본 + 반짝이는 전구
-// 상단 메뉴(navbar.tsx) 안에서 메뉴 아래로 늘어뜨림. 클릭은 막지 않음(pointer-events-none)
+// 상단 메뉴(navbar.tsx)가 페이지 맨 위(메뉴 높이 아래)에 붙임: 메뉴는 고정이지만 장식은 스크롤하면 같이 올라감. 클릭은 막지 않음(pointer-events-none)
 const BULB_COLORS = ["#ef4444", "#facc15", "#22c55e", "#38bdf8", "#f472b6", "#f97316"]
 
-export function ChristmasGarland({ className = "" }: { className?: string }) {
+export function ChristmasGarland({ className = "", style }: { className?: string; style?: React.CSSProperties }) {
   const ref = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(1440)
   useEffect(() => {
@@ -22,7 +23,7 @@ export function ChristmasGarland({ className = "" }: { className?: string }) {
   const sw = width / swags
 
   return (
-    <div ref={ref} aria-hidden className={`pointer-events-none h-[44px] sm:h-[52px] ${className}`}>
+    <div ref={ref} aria-hidden style={style} className={`pointer-events-none h-[44px] sm:h-[52px] ${className}`}>
       <svg className="w-full h-full overflow-visible" viewBox={`0 0 ${width} 52`} preserveAspectRatio="none">
         {Array.from({ length: swags }).map((_, i) => {
           const x0 = i * sw
