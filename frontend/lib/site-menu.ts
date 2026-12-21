@@ -26,7 +26,6 @@ import {
   Mail,
   Heart,
   Gamepad2,
-  Swords,
   Palette,
 } from "lucide-react"
 
@@ -153,7 +152,6 @@ export const GAME_ITEMS: MenuItem[] = [
   { id: "duckguri", label: "덕구리", desc: "사다리를 오르고 함정을 피해 스테이지를 클리어하는 클래식 아케이드", icon: Gamepad2, href: "/games/duckguri/", badge: "NEW", highlighted: true, iconBg: "bg-emerald-500/15 text-emerald-300 border-emerald-400/50" },
   { id: "wonder-duckji", label: "덕지 팡팡", desc: "여덟 황금알 대모험 · 8스테이지 액션 러닝 미니게임", icon: Gamepad2, href: "/games/wonder-duckji/", badge: "HOT", iconBg: "bg-amber-500/15 text-amber-300 border-amber-400/50" },
   { id: "pang-duckji", label: "덕지 악당", desc: "3×3 황금 구멍 보드 · 30초 콤보 어택 미니게임", icon: Zap, href: "/games/pang-duckji/", iconBg: "bg-rose-500/15 text-rose-300 border-rose-400/40" },
-  { id: "ecard", label: "덕지 E-카드 게임", desc: "천상계 vs 지하계 12장 캐릭터 심리전 미니게임 (5배 보너스)", icon: Swords, href: "/games/ecard/", badge: "HOT", iconBg: "bg-rose-500/15 text-rose-300 border-rose-400/40" },
   { id: "saju-dice", label: "12지지 천운 주사위", desc: "12지지 윷놀이 주사위로 보는 오늘의 천운", icon: Sparkles, href: "/games/saju-dice/", iconBg: "bg-amber-500/15 text-amber-300 border-amber-400/40" },
 ]
 

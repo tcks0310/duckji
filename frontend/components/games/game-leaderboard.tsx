@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from "react"
 import { Crown, Medal, RefreshCw, Trophy } from "lucide-react"
 import { apiFetch } from "@/lib/api"
 
-export type MiniGameId = "stork-walk" | "ticketing" | "wonder-duckji" | "pang-duckji" | "duckjiduckji" | "duckguri" | "ecard" | "saju-dice" | "quiz"
+export type MiniGameId = "stork-walk" | "ticketing" | "wonder-duckji" | "pang-duckji" | "duckjiduckji" | "duckguri" | "saju-dice" | "quiz"
 
 export interface GameRankingRow {
   rank: number
@@ -36,14 +36,13 @@ export const MINI_GAME_META: Record<
   "pang-duckji": { label: "덕지 악당", unit: "점", href: "/games/pang-duckji/", accent: "text-rose-300" },
   duckjiduckji: { label: "덕지덕지", unit: "점", href: "/games/duckjiduckji/", accent: "text-cyan-300" },
   duckguri: { label: "덕구리", unit: "점", href: "/games/duckguri/", accent: "text-emerald-300" },
-  ecard: { label: "덕지 E-카드", unit: "P", href: "/games/ecard/", accent: "text-amber-300" },
   "saju-dice": { label: "12지지 천운 주사위", unit: "점", href: "/games/saju-dice/", accent: "text-emerald-300" },
   quiz: { label: "덕력 퀴즈", unit: "점", href: "/play/quiz/", accent: "text-violet-300" },
 }
 
 // 한 판 기록 (게임 랭킹 /api/games). 이름은 서버가 정함: 회원은 지금 닉네임, 비회원은 '익명 덕후'
 export async function submitGameScore(
-  gameId: Exclude<MiniGameId, "ecard">,
+  gameId: MiniGameId,
   payload: { score: number; detail?: string }
 ): Promise<boolean> {
   try {

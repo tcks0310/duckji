@@ -9,13 +9,13 @@ import { GAME_ITEMS } from "@/lib/site-menu"
 export const metadata: Metadata = {
   title: "덕지 미니게임",
   description:
-    "덕지 황새 걷기, 덕지 광클 티켓팅, 덕지덕지, 덕구리, 덕지 팡팡, 덕지 악당, 덕지 E-카드까지! 덕지 오리지널 미니게임을 무료로 즐겨보세요.",
+    "덕지 황새 걷기, 덕지 광클 티켓팅, 덕지덕지, 덕구리, 덕지 팡팡, 덕지 악당까지! 덕지 오리지널 미니게임을 무료로 즐겨보세요.",
   alternates: { canonical: "https://www.duckji.com/games/" },
   openGraph: {
     type: "website",
     title: "덕지 미니게임 | DUCKJI",
     description:
-      "덕지 황새 걷기, 덕지 광클 티켓팅, 덕지덕지, 덕구리, 덕지 팡팡, 덕지 악당, 덕지 E-카드까지! 덕지 오리지널 미니게임 모음.",
+      "덕지 황새 걷기, 덕지 광클 티켓팅, 덕지덕지, 덕구리, 덕지 팡팡, 덕지 악당까지! 덕지 오리지널 미니게임 모음.",
     url: "https://www.duckji.com/games/",
     images: [{ url: "https://www.duckji.com/game-files/wonder-duckji/assets/duckji.png", alt: "덕지 미니게임" }],
   },
