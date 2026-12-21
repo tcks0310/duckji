@@ -11,6 +11,7 @@ import { daysLeft, displayStatus, fundingService, progressOf } from "@/lib/fundi
 import type { FundingProject } from "@/types/funding"
 import { HomeTodayCalendar } from "@/components/home/home-today-calendar"
 import {
+  HOME_DIVIDE,
   HOME_HOVER_TEXT,
   HOME_LINE,
   HOME_SURFACE,
@@ -217,7 +218,7 @@ function dDay(p: FundingProject) {
   return left < 0 ? "마감" : left === 0 ? "오늘 마감" : `D-${left}`
 }
 
-export function HomeFundingSection() {
+function FundingCarousel() {
   const [slides, setSlides] = React.useState<FundingSlide[] | null>(null)
   const [index, setIndex] = React.useState(0)
   const [paused, setPaused] = React.useState(false)
@@ -282,10 +283,8 @@ export function HomeFundingSection() {
   const cur = slides && slides.length ? slides[index % slides.length] : null
 
   return (
-    <HomeSection id="section-home-funding" label="덕지 펀딩">
-      <HomeSectionHeader title="덕지 펀딩" href="/funding/" linkLabel="덕지 펀딩" />
       <div
-        className={`relative h-[220px] sm:h-[280px] lg:h-[320px] rounded-2xl overflow-hidden ${HOME_SURFACE}`}
+        className={`relative aspect-[16/9] sm:aspect-[2/1] rounded-2xl overflow-hidden ${HOME_SURFACE}`}
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
       >
@@ -299,7 +298,7 @@ export function HomeFundingSection() {
                 <img key={cur.key} src={cur.imageUrl} alt={cur.title} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.02]" />
               </picture>
               <span className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/80 via-black/40 to-transparent" />
-              <span className="absolute left-5 sm:left-8 bottom-5 sm:bottom-7 right-16 max-w-xl text-white">
+              <span className="absolute left-14 bottom-5 sm:bottom-7 right-14 max-w-xl text-white">
                 <span className="flex items-center gap-1.5">
                   <span className="px-2 py-0.5 rounded-full bg-amber-400 text-[11px] font-black text-zinc-950">{cur.badge}</span>
                   {cur.project && daysLeft(cur.project.endDate) >= 0 && <span className="px-2 py-0.5 rounded-full bg-black/55 text-[11px] font-bold tabular-nums">{dDay(cur.project)}</span>}
@@ -353,14 +352,30 @@ export function HomeFundingSection() {
           </div>
         )}
       </div>
-    </HomeSection>
   )
 }
 
 // ---------------------------------------------------------------------------
 // 4. 덕지 갤러리 인기글 목록 (최근 24시간 인기글, 없으면 새 글)
 // ---------------------------------------------------------------------------
-export function HomeGallerySection() {
+// 덕지 펀딩(왼쪽 2/3, 한 장씩 넘기는 대문) + 오늘의 인기글(오른쪽 1/3, 세로 목록 5개) 한 줄 (hj 12-22)
+export function HomeFundingHotSection() {
+  return (
+    <HomeSection id="section-home-funding" label="덕지 펀딩 · 오늘의 인기글">
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)] gap-8 lg:gap-10">
+        <div className="min-w-0">
+          <HomeSectionHeader title="덕지 펀딩" href="/funding/" linkLabel="덕지 펀딩" />
+          <FundingCarousel />
+        </div>
+        <div className="min-w-0 flex flex-col">
+          <HotPostsList />
+        </div>
+      </div>
+    </HomeSection>
+  )
+}
+
+function HotPostsList() {
   const [posts, setPosts] = React.useState<PostSummary[] | null>(null)
   const [isHot, setIsHot] = React.useState(true)
 
@@ -383,39 +398,38 @@ export function HomeGallerySection() {
     }
   }, [])
 
-  // 5개를 한 줄로 길게 (hj 12-22). 좁은 화면은 옆으로 밀어 봄
   return (
-    <HomeSection id="section-home-gallery" label="오늘의 인기글">
+    <>
       <HomeSectionHeader title={isHot ? "오늘의 인기글" : "새로 올라온 글"} href="/community/gallery/" linkLabel="덕지 갤러리" />
       {posts === null ? (
-        <div className={`h-16 rounded-lg animate-pulse ${HOME_SURFACE}`} />
+        <div className={`flex-1 min-h-[200px] rounded-xl animate-pulse ${HOME_SURFACE}`} />
       ) : posts.length ? (
-        <ol className={`flex lg:grid lg:grid-cols-5 overflow-x-auto snap-x border-y ${HOME_LINE} [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`}>
+        <ol className={`flex-1 flex flex-col border-y ${HOME_LINE} ${HOME_DIVIDE}`}>
           {posts.map((p, i) => (
-            <li key={p.id} className={`w-[72%] sm:w-[40%] lg:w-auto shrink-0 snap-start min-w-0 ${i > 0 ? `border-l ${HOME_LINE}` : ""}`}>
+            <li key={p.id} className="flex-1 min-h-0 flex items-center">
               <GalleryRow post={p} rank={isHot ? i + 1 : null} />
             </li>
           ))}
         </ol>
       ) : (
-        <div className="py-6 flex flex-col items-center gap-3 text-center">
+        <div className="flex-1 py-6 flex flex-col items-center justify-center gap-3 text-center">
           <p className={`text-sm ${HOME_T2}`}>아직 갤러리에 글이 없어요. 첫 사진을 올려 보세요!</p>
           <Link href="/community/gallery/write/" className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-amber-400 hover:bg-amber-300 text-sm font-black text-zinc-950 transition-colors">
             <PenSquare className="w-4 h-4" /> 글쓰기
           </Link>
         </div>
       )}
-    </HomeSection>
+    </>
   )
 }
 
 function GalleryRow({ post, rank }: { post: PostSummary; rank: number | null }) {
   const cover = post.cover
   return (
-    <Link href={postHref(post.id)} className="group flex items-start gap-3 px-3 py-3 h-full">
-      {rank !== null && <span className={`shrink-0 pt-0.5 text-base font-black tabular-nums ${rank <= 3 ? "text-amber-600 dark:text-amber-300" : HOME_T3}`}>{rank}</span>}
+    <Link href={postHref(post.id)} className="group w-full flex items-center gap-3 px-1 py-2.5">
+      {rank !== null && <span className={`w-5 shrink-0 text-center text-base font-black tabular-nums ${rank <= 3 ? "text-amber-600 dark:text-amber-300" : HOME_T3}`}>{rank}</span>}
       <span className="min-w-0 flex-1">
-        <span className={`text-sm font-bold leading-snug line-clamp-2 ${HOME_T1} ${HOME_HOVER_TEXT}`}>{post.title}</span>
+        <span className={`block text-sm font-bold truncate ${HOME_T1} ${HOME_HOVER_TEXT}`}>{post.title}</span>
         <span className={`mt-1 flex items-center gap-2 text-[11px] ${HOME_T3}`}>
           <span className="truncate">{post.galleryName}</span>
           <span className="shrink-0 inline-flex items-center gap-0.5"><Heart className="w-3 h-3" /> {post.upCount}</span>

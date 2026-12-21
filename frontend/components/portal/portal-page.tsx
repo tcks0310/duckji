@@ -36,7 +36,7 @@ import { GroupFundingSection } from "@/components/community/group-funding-sectio
 import { Button } from "@/components/ui/button"
 
 // Home Revamp Components
-import { HomeFundingSection, HomeGallerySection, HomeHotClipsSection, HomeTodaySection } from "@/components/home/home-showcase"
+import { HomeFundingHotSection, HomeHotClipsSection, HomeTodaySection } from "@/components/home/home-showcase"
 import { HOME_CONTAINER } from "@/components/home/home-ui"
 import { IntegratedSearchBar } from "@/components/home/integrated-search-bar"
 import { AD_APPLY_HREF, BottomAdSlot, HomeWingRail } from "@/components/home/home-ad-slot"
@@ -221,8 +221,7 @@ export function PortalPage({ view = "home" }: { view?: PortalView }) {
           </section>
           <HomeTodaySection popups={popupEvents} />
           <HomeHotClipsSection />
-          <HomeFundingSection />
-          <HomeGallerySection />
+          <HomeFundingHotSection />
           <div className={HOME_CONTAINER}><BottomAdSlot /></div>
         </div>
         <HomeWingRail slot="ad_right" />
