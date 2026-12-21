@@ -168,11 +168,12 @@ export function Navbar({
         SITE_MENU.map((_, i) => {
           const el = navGroupRefs.current[i]
           if (!el) return { left: 0, width: 0 }
-          const r = el.getBoundingClientRect()
-          // 다음 대분류 글자 시작까지가 이 줄의 폭 (마지막 줄은 넉넉히)
+          // 하위 메뉴 글자 시작 = 대분류 글자 시작 (줄 왼쪽 여백 12px 만큼 앞에서 시작)
+          const textLeft = (el.firstElementChild ?? el).getBoundingClientRect().left
           const next = navGroupRefs.current[i + 1]
-          const width = next ? next.getBoundingClientRect().left - r.left : Math.max(r.width, 160)
-          return { left: r.left - base, width }
+          const nextText = next ? (next.firstElementChild ?? next).getBoundingClientRect().left : 0
+          const width = next ? nextText - textLeft : 160
+          return { left: textLeft - base - 12, width }
         }),
       )
     }
@@ -190,7 +191,7 @@ export function Navbar({
       const col = megaCols[i]
       const el = megaColRefs.current[i]
       if (!col || !el) return col?.left ?? 0
-      const left = Math.max(col.left, prevRight + 8)
+      const left = Math.max(col.left, prevRight)
       prevRight = left + el.offsetWidth
       return left
     })
@@ -330,7 +331,7 @@ export function Navbar({
         </div>
 
         {/* 상단 메뉴: 대분류에 마우스를 올리면 상단 아래로 양옆 꽉 찬 전체 메뉴가 한 번에 내려옴 (메뉴 목록은 lib/site-menu.ts) */}
-        <nav aria-label="주요 메뉴" className="hidden xl:flex items-center gap-6 2xl:gap-9 shrink-0">
+        <nav aria-label="주요 메뉴" className="hidden xl:flex items-center gap-10 2xl:gap-14 shrink-0">
           {SITE_MENU.map((group) => {
             const hasChildren = group.items.length > 0
             const open = hasChildren && activeDropdown === group.id
@@ -420,7 +421,7 @@ export function Navbar({
       </div>
 
       {/* 상단 메뉴 아래에 매달린 크리스마스 장식(초록 가랜드·전구). 관리자 화면 제외 */}
-      {!currentPath.startsWith("/admin") && <ChristmasGarland className="absolute left-0 right-0 top-full" />}
+      {!currentPath.startsWith("/admin") && <ChristmasGarland className={`absolute left-0 right-0 top-full transition-opacity duration-200 ${menuOpen ? "opacity-0" : "opacity-100"}`} />}
 
       {/* 전체 메뉴 (hj 12-21): 대분류에 마우스를 올리면 하나씩이 아니라 모든 대분류의 하위 메뉴가 한꺼번에 내려옴.
           판은 화면 양옆을 꽉 채우고, 하위 메뉴는 각 대분류 글자 바로 아래 세로줄에 맞춰 놓임(대분류 이름을 다시 쓰지 않음).
@@ -430,11 +431,12 @@ export function Navbar({
           <motion.div
             key="mega-menu"
             role="menu"
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.18, ease: "easeOut" }}
-            className="hidden xl:block absolute left-0 right-0 top-full overflow-hidden bg-white text-zinc-900 border-b border-black/10 shadow-xl shadow-black/10 dark:bg-black dark:text-zinc-100 dark:border-white/10 dark:shadow-black/70"
+            // 위에서 아래로 스르륵 펼쳐지는 슬라이드 (판 아래 끝을 잘라 두었다가 열어 줌)
+            initial={{ clipPath: "inset(0 0 100% 0)", y: -8 }}
+            animate={{ clipPath: "inset(0 0 0% 0)", y: 0 }}
+            exit={{ clipPath: "inset(0 0 100% 0)", y: -8 }}
+            transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+            className="hidden xl:block absolute z-30 left-0 right-0 top-full overflow-hidden bg-white text-zinc-900 border-b border-black/10 shadow-xl shadow-black/10 dark:bg-black dark:text-zinc-100 dark:border-white/10 dark:shadow-black/70"
           >
             <div className="relative" style={{ height: megaHeight }}>
               {SITE_MENU.map((group, gi) => {
@@ -447,7 +449,7 @@ export function Navbar({
                     key={group.id}
                     ref={(el) => { megaColRefs.current[gi] = el }}
                     onMouseEnter={() => setActiveDropdown(group.id)}
-                    className={`absolute top-0 pt-3 pb-5 pl-3 pr-3 space-y-0.5 transition-colors ${hovered ? "bg-black/[0.03] dark:bg-white/[0.04]" : ""}`}
+                    className={`absolute top-0 pt-3 pb-5 pl-3 pr-1 space-y-0.5 transition-colors ${hovered ? "bg-black/[0.03] dark:bg-white/[0.04]" : ""}`}
                     style={{ left: megaLefts[gi] ?? col.left, minWidth: col.width }}
                   >
                     {group.items.map((item) => {
