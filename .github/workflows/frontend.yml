@@ -8,7 +8,6 @@ on:
   pull_request:
     paths: ["frontend/**", "package-lock.json", ".github/workflows/frontend.yml"]
   workflow_dispatch:
-  workflow_call: # deploy-all.yml 에서 호출
 
 permissions:
   contents: read

@@ -5,7 +5,7 @@ import { SignupRequiredError, startAppleSession } from "@/lib/member-auth"
 // 애플 로그인 (Sign in with Apple JS, 팝업 방식)
 // 애플 개발자 계정에서 만든 웹용 Services ID 를 NEXT_PUBLIC_APPLE_CLIENT_ID 에 넣으면 버튼이 보임 (비어 있으면 숨김)
 // 돌아오는 주소(Return URL)는 애플 콘솔에 https://www.duckji.com/login/ 처럼 등록해 둔 주소와 같아야 함
-// 서버는 받은 identity token 을 애플 공개키로 확인함 (backend/src/services/auth/apple.ts)
+// 서버는 받은 identity token 을 애플 공개키로 확인함 (auth 서비스)
 
 export const APPLE_CLIENT_ID = process.env.NEXT_PUBLIC_APPLE_CLIENT_ID || ""
 export const isAppleLoginEnabled = () => Boolean(APPLE_CLIENT_ID)

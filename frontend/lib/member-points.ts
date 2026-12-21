@@ -3,9 +3,9 @@
 import { useEffect, useSyncExternalStore } from "react"
 import { apiFetch } from "@/lib/api"
 
-// 덕지 포인트(DP): 로그인한 회원만 가지며 서버 원장에 기록됩니다 (backend users 서비스 /api/users/me/points).
+// 덕지 포인트(DP): 로그인한 회원만 가지며 서버 원장에 기록됩니다 (users 서비스 /api/users/me/points).
 // 비로그인이면 잔액이 null 이라 화면에 표시하지 않고, 받기·쓰기는 "login" 을 돌려줘 로그인을 안내합니다.
-// 지급 금액·한도는 서버 규칙(backend/src/services/users/point-rules.ts)이 정합니다.
+// 지급 금액·한도는 서버 규칙(users 서비스)이 정합니다.
 
 export type PointResult = { status: "ok"; balance: number; amount: number } | { status: "login" } | { status: "error"; error: string }
 
