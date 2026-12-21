@@ -23,64 +23,56 @@ const OrbitDeliveryHero = dynamic(() => import("@/components/ui/orbit-delivery-h
   ),
 })
 
-type PanelId = "today" | "popups" | "pilgrimage" | "hot" | "sns"
-const PANELS: { id: PanelId; label: string }[] = [
-  { id: "today", label: "오늘의 덕지 (날짜별 팝업·이벤트)" },
-  { id: "popups", label: "지금 팝업" },
-  { id: "pilgrimage", label: "덕지순례" },
-  { id: "hot", label: "갤러리 인기글" },
-  { id: "sns", label: "SNS 핫클립" },
-]
+// 홈 섹션들 (hj 12-21): 카드 넘기기 대신 위에서 아래로 섹션을 나열. 모두 테두리 없이 화면 폭 전체 띠
+// 1) 달력 + 그날 목록, 그 아래 지금 열린 팝업 슬라이드 → 2) SNS 핫클립 → (펀딩은 portal-page) → 3) 덕지순례 → 4) 덕지 갤러리
+const BAND = "relative w-full bg-zinc-950 dark:bg-black"
+const INNER = "relative mx-auto w-full max-w-[1600px]"
 
-// 홈 가운데 큰 카드: 왼쪽 아래 동그라미로 오늘의 덕지(날짜별 팝업·이벤트) · 팝업 · 덕지순례 · 갤러리 인기글 · SNS 핫클립 화면을 바꿔 봄
-// (모든 화면이 같은 크기, 첫 화면은 오늘의 덕지)
-export function HomeShowcase({ popups }: { popups: PopupEvent[] }) {
-  const [panel, setPanel] = React.useState<PanelId>("today")
-  const [opened, setOpened] = React.useState<Set<PanelId>>(() => new Set<PanelId>(["today"]))
-  const show = (id: PanelId) => {
-    setPanel(id)
-    setOpened((prev) => (prev.has(id) ? prev : new Set(prev).add(id)))
-  }
-
+// 1. 달력(왼쪽)과 그날 팝업·이벤트 목록(오른쪽), 그 아래로 지금 열린 팝업 포스터가 흘러감
+export function HomeTodaySection({ popups }: { popups: PopupEvent[] }) {
   return (
-    // 테두리 상자 없이 화면 폭 전체를 쓰는 띠 (hj 12-21). 다크 모드에선 바탕과 같은 검정이라 이어져 보이고, 내용은 가운데 1280px 안에
-    <div className="relative w-full bg-zinc-950 dark:bg-black">
-    <div className="relative mx-auto w-full max-w-7xl h-[500px] sm:h-[520px] lg:h-[550px] overflow-hidden">
+    <section id="section-home-today" aria-label="오늘의 덕지" className={BAND}>
       <style>{SHOWCASE_CSS}</style>
-      {PANELS.map(({ id }) => (
-        <div
-          key={id}
-          role="tabpanel"
-          id={`home-showcase-${id}`}
-          aria-hidden={panel !== id}
-          className={`absolute inset-0 transition-opacity duration-500 ${panel === id ? "opacity-100 z-10" : "opacity-0 z-0 pointer-events-none"}`}
-        >
-          {opened.has(id) &&
-            (id === "today" ? <HomeTodayCalendar popups={popups} /> : id === "popups" ? <PopupPanel popups={popups} /> : id === "pilgrimage" ? <PilgrimagePanel /> : id === "hot" ? <HotPostsPanel /> : <SnsPanel />)}
-        </div>
-      ))}
-
-      {/* 화면 바꾸기: 동그라미만 (이름은 마우스를 올리면 보임) */}
-      <div role="tablist" aria-label="홈 화면 바꾸기" className="absolute left-5 bottom-5 z-20 flex items-center gap-2.5">
-        {PANELS.map(({ id, label }) => {
-          const active = panel === id
-          return (
-            <button
-              key={id}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              aria-controls={`home-showcase-${id}`}
-              aria-label={label}
-              title={label}
-              onClick={() => show(id)}
-              className={`w-3 h-3 rounded-full shadow-[0_0_0_1px_rgba(0,0,0,0.5),0_2px_6px_rgba(0,0,0,0.6)] transition-all duration-300 ${active ? "bg-emerald-400 ring-4 ring-emerald-400/30" : "bg-zinc-400/80 hover:bg-zinc-200"}`}
-            />
-          )
-        })}
+      <div className={`${INNER} h-[640px] md:h-[440px]`}>
+        <HomeTodayCalendar popups={popups} />
       </div>
-    </div>
-    </div>
+      <div className={`${INNER} h-[400px] sm:h-[440px]`}>
+        <PopupPanel popups={popups} />
+      </div>
+    </section>
+  )
+}
+
+// 2. SNS 핫클립 (달력과 펀딩 사이)
+export function HomeHotClipsSection() {
+  return (
+    <section id="section-home-hotclips" aria-label="덕지 SNS 핫클립" className={BAND}>
+      <div className={`${INNER} h-[520px] lg:h-[380px]`}>
+        <SnsPanel />
+      </div>
+    </section>
+  )
+}
+
+// 3. 덕지순례 (지구본, 휴대폰은 코스 카드)
+export function HomePilgrimageSection() {
+  return (
+    <section id="section-home-pilgrimage" aria-label="덕지순례" className={BAND}>
+      <div className={`${INNER} h-[460px] lg:h-[520px]`}>
+        <PilgrimagePanel />
+      </div>
+    </section>
+  )
+}
+
+// 4. 덕지 갤러리 글 (맨 아래)
+export function HomeGallerySection() {
+  return (
+    <section id="section-home-gallery" aria-label="덕지 갤러리" className={BAND}>
+      <div className={`${INNER} h-[620px] md:h-[460px]`}>
+        <HotPostsPanel />
+      </div>
+    </section>
   )
 }
 
@@ -148,7 +140,7 @@ function PopupPanel({ popups }: { popups: PopupEvent[] }) {
       {/* 포스터 흐름 */}
       {/* 마우스를 올리거나(화살표 포함) 포스터에 초점이 있으면 흐름을 멈춤 */}
       <div
-        className="relative flex-1 min-h-0 pt-4 pb-14"
+        className="relative flex-1 min-h-0 pt-4 pb-6"
         onMouseEnter={() => marquee.setHover(true)}
         onMouseLeave={() => marquee.setHover(false)}
         onFocus={() => marquee.setHover(true)}
@@ -322,7 +314,7 @@ function PilgrimageCourses() {
   }, [])
 
   return (
-    <div className="h-full flex flex-col px-4 pt-4 pb-14">
+    <div className="h-full flex flex-col px-4 pt-4 pb-6">
       <div className="flex items-start justify-between gap-3 shrink-0">
         <div>
           <p className="flex items-center gap-1.5 text-xs font-bold text-emerald-400">
@@ -374,7 +366,7 @@ function PilgrimageGlobe() {
       <div className="absolute inset-0 showcase-orbit">
         <OrbitDeliveryHero theme="dark" />
       </div>
-      <div className="absolute right-4 bottom-[4.5rem] sm:bottom-4 z-10 flex flex-wrap justify-end gap-2">
+      <div className="absolute right-4 bottom-4 z-10 flex flex-wrap justify-end gap-2">
         <Link
           href="/popups/calendar/"
           className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-700 text-xs font-bold text-zinc-100 transition-colors"
@@ -398,7 +390,7 @@ function PilgrimageGlobe() {
 function SnsPanel() {
   const clips = useHotClips()
   return (
-    <div className="h-full flex flex-col px-4 sm:px-6 pt-4 sm:pt-5 pb-[4.25rem] sm:pb-14">
+    <div className="h-full flex flex-col px-4 sm:px-6 pt-6 sm:pt-8 pb-6">
       <div className="shrink-0">
         <p className="flex items-center gap-1.5 text-xs font-bold text-amber-400">
           <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" /> YouTube · CHZZK · TikTok
@@ -477,7 +469,7 @@ function HotPostsPanel() {
   }, [])
 
   return (
-    <div className="h-full flex flex-col px-4 sm:px-6 pt-4 sm:pt-5 pb-14">
+    <div className="h-full flex flex-col px-4 sm:px-6 pt-6 sm:pt-8 pb-6">
       <div className="flex items-start justify-between gap-3 shrink-0">
         <div>
           <p className="flex items-center gap-1.5 text-xs font-bold text-emerald-400">

@@ -121,9 +121,9 @@ export function HomeFundingShowcase() {
   const next = () => setIndex((i) => (i + 1) % slides.length)
 
   return (
-    // 테두리 상자 없이 화면 폭 전체 띠, 내용은 가운데 1280px (hj 12-21)
+    // 테두리 상자 없이 화면 폭 전체 띠, 내용은 가운데 1600px 까지 (hj 12-21)
     <section aria-label="덕지 펀딩 쇼케이스" className="relative w-full bg-zinc-950 dark:bg-black">
-    <div className="relative mx-auto w-full max-w-7xl lg:h-[550px] overflow-hidden grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_370px] xl:grid-cols-[minmax(0,1fr)_410px]">
+    <div className="relative mx-auto w-full max-w-[1600px] lg:h-[550px] overflow-hidden grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_370px] xl:grid-cols-[minmax(0,1fr)_410px]">
       {/* 좌측: 대문 사이즈 펀딩 비주얼 배너 */}
       <div
         className="relative h-[360px] sm:h-[440px] lg:h-full overflow-hidden bg-gradient-to-br from-[#3a0912] via-[#1c070d] to-zinc-950"

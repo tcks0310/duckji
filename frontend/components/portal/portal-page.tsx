@@ -37,7 +37,7 @@ import { Button } from "@/components/ui/button"
 
 // Home Revamp Components
 import { HomeFundingShowcase } from "@/components/home/home-funding-showcase"
-import { HomeShowcase } from "@/components/home/home-showcase"
+import { HomeGallerySection, HomeHotClipsSection, HomePilgrimageSection, HomeTodaySection } from "@/components/home/home-showcase"
 import { IntegratedSearchBar } from "@/components/home/integrated-search-bar"
 import { AD_APPLY_HREF, BottomAdSlot, FloatingWingAd } from "@/components/home/home-ad-slot"
 import { PopupHero } from "@/components/portal/popup-hero"
@@ -217,17 +217,15 @@ export function PortalPage({ view = "home" }: { view?: PortalView }) {
           <IntegratedSearchBar onSearch={(q) => setSearchQuery(q)} />
         </section>
       </div>
-      {/* 가운데 큰 카드 5화면: 오늘의 덕지(날짜별 팝업·이벤트) · 지금 팝업 · 덕지순례 · 갤러리 인기글 · SNS 핫클립 (왼쪽 아래 동그라미로 바꿔 봄) */}
-      <section id="section-home-showcase" className="w-full">
-        <HomeShowcase popups={popupEvents} />
-      </section>
-      {/* 좌·우 광고: 광고가 걸렸을 때만 넓은 화면 양끝에 떠 있음 (관리자 센터 › 공지 팝업·광고 배너) */}
+      {/* 홈 섹션 (hj 12-21): 카드 넘기기 없이 위에서 아래로. 모두 테두리 없는 화면 폭 전체 띠 */}
+      <HomeTodaySection popups={popupEvents} />
+      <div className="mt-8 sm:mt-10"><HomeHotClipsSection /></div>
+      <div className="mt-8 sm:mt-10"><HomeFundingShowcase /></div>
+      <div className="mt-8 sm:mt-10"><HomePilgrimageSection /></div>
+      <div className="mt-8 sm:mt-10"><HomeGallerySection /></div>
+      {/* 좌·우 광고: 광고가 걸렸을 때만 화면 위에 떠 있음(아래 내용의 폭·배치는 그대로) */}
       <FloatingWingAd slot="ad_left" />
       <FloatingWingAd slot="ad_right" />
-      {/* 덕지 펀딩: 큰 카드와 같은 화면 폭 전체 띠 */}
-      <div className="mt-8 sm:mt-10">
-        <HomeFundingShowcase />
-      </div>
 
       </>
       )}

@@ -87,7 +87,7 @@ function TodayCalendar({ popups, today }: { popups: PopupEvent[]; today: Date })
   const isToday = selectedKey === keyOf(today)
 
   return (
-    <div className="h-full flex flex-col px-4 sm:px-6 pt-4 sm:pt-5 pb-14">
+    <div className="h-full flex flex-col px-4 sm:px-6 pt-6 sm:pt-8 pb-4">
       <div className="flex items-start justify-between gap-3 shrink-0">
         <div>
           <p className="flex items-center gap-1.5 text-xs font-bold text-amber-300">

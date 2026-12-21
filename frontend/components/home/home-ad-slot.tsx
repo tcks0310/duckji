@@ -260,7 +260,7 @@ export function PostBottomAdSlot({
 // - 걸린 광고가 있을 때만 보임(빈 '광고 자리' 없음, 제휴 문의는 푸터 파트너 칸)
 // - 칸 크기 고정 없이 올린 그림 비율 그대로(최대 폭 160px), 글이 있으면 그림 아래에
 // - 스크롤해도 같은 자리, X 로 닫으면 이번 방문 동안은 다시 안 뜸
-// - 양끝에 여백이 충분한 넓은 화면(1680px 이상)에서만. 그보다 좁으면 내용 글자를 가려서 숨김
+// - 화면 위에 떠 있는 층이라 아래 내용의 폭·배치는 광고와 상관없이 그대로 (hj 12-21). PC 폭(1280px 이상)에서만, 휴대폰·좁은 화면은 숨김
 export function FloatingWingAd({ slot }: { slot: "ad_left" | "ad_right" }) {
   const live = useHomeAds(slot)
   const ad = useRotation(live.ads)
@@ -286,7 +286,7 @@ export function FloatingWingAd({ slot }: { slot: "ad_left" | "ad_right" }) {
   return (
     <aside
       aria-label={`광고 (${left ? "왼쪽" : "오른쪽"})`}
-      className={`hidden min-[1680px]:block fixed z-30 w-40 ${left ? "left-4" : "right-4"}`}
+      className={`hidden xl:block fixed z-40 w-36 2xl:w-40 ${left ? "left-4" : "right-4"}`}
       style={{ top: "calc(var(--site-header-h, 64px) + 64px)" }}
     >
       <div className="relative rounded-xl overflow-hidden shadow-xl shadow-black/30 bg-white dark:bg-zinc-950">
