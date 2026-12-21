@@ -40,7 +40,7 @@ export function Footer() {
   const onHome = usePathname() === "/"
 
   return (
-    <footer className={`${onHome ? "" : "phone-hide "}bg-[#4a0b14] border-t border-amber-500/20 pt-16 pb-12 mt-24 text-rose-100/70`}>
+    <footer className={`${onHome ? "" : "phone-hide "}bg-black border-t border-white/10 pt-16 pb-12 mt-24 text-zinc-400`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         {/* 사이트맵: 대분류·소분류 (상단 메뉴와 같은 목록, lib/site-menu.ts) */}
         <nav aria-label="사이트맵" className="phone-hide grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-6 text-xs">
@@ -204,7 +204,7 @@ export function Footer() {
 
           <div className="flex-1 min-w-0 text-[11px] text-zinc-400 space-y-2.5 leading-relaxed">
             {/* 소개글: 회사 정보와 구분되게 금색 선·조금 큰 글자로 따로 */}
-            <p className="pl-3 border-l-2 border-amber-400/70 text-sm font-medium text-amber-100/90 leading-relaxed break-keep">
+            <p className="pl-3 border-l-2 border-red-500/70 text-sm font-medium text-zinc-200 leading-relaxed break-keep">
               애니메이션 팝업스토어, 갤러리, 전시회, 예술 및 음악 이벤트의 모든 일정과 위치 정보를 실시간으로 큐레이션하는 덕후들의 팝업 아카이브 플랫폼입니다.
             </p>
             <div className="!mt-4 pt-3 border-t border-zinc-800/80" aria-hidden />

@@ -22,12 +22,12 @@ export function MobileTabBar() {
   return (
     <nav
       aria-label="하단 메뉴"
-      className="app-hide md:hidden fixed bottom-0 inset-x-0 z-50 grid grid-cols-7 bg-[#3d0a13] border-t border-amber-400/20 pb-[env(safe-area-inset-bottom)]"
+      className="app-hide md:hidden fixed bottom-0 inset-x-0 z-50 grid grid-cols-7 bg-black/95 backdrop-blur-md border-t border-white/10 pb-[env(safe-area-inset-bottom)]"
     >
       {TABS.map(({ label, href, Icon, match }) => {
         const on = match(path)
         return (
-          <Link key={label} href={href} aria-current={on ? "page" : undefined} className={`flex flex-col items-center gap-0.5 pt-2 pb-1.5 text-[10px] whitespace-nowrap ${on ? "text-amber-300" : "text-rose-100/60"}`}>
+          <Link key={label} href={href} aria-current={on ? "page" : undefined} className={`flex flex-col items-center gap-0.5 pt-2 pb-1.5 text-[10px] whitespace-nowrap ${on ? "text-red-400" : "text-zinc-400"}`}>
             <Icon className="w-[22px] h-[22px]" strokeWidth={on ? 2.2 : 1.8} />
             {label}
           </Link>

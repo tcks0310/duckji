@@ -141,8 +141,8 @@ export function SajuAppFrame({
   }, [src, campaign])
 
   return (
-    <div className="fixed inset-0 z-[60] flex flex-col h-[100dvh] w-full overflow-hidden bg-[#0d0a14] text-zinc-100">
-      <header className="min-h-11 shrink-0 flex items-center justify-between gap-1.5 px-2 sm:px-4 py-1.5 pt-[max(0.375rem,env(safe-area-inset-top))] bg-[#0d0a14]/95 border-b border-[#D4AF37]/25 backdrop-blur-md">
+    <div className="fixed inset-0 z-[60] flex flex-col h-[100dvh] w-full overflow-hidden bg-black text-zinc-100">
+      <header className="min-h-11 shrink-0 flex items-center justify-between gap-1.5 px-2 sm:px-4 py-1.5 pt-[max(0.375rem,env(safe-area-inset-top))] bg-black/95 border-b border-white/10 backdrop-blur-md">
         <Link
           href="/"
           className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-[11px] sm:text-xs font-extrabold text-[#f4d692] hover:bg-[#D4AF37]/15 transition-colors shrink-0"

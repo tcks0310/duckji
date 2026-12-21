@@ -4,65 +4,65 @@
 
 @layer base {
   :root {
-    --background: 353 74% 13%;
-    --foreground: 40 50% 96%;
+    --background: 0 0% 0%;
+    --foreground: 0 0% 96%;
 
-    --card: 353 64% 17%;
-    --card-foreground: 40 50% 96%;
+    --card: 0 0% 6%;
+    --card-foreground: 0 0% 96%;
 
-    --popover: 353 70% 14%;
-    --popover-foreground: 40 50% 96%;
+    --popover: 0 0% 5%;
+    --popover-foreground: 0 0% 96%;
 
-    --primary: 42 90% 58%;
-    --primary-foreground: 353 80% 10%;
+    --primary: 354 78% 54%;
+    --primary-foreground: 0 0% 100%;
 
-    --secondary: 353 50% 22%;
-    --secondary-foreground: 40 50% 96%;
+    --secondary: 0 0% 11%;
+    --secondary-foreground: 0 0% 96%;
 
-    --muted: 353 45% 20%;
-    --muted-foreground: 353 25% 70%;
+    --muted: 0 0% 10%;
+    --muted-foreground: 0 0% 64%;
 
-    --accent: 42 85% 62%;
-    --accent-foreground: 353 80% 10%;
+    --accent: 158 64% 42%;
+    --accent-foreground: 0 0% 100%;
 
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
 
-    --border: 43 85% 55%;
-    --input: 43 75% 50%;
-    --ring: 42 90% 58%;
+    --border: 0 0% 16%;
+    --input: 0 0% 18%;
+    --ring: 354 78% 54%;
 
     --radius: 0.75rem;
   }
 
   .light {
-    --background: 353 74% 13%;
-    --foreground: 40 50% 96%;
+    --background: 0 0% 0%;
+    --foreground: 0 0% 96%;
 
-    --card: 353 64% 17%;
-    --card-foreground: 40 50% 96%;
+    --card: 0 0% 6%;
+    --card-foreground: 0 0% 96%;
 
-    --popover: 353 70% 14%;
-    --popover-foreground: 40 50% 96%;
+    --popover: 0 0% 5%;
+    --popover-foreground: 0 0% 96%;
 
-    --primary: 42 90% 58%;
-    --primary-foreground: 353 80% 10%;
+    --primary: 354 78% 54%;
+    --primary-foreground: 0 0% 100%;
 
-    --secondary: 353 50% 22%;
-    --secondary-foreground: 40 50% 96%;
+    --secondary: 0 0% 11%;
+    --secondary-foreground: 0 0% 96%;
 
-    --muted: 353 45% 20%;
-    --muted-foreground: 353 25% 70%;
+    --muted: 0 0% 10%;
+    --muted-foreground: 0 0% 64%;
 
-    --accent: 42 85% 62%;
-    --accent-foreground: 353 80% 10%;
+    --accent: 158 64% 42%;
+    --accent-foreground: 0 0% 100%;
 
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
 
-    --border: 43 85% 55%;
-    --input: 43 75% 50%;
-    --ring: 42 90% 58%;
+    --border: 0 0% 16%;
+    --input: 0 0% 18%;
+    --ring: 354 78% 54%;
   }
 }
 
@@ -71,122 +71,65 @@
     @apply border-border;
   }
   body {
-    background-color: #631221;
+    background-color: #000000;
     background-image: none;
-    color: #fdf2f4;
+    color: #f4f4f5;
     font-feature-settings: "rlig" 1, "calt" 1;
-    @apply antialiased selection:bg-amber-400 selection:text-black;
+    @apply antialiased selection:bg-red-500 selection:text-white;
   }
 }
 
-/* Custom Scrollbar - Burgundy Gold Style */
+/* Custom Scrollbar - Pure Black Winter Style */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #4a0c15;
+  background: #000000;
 }
 ::-webkit-scrollbar-thumb {
-  background: #7d1729;
+  background: #27272a;
   border-radius: 9999px;
-  border: 1px solid rgba(250, 213, 144, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.14);
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #961c32;
+  background: #3f3f46;
 }
 
-/* Glassmorphism helpers - Gold trimmed */
+/* Glassmorphism helpers - Frosted Winter Black */
 .glass-panel {
-  background: rgba(45, 8, 14, 0.78);
+  background: rgba(10, 10, 12, 0.84);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(245, 196, 81, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.12);
 }
 
 .glass-card {
-  background: rgba(55, 10, 18, 0.68);
+  background: rgba(14, 14, 18, 0.76);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(245, 196, 81, 0.38);
+  border: 1px solid rgba(255, 255, 255, 0.10);
 }
 
 .glass-card-hover {
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 .glass-card-hover:hover {
-  border-color: rgba(253, 224, 71, 0.85);
-  box-shadow: 0 0 25px -5px rgba(245, 196, 81, 0.25);
+  border-color: rgba(255, 255, 255, 0.28);
+  box-shadow: 0 0 24px -6px rgba(186, 230, 253, 0.18);
   transform: translateY(-2px);
 }
 
-/* ==========================================================================
-   GLOBAL GOLD BORDER STYLES (모든 테두리에 금색 테두리 일괄 적용)
-   ========================================================================== */
-.border-zinc-950,
-.border-zinc-900,
-.border-zinc-900\/80,
-.border-zinc-900\/60,
-.border-zinc-900\/50 {
-  border-color: rgba(217, 119, 6, 0.38) !important;
+/* 크리스마스 전구 반짝임 모션 */
+@keyframes xmas-twinkle {
+  0%, 100% { opacity: 0.35; transform: scale(0.85); }
+  50% { opacity: 1; transform: scale(1.15); }
 }
-
-.border-zinc-850,
-.border-zinc-800,
-.border-zinc-800\/90,
-.border-zinc-800\/80,
-.border-zinc-800\/70 {
-  border-color: rgba(245, 196, 81, 0.48) !important;
+.xmas-twinkle {
+  animation: xmas-twinkle 2.4s ease-in-out infinite;
 }
-
-.border-zinc-800\/60,
-.border-zinc-800\/50,
-.border-zinc-800\/40,
-.border-zinc-800\/30 {
-  border-color: rgba(245, 196, 81, 0.35) !important;
-}
-
-.border-zinc-750,
-.border-zinc-700,
-.border-zinc-700\/90,
-.border-zinc-700\/80,
-.border-zinc-700\/70 {
-  border-color: rgba(250, 204, 21, 0.58) !important;
-}
-
-.border-zinc-700\/60,
-.border-zinc-700\/50,
-.border-zinc-700\/40 {
-  border-color: rgba(250, 204, 21, 0.42) !important;
-}
-
-.border-zinc-600,
-.border-zinc-500 {
-  border-color: rgba(251, 191, 36, 0.72) !important;
-}
-
-/* Hover States for Interactive Cards and Buttons */
-.hover\:border-zinc-700:hover,
-.hover\:border-zinc-600:hover,
-.hover\:border-zinc-500:hover,
-.group:hover .group-hover\:border-zinc-700,
-.group:hover .group-hover\:border-zinc-600 {
-  border-color: rgba(253, 224, 71, 0.85) !important;
-}
-
-/* White Semi-transparent Borders to Soft Gold */
-.border-white\/30,
-.border-white\/20,
-.border-white\/10,
-.border-white\/5 {
-  border-color: rgba(250, 204, 21, 0.38) !important;
-}
-
-/* Divider lines inside lists and cards */
-.divide-zinc-800 > :not([hidden]) ~ :not([hidden]),
-.divide-zinc-700 > :not([hidden]) ~ :not([hidden]),
-.divide-zinc-900 > :not([hidden]) ~ :not([hidden]) {
-  border-color: rgba(245, 196, 81, 0.3) !important;
+@media (prefers-reduced-motion: reduce) {
+  .xmas-twinkle { animation: none; opacity: 0.7; }
 }
 
 /* 관리자 센터(/admin): 사이트의 금색 테두리 대신 차분한 회색 테두리 */
@@ -299,20 +242,19 @@
   .duckji-marquee { animation: none; }
 }
 
-/* 덕지 갤러리 배경: 위쪽 메뉴 띠의 와인색에서 아래로 갈수록 거의 검정 (hj 10-17 시안 B) */
+/* 덕지 갤러리 배경: 순수 블랙 통일 */
 .gallery-wine {
-  background: linear-gradient(180deg, #2a0b13 0, #160609 420px, #120507 100%) !important;
+  background: #000000 !important;
 }
-/* hover:bg-… 같은 상태 클래스는 건드리지 않도록 클래스 이름이 bg-zinc-9… 로 시작하는 것만 */
 .gallery-wine main [class^="bg-zinc-9"],
 .gallery-wine main [class*=" bg-zinc-9"] {
-  background-color: #1f0a10 !important;
+  background-color: #09090b !important;
 }
 .gallery-wine main [class^="border-zinc-8"],
 .gallery-wine main [class*=" border-zinc-8"],
 .gallery-wine main [class^="border-zinc-9"],
 .gallery-wine main [class*=" border-zinc-9"] {
-  border-color: rgba(245, 196, 81, 0.22) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
 }
 
 /* 덕지 앱(웹뷰)에서 숨기는 것 (lib/app-mode.ts, <html class="is-app">) */

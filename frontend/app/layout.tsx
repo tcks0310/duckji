@@ -10,7 +10,7 @@ import { MouseDuckjiFollower } from "@/components/effects/mouse-duckji-follower"
 import { HideInApp } from "@/components/effects/hide-in-app"
 import { AppModeMarker } from "@/components/effects/app-mode-marker"
 import { APP_DETECT_SCRIPT } from "@/lib/app-mode-script"
-import { GoldenFrame } from "@/components/effects/golden-frame"
+import { ChristmasSnowEffect } from "@/components/effects/christmas-snow-effect"
 import { HideOnAdmin } from "@/components/effects/hide-on-admin"
 import { MobileTabBar } from "@/components/navigation/mobile-tab-bar"
 import "./globals.css"
@@ -18,7 +18,7 @@ import "./globals.css"
 const inter = Inter({ subsets: ["latin"] })
 
 export const viewport: Viewport = {
-  themeColor: "#631221",
+  themeColor: "#000000",
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
@@ -299,9 +299,9 @@ export default function RootLayout({
           strategy="afterInteractive"
         />
       </head>
-      <body className={`${inter.className} bg-[#631221] text-zinc-100 min-h-screen w-full max-w-full overflow-x-clip antialiased selection:bg-amber-400 selection:text-black`}>
+      <body className={`${inter.className} bg-black text-zinc-100 min-h-screen w-full max-w-full overflow-x-clip antialiased selection:bg-red-500 selection:text-white`}>
         <HideOnAdmin>
-          <GoldenFrame />
+          <ChristmasSnowEffect />
         </HideOnAdmin>
         <AppModeMarker />
         {children}

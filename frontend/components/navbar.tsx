@@ -238,8 +238,8 @@ export function Navbar({
       ref={navbarRef}
       className={`${onHome ? "" : "phone-hide "}fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         isScrolled
-          ? "bg-[#4a0b14]/95 backdrop-blur-xl border-b border-amber-400/30 shadow-2xl shadow-black/40 py-2 sm:py-2.5"
-          : "bg-[#5a0f1c]/90 backdrop-blur-md border-b border-amber-400/20 py-2.5 sm:py-3"
+          ? "bg-black/95 backdrop-blur-xl border-b border-white/10 shadow-2xl shadow-black/60 py-2 sm:py-2.5"
+          : "bg-black/85 backdrop-blur-md border-b border-white/10 py-2.5 sm:py-3"
       }`}
     >
       <div className="w-full max-w-[1600px] mx-auto px-2 sm:px-4 lg:px-6 flex items-center justify-between gap-1.5 sm:gap-3">
@@ -447,7 +447,7 @@ export function Navbar({
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
             transition={{ type: "tween", duration: 0.25, ease: "easeOut" }}
-            className="xl:hidden fixed top-0 right-0 bottom-0 z-[61] w-[85vw] max-w-sm flex flex-col [&>*]:shrink-0 bg-[#520e1a]/98 border-l border-amber-500/30 px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))] space-y-3 backdrop-blur-2xl overflow-y-auto overscroll-contain shadow-2xl shadow-black/60"
+            className="xl:hidden fixed top-0 right-0 bottom-0 z-[61] w-[85vw] max-w-sm flex flex-col [&>*]:shrink-0 bg-black/95 border-l border-white/10 px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))] space-y-3 backdrop-blur-2xl overflow-y-auto overscroll-contain shadow-2xl shadow-black/60"
           >
             {/* 맨 위: 덕지 로고 (Gold) + 닫기 */}
             <div className="flex items-center justify-between pb-1">
