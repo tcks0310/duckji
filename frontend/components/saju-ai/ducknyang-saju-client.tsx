@@ -31,7 +31,7 @@ import {
   type SajuPillars,
 } from "@/lib/ducknyang-saju"
 
-const SHARE_URL = "https://www.duckji.com/play/ducknyang-saju/"
+const SHARE_URL = "https://www.duckji.com/play/ducknyang/"
 
 const TIME_OPTIONS = [
   { value: -1, label: "시간 모름" },
@@ -917,13 +917,13 @@ export function DucknyangSajuClient() {
                 <h3 className="text-base font-extrabold text-white">🔮 덕순이 교수님 1:1 추가 고민 상담</h3>
                 <div className="flex items-center gap-2">
                   <Link
-                    href="/mypage/charge/?tab=saju&next=/play/ducknyang-saju/"
+                    href="/mypage/charge/?next=/play/ducknyang/"
                     className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-amber-500/15 text-amber-300 border border-amber-400/40 hover:bg-amber-500/25 transition-colors"
                   >
                     🪙 {coins === null ? "로그인·충전" : `${coins.toLocaleString()} DP (+충전)`}
                   </Link>
                   <Link
-                    href={`/mypage/charge/?tab=saju&product=${chatTier === "deep" ? "saju_deep" : "saju_light"}&next=/play/ducknyang-saju/`}
+                    href={`/mypage/charge/?product=${chatTier === "deep" ? "saju_deep" : "saju_light"}&next=/play/ducknyang/`}
                     className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-extrabold bg-gradient-to-r from-amber-400 to-orange-500 text-zinc-950 hover:brightness-110 transition-all"
                   >
                     ⚡ 즉시 결제

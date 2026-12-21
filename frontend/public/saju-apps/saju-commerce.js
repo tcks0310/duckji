@@ -28,20 +28,20 @@
         }));
       }
     } catch (_) {}
-    var msg = { type: "DUCKJI_OPEN_PAY", product: product, next: "/saju/" };
+    var msg = { type: "DUCKJI_OPEN_PAY", product: product, next: "/play/saju-deep/" };
     if (window.parent && window.parent !== window) {
       window.parent.postMessage(msg, window.location.origin);
     } else {
-      window.location.href = "/mypage/charge/?tab=saju&product=" + encodeURIComponent(product) + "&next=" + encodeURIComponent("/saju/");
+      window.location.href = "/mypage/charge/?product=" + encodeURIComponent(product) + "&next=" + encodeURIComponent("/play/saju-deep/");
     }
   }
 
   function openParentLogin() {
-    var msg = { type: "DUCKJI_OPEN_LOGIN", next: "/saju/" };
+    var msg = { type: "DUCKJI_OPEN_LOGIN", next: "/play/saju-deep/" };
     if (window.parent && window.parent !== window) {
       window.parent.postMessage(msg, window.location.origin);
     } else {
-      window.location.href = "/login/?next=" + encodeURIComponent("/saju/");
+      window.location.href = "/login/?next=" + encodeURIComponent("/play/saju-deep/");
     }
   }
 
@@ -581,7 +581,7 @@
     var buyDeep = document.getElementById("djBuyDeep");
     if (buyDeep && !unlockedDeep) buyDeep.addEventListener("click", function () { openParentPay(isTiktokMode ? "tiktok_saju" : "saju_deep"); });
     var backTiktokMbti = document.getElementById("djBackTiktokMbti");
-    if (backTiktokMbti) backTiktokMbti.addEventListener("click", function () { navigateParent("/tiktok/mbti/"); });
+    if (backTiktokMbti) backTiktokMbti.addEventListener("click", function () { navigateParent("/play/tiktok-mbti/"); });
     var buySam = document.getElementById("djBuySamhap");
     if (buySam && !unlockedSamhap) buySam.addEventListener("click", function () { openParentPay("saju_samhap"); });
     var buyExtra = document.getElementById("djBuyExtraPerson");
@@ -591,7 +591,7 @@
     var loginBtn = document.getElementById("djSajuLoginBtn");
     if (loginBtn) loginBtn.addEventListener("click", openParentLogin);
     var goObj = document.getElementById("djGoObjetBtn");
-    if (goObj) goObj.addEventListener("click", function () { navigateParent("/fortune/objet/"); });
+    if (goObj) goObj.addEventListener("click", function () { navigateParent("/play/objet/"); });
 
     var bindSel = function (id, key) {
       var el = document.getElementById(id);

@@ -277,7 +277,7 @@ export function SajuCardResult({
 
             {/* Tarot Connection Banner */}
             <a
-              href="/play/mbti"
+              href="/play/tarot"
               className="mt-3 block p-3.5 rounded-2xl bg-amber-500/20 border border-amber-500/40 text-left transition-all group shadow-md"
             >
               <div className="flex items-center justify-between">

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react"
 import { ApiError } from "@/lib/community-api"
 import { apiFetch } from "@/lib/api"
 
-// AI 덕지 갤러리 (/ai-gallery/) — 약 100평(14m × 24m = 336㎡) 3D 전시장
+// AI 덕지 갤러리 (/community/exhibition/) — 약 100평(14m × 24m = 336㎡) 3D 전시장
 // 작품은 관리자 센터 › 컨텐츠 › AI 갤러리 작품에서 액자 자리(1~21)별로 언제든 교체
 // (backend site-notices 서비스 ai-gallery.ts, 표 notices.ai_gallery_artworks)
 // 비어 있는 자리는 브라우저에서 그린 샘플 작품을 걸어 둠

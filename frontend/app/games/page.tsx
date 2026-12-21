@@ -4,7 +4,7 @@ import { ArrowRight, Gamepad2 } from "lucide-react"
 import { SubPageHeader } from "@/components/portal/sub-page-header"
 import { Footer } from "@/components/footer"
 import { ArcadeLeaderboardHub } from "@/components/games/arcade-leaderboard-hub"
-import { SITE_MENU } from "@/lib/site-menu"
+import { GAME_ITEMS } from "@/lib/site-menu"
 
 export const metadata: Metadata = {
   title: "덕지 미니게임",
@@ -17,16 +17,16 @@ export const metadata: Metadata = {
     description:
       "덕지 황새 걷기, 덕지 광클 티켓팅, 덕지덕지, 덕구리, 덕지 팡팡, 덕지 악당, 덕지 E-카드까지! 덕지 오리지널 미니게임 모음.",
     url: "https://www.duckji.com/games/",
-    images: [{ url: "https://www.duckji.com/games/wonder-duckji/assets/duckji.png", alt: "덕지 미니게임" }],
+    images: [{ url: "https://www.duckji.com/game-files/wonder-duckji/assets/duckji.png", alt: "덕지 미니게임" }],
   },
 }
 
 export default function MiniGamesPage() {
-  const items = SITE_MENU.find((g) => g.id === "minigame")?.items ?? []
+  const items = GAME_ITEMS
 
   return (
     <div className="min-h-screen bg-transparent text-zinc-100 flex flex-col">
-      <SubPageHeader groupId="minigame" />
+      <SubPageHeader groupId="play" itemId="games" />
       <main className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 pt-8 pb-24 space-y-8">
         <header className="space-y-2">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-rose-500/15 text-rose-300 border border-rose-400/35">

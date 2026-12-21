@@ -7,7 +7,7 @@
  * · standalone/ 의 바닐라 게임(index.html · style.css · game.js · assets/)을
  *   iframe 으로 격리해 그대로 띄운다. (전역 CSS·id 충돌 없음)
  * · 두 가지 마운트 방식:
- *     mode="iframe" (기본) — 호스팅된 /games/stork-walk/index.html 을 iframe src 로 로드
+ *     mode="iframe" (기본) — 호스팅된 /game-files/stork-walk/index.html 을 iframe src 로 로드
  *     mode="inline"        — index.html·style.css·game.js 를 fetch 해서 같은 출처의
  *                            srcdoc iframe 에 인라인 주입 (별도 페이지 라우트 불필요)
  * · postMessage 브리지(DUCKJI_STORK_*)를 대신 처리하고,
@@ -50,8 +50,8 @@ import type {
 
 /* =============================== 상수 =============================== */
 
-const DEFAULT_SRC = "/games/stork-walk/index.html";
-const DEFAULT_BASE_PATH = "/games/stork-walk/";
+const DEFAULT_SRC = "/game-files/stork-walk/index.html";
+const DEFAULT_BASE_PATH = "/game-files/stork-walk/";
 const TOAST_MS = 4000;
 const MESSAGE_PREFIX = "DUCKJI_STORK_";
 const COMMAND_TYPE = "DUCKJI_STORK_COMMAND";

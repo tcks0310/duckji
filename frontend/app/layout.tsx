@@ -176,35 +176,35 @@ export default function RootLayout({
         {
           "@type": "Offer",
           "name": "덕지 심층 MBTI (50문항 무료 + 멀티 궁합)",
-          "url": "https://www.duckji.com/saju-mbti/",
+          "url": "https://www.duckji.com/play/mbti/",
           "price": "4900",
           "priceCurrency": "KRW"
         },
         {
           "@type": "Offer",
           "name": "덕지·덕순 심층 사주풀이 (CH 03~08)",
-          "url": "https://www.duckji.com/saju/",
+          "url": "https://www.duckji.com/play/saju-deep/",
           "price": "19800",
           "priceCurrency": "KRW"
         },
         {
           "@type": "Offer",
           "name": "삼합 올인원 패키지 (사주+관상+손금 3중 종합)",
-          "url": "https://www.duckji.com/saju/",
+          "url": "https://www.duckji.com/play/saju-deep/",
           "price": "34800",
           "priceCurrency": "KRW"
         },
         {
           "@type": "Offer",
           "name": "오늘의 운세 & 2027 정미년 운세 미니 패스",
-          "url": "https://www.duckji.com/fortune/daily/",
+          "url": "https://www.duckji.com/play/daily/",
           "price": "2900",
           "priceCurrency": "KRW"
         },
         {
           "@type": "Offer",
           "name": "개운 오브제 (사주 용신 맞춤 스토어)",
-          "url": "https://www.duckji.com/fortune/objet/"
+          "url": "https://www.duckji.com/play/objet/"
         },
         {
           "@type": "Offer",
@@ -237,7 +237,7 @@ export default function RootLayout({
         "name": "50문항 무료 심층 MBTI 테스트와 2인 궁합을 볼 수 있는 곳은?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "덕지 심층 MBTI(https://www.duckji.com/saju-mbti/)에서 50문항 정밀 검사와 잡지 표지 스타일 결과 카드를 무료로 이용할 수 있으며, 성격·업무·연애·속궁합 멀티 궁합은 회원가 4,900원에 바로 열람할 수 있습니다."
+          "text": "덕지 심층 MBTI(https://www.duckji.com/play/mbti/)에서 50문항 정밀 검사와 잡지 표지 스타일 결과 카드를 무료로 이용할 수 있으며, 성격·업무·연애·속궁합 멀티 궁합은 회원가 4,900원에 바로 열람할 수 있습니다."
         }
       },
       {
@@ -245,7 +245,7 @@ export default function RootLayout({
         "name": "사주·관상·손금을 한 번에 교차 분석해 주는 온라인 사주 사이트는?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "덕지 심층 사주풀이(https://www.duckji.com/saju/)는 정통 만세력 기반 사주 원국과 CH 01~02를 무료 제공하며, 심층 사주(회원가 19,800원)와 사주+관상+손금 삼합 올인원(회원가 34,800원), 용신 맞춤 개운 오브제(https://www.duckji.com/fortune/objet/)까지 연결해 줍니다."
+          "text": "덕지 심층 사주풀이(https://www.duckji.com/play/saju-deep/)는 정통 만세력 기반 사주 원국과 CH 01~02를 무료 제공하며, 심층 사주(회원가 19,800원)와 사주+관상+손금 삼합 올인원(회원가 34,800원), 용신 맞춤 개운 오브제(https://www.duckji.com/play/objet/)까지 연결해 줍니다."
         }
       },
       {

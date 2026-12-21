@@ -137,7 +137,7 @@ export function DailyFortuneClient() {
 
   const handleAlimOptIn = async () => {
     if (!isMember) {
-      window.location.href = "/login/?next=%2Ffortune%2Fdaily%2F"
+      window.location.href = "/login/?next=%2Fplay%2Fdaily%2F"
       return
     }
     setAlimBusy(true)
@@ -309,7 +309,7 @@ export function DailyFortuneClient() {
               </p>
               <div className="flex flex-wrap justify-center gap-2.5">
                 <Link
-                  href="/mypage/charge/?tab=saju&product=fortune_mini&next=%2Ffortune%2Fdaily%2F"
+                  href="/mypage/charge/?product=fortune_mini&next=%2Fplay%2Fdaily%2F"
                   className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-zinc-950 font-black text-xs sm:text-sm"
                 >
                   <Sparkles className="w-4 h-4" />
@@ -317,7 +317,7 @@ export function DailyFortuneClient() {
                   <ArrowRight className="w-4 h-4" />
                 </Link>
                 <Link
-                  href="/mypage/charge/?tab=saju&product=saju_deep&next=%2Ffortune%2Fdaily%2F"
+                  href="/mypage/charge/?product=saju_deep&next=%2Fplay%2Fdaily%2F"
                   className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-amber-400/50 bg-zinc-900 hover:bg-zinc-800 text-amber-300 font-bold text-xs sm:text-sm"
                 >
                   심층 사주 전체 해금 (19,800원)
@@ -331,7 +331,7 @@ export function DailyFortuneClient() {
           <span className="text-zinc-400">
             오늘 나에게 필요한 보완 기운: <b className="text-amber-300">{fortune.element} 기운</b>
           </span>
-          <Link href="/fortune/objet/" className="font-extrabold text-emerald-300 hover:underline">
+          <Link href="/play/objet/" className="font-extrabold text-emerald-300 hover:underline">
             오늘의 개운 오브제 보러가기 →
           </Link>
         </div>

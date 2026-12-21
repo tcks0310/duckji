@@ -50,7 +50,7 @@ export function StorkWalkClient() {
         style={{ "--duckji-stork-height": "clamp(600px, calc(100dvh - 140px), 840px)" } as React.CSSProperties}
       >
         <DuckjiStorkWalk
-          src="/games/stork-walk/index.html"
+          src="/game-files/stork-walk/index.html"
           onScoreSubmit={handleScoreSubmit}
         />
       </div>

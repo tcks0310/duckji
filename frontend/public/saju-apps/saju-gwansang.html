@@ -9324,7 +9324,7 @@ var DJZ = (function () {
       var shareTxt = '[DUCKJI · 덕순이 교수님 판정]\n' +
         '질문: ' + q + '\n' +
         '핵심 답: ' + ans + '\n' +
-        '👉 내 사주 직접 보기: https://www.duckji.com/saju/';
+        '👉 내 사주 직접 보기: https://www.duckji.com/play/saju-deep/';
       if(navigator.clipboard && navigator.clipboard.writeText){
         navigator.clipboard.writeText(shareTxt).then(function(){
           card.querySelector('#djCopyViralBtn').textContent = '✅ 복사 완료! 카톡에 붙여넣기';
@@ -9332,7 +9332,7 @@ var DJZ = (function () {
       }
     });
     card.querySelector('#djMoreQBtn').addEventListener('click', function(){
-      window.open('https://www.duckji.com/saju/', '_blank');
+      window.open('https://www.duckji.com/play/saju-deep/', '_blank');
     });
 
     var anchor = document.getElementById('djHkViralCard') || document.querySelector('#result, .result, .report, .viewer, main');

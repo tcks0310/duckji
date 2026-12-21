@@ -23,7 +23,7 @@ export function PangDuckjiClient() {
 
   return (
     <>
-      <PangDuckjiGame assetBasePath="/games/wonder-duckji/assets" onGameEnd={handleGameEnd} />
+      <PangDuckjiGame assetBasePath="/game-files/wonder-duckji/assets" onGameEnd={handleGameEnd} />
       <GameLeaderboard gameId="pang-duckji" refreshKey={refreshKey} />
     </>
   )

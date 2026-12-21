@@ -185,7 +185,7 @@ function DuckroomInner() {
         </div>
         <div className="flex flex-col sm:flex-row gap-2.5 justify-center pt-2">
           <Link
-            href="/login/?next=/duckroom/"
+            href="/login/?next=/community/duckroom/"
             className="inline-flex items-center justify-center gap-2 h-11 px-6 rounded-xl bg-amber-400 hover:bg-amber-300 text-zinc-950 text-sm font-extrabold transition-colors"
           >
             <LogIn className="w-4 h-4" />
@@ -271,7 +271,7 @@ function DuckroomInner() {
         owned={st.owned}
         wallet={{ balance: memberPoints.balance ?? 0, ledger: [] }}
         baseVisits={roomData.visits}
-        shareUrl={`https://www.duckji.com/duckroom/?member=${encodeURIComponent(roomData.member.id)}`}
+        shareUrl={`https://www.duckji.com/community/duckroom/?member=${encodeURIComponent(roomData.member.id)}`}
         onBadgeEquip={(badgeId) => void savePatch({ equippedBadge: badgeId })}
         onBgmSourceChange={(bgmSource) => void savePatch({ bgmSource })}
         storage={memoryStorage}

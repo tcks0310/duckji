@@ -23,7 +23,7 @@ const lineBtn =
 export function QuizPage() {
   return (
     <div className="min-h-screen bg-zinc-950 text-zinc-100 flex flex-col">
-      <SubPageHeader groupId="minigame" itemId="quiz" />
+      <SubPageHeader groupId="play" itemId="quiz" />
       <main className="flex-1 w-full max-w-3xl mx-auto px-4 sm:px-6 pt-8 pb-20">
         <Suspense fallback={<Loading />}>
           <QuizRouter />

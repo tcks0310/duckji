@@ -400,7 +400,7 @@ export function AdminDashboard({ stats }: { stats: DashboardStat[] }) {
 
       <Panel title="유입 태그별 성과 (틱톡 · 크리에이터 · 캠페인)">
         {(summary?.refTags || []).length === 0 ? (
-          <Empty text="아직 유입 태그(?ref= · /tiktok/mbti · /tiktok/saju) 방문 기록이 없습니다." />
+          <Empty text="아직 유입 태그(?ref= · /play/tiktok-mbti · /play/tiktok-saju) 방문 기록이 없습니다." />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">

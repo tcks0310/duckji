@@ -8,7 +8,7 @@ import { useEffect, useState } from "react"
 import { apiFetch } from "@/lib/api"
 import { trackSearch } from "@/lib/analytics"
 import { fetchMapRanking, trackMapSearch, type MapRankingItem } from "@/lib/map-stats"
-import { SITE_MENU, PARTNER_MENU } from "@/lib/site-menu"
+import { SITE_MENU, PARTNER_MENU, GAME_ITEMS } from "@/lib/site-menu"
 import type { PartyEvent } from "@/lib/party-api"
 import type { FundingProject } from "@/types/funding"
 import type { PopupEvent } from "@/data/popup-data"
@@ -115,13 +115,10 @@ const EXTRA_KEYWORDS: Record<string, string> = {
   "wonder-duckji": "덕지팡팡 원더덕지 여덟황금알 러닝 오토런 액션 미니게임",
   "pang-duckji": "덕지악당 콤보어택 두더지 30초 보스 미니게임",
   ecard: "E카드 이카드 카드게임 심리전 천상계 지하계 5배 보너스 미니게임",
-  "ai-gallery": "덕지갤러리 AI갤러리 3D전시장 400평 전시회 쇼케이스 미니어처 바이올린 조소 아이노브 아이노브코리아 AINOV AI도슨트 디지털트윈 이터니티 IITERNITI 영에서 MV 뮤직비디오",
-  "ai-gallery-3d": "덕지갤러리 AI갤러리 3D전시장 400평 전시회 쇼케이스 바이올린 아이노브 AINOV AI도슨트 이터니티 IITERNITI 영에서",
-  duckroom: "덕룸 내덕룸 쇼룸 진열장 굿즈진열 피규어 덕캐 테스트",
-  "duckroom-my": "덕룸 내덕룸 쇼룸 진열장 굿즈진열 피규어 덕캐",
+  exhibition: "3D갤러리 덕지갤러리 AI갤러리 3D전시장 400평 전시회 쇼케이스 바이올린 아이노브 AINOV AI도슨트 이터니티 IITERNITI 영에서",
+  duckroom: "덕룸 내덕룸 쇼룸 진열장 굿즈진열 피규어 덕캐",
   goods: "굿즈샵 스토어 굿즈 피규어 레진킷 프라모델 컬렉션 한정판 쇼핑 럭키박스",
   mall: "덕지몰 팝업집기 디스플레이 비품 B2B",
-  "pay-center": "결제 결제센터 포인트 DP 충전 카드결제 한국결제네트웍스 KPN 사주결제",
   gallery: "커뮤니티 덕지갤러리 게시판 세차덕후 코스어 이달의굿즈 스쿼드 글쓰기 사진피드",
   b2b: "입점 광고 신청 제휴 파트너 팝업주최사 B2B",
   contact: "제휴문의 이메일 문의 고객센터",
@@ -130,20 +127,12 @@ const EXTRA_KEYWORDS: Record<string, string> = {
 const STATIC_EXTRA_PAGES: SitePageSearchItem[] = [
   {
     id: "page-games-hub",
-    category: "미니게임",
+    category: "덕지게임",
     title: "덕지 미니게임 · 실시간 리더보드",
     description: "덕지 광클 티켓팅, 덕지덕지, 덕구리, 덕지 팡팡, 덕지 악당, E-카드, 주사위, 퀴즈와 전체 게임 랭킹",
     href: "/games/",
     badge: "ARCADE",
     keywords: "미니게임 게임 아케이드 랭킹 리더보드 순위 점수",
-  },
-  {
-    id: "page-world",
-    category: "세계관",
-    title: "덕지 세계관 · 여덟 황금알",
-    description: "덕지와 덕순이, 천상계와 지하계, 여덟 황금알의 공식 세계관 이야기",
-    href: "/world/",
-    keywords: "세계관 스토리 여덟황금알 덕지 덕순 천상계 지하계 캐릭터",
   },
   {
     id: "page-mypage",
@@ -213,6 +202,17 @@ export function getSitePagesIndex(): SitePageSearchItem[] {
         })
       }
     }
+  }
+  for (const game of GAME_ITEMS) {
+    push({
+      id: `game-${game.id}`,
+      category: "덕지게임",
+      title: game.label,
+      description: game.desc,
+      href: game.href,
+      badge: game.badge,
+      keywords: `덕지게임 미니게임 ${game.label} ${game.desc} ${EXTRA_KEYWORDS[game.id] || ""}`,
+    })
   }
   for (const p of PARTNER_MENU) {
     push({

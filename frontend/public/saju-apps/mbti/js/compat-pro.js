@@ -27,20 +27,20 @@
         localStorage.setItem("duckji_mbti_last_code", String(st.result.code));
       }
     } catch (_) {}
-    var msg = { type: "DUCKJI_OPEN_PAY", product: product, next: "/saju-mbti/" };
+    var msg = { type: "DUCKJI_OPEN_PAY", product: product, next: "/play/mbti/" };
     if (window.parent && window.parent !== window) {
       window.parent.postMessage(msg, window.location.origin);
     } else {
-      window.location.href = "/mypage/charge/?tab=saju&product=" + encodeURIComponent(product) + "&next=" + encodeURIComponent("/saju-mbti/");
+      window.location.href = "/mypage/charge/?product=" + encodeURIComponent(product) + "&next=" + encodeURIComponent("/play/mbti/");
     }
   }
 
   function openParentLogin() {
-    var msg = { type: "DUCKJI_OPEN_LOGIN", next: "/saju-mbti/" };
+    var msg = { type: "DUCKJI_OPEN_LOGIN", next: "/play/mbti/" };
     if (window.parent && window.parent !== window) {
       window.parent.postMessage(msg, window.location.origin);
     } else {
-      window.location.href = "/login/?next=" + encodeURIComponent("/saju-mbti/");
+      window.location.href = "/login/?next=" + encodeURIComponent("/play/mbti/");
     }
   }
 
@@ -521,7 +521,7 @@
     var invBtn = document.getElementById("djcpInviteBtn");
     if (invBtn) {
       invBtn.addEventListener("click", function () {
-        var baseInvite = isTiktokMode ? "https://www.duckji.com/tiktok/mbti/" : "https://www.duckji.com/saju-mbti/";
+        var baseInvite = isTiktokMode ? "https://www.duckji.com/play/tiktok-mbti/" : "https://www.duckji.com/play/mbti/";
         var inviteUrl = baseInvite + "?ref=compat_invite&from=" + encodeURIComponent(myMbti);
         var shareText = "나랑 궁합 보려고 덕지 무료 MBTI 초대 보냈어! 1분이면 끝나고 결과 무료야 👉 " + inviteUrl;
         if (navigator.share) {
@@ -546,7 +546,7 @@
     if (payG) payG.addEventListener("click", function () { openParentPay("mbti_compat"); });
     var goS = document.getElementById("djcpGoSaju");
     if (goS) goS.addEventListener("click", function () {
-      navigateParent(isTiktokMode ? ("/tiktok/saju/?from=love&mbti=" + encodeURIComponent(myType || "INTJ")) : "/saju/");
+      navigateParent(isTiktokMode ? ("/play/tiktok-saju/?from=love&mbti=" + encodeURIComponent(myType || "INTJ")) : "/play/saju-deep/");
     });
   }
 

@@ -21,7 +21,7 @@ export function WonderDuckjiClient() {
   return (
     <>
       <WonderDuckjiGame
-        imgBasePath="/games/wonder-duckji/assets"
+        imgBasePath="/game-files/wonder-duckji/assets"
         onScoreSubmit={handleScore}
         onRunEnd={(res) => handleScore(res.score, res.stage)}
       />

@@ -70,7 +70,7 @@ async function encodeGalleryArtworkImage(file: File): Promise<string> {
   }
 }
 
-// 관리자 > 컨텐츠 > AI 갤러리 작품: /ai-gallery/ 3D 전시장 액자 1~21 자리에 거는 작품을 자리별로 교체
+// 관리자 > 컨텐츠 > AI 갤러리 작품: /community/exhibition/ 3D 전시장 액자 1~21 자리에 거는 작품을 자리별로 교체
 // 비워 둔 자리는 전시장에 샘플 작품이 걸림
 
 const inputClass =
@@ -325,7 +325,7 @@ export function AiGalleryManager() {
             전체 등록 {registered} / {FRAME_SPOTS.length} · 8~21번은 2전시실 이터니티(IITERNITI) 멤버 전용 빈 자리 · 30번은 메인 홀 정면의 대형 액자예요.
           </p>
         </div>
-        <a href="/ai-gallery/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs font-semibold text-sky-400 hover:text-sky-300">
+        <a href="/community/exhibition/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs font-semibold text-sky-400 hover:text-sky-300">
           <ExternalLink className="w-3.5 h-3.5" /> 전시장 열기
         </a>
       </div>

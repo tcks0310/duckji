@@ -24,8 +24,8 @@ export type { WonderDuckjiHandle, WonderDuckjiResult };
 
 export type WonderDuckjiGameProps = {
   /**
-   * 캐릭터 이미지 폴더. 기본값: "/games/wonder-duckji/assets"
-   *   → public/games/wonder-duckji/assets/ 에 assets 폴더를 통째로 두세요 (hd/ 하위 폴더 포함).
+   * 캐릭터 이미지 폴더. 기본값: "/game-files/wonder-duckji/assets"
+   *   → public/game-files/wonder-duckji/assets/ 에 assets 폴더를 통째로 두세요 (hd/ 하위 폴더 포함).
    * 끝의 "/" 는 있어도 없어도 됩니다. CDN 절대 주소도 가능합니다.
    */
   imgBasePath?: string;
@@ -42,7 +42,7 @@ export type WonderDuckjiGameProps = {
 };
 
 export default function WonderDuckjiGame({
-  imgBasePath = "/games/wonder-duckji/assets",
+  imgBasePath = "/game-files/wonder-duckji/assets",
   onScoreSubmit,
   onRunEnd,
   className,

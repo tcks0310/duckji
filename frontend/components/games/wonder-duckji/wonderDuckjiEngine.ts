@@ -34,7 +34,7 @@ export type WonderDuckjiResult = {
 };
 
 export type WonderDuckjiOptions = {
-  /** 캐릭터 이미지 폴더. 기본값 "/games/wonder-duckji/assets" */
+  /** 캐릭터 이미지 폴더. 기본값 "/game-files/wonder-duckji/assets" */
   imgBasePath?: string;
   /** v1 과 동일: 런 종료 시 1회 (score, 도달한 길 1~8) */
   onScoreSubmit?: (score: number, stage: number) => void;
@@ -1143,7 +1143,7 @@ class WonderDuckjiGame {
 
   constructor(host: HTMLElement, options: WonderDuckjiOptions) {
     this.opts = options;
-    this.base = (options.imgBasePath ?? "/games/wonder-duckji/assets").replace(/\/+$/, "");
+    this.base = (options.imgBasePath ?? "/game-files/wonder-duckji/assets").replace(/\/+$/, "");
     this.settings = readSettings();
     this.sound.bgmOn = this.settings.bgm;
     this.sound.sfxOn = this.settings.sfx;

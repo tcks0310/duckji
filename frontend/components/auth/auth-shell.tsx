@@ -156,7 +156,7 @@ export function finishLogin(router: ReturnType<typeof useRouter>, user: UserProf
   else router.push(target)
 }
 
-// 로그인 뒤 돌아갈 주소 (/login?next=/tiktok/saju/). 다른 사이트 주소는 무시, 세션에도 유지
+// 로그인 뒤 돌아갈 주소 (/login?next=/play/tiktok-saju/). 다른 사이트 주소는 무시, 세션에도 유지
 export function nextPath() {
   if (typeof window === "undefined") return "/"
   const fromQuery = new URLSearchParams(window.location.search).get("next")

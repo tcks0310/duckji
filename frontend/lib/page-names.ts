@@ -24,8 +24,8 @@ const EXTRA_PAGE_NAMES: Record<string, string> = {
   "/funding/my": "내 펀딩 관리",
   "/funding/detail": "펀딩 상세",
   "/funding/party/event": "파티 상세",
-  "/tiktok/mbti": "틱톡 · 심층 MBTI",
-  "/tiktok/saju": "틱톡 · 심층 사주풀이",
+  "/play/tiktok-mbti": "틱톡 · 심층 MBTI",
+  "/play/tiktok-saju": "틱톡 · 심층 사주풀이",
 }
 
 function normalize(path: string): string {

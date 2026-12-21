@@ -185,12 +185,12 @@ export type StorkEmbedMode =
 export interface DuckjiStorkWalkProps {
   /**
    * standalone/index.html 의 URL (iframe 모드).
-   * 기본값: '/games/stork-walk/index.html'
+   * 기본값: '/game-files/stork-walk/index.html'
    */
   src?: string;
   /**
    * inline 모드에서 index.html·style.css·game.js·assets/ 가 있는 폴더 경로.
-   * 기본값: src 의 폴더, 또는 '/games/stork-walk'
+   * 기본값: src 의 폴더, 또는 '/game-files/stork-walk'
    */
   basePath?: string;
   /** 게임을 끼워 넣는 방식. 기본값 'iframe' */

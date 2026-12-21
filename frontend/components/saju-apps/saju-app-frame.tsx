@@ -8,11 +8,11 @@ import { Home, LogIn, UserCheck, UserPlus } from "lucide-react"
 export type SajuAppId = "saju" | "saju-mbti" | "fortune-daily" | "fortune-2027" | "fortune-objet" | "gwansang" | "saju-dice"
 
 const TABS: { id: SajuAppId; label: string; shortLabel: string; href: string }[] = [
-  { id: "saju-mbti", label: "🧬 심층 MBTI", shortLabel: "🧬 MBTI", href: "/saju-mbti/" },
-  { id: "saju", label: "🔮 심층 사주풀이", shortLabel: "🔮 사주", href: "/saju/" },
-  { id: "fortune-daily", label: "☀️ 오늘의 운세", shortLabel: "☀️ 오늘", href: "/fortune/daily/" },
-  { id: "fortune-2027", label: "🔥 27년 운세", shortLabel: "🔥 27년", href: "/fortune/2027/" },
-  { id: "fortune-objet", label: "✨ 개운 오브제", shortLabel: "✨ 오브제", href: "/fortune/objet/" },
+  { id: "saju-mbti", label: "🧬 심층 MBTI", shortLabel: "🧬 MBTI", href: "/play/mbti/" },
+  { id: "saju", label: "🔮 심층 사주풀이", shortLabel: "🔮 사주", href: "/play/saju-deep/" },
+  { id: "fortune-daily", label: "☀️ 오늘의 운세", shortLabel: "☀️ 오늘", href: "/play/daily/" },
+  { id: "fortune-2027", label: "🔥 27년 운세", shortLabel: "🔥 27년", href: "/play/2027/" },
+  { id: "fortune-objet", label: "✨ 개운 오브제", shortLabel: "✨ 오브제", href: "/play/objet/" },
 ]
 
 export function SajuAppFrame({
@@ -125,7 +125,7 @@ export function SajuAppFrame({
       if (msg.type === "DUCKJI_OPEN_PAY" && msg.product) {
         const nextPath = msg.next && msg.next.startsWith("/") ? msg.next : currentFull
         const refParam = campaign ? `&ref=${encodeURIComponent(campaign)}` : ""
-        window.location.href = `/mypage/charge/?tab=saju&product=${encodeURIComponent(msg.product)}&next=${encodeURIComponent(nextPath)}${refParam}`
+        window.location.href = `/mypage/charge/?product=${encodeURIComponent(msg.product)}&next=${encodeURIComponent(nextPath)}${refParam}`
       } else if (msg.type === "DUCKJI_OPEN_LOGIN") {
         const nextPath = msg.next && msg.next.startsWith("/") ? msg.next : currentFull
         window.location.href = `/login/?next=${encodeURIComponent(nextPath)}`
@@ -155,8 +155,8 @@ export function SajuAppFrame({
         <nav aria-label="덕지 운세 메뉴" className={`flex-1 min-w-0 grid ${campaign?.startsWith("tiktok") ? "grid-cols-2 max-w-[170px] sm:max-w-none" : "grid-cols-5"} sm:flex sm:flex-none items-center gap-1`}>
           {(campaign?.startsWith("tiktok")
             ? [
-                { id: "saju-mbti" as SajuAppId, label: "🧬 심층 MBTI", shortLabel: "🧬 MBTI", href: "/tiktok/mbti/" },
-                { id: "saju" as SajuAppId, label: "🔮 심층 사주풀이", shortLabel: "🔮 사주", href: "/tiktok/saju/" },
+                { id: "saju-mbti" as SajuAppId, label: "🧬 심층 MBTI", shortLabel: "🧬 MBTI", href: "/play/tiktok-mbti/" },
+                { id: "saju" as SajuAppId, label: "🔮 심층 사주풀이", shortLabel: "🔮 사주", href: "/play/tiktok-saju/" },
               ]
             : TABS
           ).map((t) => {
