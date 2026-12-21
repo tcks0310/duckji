@@ -34,6 +34,7 @@ import { UserProfile } from "@/components/auth/types"
 import { LanguageSelector } from "@/components/ui/language-selector"
 import { EffectsToggle } from "@/components/effects/effects-toggle"
 import { ThemeToggle } from "@/components/effects/theme-toggle"
+import { ChristmasGarland } from "@/components/effects/christmas-garland"
 import { NotificationBell } from "@/components/notifications/notification-bell"
 import { HeaderAuth, AuthTab } from "@/components/auth/header-auth"
 import { HeaderSearch } from "@/components/search/header-search"
@@ -43,14 +44,6 @@ import { logoutMember } from "@/lib/member-auth"
 import { useSavedItems } from "@/lib/saved-items"
 import { BrandTagline } from "@/components/ui/brand-tagline"
 import { SITE_MENU, PARTNER_MENU, MENU_TONES, MenuAction, MenuGroup, MenuItem } from "@/lib/site-menu"
-
-// 메뉴 배지 색: 다크용 옅은 글자색(-300/-400)을 라이트 바탕에서도 읽히게 진하게(-700)
-// Tailwind 가 만들 클래스 목록(지우지 말 것): text-red-700 dark:text-red-400 text-emerald-700 dark:text-emerald-400 text-amber-700 dark:text-amber-300 text-cyan-700 dark:text-cyan-300
-function lightSafeBadge(badge: string) {
-  return badge
-    .replace(/\s?border-\S+/g, "")
-    .replace(/\btext-(\w+)-(300|400)\b/g, "text-$1-700 dark:text-$1-$2")
-}
 
 interface NavbarProps {
   activeTab: string
@@ -157,6 +150,52 @@ export function Navbar({
   useEffect(() => {
     setIsMounted(true)
   }, [])
+
+  // 전체 메뉴: 각 대분류 글자의 가로 위치를 재서 그 바로 아래에 하위 메뉴 세로줄을 놓음
+  const navGroupRefs = useRef<(HTMLAnchorElement | null)[]>([])
+  const megaColRefs = useRef<(HTMLUListElement | null)[]>([])
+  const [megaCols, setMegaCols] = useState<{ left: number; width: number }[]>([])
+  const [megaHeight, setMegaHeight] = useState(0)
+  const [megaLefts, setMegaLefts] = useState<number[]>([])
+  const menuOpen = Boolean(activeDropdown)
+  React.useLayoutEffect(() => {
+    if (!menuOpen) return
+    const header = navbarRef.current
+    if (!header) return
+    const measure = () => {
+      const base = header.getBoundingClientRect().left
+      setMegaCols(
+        SITE_MENU.map((_, i) => {
+          const el = navGroupRefs.current[i]
+          if (!el) return { left: 0, width: 0 }
+          const r = el.getBoundingClientRect()
+          // 다음 대분류 글자 시작까지가 이 줄의 폭 (마지막 줄은 넉넉히)
+          const next = navGroupRefs.current[i + 1]
+          const width = next ? next.getBoundingClientRect().left - r.left : Math.max(r.width, 160)
+          return { left: r.left - base, width }
+        }),
+      )
+    }
+    measure()
+    window.addEventListener("resize", measure)
+    return () => window.removeEventListener("resize", measure)
+  }, [menuOpen])
+  // 판 높이 = 가장 긴 세로줄 높이. 글자가 길어 옆 줄과 겹치면 다음 줄만 그만큼 오른쪽으로 밀어 줌
+  React.useLayoutEffect(() => {
+    if (!menuOpen) return
+    const h = Math.max(0, ...megaColRefs.current.map((el) => el?.offsetHeight ?? 0))
+    if (h && h !== megaHeight) setMegaHeight(h)
+    let prevRight = -Infinity
+    const lefts = SITE_MENU.map((_, i) => {
+      const col = megaCols[i]
+      const el = megaColRefs.current[i]
+      if (!col || !el) return col?.left ?? 0
+      const left = Math.max(col.left, prevRight + 8)
+      prevRight = left + el.offsetWidth
+      return left
+    })
+    if (lefts.some((v, i) => v !== megaLefts[i])) setMegaLefts(lefts)
+  })
 
   // 상단 메뉴 높이를 CSS 변수(--site-header-h)로 알려 줌: 홈 겨울 무대가 메뉴 바로 아래에서 시작
   useEffect(() => {
@@ -291,13 +330,14 @@ export function Navbar({
         </div>
 
         {/* 상단 메뉴: 대분류에 마우스를 올리면 상단 아래로 양옆 꽉 찬 전체 메뉴가 한 번에 내려옴 (메뉴 목록은 lib/site-menu.ts) */}
-        <nav aria-label="주요 메뉴" className="hidden xl:flex items-center gap-1 shrink-0">
+        <nav aria-label="주요 메뉴" className="hidden xl:flex items-center gap-6 2xl:gap-9 shrink-0">
           {SITE_MENU.map((group) => {
             const hasChildren = group.items.length > 0
             const open = hasChildren && activeDropdown === group.id
             return (
               <a
                 key={group.id}
+                ref={(el) => { navGroupRefs.current[SITE_MENU.indexOf(group)] = el }}
                 href={group.href}
                 onMouseEnter={() => setActiveDropdown(hasChildren ? group.id : null)}
                 onFocus={() => hasChildren && setActiveDropdown(group.id)}
@@ -379,91 +419,69 @@ export function Navbar({
         </div>
       </div>
 
-      {/* 전체 메뉴: 대분류에 마우스를 올리면 상단 바로 아래로 화면 양옆을 꽉 채워 내려옴. 모든 대분류·소분류가 한눈에 보이고,
-          마우스를 올린 대분류 칸은 위쪽 색 줄로 표시. 흰색(라이트)·검정(다크) 바탕 */}
+      {/* 상단 메뉴 아래에 매달린 크리스마스 장식(초록 가랜드·전구). 관리자 화면 제외 */}
+      {!currentPath.startsWith("/admin") && <ChristmasGarland className="absolute left-0 right-0 top-full" />}
+
+      {/* 전체 메뉴 (hj 12-21): 대분류에 마우스를 올리면 하나씩이 아니라 모든 대분류의 하위 메뉴가 한꺼번에 내려옴.
+          판은 화면 양옆을 꽉 채우고, 하위 메뉴는 각 대분류 글자 바로 아래 세로줄에 맞춰 놓임(대분류 이름을 다시 쓰지 않음).
+          흰색(라이트)·검정(다크) 바탕 */}
       <AnimatePresence>
-        {activeDropdown && (
+        {activeDropdown && megaCols.length > 0 && (
           <motion.div
             key="mega-menu"
             role="menu"
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.16, ease: "easeOut" }}
-            className="hidden xl:block absolute left-0 right-0 top-full bg-white text-zinc-900 border-b border-black/10 shadow-2xl shadow-black/10 dark:bg-black dark:text-zinc-100 dark:border-white/10 dark:shadow-black/70"
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.18, ease: "easeOut" }}
+            className="hidden xl:block absolute left-0 right-0 top-full overflow-hidden bg-white text-zinc-900 border-b border-black/10 shadow-xl shadow-black/10 dark:bg-black dark:text-zinc-100 dark:border-white/10 dark:shadow-black/70"
           >
-            <div className="w-full max-w-[1600px] mx-auto px-6 lg:px-10 py-7 grid grid-cols-6 gap-8">
-              {SITE_MENU.map((group) => {
+            <div className="relative" style={{ height: megaHeight }}>
+              {SITE_MENU.map((group, gi) => {
+                const col = megaCols[gi]
+                if (!col || group.items.length === 0) return null
                 const tone = MENU_TONES[group.tone]
                 const hovered = activeDropdown === group.id
                 return (
-                  <div key={group.id} onMouseEnter={() => setActiveDropdown(group.id)} className="min-w-0">
-                    <a
-                      href={group.href}
-                      className={`block pb-2.5 mb-2 border-b-2 text-[15px] font-black tracking-tight transition-colors ${
-                        hovered ? `border-current ${tone.active}` : "border-black/10 text-zinc-950 hover:text-zinc-600 dark:border-white/15 dark:text-white dark:hover:text-zinc-300"
-                      }`}
-                    >
-                      {group.label}
-                    </a>
-                    <ul className="space-y-0.5">
-                      {group.items.map((item) => {
-                        const active = isItemActive(item)
-                        return (
-                          <li key={item.id}>
-                            <a
-                              role="menuitem"
-                              href={item.href}
-                              onClick={(e) => runMenuItem(item, e)}
-                              aria-current={active ? "page" : undefined}
-                              className="group/item block py-1.5 rounded-md"
-                            >
-                              <span className={`flex items-center gap-1.5 text-[14px] font-semibold leading-snug transition-colors ${active ? tone.active : "text-zinc-800 group-hover/item:text-black dark:text-zinc-100 dark:group-hover/item:text-white"}`}>
-                                <span className="group-hover/item:underline underline-offset-4 decoration-1">{item.label}</span>
-                                {item.badge && (
-                                  <span className={`px-1.5 py-px rounded text-[10px] font-bold leading-tight ${lightSafeBadge(tone.badge)}`}>{item.badge.replace(/^★/, "")}</span>
-                                )}
-                              </span>
-                              {item.desc && <span className="block mt-0.5 text-[12px] leading-snug text-zinc-500 dark:text-zinc-400 break-keep">{item.desc}</span>}
-                            </a>
-                            {item.children && (
-                              <ul className="mb-1 ml-0.5 pl-2.5 border-l border-black/10 dark:border-white/15">
-                                {item.children.map((sub) => (
-                                  <li key={sub.id}>
-                                    <a role="menuitem" href={sub.href} className="block py-1 text-[13px] text-zinc-600 hover:text-black dark:text-zinc-400 dark:hover:text-white transition-colors">
-                                      {sub.label}
-                                    </a>
-                                  </li>
-                                ))}
-                              </ul>
-                            )}
-                          </li>
-                        )
-                      })}
-                    </ul>
-                  </div>
+                  <ul
+                    key={group.id}
+                    ref={(el) => { megaColRefs.current[gi] = el }}
+                    onMouseEnter={() => setActiveDropdown(group.id)}
+                    className={`absolute top-0 pt-3 pb-5 pl-3 pr-3 space-y-0.5 transition-colors ${hovered ? "bg-black/[0.03] dark:bg-white/[0.04]" : ""}`}
+                    style={{ left: megaLefts[gi] ?? col.left, minWidth: col.width }}
+                  >
+                    {group.items.map((item) => {
+                      const active = isItemActive(item)
+                      return (
+                        <li key={item.id}>
+                          <a
+                            role="menuitem"
+                            href={item.href}
+                            onClick={(e) => runMenuItem(item, e)}
+                            aria-current={active ? "page" : undefined}
+                            className={`block py-1.5 text-[14px] font-medium leading-snug whitespace-nowrap transition-colors ${
+                              active ? tone.active : "text-zinc-600 hover:text-black dark:text-zinc-300 dark:hover:text-white"
+                            } hover:underline underline-offset-4`}
+                          >
+                            {item.label}
+                          </a>
+                          {item.children && (
+                            <ul className="ml-2 pl-2 border-l border-black/10 dark:border-white/15">
+                              {item.children.map((sub) => (
+                                <li key={sub.id}>
+                                  <a role="menuitem" href={sub.href} className="block py-1 text-[13px] text-zinc-500 hover:text-black dark:text-zinc-400 dark:hover:text-white whitespace-nowrap">
+                                    {sub.label}
+                                  </a>
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+                        </li>
+                      )
+                    })}
+                  </ul>
                 )
               })}
-              {/* 맨 오른쪽 칸: 세계관·파트너 */}
-              <div className="min-w-0">
-                <span className="block pb-2.5 mb-2 border-b-2 border-black/10 dark:border-white/15 text-[15px] font-black tracking-tight text-amber-600 dark:text-amber-400">파트너</span>
-                <ul className="space-y-0.5">
-                  {PARTNER_MENU.map((item) => (
-                    <li key={item.id}>
-                      <a href={item.href} onClick={(e) => runMenuItem(item, e)} className="group/item block py-1.5">
-                        <span className="block text-[14px] font-semibold text-zinc-800 group-hover/item:text-black group-hover/item:underline underline-offset-4 dark:text-zinc-100 dark:group-hover/item:text-white">{item.label}</span>
-                        {item.desc && <span className="block mt-0.5 text-[12px] leading-snug text-zinc-500 dark:text-zinc-400 break-keep">{item.desc}</span>}
-                      </a>
-                    </li>
-                  ))}
-                  <li>
-                    <a href="/about" className="group/item block py-1.5">
-                      <span className="block text-[14px] font-semibold text-zinc-800 group-hover/item:text-black group-hover/item:underline underline-offset-4 dark:text-zinc-100 dark:group-hover/item:text-white">세계관</span>
-                      <span className="block mt-0.5 text-[12px] leading-snug text-zinc-500 dark:text-zinc-400">덕지·덕순 이야기</span>
-                    </a>
-                  </li>
-                </ul>
-              </div>
             </div>
           </motion.div>
         )}

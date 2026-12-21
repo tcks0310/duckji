@@ -2,7 +2,6 @@
 
 import * as React from "react"
 import { useEffect, useRef } from "react"
-import { usePathname } from "next/navigation"
 
 interface Flake {
   x: number
@@ -18,15 +17,9 @@ interface Flake {
 }
 
 
-// 홈(/)은 상단 메뉴 바로 아래 겨울 무대(components/home/winter-stage.tsx)가 눈·장식을 따로 그려서 여기선 그리지 않음.
-// 다른 화면은 눈이 상단 메뉴 아래로만 보이게 상단 메뉴(z-50)보다 아래(z-40)에 깜
+// 사이트 배경에 눈이 내림. 상단 메뉴(z-50)보다 아래(z-40)라 눈은 메뉴 아래로만 보임
+// 라이트 모드(흰 바탕)에서는 눈송이를 옅은 하늘색으로 그려서 보이게 함
 export function ChristmasSnowEffect() {
-  const onHome = usePathname() === "/"
-  if (onHome) return null
-  return <ChristmasSnowLayer />
-}
-
-function ChristmasSnowLayer() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
 
   useEffect(() => {
@@ -76,6 +69,7 @@ function ChristmasSnowLayer() {
 
     const drawFrame = () => {
       ctx.clearRect(0, 0, w, h)
+      const light = document.documentElement.classList.contains("light")
       for (let i = 0; i < flakes.length; i++) {
         const f = flakes[i]
         if (!reducedMotion) {
@@ -94,15 +88,15 @@ function ChristmasSnowLayer() {
         ctx.globalAlpha = f.alpha
         if (f.sparkle) {
           const grad = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r * 2.2)
-          grad.addColorStop(0, "rgba(255, 255, 255, 0.95)")
-          grad.addColorStop(0.45, "rgba(224, 242, 254, 0.55)")
-          grad.addColorStop(1, "rgba(224, 242, 254, 0)")
+          grad.addColorStop(0, light ? "rgba(147, 176, 212, 0.95)" : "rgba(255, 255, 255, 0.95)")
+          grad.addColorStop(0.45, light ? "rgba(170, 196, 228, 0.55)" : "rgba(224, 242, 254, 0.55)")
+          grad.addColorStop(1, light ? "rgba(170, 196, 228, 0)" : "rgba(224, 242, 254, 0)")
           ctx.fillStyle = grad
           ctx.beginPath()
           ctx.arc(f.x, f.y, f.r * 2.2, 0, Math.PI * 2)
           ctx.fill()
         } else {
-          ctx.fillStyle = "#f8fafc"
+          ctx.fillStyle = light ? "#a8bfdb" : "#f8fafc"
           ctx.beginPath()
           ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2)
           ctx.fill()

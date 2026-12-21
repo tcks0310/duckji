@@ -6,6 +6,7 @@ import { useIsAdmin } from "@/lib/admin-access"
 import { usePathname } from "next/navigation"
 import { SITE_MENU } from "@/lib/site-menu"
 import { BrandTagline } from "@/components/ui/brand-tagline"
+import { WinterGround } from "@/components/home/winter-ground"
 
 // X(예전 트위터)·틱톡 로고는 lucide 에 없어 그림을 직접 둠
 function XIcon({ className }: { className?: string }) {
@@ -40,7 +41,14 @@ export function Footer() {
   const onHome = usePathname() === "/"
 
   return (
-    <footer className={`${onHome ? "" : "phone-hide "}bg-white text-zinc-600 border-t border-black/10 dark:bg-black dark:text-zinc-400 dark:border-white/10 pt-14 pb-12 mt-12`}>
+    <>
+    {/* 홈: 배경이 끝나는 곳(푸터 바로 위)에 눈이 쌓인 땅과 그 위에서 노는 3D 캐릭터들 (hj 12-21) */}
+    {onHome && (
+      <div className="relative z-10 mt-8">
+        <WinterGround />
+      </div>
+    )}
+    <footer className={`${onHome ? "" : "phone-hide mt-12 border-t border-black/10 dark:border-white/10 "}relative z-10 bg-white text-zinc-600 dark:bg-black dark:text-zinc-400 pt-14 pb-12`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         {/* 사이트맵: 대분류·소분류 (상단 메뉴와 같은 목록, lib/site-menu.ts) */}
         <nav aria-label="사이트맵" className="phone-hide grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-6 text-xs">
@@ -226,5 +234,6 @@ export function Footer() {
         </div>
       </div>
     </footer>
+    </>
   )
 }

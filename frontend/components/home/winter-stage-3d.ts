@@ -29,7 +29,7 @@ const CAST_WIDE: Cast[] = [
   // 눈사람 뒤를 왔다 갔다 산책
   { model: "monkey", x: 0, z: -0.95, role: { kind: "walker", speed: 0.35, range: 0.09 } },
   // 눈사람 옆에서 손 흔들기
-  { model: "sheep", x: 0.065, z: -0.25, role: { kind: "waver" } },
+  { model: "sheep", x: 0.115, z: -0.2, role: { kind: "waver" } },
   { model: "rat", x: -0.455, z: -0.45, role: { kind: "waver" } },
   { model: "rooster", x: 0.465, z: -0.4, role: { kind: "hopper" } },
 ]
@@ -377,13 +377,6 @@ export class WinterStage3D {
     this.stepPuffs(dt)
   }
 
-  private armsDown(a: Actor, w = 1) {
-    const { lArm, lFore, rArm, rFore } = a.bones
-    const side = new THREE.Vector3(1, 0, 0).applyQuaternion(a.root.quaternion)
-    if (lArm && lFore) aimBone(lArm, lFore, side.clone().multiplyScalar(0.25).add(new THREE.Vector3(0, -1, 0.15)), w * 0.6)
-    if (rArm && rFore) aimBone(rArm, rFore, side.clone().multiplyScalar(-0.25).add(new THREE.Vector3(0, -1, 0.15)), w * 0.6)
-  }
-
   private stepThrower(a: Actor, t: number) {
     const { rArm, rFore, rHand } = a.bones
     if (t >= a.nextThrow && a.throwStart < a.nextThrow) {
@@ -394,8 +387,9 @@ export class WinterStage3D {
     const facing = new THREE.Vector3(0, 0, 1).applyQuaternion(a.root.quaternion)
     if (T >= 0 && T < 1.1 && rArm && rFore && rHand) {
       // 0~0.45 뒤로 젖히기, 0.45~0.6 휙 던지기, 0.6~1.1 돌아오기
-      const back = facing.clone().multiplyScalar(-0.8).add(new THREE.Vector3(0, 1.1, 0))
-      const fwd = facing.clone().multiplyScalar(1).add(new THREE.Vector3(0, 0.35, 0))
+      // 리깅 피부가 어깨에서 크게 꺾이면 눌려 보여서, 팔은 걷기 자세에서 '적당히'만 들어 올림
+      const back = facing.clone().multiplyScalar(-0.45).add(new THREE.Vector3(0, 0.75, 0))
+      const fwd = facing.clone().multiplyScalar(1).add(new THREE.Vector3(0, -0.1, 0))
       let dir: THREE.Vector3
       let w: number
       if (T < 0.45) {
@@ -408,15 +402,13 @@ export class WinterStage3D {
         dir = fwd
         w = 1 - ease(clamp01((T - 0.6) / 0.5))
       }
-      this.armsDown(a, 1)
-      aimBone(rArm, rFore, dir, w)
-      aimBone(rFore, rHand, dir, w * 0.9)
+      aimBone(rArm, rFore, dir, w * 0.7)
+      aimBone(rFore, rHand, dir, w * 0.4)
       if (!a.thrown && T >= 0.52) {
         a.thrown = true
         this.launch(a, rHand)
       }
     } else {
-      this.armsDown(a, 1)
       // 다음 던지기 시간: 2.5~5초 뒤
       if (T >= 1.1 && a.nextThrow <= a.throwStart) a.nextThrow = t + 2.5 + Math.random() * 2.5
     }
@@ -427,25 +419,26 @@ export class WinterStage3D {
 
   private stepWaver(a: Actor, t: number) {
     const { rArm, rFore, rHand } = a.bones
-    this.armsDown(a, 1)
     if (rArm && rFore && rHand) {
+      // 팔은 옆으로 비스듬히(어깨를 너무 꺾지 않게), 아래팔만 좌우로 흔듦
       const side = new THREE.Vector3(-1, 0, 0).applyQuaternion(a.root.quaternion)
-      aimBone(rArm, rFore, side.clone().multiplyScalar(0.6).add(new THREE.Vector3(0, 1, 0.2)), 1)
-      const wave = Math.sin(t * 7 + a.phase) * 0.5
-      aimBone(rFore, rHand, side.clone().multiplyScalar(wave).add(new THREE.Vector3(0, 1, 0.25)), 1)
+      const fwd = new THREE.Vector3(0, 0, 1).applyQuaternion(a.root.quaternion)
+      aimBone(rArm, rFore, side.clone().add(new THREE.Vector3(0, 0.35, 0)).addScaledVector(fwd, 0.25), 0.75)
+      const wave = Math.sin(t * 6 + a.phase) * 0.45
+      aimBone(rFore, rHand, side.clone().multiplyScalar(wave).add(new THREE.Vector3(0, 1, 0)).addScaledVector(fwd, 0.2), 0.7)
     }
   }
 
   private stepHopper(a: Actor, t: number) {
-    this.armsDown(a, 1)
     const { lArm, lFore, rArm, rFore } = a.bones
     const p = (t * 1.6 + a.phase) % 1
     const h = p < 0.5 ? Math.sin((p / 0.5) * Math.PI) : 0
     a.root.position.y = h * 0.16
     // 뛰는 동안 두 팔 번쩍
     if (h > 0.05) {
-      if (lArm && lFore) aimBone(lArm, lFore, new THREE.Vector3(0.5, 1, 0.2), h)
-      if (rArm && rFore) aimBone(rArm, rFore, new THREE.Vector3(-0.5, 1, 0.2), h)
+      const side = new THREE.Vector3(1, 0, 0).applyQuaternion(a.root.quaternion)
+      if (lArm && lFore) aimBone(lArm, lFore, side.clone().add(new THREE.Vector3(0, 0.4, 0)), h * 0.6)
+      if (rArm && rFore) aimBone(rArm, rFore, side.clone().negate().add(new THREE.Vector3(0, 0.4, 0)), h * 0.6)
     }
   }
 
