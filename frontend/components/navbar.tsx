@@ -32,8 +32,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { UserProfile } from "@/components/auth/types"
 import { LanguageSelector } from "@/components/ui/language-selector"
-import { EffectsToggle } from "@/components/effects/effects-toggle"
-import { ThemeToggle } from "@/components/effects/theme-toggle"
+import { SiteSettings } from "@/components/effects/site-settings"
 import { ChristmasGarland } from "@/components/effects/christmas-garland"
 import { NotificationBell } from "@/components/notifications/notification-bell"
 import { HeaderAuth, AuthTab } from "@/components/auth/header-auth"
@@ -351,35 +350,25 @@ export function Navbar({
               </a>
             )
           })}
+          {/* 세계관: 하위 메뉴 없는 마지막 대분류 (누르면 바로 /about, 전체 메뉴엔 칸 없음) */}
+          <a
+            href="/about"
+            onMouseEnter={() => setActiveDropdown(null)}
+            onFocus={() => setActiveDropdown(null)}
+            className={`relative inline-flex items-center gap-1 px-3 py-2 rounded-full text-sm font-bold leading-none whitespace-nowrap transition-colors ${
+              currentPath === "/about"
+                ? "text-zinc-950 bg-black/[0.06] dark:text-white dark:bg-white/10"
+                : "text-zinc-700 hover:text-zinc-950 hover:bg-black/[0.05] dark:text-zinc-300 dark:hover:text-white dark:hover:bg-white/[0.07]"
+            }`}
+          >
+            <span className="tracking-tight">세계관</span>
+          </a>
         </nav>
 
         {/* Right Actions (Language, Search, Wishlist, Cart & Mobile Toggle) */}
         <div className="flex items-center gap-1 sm:gap-1.5 flex-shrink-0 z-20">
-          {/* 세계관: 대분류 메뉴와 섞이지 않게 오른쪽 묶음 맨 앞에 (사이드탭을 쓰는 폭에서는 사이드탭 로고 옆) */}
-          <a
-            href="/about"
-            className={`hidden xl:inline-flex items-center gap-1 h-8 px-3 rounded-full border text-xs font-bold leading-none whitespace-nowrap transition-colors ${
-              currentPath === "/about"
-                ? "text-red-600 bg-red-500/10 border-red-500/40 dark:text-red-300 dark:bg-red-500/15"
-                : "text-amber-700 border-amber-500/40 hover:bg-amber-500/10 dark:text-amber-200 dark:border-amber-400/30 dark:hover:text-white dark:hover:border-amber-300/60 dark:hover:bg-white/10"
-            }`}
-          >
-            <Sparkles className="w-3.5 h-3.5" />
-            세계관
-          </a>
-          {/* Multi-Language Translation Selector (EN, JA, ZH, KO) */}
-          {/* 휴대폰 폭에서는 사이드탭 안의 언어 선택을 씀 (상단 공간 부족) */}
-          <div className="hidden sm:block app-hide">
-            <LanguageSelector />
-          </div>
-
-          {/* 라이트(흰색)·다크(검정) 모드 */}
-          <ThemeToggle />
-
-          {/* 노래·마우스 포인터 켜고 끄기 (앱에서는 노래·마우스 효과가 없어 숨김) */}
-          <div className="app-hide">
-            <EffectsToggle />
-          </div>
+          {/* 설정 버튼 하나: 언어·라이트/다크·노래(마우스 효과) (hj 12-21) */}
+          <SiteSettings />
 
           {/* 알림 (로그인한 뒤에만) */}
           {sidebarUser && <NotificationBell />}

@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation"
 import { SITE_MENU } from "@/lib/site-menu"
 import { BrandTagline } from "@/components/ui/brand-tagline"
 import { WinterGround } from "@/components/home/winter-ground"
+import { LanguageSelector } from "@/components/ui/language-selector"
 
 // X(예전 트위터)·틱톡 로고는 lucide 에 없어 그림을 직접 둠
 function XIcon({ className }: { className?: string }) {
@@ -229,7 +230,14 @@ export function Footer() {
                 <strong className="text-zinc-700 dark:text-zinc-300">결제대금보호(에스크로) 및 소비자 피해 구제:</strong> 고객님의 안전한 전자상거래를 위해 구매안전서비스(에스크로) 체계를 지원하며, 분쟁 발생 시 소비자 피해구제 전담 창구(<a href={`mailto:${CONTACT_EMAIL}`} className="underline underline-offset-2 hover:text-emerald-600 dark:hover:text-emerald-400">{CONTACT_EMAIL}</a> / 010-8894-2349) 또는 한국소비자원(1372)을 통해 신속히 해결해 드립니다.
               </p>
             </div>
-            <p className="pt-2 text-zinc-500">© 2026 DUCKJI by sohwakgge All rights reserved.</p>
+            <div className="pt-2 flex flex-wrap items-center justify-between gap-3">
+              <p className="text-zinc-500">© 2026 DUCKJI by sohwakgge All rights reserved.</p>
+              {/* 외국인 방문자가 찾기 쉽게 맨 아래에도 언어 선택 (상단은 설정 버튼 안) */}
+              <div className="app-hide flex items-center gap-2">
+                <span className="text-zinc-500">Language</span>
+                <LanguageSelector />
+              </div>
+            </div>
           </div>
         </div>
       </div>
