@@ -43,7 +43,9 @@ export function HomeShowcase({ popups }: { popups: PopupEvent[] }) {
   }
 
   return (
-    <div className="relative w-full h-[500px] sm:h-[520px] lg:h-[550px] rounded-3xl border border-zinc-800/80 bg-zinc-950 shadow-2xl overflow-hidden">
+    // 테두리 상자 없이 화면 폭 전체를 쓰는 띠 (hj 12-21). 다크 모드에선 바탕과 같은 검정이라 이어져 보이고, 내용은 가운데 1280px 안에
+    <div className="relative w-full bg-zinc-950 dark:bg-black">
+    <div className="relative mx-auto w-full max-w-7xl h-[500px] sm:h-[520px] lg:h-[550px] overflow-hidden">
       <style>{SHOWCASE_CSS}</style>
       {PANELS.map(({ id }) => (
         <div
@@ -77,6 +79,7 @@ export function HomeShowcase({ popups }: { popups: PopupEvent[] }) {
           )
         })}
       </div>
+    </div>
     </div>
   )
 }

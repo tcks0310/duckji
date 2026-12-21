@@ -121,10 +121,9 @@ export function HomeFundingShowcase() {
   const next = () => setIndex((i) => (i + 1) % slides.length)
 
   return (
-    <section
-      aria-label="덕지 펀딩 쇼케이스"
-      className="relative w-full lg:h-[550px] rounded-3xl border border-zinc-800/80 bg-zinc-950 shadow-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_370px] xl:grid-cols-[minmax(0,1fr)_410px]"
-    >
+    // 테두리 상자 없이 화면 폭 전체 띠, 내용은 가운데 1280px (hj 12-21)
+    <section aria-label="덕지 펀딩 쇼케이스" className="relative w-full bg-zinc-950 dark:bg-black">
+    <div className="relative mx-auto w-full max-w-7xl lg:h-[550px] overflow-hidden grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_370px] xl:grid-cols-[minmax(0,1fr)_410px]">
       {/* 좌측: 대문 사이즈 펀딩 비주얼 배너 */}
       <div
         className="relative h-[360px] sm:h-[440px] lg:h-full overflow-hidden bg-gradient-to-br from-[#3a0912] via-[#1c070d] to-zinc-950"
@@ -299,8 +298,8 @@ export function HomeFundingShowcase() {
       </div>
 
       {/* 우측: 진행 중 덕지 펀딩 리스트 */}
-      <div className="flex flex-col min-h-0 border-t lg:border-t-0 lg:border-l border-zinc-800/90 bg-zinc-950/95">
-        <div className="px-5 py-4 border-b border-zinc-800/80 flex items-center justify-between gap-2 shrink-0">
+      <div className="flex flex-col min-h-0 border-t border-white/10 lg:border-t-0 lg:border-l border-white/10 bg-zinc-950/95">
+        <div className="px-5 py-4 border-b border-white/10 flex items-center justify-between gap-2 shrink-0">
           <div>
             <p className="flex items-center gap-1.5 text-[11px] font-bold text-amber-300">
               <Flame className="w-3.5 h-3.5" /> DUCKJI FUNDING
@@ -370,7 +369,7 @@ export function HomeFundingShowcase() {
           )}
         </div>
 
-        <div className="p-3.5 border-t border-zinc-800/80 space-y-2 shrink-0 bg-zinc-950">
+        <div className="p-3.5 border-t border-white/10 space-y-2 shrink-0 bg-zinc-950">
           <Link
             href="/community/exhibition/"
             className="flex items-center justify-between px-3.5 h-10 rounded-xl bg-gradient-to-r from-cyan-500/20 via-sky-500/15 to-amber-500/15 hover:from-cyan-500/30 hover:to-amber-500/25 border border-cyan-400/35 text-xs font-extrabold text-cyan-200 transition-colors"
@@ -398,6 +397,7 @@ export function HomeFundingShowcase() {
           </div>
         </div>
       </div>
+    </div>
     </section>
   )
 }

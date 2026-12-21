@@ -255,3 +255,57 @@ export function PostBottomAdSlot({
     </section>
   )
 }
+
+// 홈 좌·우 떠 있는 광고 (hj 12-21): 가운데 카드가 화면 폭 전체를 쓰게 되면서 고정 칸 대신 화면 양끝에 떠 있게 함
+// - 걸린 광고가 있을 때만 보임(빈 '광고 자리' 없음, 제휴 문의는 푸터 파트너 칸)
+// - 칸 크기 고정 없이 올린 그림 비율 그대로(최대 폭 160px), 글이 있으면 그림 아래에
+// - 스크롤해도 같은 자리, X 로 닫으면 이번 방문 동안은 다시 안 뜸
+// - 양끝에 여백이 충분한 넓은 화면(1680px 이상)에서만. 그보다 좁으면 내용 글자를 가려서 숨김
+export function FloatingWingAd({ slot }: { slot: "ad_left" | "ad_right" }) {
+  const live = useHomeAds(slot)
+  const ad = useRotation(live.ads)
+  const key = `duckji-ad-closed-${slot}`
+  const [closed, setClosed] = useState(true)
+  useEffect(() => {
+    try {
+      setClosed(sessionStorage.getItem(key) === "1")
+    } catch {
+      setClosed(false)
+    }
+  }, [key])
+  if (!ad || closed) return null
+  const close = () => {
+    setClosed(true)
+    try {
+      sessionStorage.setItem(key, "1")
+    } catch {
+      /* 저장 못 해도 이번 화면에서는 닫힘 */
+    }
+  }
+  const left = slot === "ad_left"
+  return (
+    <aside
+      aria-label={`광고 (${left ? "왼쪽" : "오른쪽"})`}
+      className={`hidden min-[1680px]:block fixed z-30 w-40 ${left ? "left-4" : "right-4"}`}
+      style={{ top: "calc(var(--site-header-h, 64px) + 64px)" }}
+    >
+      <div className="relative rounded-xl overflow-hidden shadow-xl shadow-black/30 bg-white dark:bg-zinc-950">
+        <AdImage ad={ad} className="block w-full" imgClassName="block w-full h-auto" />
+        <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-black/60 text-[10px] leading-none font-medium text-zinc-100 pointer-events-none">AD</span>
+        <button
+          type="button"
+          onClick={close}
+          aria-label="광고 닫기"
+          className="absolute top-1 right-1 w-6 h-6 inline-flex items-center justify-center rounded-full bg-black/60 hover:bg-black/80 text-zinc-100 text-sm leading-none"
+        >
+          ×
+        </button>
+        {(ad.title || ad.body) && (
+          <div className="p-2.5 [&_p:first-child]:text-zinc-900 dark:[&_p:first-child]:text-zinc-100">
+            <AdText ad={ad} bodyClamp="line-clamp-3" />
+          </div>
+        )}
+      </div>
+    </aside>
+  )
+}

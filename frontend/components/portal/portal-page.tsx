@@ -39,7 +39,7 @@ import { Button } from "@/components/ui/button"
 import { HomeFundingShowcase } from "@/components/home/home-funding-showcase"
 import { HomeShowcase } from "@/components/home/home-showcase"
 import { IntegratedSearchBar } from "@/components/home/integrated-search-bar"
-import { AD_APPLY_HREF, BottomAdSlot, WingAdSlot } from "@/components/home/home-ad-slot"
+import { AD_APPLY_HREF, BottomAdSlot, FloatingWingAd } from "@/components/home/home-ad-slot"
 import { PopupHero } from "@/components/portal/popup-hero"
 
 // 대분류 페이지(store·community·play)는 소분류 바로가기만, 소분류 페이지는 그 섹션 하나만 보여 줌
@@ -211,42 +211,29 @@ export function PortalPage({ view = "home" }: { view?: PortalView }) {
 
       {view === "home" && (
       <>
-      {/* 1. 상단 파노라마 와이드 레이아웃: 맨 위 통합검색 + 왼쪽 광고 + 가운데 큰 카드 + 오른쪽 광고 */}
-      <div className="w-full max-w-[1720px] mx-auto px-2 sm:px-4 lg:px-6 pt-24 sm:pt-28 lg:pt-32 pb-8">
-        {/* 맨 위 통합 검색창: 좌우 배너까지 이어지는 포털식 긴 검색창 */}
-        <section id="section-search" className="relative z-40 w-full mb-4 lg:mb-5">
+      {/* 1. 홈 맨 위: 통합 검색창, 그 아래 화면 폭 전체를 쓰는 큰 카드 띠 (hj 12-21: 상자 테두리·좌우 광고 칸 없앰) */}
+      <div className="w-full max-w-7xl mx-auto px-2 sm:px-4 lg:px-8 pt-24 sm:pt-28 lg:pt-32 pb-4 lg:pb-5">
+        <section id="section-search" className="relative z-40 w-full">
           <IntegratedSearchBar onSearch={(q) => setSearchQuery(q)} />
         </section>
-
-        <div className="flex flex-col lg:flex-row items-start justify-center gap-4 lg:gap-5 xl:gap-6">
-          {/* 왼쪽 광고 자리 (1024px 이상, 좁으면 가운데 배너 아래로). 광고는 관리자 센터 › 공지 팝업·광고 배너 */}
-          <WingAdSlot slot="ad_left" className="hidden lg:block" />
-
-          {/* 중앙: 확장형 메인 인터페이스 (Hero Carousel + 네이버/구글 스타일 통합검색 + 3D 러너) */}
-          <div className="flex-1 min-w-0 w-full max-w-full xl:max-w-[1040px] 2xl:max-w-[1160px] flex flex-col items-center space-y-6">
-            {/* 가운데 큰 카드 5화면: 오늘의 덕지(날짜별 팝업·이벤트) · 지금 팝업 · 덕지순례 · 갤러리 인기글 · SNS 핫클립 (왼쪽 아래 동그라미로 바꿔 봄) */}
-            <section id="section-home-showcase" className="w-full">
-              <HomeShowcase popups={popupEvents} />
-            </section>
-
-            {/* 좁은 화면(1024px 미만): 좌우 칸을 옆이 아니라 배너 아래 가로 두 칸으로 */}
-            <section id="section-side-banners" className="lg:hidden w-full grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
-              <WingAdSlot slot="ad_left" />
-              <WingAdSlot slot="ad_right" />
-            </section>
-          </div>
-
-          {/* 오른쪽 광고 자리 (예전 AI 길라잡이 칸, 빠른 질문은 검색창 'AI 대화' 안으로 옮김) */}
-          <WingAdSlot slot="ad_right" className="hidden lg:block" />
-        </div>
       </div>
-
+      {/* 가운데 큰 카드 5화면: 오늘의 덕지(날짜별 팝업·이벤트) · 지금 팝업 · 덕지순례 · 갤러리 인기글 · SNS 핫클립 (왼쪽 아래 동그라미로 바꿔 봄) */}
+      <section id="section-home-showcase" className="w-full">
+        <HomeShowcase popups={popupEvents} />
+      </section>
+      {/* 좌·우 광고: 광고가 걸렸을 때만 넓은 화면 양끝에 떠 있음 (관리자 센터 › 공지 팝업·광고 배너) */}
+      <FloatingWingAd slot="ad_left" />
+      <FloatingWingAd slot="ad_right" />
+      {/* 덕지 펀딩: 큰 카드와 같은 화면 폭 전체 띠 */}
+      <div className="mt-8 sm:mt-10">
+        <HomeFundingShowcase />
+      </div>
 
       </>
       )}
 
       {/* Main Content Body */}
-      <main className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-20 w-full ${view === "home" ? "space-y-8 sm:space-y-10 pb-6" : "space-y-10 pt-28 pb-12 app-nav-offset"}`}>
+      <main className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-20 w-full ${view === "home" ? "space-y-8 sm:space-y-10 pt-8 sm:pt-10 pb-6" : "space-y-10 pt-28 pb-12 app-nav-offset"}`}>
         {/* 대분류 페이지: 제목 + 소분류 바로가기 */}
         {HUB_VIEWS.includes(view) && (
           <CategoryHeader groupId={view} />
@@ -352,9 +339,6 @@ export function PortalPage({ view = "home" }: { view?: PortalView }) {
         )}
 
         {/* 굿즈샵(store-goods)은 /store/goods 페이지가 직접 그림 (components/shop/goods-shop-*.tsx) */}
-
-        {/* 메인 대문과 하단 광고 사이: 대문 사이즈 덕지 펀딩 쇼케이스 */}
-        {view === "home" && <HomeFundingShowcase />}
 
         {/* 홈 아래 광고 자리 (푸터 위) */}
         {view === "home" && <BottomAdSlot />}
