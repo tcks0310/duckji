@@ -350,24 +350,20 @@ export function Navbar({
               </a>
             )
           })}
-          {/* 세계관: 하위 메뉴 없는 마지막 대분류 (누르면 바로 /about, 전체 메뉴엔 칸 없음) */}
-          <a
-            href="/about"
-            onMouseEnter={() => setActiveDropdown(null)}
-            onFocus={() => setActiveDropdown(null)}
-            className={`relative inline-flex items-center gap-1 px-3 py-2 rounded-full text-sm font-bold leading-none whitespace-nowrap transition-colors ${
-              currentPath === "/about"
-                ? "text-zinc-950 bg-black/[0.06] dark:text-white dark:bg-white/10"
-                : "text-zinc-700 hover:text-zinc-950 hover:bg-black/[0.05] dark:text-zinc-300 dark:hover:text-white dark:hover:bg-white/[0.07]"
-            }`}
-          >
-            <span className="tracking-tight">세계관</span>
-          </a>
         </nav>
 
         {/* Right Actions (Language, Search, Wishlist, Cart & Mobile Toggle) */}
         <div className="flex items-center gap-1 sm:gap-1.5 flex-shrink-0 z-20">
           {/* 설정 버튼 하나: 언어·라이트/다크·노래(마우스 효과) (hj 12-21) */}
+          {/* 세계관: 대분류 줄이 아니라 오른쪽 작은 링크 (hj 12-22, 사이드 탭은 머리줄 오른쪽) */}
+          <a
+            href="/about"
+            className={`hidden xl:inline-flex items-center px-2.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-colors ${
+              currentPath === "/about" ? "text-zinc-950 dark:text-white" : "text-zinc-500 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white"
+            }`}
+          >
+            세계관
+          </a>
           <SiteSettings />
 
           {/* 알림 (로그인한 뒤에만) */}

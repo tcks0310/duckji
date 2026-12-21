@@ -47,10 +47,11 @@ export function HomeSectionHeader({
   right?: React.ReactNode
 }) {
   return (
-    <div className="flex items-end justify-between gap-4 mb-4 sm:mb-5">
-      <div className="min-w-0">
-        <h2 className={`text-xl sm:text-2xl font-black tracking-tight ${HOME_T1}`}>{title}</h2>
-        {sub && <p className={`mt-1 text-xs sm:text-sm ${HOME_T3}`}>{sub}</p>}
+    <div className="flex items-center justify-between gap-4 mb-3 sm:mb-4">
+      {/* 제목은 한 줄: 굵은 제목 + 옆에 작은 설명(넓은 화면만) */}
+      <div className="min-w-0 flex items-baseline gap-3">
+        <h2 className={`shrink-0 text-lg sm:text-xl font-black tracking-tight ${HOME_T1}`}>{title}</h2>
+        {sub && <p className={`hidden sm:block truncate text-xs ${HOME_T3}`}>{sub}</p>}
       </div>
       <div className="shrink-0 flex items-center gap-3">
         {right}

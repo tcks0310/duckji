@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { ArrowRight, ChevronLeft, ChevronRight, MapPin, PartyPopper, Sparkles } from "lucide-react"
+import { ArrowRight, ChevronLeft, ChevronRight, MapPin } from "lucide-react"
 import type { PopupEvent } from "@/data/popup-data"
 import { popupDetailHref } from "@/lib/popup-service"
 import { HOME_DIVIDE, HOME_HOVER_TEXT, HOME_LINE, HOME_SURFACE, HOME_T1, HOME_T2, HOME_T3 } from "@/components/home/home-ui"
@@ -33,17 +33,17 @@ const KIND_TONE: Record<PartyEvent["kind"], string> = {
 }
 
 // 홈은 미리 만들어 둔 정적 페이지라 '오늘'은 방문한 브라우저에서 정함 (만들 때 날짜로 그리면 하루 지나면 틀림)
-export function HomeTodayCalendar({ popups }: { popups: PopupEvent[] }) {
+export function HomeTodayCalendar({ popups, children }: { popups: PopupEvent[]; children?: React.ReactNode }) {
   const [today, setToday] = React.useState<Date | null>(null)
   React.useEffect(() => {
     const t = new Date()
     setToday(new Date(t.getFullYear(), t.getMonth(), t.getDate()))
   }, [])
   if (!today) return <div className="min-h-[400px]" />
-  return <TodayCalendar popups={popups} today={today} />
+  return <TodayCalendar popups={popups} today={today}>{children}</TodayCalendar>
 }
 
-function TodayCalendar({ popups, today }: { popups: PopupEvent[]; today: Date }) {
+function TodayCalendar({ popups, today, children }: { popups: PopupEvent[]; today: Date; children?: React.ReactNode }) {
   const [selected, setSelected] = React.useState(today)
   const [month, setMonth] = React.useState(() => new Date(today.getFullYear(), today.getMonth(), 1))
   const [events, setEvents] = React.useState<PartyEvent[] | null>(null)
@@ -150,105 +150,84 @@ function TodayCalendar({ popups, today }: { popups: PopupEvent[]; today: Date })
           <span className="inline-flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-rose-500 dark:bg-rose-400" /> 팝업</span>
           <span className="inline-flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400" /> 이벤트</span>
         </p>
+
+        {/* 고른 날의 이벤트: 달력 바로 아래 한 줄씩 (hj 12-22) */}
+        <div className={`mt-4 pt-3 border-t ${HOME_LINE}`}>
+          <div className="flex items-center justify-between">
+            <p className={`text-xs font-bold ${HOME_T3}`}>
+              {selected.getMonth() + 1}월 {selected.getDate()}일 이벤트 <span className="tabular-nums">{dayEvents.length}</span>
+            </p>
+            <Link href="/funding/party/" className={`text-xs ${HOME_T3} hover:text-amber-600 dark:hover:text-amber-300 inline-flex items-center gap-0.5`}>
+              이벤트 캘린더 <ArrowRight className="w-3 h-3" />
+            </Link>
+          </div>
+          {events === null ? (
+            <p className={`py-2 text-xs ${HOME_T3}`}>불러오는 중이에요.</p>
+          ) : dayEvents.length ? (
+            <ul className="mt-1.5 space-y-1">
+              {dayEvents.map((e) => (
+                <li key={e.slug} className="flex items-center gap-2 text-xs">
+                  <span className={`shrink-0 text-[10px] font-bold px-1.5 py-px rounded border ${KIND_TONE[e.kind]}`}>{PARTY_EVENT_KIND_LABELS[e.kind]}</span>
+                  <a href={`/funding/party/event?slug=${encodeURIComponent(e.slug)}`} className={`min-w-0 flex-1 truncate font-semibold ${HOME_T1} hover:text-amber-600 dark:hover:text-amber-300`}>
+                    {e.title}
+                    <span className={`font-normal ${HOME_T3}`}> · {e.workTitle}{e.characterName ? ` ${e.characterName}` : ""}</span>
+                  </a>
+                  <a href={partyFundingHref(e)} className="shrink-0 text-[11px] font-bold text-emerald-700 dark:text-emerald-300 hover:underline">
+                    펀딩 열기
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className={`py-2 text-xs ${HOME_T3}`}>이날 등록된 이벤트가 없어요.</p>
+          )}
+        </div>
       </div>
 
-      {/* 고른 날의 팝업 · 이벤트 목록 (넓은 화면은 달력 높이에 맞추고 넘치면 안에서 스크롤) */}
-      <div className={`relative min-h-[260px] lg:border-l ${HOME_LINE} lg:pl-10`}>
-        <div className="lg:absolute lg:inset-0 lg:left-10 flex flex-col">
-          <div className="flex items-center justify-between gap-3 shrink-0">
-            <h3 className={`text-base sm:text-lg font-black ${HOME_T1}`}>
-              {selected.getMonth() + 1}월 {selected.getDate()}일 ({WEEK[selected.getDay()]})
-              <span className={`ml-2 text-xs font-bold ${HOME_T3}`}>{isToday ? "오늘" : ""}</span>
-            </h3>
+      {/* 고른 날의 팝업 목록, 그 아래 오늘 핫한 팝업 */}
+      <div className={`min-w-0 lg:border-l ${HOME_LINE} lg:pl-10`}>
+        <div className="flex items-center justify-between gap-3">
+          <h3 className={`text-base font-black ${HOME_T1}`}>
+            {selected.getMonth() + 1}월 {selected.getDate()}일 ({WEEK[selected.getDay()]})
+            <span className={`ml-2 text-xs font-bold ${HOME_T3}`}>열린 팝업 {dayPopups.length}</span>
+          </h3>
+          <div className="flex items-center gap-3">
             {!isToday && (
               <button type="button" onClick={() => pick(today)} className={`shrink-0 px-3 py-1 rounded-full border ${HOME_LINE} text-xs font-bold ${HOME_T2} hover:bg-black/5 dark:hover:bg-white/10`}>
                 오늘로
               </button>
             )}
-          </div>
-
-          <div className="mt-3 flex-1 min-h-0 max-h-[420px] lg:max-h-none overflow-y-auto pr-1 space-y-5">
-            <div>
-              <div className="flex items-center justify-between">
-                <p className={`text-xs font-bold ${HOME_T3}`}>
-                  열려 있는 팝업 <span className="tabular-nums">{dayPopups.length}</span>
-                </p>
-                <Link href="/popups/calendar/" className={`text-xs ${HOME_T3} hover:text-amber-600 dark:hover:text-amber-300 inline-flex items-center gap-0.5`}>
-                  일정·지도 <ArrowRight className="w-3 h-3" />
-                </Link>
-              </div>
-              {dayPopups.length ? (
-                <ul className={`mt-1 ${HOME_DIVIDE}`}>
-                  {dayPopups.map((p) => (
-                    <li key={p.id}>
-                      <a href={popupDetailHref(p.id)} className="group flex items-center gap-3 py-2.5">
-                        <span className={`w-9 h-12 shrink-0 rounded-md overflow-hidden ${HOME_SURFACE}`}>
-                          {p.posterUrl && <img src={p.posterUrl} alt="" loading="lazy" className="w-full h-full object-cover" />}
-                        </span>
-                        <span className="min-w-0 flex-1">
-                          <span className={`block text-sm font-bold truncate ${HOME_T1} ${HOME_HOVER_TEXT}`}>{p.title}</span>
-                          <span className={`mt-0.5 flex items-center gap-1 text-xs truncate ${HOME_T3}`}>
-                            <MapPin className="w-3 h-3 shrink-0" />
-                            <span className="truncate">{p.venueName || p.location}</span>
-                          </span>
-                        </span>
-                        <span className={`shrink-0 text-right text-[11px] tabular-nums ${HOME_T3}`}>
-                          {shortDate(p.startDate)} ~ {shortDate(p.endDate)}
-                        </span>
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className={`py-3 text-xs ${HOME_T3}`}>이날 열려 있는 팝업이 없어요.</p>
-              )}
-            </div>
-
-            <div>
-              <div className="flex items-center justify-between">
-                <p className={`text-xs font-bold ${HOME_T3}`}>
-                  이날의 이벤트 <span className="tabular-nums">{dayEvents.length}</span>
-                </p>
-                <Link href="/funding/party/" className={`text-xs ${HOME_T3} hover:text-amber-600 dark:hover:text-amber-300 inline-flex items-center gap-0.5`}>
-                  이벤트 캘린더 <ArrowRight className="w-3 h-3" />
-                </Link>
-              </div>
-              {events === null ? (
-                <p className={`py-3 text-xs ${HOME_T3}`}>이벤트를 불러오는 중이에요.</p>
-              ) : dayEvents.length ? (
-                <ul className={`mt-1 ${HOME_DIVIDE}`}>
-                  {dayEvents.map((e) => (
-                    <li key={e.slug} className="flex items-center gap-3 py-2.5">
-                      <a href={`/funding/party/event?slug=${encodeURIComponent(e.slug)}`} className="group min-w-0 flex-1 flex items-center gap-3">
-                        <span className={`w-9 h-9 shrink-0 rounded-full overflow-hidden flex items-center justify-center ${HOME_SURFACE} ${HOME_T3}`}>
-                          {e.imageUrl ? <img src={e.imageUrl} alt="" loading="lazy" className="w-full h-full object-cover" /> : <PartyPopper className="w-4 h-4" />}
-                        </span>
-                        <span className="min-w-0">
-                          <span className="flex items-center gap-1.5">
-                            <span className={`shrink-0 text-[10px] font-bold px-1.5 py-px rounded border ${KIND_TONE[e.kind]}`}>{PARTY_EVENT_KIND_LABELS[e.kind]}</span>
-                            <span className={`text-sm font-bold truncate ${HOME_T1} ${HOME_HOVER_TEXT}`}>{e.title}</span>
-                          </span>
-                          <span className={`mt-0.5 block text-xs truncate ${HOME_T3}`}>
-                            {e.workTitle}
-                            {e.characterName ? ` · ${e.characterName}` : ""}
-                          </span>
-                        </span>
-                      </a>
-                      <a
-                        href={partyFundingHref(e)}
-                        className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-emerald-600/40 dark:border-emerald-500/40 text-[11px] font-bold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/10"
-                      >
-                        <Sparkles className="w-3 h-3" /> 펀딩 열기
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className={`py-3 text-xs ${HOME_T3}`}>이날 등록된 이벤트가 없어요.</p>
-              )}
-            </div>
+            <Link href="/popups/calendar/" className={`text-xs ${HOME_T3} hover:text-amber-600 dark:hover:text-amber-300 inline-flex items-center gap-0.5`}>
+              일정·지도 <ArrowRight className="w-3 h-3" />
+            </Link>
           </div>
         </div>
+        {dayPopups.length ? (
+          <ul className={`mt-2 max-h-[228px] overflow-y-auto pr-1 ${HOME_DIVIDE}`}>
+            {dayPopups.map((p) => (
+              <li key={p.id}>
+                <a href={popupDetailHref(p.id)} className="group flex items-center gap-3 py-2">
+                  <span className={`w-8 h-10 shrink-0 rounded overflow-hidden ${HOME_SURFACE}`}>
+                    {p.posterUrl && <img src={p.posterUrl} alt="" loading="lazy" className="w-full h-full object-cover" />}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className={`block text-sm font-bold truncate ${HOME_T1} ${HOME_HOVER_TEXT}`}>{p.title}</span>
+                    <span className={`mt-0.5 flex items-center gap-1 text-xs truncate ${HOME_T3}`}>
+                      <MapPin className="w-3 h-3 shrink-0" />
+                      <span className="truncate">{p.venueName || p.location}</span>
+                    </span>
+                  </span>
+                  <span className={`shrink-0 text-right text-[11px] tabular-nums ${HOME_T3}`}>
+                    {shortDate(p.startDate)} ~ {shortDate(p.endDate)}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className={`py-6 text-xs ${HOME_T3}`}>이날 열려 있는 팝업이 없어요.</p>
+        )}
+        {children}
       </div>
     </div>
   )

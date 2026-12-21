@@ -35,14 +35,15 @@ export function SiteSettings() {
         type="button"
         onClick={() => setSiteTheme(value)}
         aria-pressed={on}
+        aria-label={label}
+        title={label}
         className={`flex-1 inline-flex items-center justify-center gap-1.5 h-8 rounded-full text-xs font-bold transition-colors ${
           on
             ? "bg-white text-zinc-900 shadow-sm dark:bg-zinc-700 dark:text-white"
             : "text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white"
         }`}
       >
-        <Icon className="w-3.5 h-3.5" />
-        {label}
+        <Icon className="w-4 h-4" />
       </button>
     )
   }
@@ -75,13 +76,13 @@ export function SiteSettings() {
           >
             <div className="space-y-2">
               <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400">언어 · Language</p>
-              <LanguageSelector />
+              <LanguageSelector fill />
             </div>
             <div className="space-y-2">
               <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400">화면 모드</p>
               <div className="flex gap-1 p-1 rounded-full bg-zinc-100 dark:bg-zinc-900">
-                {modeButton("light", "라이트", Sun)}
-                {modeButton("dark", "다크", Moon)}
+                {modeButton("light", "라이트 모드", Sun)}
+                {modeButton("dark", "다크 모드", Moon)}
               </div>
             </div>
             {/* 앱에서는 노래·마우스 효과가 없어 숨김 */}

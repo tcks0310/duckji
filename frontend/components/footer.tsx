@@ -7,7 +7,6 @@ import { usePathname } from "next/navigation"
 import { SITE_MENU } from "@/lib/site-menu"
 import { BrandTagline } from "@/components/ui/brand-tagline"
 import { WinterGround } from "@/components/home/winter-ground"
-import { LanguageSelector } from "@/components/ui/language-selector"
 
 // X(예전 트위터)·틱톡 로고는 lucide 에 없어 그림을 직접 둠
 function XIcon({ className }: { className?: string }) {
@@ -56,18 +55,18 @@ export function Footer() {
           {/* 휴대폰 화면(앱·모바일 웹)은 하단 탭으로 다 갈 수 있어 사이트맵(대분류 목록·파트너 칸) 전체를 숨김 */}
           {SITE_MENU.map((group) => (
             <div key={group.id} className="space-y-3">
-              <h4 className="font-bold text-zinc-900 dark:text-white uppercase tracking-wider"><a href={group.href} className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">{group.label}</a></h4>
+              <h4 className="font-bold text-zinc-900 dark:text-white uppercase tracking-wider"><a href={group.href} className="hover:text-zinc-900 dark:hover:text-white transition-colors">{group.label}</a></h4>
               <ul className="space-y-2 text-zinc-600 dark:text-zinc-400">
                 {group.items.map((item) => (
                   <li key={item.id}>
-                    <a href={item.href} className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">
+                    <a href={item.href} className="hover:text-zinc-900 dark:hover:text-white transition-colors">
                       {item.label}
                     </a>
                     {item.children && (
                       <ul className="mt-2 ml-1 pl-2.5 border-l border-black/10 dark:border-white/10 space-y-1.5 text-[11px] text-zinc-500">
                         {item.children.map((sub) => (
                           <li key={sub.id}>
-                            <a href={sub.href} className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">
+                            <a href={sub.href} className="hover:text-zinc-900 dark:hover:text-white transition-colors">
                               {sub.label}
                             </a>
                           </li>
@@ -94,7 +93,7 @@ export function Footer() {
                   <span>제휴 문의</span>
                   <a
                     href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("[덕지 제휴 문의]")}`}
-                    className="font-mono text-[11px] text-zinc-700 dark:text-zinc-300 break-all underline underline-offset-4 hover:text-amber-600 dark:hover:text-amber-300 transition-colors"
+                    className="text-zinc-700 dark:text-zinc-300 break-all underline underline-offset-4 hover:text-amber-600 dark:hover:text-amber-300 transition-colors"
                   >
                     {CONTACT_EMAIL}
                   </a>
@@ -143,10 +142,10 @@ export function Footer() {
             </div>
           </div>
 
-          <div className="flex-1 min-w-0 text-[11px] text-zinc-600 dark:text-zinc-400 space-y-2.5 leading-relaxed">
+          <div className="flex-1 min-w-0 text-xs text-zinc-600 dark:text-zinc-400 space-y-2.5 leading-relaxed [&_strong]:font-medium [&_strong]:text-zinc-500 dark:[&_strong]:text-zinc-500">
             {/* 소개글: 회사 정보와 구분되게 금색 선·조금 큰 글자로 따로 */}
             <p className="pl-3 border-l-2 border-red-500/70 text-sm font-medium text-zinc-800 dark:text-zinc-200 leading-relaxed break-keep">
-              애니메이션 팝업스토어, 갤러리, 전시회, 예술 및 음악 이벤트의 모든 일정과 위치 정보를 실시간으로 큐레이션하는 덕후들의 팝업 아카이브 플랫폼입니다.
+              애니메이션 팝업스토어, 갤러리, 전시회, 예술 및 음악 이벤트의 모든 일정과 위치 정보를 실시간으로 큐레이션하는 덕후들의 팝업 아카이브 플랫폼
             </p>
             <div className="!mt-4 pt-3 border-t border-black/10 dark:border-white/10" aria-hidden />
             <div className="flex flex-wrap gap-x-4 gap-y-1">
@@ -158,48 +157,48 @@ export function Footer() {
             </div>
             <div className="flex flex-wrap gap-x-4 gap-y-1">
               <span><strong>본점 소재지:</strong> 충청북도 충주시 애향로 10, 3층(봉방동, 현대자동차 충주사옥)</span>
-              <span><strong className="text-emerald-600 dark:text-emerald-400">서울 지점:</strong> <span className="text-zinc-800 dark:text-zinc-200 font-semibold">서울특별시 강동구 고덕비즈밸리로51, 아이파크더리버 651호</span></span>
-              <span><strong>대표전화:</strong> <a href="tel:010-8894-2349" className="text-zinc-700 dark:text-zinc-300 font-semibold hover:text-emerald-600 dark:hover:text-emerald-400">010-8894-2349</a></span>
-              <span><strong>공식 이메일:</strong> <a href={`mailto:${CONTACT_EMAIL}`} className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">{CONTACT_EMAIL}</a></span>
-              <span><strong>공식 웹사이트:</strong> <a href="https://www.siaa.kr" target="_blank" rel="noopener noreferrer" className="hover:text-emerald-600 dark:hover:text-emerald-400 underline transition-colors">www.siaa.kr</a></span>
+              <span><strong>서울 지점:</strong> 서울특별시 강동구 고덕비즈밸리로51, 아이파크더리버 651호</span>
+              <span><strong>대표전화:</strong> <a href="tel:010-8894-2349" className="hover:text-zinc-900 dark:hover:text-white transition-colors">010-8894-2349</a></span>
+              <span><strong>공식 이메일:</strong> <a href={`mailto:${CONTACT_EMAIL}`} className="hover:text-zinc-900 dark:hover:text-white transition-colors">{CONTACT_EMAIL}</a></span>
+              <span><strong>공식 웹사이트:</strong> <a href="https://www.siaa.kr" target="_blank" rel="noopener noreferrer" className="hover:text-zinc-900 dark:hover:text-white transition-colors">www.siaa.kr</a></span>
             </div>
           </div>
         </div>
         <div className="space-y-4">
         {/* 약관 링크 5개: 사업자 정보 아래로 이어서 (hj 12-21). 전자상거래 소비자 권익보호 고지는 '전자상거래 소비자보호안내'(/consumer/) 약관 안에 있음 */}
         <div className="pt-6 border-t border-black/10 dark:border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs">
-          <div className="flex flex-wrap items-center gap-2 sm:gap-4 font-bold">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-4 font-medium">
             <a
               href="/about"
-              className="text-zinc-700 hover:text-black dark:text-zinc-300 dark:hover:text-white hover:underline flex items-center gap-1 cursor-pointer"
+              className="text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white transition-colors"
             >
               <span>회사소개 (About)</span>
             </a>
-            <span className="text-zinc-300 dark:text-zinc-700">|</span>
+            <span className="text-zinc-300 dark:text-zinc-700" aria-hidden>·</span>
             <a
               href="/terms/"
-              className="text-zinc-700 hover:text-black dark:text-zinc-300 dark:hover:text-white hover:underline flex items-center gap-1 cursor-pointer"
+              className="text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white transition-colors"
             >
               <span>서비스 이용약관</span>
             </a>
-            <span className="text-zinc-300 dark:text-zinc-700">|</span>
+            <span className="text-zinc-300 dark:text-zinc-700" aria-hidden>·</span>
             <a
               href="/privacy/"
-              className="text-zinc-950 dark:text-white font-black hover:underline flex items-center gap-1 cursor-pointer"
+              className="font-bold text-zinc-900 hover:text-black dark:text-white transition-colors" title="개인정보처리방침은 법에 따라 다른 고지와 구분되게 표시"
             >
               <span>개인정보처리방침</span>
             </a>
-            <span className="text-zinc-300 dark:text-zinc-700">|</span>
+            <span className="text-zinc-300 dark:text-zinc-700" aria-hidden>·</span>
             <a
               href="/consumer/"
-              className="text-zinc-700 hover:text-black dark:text-zinc-300 dark:hover:text-white hover:underline flex items-center gap-1 cursor-pointer"
+              className="text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white transition-colors"
             >
               <span>전자상거래 소비자보호안내</span>
             </a>
-            <span className="text-zinc-300 dark:text-zinc-700">|</span>
+            <span className="text-zinc-300 dark:text-zinc-700" aria-hidden>·</span>
             <a
               href="/refund/"
-              className="text-zinc-700 hover:text-black dark:text-zinc-300 dark:hover:text-white hover:underline flex items-center gap-1 cursor-pointer"
+              className="text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white transition-colors"
             >
               <span>청약철회(환불)·분쟁해결기준</span>
             </a>
@@ -216,13 +215,8 @@ export function Footer() {
           </a>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 text-[11px]">
+        <div className="text-[11px]">
           <p className="text-zinc-500">© 2026 DUCKJI by sohwakgge All rights reserved.</p>
-          {/* 외국인 방문자가 찾기 쉽게 맨 아래에도 언어 선택 (상단은 설정 버튼 안) */}
-          <div className="app-hide flex items-center gap-2">
-            <span className="text-zinc-500">Language</span>
-            <LanguageSelector />
-          </div>
         </div>
         </div>
       </div>

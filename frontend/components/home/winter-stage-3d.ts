@@ -196,12 +196,12 @@ export class WinterStage3D {
     let baseYaw = 0
     if (role.kind === "walker") {
       const clip = role.run ? this.runClip : this.walkClip
-      if (clip) mixer.clipAction(clip).play()
+      if (clip) mixer.clipAction(clipFor(clip, body)).play()
       baseYaw = Math.PI / 2 - 0.35
     } else {
       // 서 있는 캐릭터는 걷기 동작 첫 장면(팔 내린 자세)을 바탕으로 둠
       if (this.walkClip) {
-        const a = mixer.clipAction(this.walkClip)
+        const a = mixer.clipAction(clipFor(this.walkClip, body))
         a.play()
         a.paused = true
         a.time = 0.02
@@ -534,8 +534,11 @@ export class WinterStage3D {
 }
 
 // 걷기·달리기 동작에서 앞으로 나아가는 위치값을 빼서 제자리걸음으로 (실제 이동은 코드가 함)
+// 이 동작은 다른 캐릭터 뼈대에서 만든 것이라 뼈마다 '위치' 값이 그 캐릭터 몸 비율로 들어 있음.
+// 그대로 쓰면 머리·목·팔 뼈가 엉뚱한 자리로 끌려가 몸이 앞뒤로 눌려 보임(hj 12-22) → 회전만 쓰고 위치 값은 뺌
 function inPlace(clip: THREE.AnimationClip) {
   const c = clip.clone()
+  c.tracks = c.tracks.filter((tr) => !tr.name.endsWith(".position") || /Hips\.position$/.test(tr.name))
   for (const tr of c.tracks) {
     if (/Hips\.position$/.test(tr.name)) {
       const v = tr.values
@@ -545,6 +548,29 @@ function inPlace(clip: THREE.AnimationClip) {
         v[i] = x0
         v[i + 2] = z0
       }
+    }
+  }
+  return c
+}
+
+// 캐릭터마다: 엉덩이 위치는 그 캐릭터 원래 자리에서 위아래로 들썩이는 양(비율)만 따라가게 바꿈
+function clipFor(clip: THREE.AnimationClip, body: THREE.Object3D) {
+  const hips = body.getObjectByName("mixamorigHips")
+  const c = clip.clone()
+  for (const tr of c.tracks) {
+    if (!/Hips\.position$/.test(tr.name)) continue
+    const v = tr.values
+    if (!hips || !v.length) {
+      c.tracks = c.tracks.filter((t) => t !== tr)
+      break
+    }
+    const rest = hips.position
+    const y0 = v[1] || 1
+    const k = rest.y / y0
+    for (let i = 0; i < v.length; i += 3) {
+      v[i] = rest.x
+      v[i + 1] = rest.y + (v[i + 1] - v[1]) * k
+      v[i + 2] = rest.z
     }
   }
   return c
