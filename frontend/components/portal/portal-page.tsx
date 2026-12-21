@@ -36,10 +36,10 @@ import { GroupFundingSection } from "@/components/community/group-funding-sectio
 import { Button } from "@/components/ui/button"
 
 // Home Revamp Components
-import { HomeFundingShowcase } from "@/components/home/home-funding-showcase"
-import { HomeGallerySection, HomeHotClipsSection, HomePilgrimageSection, HomeTodaySection } from "@/components/home/home-showcase"
+import { HomeFundingSection, HomeGallerySection, HomeHotClipsSection, HomeTodaySection } from "@/components/home/home-showcase"
+import { HOME_CONTAINER } from "@/components/home/home-ui"
 import { IntegratedSearchBar } from "@/components/home/integrated-search-bar"
-import { AD_APPLY_HREF, BottomAdSlot, FloatingWingAd } from "@/components/home/home-ad-slot"
+import { AD_APPLY_HREF, BottomAdSlot, HomeWingRail } from "@/components/home/home-ad-slot"
 import { PopupHero } from "@/components/portal/popup-hero"
 
 // 대분류 페이지(store·community·play)는 소분류 바로가기만, 소분류 페이지는 그 섹션 하나만 보여 줌
@@ -211,27 +211,27 @@ export function PortalPage({ view = "home" }: { view?: PortalView }) {
 
       {view === "home" && (
       <>
-      {/* 1. 홈 맨 위: 통합 검색창, 그 아래 화면 폭 전체를 쓰는 큰 카드 띠 (hj 12-21: 상자 테두리·좌우 광고 칸 없앰) */}
-      <div className="w-full max-w-7xl mx-auto px-2 sm:px-4 lg:px-8 pt-24 sm:pt-28 lg:pt-32 pb-4 lg:pb-5">
-        <section id="section-search" className="relative z-40 w-full">
-          <IntegratedSearchBar onSearch={(q) => setSearchQuery(q)} />
-        </section>
+      {/* 홈 (hj 12-22): 가운데 본문(검색창 → 오늘의 덕지 → SNS 핫클립 → 덕지 펀딩 → 갤러리 인기글 → 아래 광고)은 모두 같은 틀(home-ui)
+          넓은 화면(1536px 이상)은 양옆에 160×600 광고 칸을 늘 확보해 두고, 광고가 있든 없든 본문 폭이 바뀌지 않음 */}
+      <div className="w-full 2xl:flex 2xl:justify-center 2xl:gap-8 2xl:px-6 pt-24 sm:pt-28 lg:pt-32 pb-4">
+        <HomeWingRail slot="ad_left" />
+        <div className="min-w-0 flex-1 2xl:max-w-[1400px] space-y-14 sm:space-y-20">
+          <section id="section-search" className={`relative z-40 ${HOME_CONTAINER}`}>
+            <IntegratedSearchBar onSearch={(q) => setSearchQuery(q)} />
+          </section>
+          <HomeTodaySection popups={popupEvents} />
+          <HomeHotClipsSection />
+          <HomeFundingSection />
+          <HomeGallerySection />
+          <div className={HOME_CONTAINER}><BottomAdSlot /></div>
+        </div>
+        <HomeWingRail slot="ad_right" />
       </div>
-      {/* 홈 섹션 (hj 12-21): 카드 넘기기 없이 위에서 아래로. 모두 테두리 없는 화면 폭 전체 띠 */}
-      <HomeTodaySection popups={popupEvents} />
-      <div className="mt-8 sm:mt-10"><HomeHotClipsSection /></div>
-      <div className="mt-8 sm:mt-10"><HomeFundingShowcase /></div>
-      <div className="mt-8 sm:mt-10"><HomePilgrimageSection /></div>
-      <div className="mt-8 sm:mt-10"><HomeGallerySection /></div>
-      {/* 좌·우 광고: 광고가 걸렸을 때만 화면 위에 떠 있음(아래 내용의 폭·배치는 그대로) */}
-      <FloatingWingAd slot="ad_left" />
-      <FloatingWingAd slot="ad_right" />
-
       </>
       )}
 
       {/* Main Content Body */}
-      <main className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-20 w-full ${view === "home" ? "space-y-8 sm:space-y-10 pt-8 sm:pt-10 pb-6" : "space-y-10 pt-28 pb-12 app-nav-offset"}`}>
+      <main className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-20 w-full ${view === "home" ? "pb-6" : "space-y-10 pt-28 pb-12 app-nav-offset"}`}>
         {/* 대분류 페이지: 제목 + 소분류 바로가기 */}
         {HUB_VIEWS.includes(view) && (
           <CategoryHeader groupId={view} />
@@ -338,8 +338,6 @@ export function PortalPage({ view = "home" }: { view?: PortalView }) {
 
         {/* 굿즈샵(store-goods)은 /store/goods 페이지가 직접 그림 (components/shop/goods-shop-*.tsx) */}
 
-        {/* 홈 아래 광고 자리 (푸터 위) */}
-        {view === "home" && <BottomAdSlot />}
 
       </main>
 

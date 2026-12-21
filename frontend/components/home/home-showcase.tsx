@@ -1,191 +1,125 @@
 "use client"
 
 import * as React from "react"
-import dynamic from "next/dynamic"
 import Link from "next/link"
-import { ArrowRight, Calendar, ChevronLeft, ChevronRight, Compass, Flame, Heart, ImageIcon, MapPin, MessageCircle, PenSquare, Play } from "lucide-react"
+import { Heart, MapPin, MessageCircle, PenSquare, Play } from "lucide-react"
 import type { PopupEvent } from "@/data/popup-data"
 import { popupDetailHref } from "@/lib/popup-service"
 import { fetchFeed, fetchHot, postHref, type PostSummary } from "@/lib/community-api"
 import { HOT_CLIP_PLATFORMS, useHotClips } from "@/lib/hot-clips"
+import { daysLeft, displayStatus, fundingService, progressOf } from "@/lib/funding-service"
+import type { FundingProject } from "@/types/funding"
+import { timeAgo } from "@/lib/notifications"
 import { HomeTodayCalendar } from "@/components/home/home-today-calendar"
-import { detectApp } from "@/lib/app-mode"
-import { courseDetailHref, fetchCourses, type PilgrimageCourseInfo } from "@/lib/pilgrimage"
+import {
+  HOME_HOVER_TEXT,
+  HOME_SURFACE,
+  HOME_T1,
+  HOME_T2,
+  HOME_T3,
+  HomeArrows,
+  HomeSection,
+  HomeSectionHeader,
+  useHScroll,
+} from "@/components/home/home-ui"
 
-// 3D 지구본(덕지순례)은 무거워서 두 번째 화면을 열 때만 불러옴
-const OrbitDeliveryHero = dynamic(() => import("@/components/ui/orbit-delivery-hero"), {
-  ssr: false,
-  loading: () => (
-    <div className="w-full h-full flex flex-col items-center justify-center gap-3 text-emerald-400">
-      <div className="w-8 h-8 border-2 border-emerald-500/30 border-t-emerald-400 rounded-full animate-spin" />
-      <p className="text-xs font-bold text-zinc-400">덕지순례 지구본을 준비하는 중...</p>
-    </div>
-  ),
-})
+// 홈 섹션 (hj 12-22): 오늘의 덕지(달력+그날 목록, 아래 지금 열린 팝업 슬라이드) → SNS 핫클립 → 덕지 펀딩 → 덕지 갤러리 인기글
+// 모두 home-ui 의 같은 틀(폭·제목 줄·글자색·선)을 쓰고 상자·띠 없이 배경 위에 놓임. 라이트/다크에 따라 함께 바뀜
 
-// 홈 섹션들 (hj 12-21): 카드 넘기기 대신 위에서 아래로 섹션을 나열. 모두 테두리 없이 화면 폭 전체 띠
-// 1) 달력 + 그날 목록, 그 아래 지금 열린 팝업 슬라이드 → 2) SNS 핫클립 → (펀딩은 portal-page) → 3) 덕지순례 → 4) 덕지 갤러리
-const BAND = "relative w-full bg-zinc-950 dark:bg-black"
-const INNER = "relative mx-auto w-full max-w-[1600px]"
-
-// 1. 달력(왼쪽)과 그날 팝업·이벤트 목록(오른쪽), 그 아래로 지금 열린 팝업 포스터가 흘러감
+// ---------------------------------------------------------------------------
+// 1. 오늘의 덕지
+// ---------------------------------------------------------------------------
 export function HomeTodaySection({ popups }: { popups: PopupEvent[] }) {
   return (
-    <section id="section-home-today" aria-label="오늘의 덕지" className={BAND}>
-      <style>{SHOWCASE_CSS}</style>
-      <div className={`${INNER} h-[640px] md:h-[440px]`}>
-        <HomeTodayCalendar popups={popups} />
-      </div>
-      <div className={`${INNER} h-[400px] sm:h-[440px]`}>
-        <PopupPanel popups={popups} />
-      </div>
-    </section>
+    <HomeSection id="section-home-today" label="오늘의 덕지">
+      <HomeSectionHeader title="오늘의 덕지" sub="날짜를 고르면 그날 열린 팝업과 이벤트를 보여 줘요" href="/popups/calendar/" linkLabel="팝업 캘린더" />
+      <HomeTodayCalendar popups={popups} />
+      <OpenPopupsSlider popups={popups} />
+    </HomeSection>
   )
 }
 
-// 2. SNS 핫클립 (달력과 펀딩 사이)
-export function HomeHotClipsSection() {
-  return (
-    <section id="section-home-hotclips" aria-label="덕지 SNS 핫클립" className={BAND}>
-      <div className={`${INNER} h-[520px] lg:h-[380px]`}>
-        <SnsPanel />
-      </div>
-    </section>
+// 지금 열려 있는 팝업 포스터가 천천히 흘러감 (마우스를 올리면 멈춤, 화살표로 한 장씩)
+function OpenPopupsSlider({ popups }: { popups: PopupEvent[] }) {
+  const items = React.useMemo(
+    () => popups.filter((p) => (p.status === "ongoing" || p.status === "closing_soon") && p.posterUrl).slice(0, 16),
+    [popups]
   )
-}
-
-// 3. 덕지순례 (지구본, 휴대폰은 코스 카드)
-export function HomePilgrimageSection() {
-  return (
-    <section id="section-home-pilgrimage" aria-label="덕지순례" className={BAND}>
-      <div className={`${INNER} h-[460px] lg:h-[520px]`}>
-        <PilgrimagePanel />
-      </div>
-    </section>
-  )
-}
-
-// 4. 덕지 갤러리 글 (맨 아래)
-export function HomeGallerySection() {
-  return (
-    <section id="section-home-gallery" aria-label="덕지 갤러리" className={BAND}>
-      <div className={`${INNER} h-[620px] md:h-[460px]`}>
-        <HotPostsPanel />
-      </div>
-    </section>
-  )
-}
-
-// ---------------------------------------------------------------------------
-// 1. 지금 팝업: 위에는 덕지 캐릭터들이 걸어 다니고, 아래에는 팝업 포스터가 흘러감
-//    포스터에 마우스를 올리면 흐름이 멈추고 그 팝업의 간단한 정보가 올라옴
-// ---------------------------------------------------------------------------
-const CHARACTERS = [
-  { src: "/images/characters/duckji.png", name: "덕지", size: "h-[88px] sm:h-[108px]", duration: 22, delay: 0, mode: "walk" },
-  { src: "/images/characters/ducksoon.png", name: "덕순이", size: "h-[82px] sm:h-[100px]", duration: 26, delay: -11, mode: "walk" },
-  { src: "/images/characters/clow.png", name: "클로우", size: "h-[70px] sm:h-[86px]", duration: 30, delay: -6, mode: "fly" },
-] as const
-
-function PopupPanel({ popups }: { popups: PopupEvent[] }) {
-  const items = React.useMemo(() => popups.filter((p) => p.status !== "ended" && p.posterUrl).slice(0, 12), [popups])
-  // 포스터가 적어도 화면을 채우며 끊김 없이 돌도록 같은 목록을 이어 붙임
+  // 포스터가 적어도 끊김 없이 돌도록 같은 목록을 이어 붙임
   const loop = React.useMemo(() => {
     if (!items.length) return []
     const base: PopupEvent[] = []
-    while (base.length < 8) base.push(...items)
+    while (base.length < 10) base.push(...items)
     return [...base, ...base]
   }, [items])
   const marquee = usePosterMarquee(loop.length)
 
   return (
-    <div className="h-full flex flex-col">
-      {/* 캐릭터 무대 */}
-      <div className="relative h-[150px] sm:h-[170px] lg:h-[180px] shrink-0 overflow-hidden bg-gradient-to-b from-[#3a0912] via-[#24060c] to-zinc-950">
-        <div className="showcase-stars absolute inset-0 opacity-60" aria-hidden />
-        <div className="relative z-10 px-5 sm:px-6 pt-4 sm:pt-5 flex items-start justify-between gap-3">
-          <div>
-            <p className="flex items-center gap-1.5 text-xs font-bold text-amber-300">
-              <Flame className="w-3.5 h-3.5" /> 덕지가 고른 팝업
-            </p>
-            <h2 className="mt-1 text-lg sm:text-2xl font-black text-white">지금 열려 있는 팝업 {items.length ? `${items.length}곳` : ""}</h2>
-          </div>
-          <Link
-            href="/popups/"
-            className="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold text-white transition-colors"
-          >
-            전체 보기 <ArrowRight className="w-3.5 h-3.5" />
+    <div className="mt-8">
+      <div className="flex items-center justify-between gap-3 mb-3">
+        <h3 className={`text-base sm:text-lg font-black ${HOME_T1}`}>
+          지금 열려 있는 팝업 {items.length > 0 && <span className={`ml-1 text-sm font-bold ${HOME_T3}`}>{items.length}곳</span>}
+        </h3>
+        <div className="flex items-center gap-3">
+          {loop.length > 0 && <HomeArrows label="팝업" onPrev={() => marquee.step(-1)} onNext={() => marquee.step(1)} />}
+          <Link href="/popups/" className={`text-xs sm:text-sm font-bold ${HOME_T2} hover:text-amber-600 dark:hover:text-amber-300`}>
+            전체 보기 →
           </Link>
         </div>
-        {/* 바닥선 */}
-        <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-amber-400/40 to-transparent" />
-        {CHARACTERS.map((c) => (
-          <div
-            key={c.name}
-            className={`showcase-walker absolute ${c.mode === "fly" ? "bottom-14 sm:bottom-16" : "bottom-0"}`}
-            style={{ animationDuration: `${c.duration}s`, animationDelay: `${c.delay}s` }}
-            aria-hidden
-          >
-            <div className="showcase-flip" style={{ animationDuration: `${c.duration}s`, animationDelay: `${c.delay}s` }}>
-              <img
-                src={c.src}
-                alt=""
-                draggable={false}
-                className={`${c.size} w-auto select-none drop-shadow-[0_6px_10px_rgba(0,0,0,0.6)] ${c.mode === "fly" ? "showcase-float" : "showcase-bob"}`}
-              />
-            </div>
-          </div>
-        ))}
       </div>
-
-      {/* 포스터 흐름 */}
-      {/* 마우스를 올리거나(화살표 포함) 포스터에 초점이 있으면 흐름을 멈춤 */}
-      <div
-        className="relative flex-1 min-h-0 pt-4 pb-6"
-        onMouseEnter={() => marquee.setHover(true)}
-        onMouseLeave={() => marquee.setHover(false)}
-        onFocus={() => marquee.setHover(true)}
-        onBlur={() => marquee.setHover(false)}
-      >
-        {loop.length ? (
-          <>
-          <div className="h-full overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_4%,black_96%,transparent)]">
-            <ul ref={marquee.trackRef} className="h-full flex gap-3 sm:gap-4 w-max px-2 will-change-transform">
-              {loop.map((p, i) => (
-                <li key={`${p.id}-${i}`} className="h-full aspect-[3/4] shrink-0" aria-hidden={i >= loop.length / 2}>
-                  <PopupPosterCard popup={p} tabIndex={i >= loop.length / 2 ? -1 : 0} />
-                </li>
-              ))}
-            </ul>
-          </div>
-          {/* 좌우 화살표: 기다리지 않고 포스터를 한 장씩 넘김 */}
-          {(["prev", "next"] as const).map((dir) => (
-            <button
-              key={dir}
-              type="button"
-              aria-label={dir === "prev" ? "이전 팝업" : "다음 팝업"}
-              onClick={() => marquee.step(dir === "prev" ? -1 : 1)}
-              className={`absolute top-[calc(50%-1.25rem)] -translate-y-1/2 z-10 ${dir === "prev" ? "left-2 sm:left-3" : "right-2 sm:right-3"} w-10 h-10 rounded-full bg-black/65 hover:bg-black/85 border border-white/20 text-white flex items-center justify-center backdrop-blur-sm shadow-lg transition-colors`}
-            >
-              {dir === "prev" ? <ChevronLeft className="w-5 h-5" /> : <ChevronRight className="w-5 h-5" />}
-            </button>
-          ))}
-          </>
-        ) : (
-          <div className="h-full flex flex-col items-center justify-center gap-2 text-center px-6">
-            <p className="text-sm font-bold text-zinc-300">지금 열려 있는 팝업을 불러오고 있어요</p>
-            <Link href="/popups/" className="text-xs font-bold text-emerald-400 hover:text-emerald-300">
-              팝업 목록 보기
-            </Link>
-          </div>
-        )}
-      </div>
+      {loop.length ? (
+        <div
+          className="overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_3%,black_97%,transparent)]"
+          onMouseEnter={() => marquee.setHover(true)}
+          onMouseLeave={() => marquee.setHover(false)}
+          onFocus={() => marquee.setHover(true)}
+          onBlur={() => marquee.setHover(false)}
+        >
+          <ul ref={marquee.trackRef} className="flex gap-4 w-max will-change-transform">
+            {loop.map((p, i) => (
+              <li key={`${p.id}-${i}`} className="w-[150px] sm:w-[180px] shrink-0" aria-hidden={i >= loop.length / 2}>
+                <PopupPoster popup={p} tabIndex={i >= loop.length / 2 ? -1 : 0} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : (
+        <p className={`py-8 text-center text-sm ${HOME_T3}`}>지금 열려 있는 팝업을 불러오고 있어요.</p>
+      )}
     </div>
+  )
+}
+
+const STATUS_STYLE: Record<PopupEvent["status"], string> = {
+  ongoing: "bg-emerald-500 text-black",
+  closing_soon: "bg-rose-500 text-white",
+  upcoming: "bg-sky-500 text-black",
+  ended: "bg-zinc-600 text-white",
+}
+const mmdd = (d: string) => d.replace(/^\d{4}-/, "").replace("-", ".")
+
+function PopupPoster({ popup, tabIndex }: { popup: PopupEvent; tabIndex: number }) {
+  return (
+    <a href={popupDetailHref(popup.id)} tabIndex={tabIndex} className="group block outline-none">
+      <div className={`relative aspect-[3/4] rounded-xl overflow-hidden ${HOME_SURFACE} group-focus-visible:ring-2 group-focus-visible:ring-amber-400`}>
+        <img src={popup.posterUrl} alt={popup.title} loading="lazy" className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
+        <span className={`absolute top-2 left-2 px-2 py-0.5 rounded-full text-[11px] font-bold ${STATUS_STYLE[popup.status]}`}>{popup.statusLabel}</span>
+      </div>
+      <p className={`mt-2 text-sm font-bold leading-snug line-clamp-2 ${HOME_T1} ${HOME_HOVER_TEXT}`}>{popup.title}</p>
+      <p className={`mt-0.5 flex items-center gap-1 text-xs truncate ${HOME_T3}`}>
+        <MapPin className="w-3 h-3 shrink-0" />
+        <span className="truncate">{popup.venueName || popup.location}</span>
+      </p>
+      <p className={`text-[11px] tabular-nums ${HOME_T3}`}>
+        {mmdd(popup.startDate)} ~ {mmdd(popup.endDate)}
+      </p>
+    </a>
   )
 }
 
 // 포스터 흐름: 천천히 저절로 흘러가고(마우스를 올리면 멈춤), 화살표를 누르면 한 장씩 빠르게 넘김
 // 목록을 두 번 이어 붙였으므로 절반 길이마다 처음으로 돌아가 끊김 없이 돎
-const AUTO_SPEED = 40 // 초당 px
+const AUTO_SPEED = 32 // 초당 px
 
 function usePosterMarquee(count: number) {
   const trackRef = React.useRef<HTMLUListElement>(null)
@@ -211,7 +145,6 @@ function usePosterMarquee(count: number) {
       } else if (!hover.current && !reduce) {
         offset.current += AUTO_SPEED * dt
       }
-      // 이어 붙인 두 번째 묶음의 첫 카드까지 거리 = 한 바퀴
       const second = track.children[count / 2] as HTMLElement | undefined
       const half = second ? second.offsetLeft - (track.children[0] as HTMLElement).offsetLeft : track.scrollWidth / 2
       const x = half > 0 ? ((offset.current % half) + half) % half : 0
@@ -223,11 +156,9 @@ function usePosterMarquee(count: number) {
   }, [count])
 
   const step = (dir: -1 | 1) => {
-    const track = trackRef.current
-    const cards = track?.children
-    if (!track || !cards || cards.length < 2) return
+    const cards = trackRef.current?.children
+    if (!cards || cards.length < 2) return
     const width = (cards[1] as HTMLElement).offsetLeft - (cards[0] as HTMLElement).offsetLeft
-    // 지금 위치에서 가장 가까운 카드 경계로 맞춘 뒤 한 장 이동
     const base = target.current ?? offset.current
     target.current = (Math.round(base / width) + dir) * width
   }
@@ -235,231 +166,148 @@ function usePosterMarquee(count: number) {
   return { trackRef, step, setHover: (v: boolean) => (hover.current = v) }
 }
 
-const STATUS_STYLE: Record<PopupEvent["status"], string> = {
-  ongoing: "bg-emerald-500 text-black",
-  closing_soon: "bg-red-500 text-white",
-  upcoming: "bg-sky-500 text-black",
-  ended: "bg-zinc-600 text-white",
-}
-
-function PopupPosterCard({ popup, tabIndex }: { popup: PopupEvent; tabIndex: number }) {
-  const shortDate = (d: string) => d.replace(/^\d{4}-/, "").replace("-", ".")
+// ---------------------------------------------------------------------------
+// 2. SNS 핫클립: 왼쪽 제목, 오른쪽 영상 목록 (관리자 센터 › 컨텐츠 관리 › 핫클립 관리, 자리 1~4)
+// ---------------------------------------------------------------------------
+export function HomeHotClipsSection() {
+  const clips = useHotClips()
   return (
-    <a
-      href={popupDetailHref(popup.id)}
-      tabIndex={tabIndex}
-      className="showcase-card group/card relative block h-full w-full rounded-2xl overflow-hidden border border-zinc-800 bg-zinc-900 outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
-    >
-      <img
-        src={popup.posterUrl}
-        alt={popup.title}
-        loading="lazy"
-        className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover/card:scale-105"
-      />
-      <span className={`absolute top-2 left-2 px-2 py-0.5 rounded-full text-xs font-bold ${STATUS_STYLE[popup.status]}`}>{popup.statusLabel}</span>
-      {/* 기본: 아래에 제목 한 줄 */}
-      <div className="absolute inset-x-0 bottom-0 p-2.5 bg-gradient-to-t from-black/90 via-black/50 to-transparent transition-opacity duration-300 group-hover/card:opacity-0 group-focus-visible/card:opacity-0">
-        <p className="text-xs sm:text-sm font-bold text-white line-clamp-2 leading-snug">{popup.title}</p>
+    <HomeSection id="section-home-hotclips" label="SNS 핫클립">
+      <div className="grid grid-cols-1 gap-4 lg:gap-10 lg:grid-cols-[220px_minmax(0,1fr)]">
+        <div>
+          <h2 className={`text-xl sm:text-2xl font-black tracking-tight ${HOME_T1}`}>SNS 핫클립</h2>
+          <p className={`mt-1 text-xs sm:text-sm ${HOME_T3}`}>YouTube · CHZZK · TikTok 에서 덕지가 고른 영상</p>
+        </div>
+        {clips && clips.length === 0 ? (
+          <p className={`py-6 text-sm ${HOME_T3}`}>곧 덕지가 고른 영상이 올라와요.</p>
+        ) : (
+          <ol className="grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-5">
+            {(clips || []).map((item) => {
+              const platform = HOT_CLIP_PLATFORMS[item.platform] || HOT_CLIP_PLATFORMS.etc
+              return (
+                <li key={item.slot} className="min-w-0">
+                  <a href={item.linkUrl} target="_blank" rel="noopener noreferrer" title={item.title} className="group block">
+                    <div className={`relative aspect-video rounded-xl overflow-hidden ${HOME_SURFACE}`}>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={item.thumbnailUrl} alt="" loading="lazy" className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />
+                      <span className={`absolute top-2 left-2 text-[10px] font-black px-1.5 py-0.5 rounded text-white ${platform.tone}`}>{platform.label}</span>
+                      <span className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                        <span className="w-10 h-10 rounded-full bg-black/60 flex items-center justify-center text-white">
+                          <Play className="w-4 h-4 ml-0.5 fill-current" />
+                        </span>
+                      </span>
+                    </div>
+                    <p className={`mt-2 text-sm font-bold leading-snug line-clamp-2 ${HOME_T1} ${HOME_HOVER_TEXT}`}>{item.title}</p>
+                    {item.creator && <p className={`mt-0.5 text-xs truncate ${HOME_T3}`}>{item.creator}</p>}
+                  </a>
+                </li>
+              )
+            })}
+          </ol>
+        )}
       </div>
-      {/* 마우스를 올리면 올라오는 미리보기 */}
-      <div className="absolute inset-x-0 bottom-0 p-3 bg-zinc-950/92 backdrop-blur-md border-t border-emerald-500/40 translate-y-full transition-transform duration-300 ease-out group-hover/card:translate-y-0 group-focus-visible/card:translate-y-0">
-        <p className="text-xs font-bold text-emerald-300">{popup.categoryLabel}</p>
-        <p className="mt-0.5 text-sm font-black text-white line-clamp-2 leading-snug">{popup.title}</p>
-        <p className="mt-1.5 flex items-center gap-1 text-xs text-zinc-300">
-          <Calendar className="w-3.5 h-3.5 shrink-0 text-zinc-500" />
-          {shortDate(popup.startDate)} ~ {shortDate(popup.endDate)}
-        </p>
-        <p className="mt-0.5 flex items-center gap-1 text-xs text-zinc-300">
-          <MapPin className="w-3.5 h-3.5 shrink-0 text-zinc-500" />
-          <span className="truncate">{popup.venueName || popup.location}</span>
-        </p>
-        <p className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-emerald-400">
-          자세히 보기 <ArrowRight className="w-3.5 h-3.5" />
-        </p>
-      </div>
-    </a>
+    </HomeSection>
   )
 }
 
 // ---------------------------------------------------------------------------
-// 2. 덕지순례: 덕지·덕순이가 달리는 3D 지구본 (카드 크기에 맞춰 꽉 채움)
-//    휴대폰(768px 미만)·앱은 지구본이 무거워 코스 카드로 (hj 10-18)
+// 3. 덕지 펀딩: 진행 중·목표 달성 펀딩을 좌우로 넘겨 봄
 // ---------------------------------------------------------------------------
-function useWideScreen() {
-  const [wide, setWide] = React.useState<boolean | null>(null)
-  React.useEffect(() => {
-    const mq = window.matchMedia("(min-width: 768px)")
-    const update = () => setWide(mq.matches && !detectApp())
-    update()
-    mq.addEventListener("change", update)
-    return () => mq.removeEventListener("change", update)
-  }, [])
-  return wide
+function dDay(p: FundingProject) {
+  const left = daysLeft(p.endDate)
+  return left < 0 ? "마감" : left === 0 ? "오늘 마감" : `D-${left}`
 }
 
-function PilgrimagePanel() {
-  const wide = useWideScreen()
-  if (wide === null) return null
-  return wide ? <PilgrimageGlobe /> : <PilgrimageCourses />
-}
+export function HomeFundingSection() {
+  const [projects, setProjects] = React.useState<FundingProject[] | null>(null)
+  const scroller = useHScroll()
 
-function PilgrimageCourses() {
-  const [courses, setCourses] = React.useState<PilgrimageCourseInfo[] | null>(null)
   React.useEffect(() => {
     let alive = true
-    fetchCourses().then((r) => alive && setCourses(r.ok ? r.data.courses : []))
+    fundingService
+      .getAllProjects()
+      .catch(() => [] as FundingProject[])
+      .then((list) => {
+        if (!alive) return
+        // 아직 마감 전인 펀딩을 앞에, 그다음 진행 중 > 목표 달성, 진행률·참여 인원 순
+        const score = (p: FundingProject) => (daysLeft(p.endDate) >= 0 ? 4 : 0) * 100000 + (p.status === "live" ? 2 : 1) * 100000 + progressOf(p) * 10 + p.currentCount
+        setProjects(list.filter((p) => p.status === "live" || p.status === "success").sort((a, b) => score(b) - score(a)).slice(0, 12))
+      })
     return () => {
       alive = false
     }
   }, [])
 
   return (
-    <div className="h-full flex flex-col px-4 pt-4 pb-6">
-      <div className="flex items-start justify-between gap-3 shrink-0">
-        <div>
-          <p className="flex items-center gap-1.5 text-xs font-bold text-emerald-400">
-            <Compass className="w-3.5 h-3.5" /> 덕지순례
-          </p>
-          <h2 className="mt-1 text-lg font-black text-white">성지를 따라 걷는 코스</h2>
+    <HomeSection id="section-home-funding" label="덕지 펀딩">
+      <HomeSectionHeader
+        title="덕지 펀딩"
+        sub="팬들이 함께 여는 생일카페 · 대관 · 굿즈 펀딩"
+        href="/funding/"
+        right={projects && projects.length > 0 ? <HomeArrows label="펀딩" onPrev={scroller.prev} onNext={scroller.next} /> : null}
+      />
+      {projects === null ? (
+        <div className="flex gap-4 overflow-hidden">
+          {Array.from({ length: 5 }, (_, i) => (
+            <div key={i} className={`w-[240px] sm:w-[260px] shrink-0 aspect-[4/3] rounded-xl animate-pulse ${HOME_SURFACE}`} />
+          ))}
         </div>
-        <Link
-          href="/popups/pilgrimage/"
-          className="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold text-white transition-colors"
-        >
-          전체 코스 <ArrowRight className="w-3.5 h-3.5" />
-        </Link>
-      </div>
-
-      <div className="flex-1 min-h-0 mt-4 overflow-y-auto space-y-3">
-        {courses === null ? (
-          <p className="py-10 text-center text-sm text-zinc-400">불러오는 중...</p>
-        ) : courses.length === 0 ? (
-          <div className="h-full flex flex-col items-center justify-center gap-2 text-center rounded-2xl border border-dashed border-white/15">
-            <img src="/images/characters/duckji.png" alt="" className="h-20 w-auto showcase-bob" />
-            <p className="text-sm font-bold text-zinc-300">곧 덕지순례 코스가 열려요</p>
-          </div>
-        ) : (
-          courses.slice(0, 3).map((c) => (
-            <Link key={c.id} href={courseDetailHref(c.id)} className="flex gap-3 rounded-2xl bg-white/[0.04] hover:bg-white/[0.07] border border-white/10 p-2.5 transition-colors">
-              <div className="w-20 h-20 shrink-0 rounded-xl overflow-hidden bg-zinc-800">
-                {c.coverImage && <img src={c.coverImage} alt="" className="w-full h-full object-cover" />}
-              </div>
-              <div className="min-w-0 flex-1 py-0.5">
-                <p className="text-sm font-bold text-white line-clamp-2">{c.title}</p>
-                <p className="mt-1 flex items-center gap-1 text-xs text-zinc-400 truncate">
-                  <MapPin className="w-3 h-3 shrink-0" />
-                  {[c.region, `장소 ${c.spots.length}곳`, c.durationText].filter(Boolean).join(" · ")}
-                </p>
-                {c.rewardDp > 0 && <p className="mt-1 text-xs font-bold text-amber-300">완주하면 {c.rewardDp.toLocaleString()} DP</p>}
-              </div>
-            </Link>
-          ))
-        )}
-      </div>
-    </div>
-  )
-}
-
-function PilgrimageGlobe() {
-  return (
-    <div className="relative h-full">
-      <div className="absolute inset-0 showcase-orbit">
-        <OrbitDeliveryHero theme="dark" />
-      </div>
-      <div className="absolute right-4 bottom-4 z-10 flex flex-wrap justify-end gap-2">
-        <Link
-          href="/popups/calendar/"
-          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-700 text-xs font-bold text-zinc-100 transition-colors"
-        >
-          <Calendar className="w-3.5 h-3.5 text-emerald-400" /> 이벤트 캘린더
-        </Link>
-        <Link
-          href="/popups/pilgrimage/"
-          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-xs font-black text-black transition-colors"
-        >
-          <Compass className="w-3.5 h-3.5" /> 덕지순례 보기
-        </Link>
-      </div>
-    </div>
-  )
-}
-
-// ---------------------------------------------------------------------------
-// 5. SNS 핫클립: 관리자 센터 › 컨텐츠 관리 › 핫클립 관리에서 건 영상 (자리 1~4, lib/hot-clips)
-// ---------------------------------------------------------------------------
-function SnsPanel() {
-  const clips = useHotClips()
-  return (
-    <div className="h-full flex flex-col px-4 sm:px-6 pt-6 sm:pt-8 pb-6">
-      <div className="shrink-0">
-        <p className="flex items-center gap-1.5 text-xs font-bold text-amber-400">
-          <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" /> YouTube · CHZZK · TikTok
-        </p>
-        <h2 className="mt-1 text-base sm:text-2xl font-black text-white">덕지 SNS 핫클립</h2>
-      </div>
-      {clips && clips.length === 0 ? (
-        <div className="flex-1 min-h-0 mt-4 flex flex-col items-center justify-center gap-2 text-center rounded-2xl border border-dashed border-white/15">
-          <img src="/images/characters/duckji.png" alt="" className="h-20 w-auto showcase-bob" />
-          <p className="text-sm font-bold text-zinc-300">곧 덕지가 고른 영상이 올라와요</p>
-        </div>
+      ) : projects.length ? (
+        <ul ref={scroller.ref} className="flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {projects.map((p) => {
+            const pct = progressOf(p)
+            const img = p.thumbnailUrl || p.images?.[0]
+            return (
+              <li key={p.id} className="w-[240px] sm:w-[260px] shrink-0 snap-start">
+                <Link href={`/funding/detail/?id=${encodeURIComponent(p.id)}`} className="group block">
+                  <div className={`relative aspect-[4/3] rounded-xl overflow-hidden ${HOME_SURFACE}`}>
+                    {img && <img src={img} alt="" loading="lazy" className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />}
+                    <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-black/65 text-[11px] font-bold text-white">{displayStatus(p)}</span>
+                    <span className="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-amber-400 text-[11px] font-black text-zinc-950">{dDay(p)}</span>
+                  </div>
+                  <p className={`mt-2.5 text-sm font-bold leading-snug line-clamp-2 ${HOME_T1} ${HOME_HOVER_TEXT}`}>{p.title}</p>
+                  <div className="mt-2 flex items-center gap-2">
+                    <span className="text-sm font-black text-amber-600 dark:text-amber-300 tabular-nums">{pct}%</span>
+                    <span className="flex-1 h-1 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
+                      <span className="block h-full rounded-full bg-amber-500 dark:bg-amber-300" style={{ width: `${Math.min(100, pct)}%` }} />
+                    </span>
+                    <span className={`text-[11px] tabular-nums ${HOME_T3}`}>{p.currentCount}명</span>
+                  </div>
+                </Link>
+              </li>
+            )
+          })}
+        </ul>
       ) : (
-      <ol className="flex-1 min-h-0 mt-3 sm:mt-4 grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 content-center">
-        {(clips || []).map((item, idx) => {
-          const platform = HOT_CLIP_PLATFORMS[item.platform] || HOT_CLIP_PLATFORMS.etc
-          return (
-          <li key={item.slot} className="min-w-0">
-            <a
-              href={item.linkUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              title={item.creator ? `${item.title} - ${item.creator}` : item.title}
-              className="group flex flex-col h-full"
-            >
-              {/* 상자 없이 영상 사이트처럼: 썸네일만 둥글게, 제목·채널은 바로 아래 */}
-              <div className="relative aspect-video overflow-hidden rounded-lg bg-zinc-900 shadow-lg shadow-black/40">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={item.thumbnailUrl} alt="" loading="lazy" className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/20" />
-                <span className={`absolute top-2 left-2 text-[10px] font-black px-1.5 py-0.5 rounded text-white ${platform.tone}`}>{platform.label}</span>
-                <span className="absolute top-2 right-2 text-[10px] font-black px-1.5 py-0.5 rounded bg-black/70 text-amber-300">0{idx + 1}</span>
-                <span className="absolute inset-0 flex items-center justify-center">
-                  <span className="w-9 h-9 rounded-full bg-black/60 border border-white/30 flex items-center justify-center text-white group-hover:scale-110 transition-transform">
-                    <Play className="w-4 h-4 ml-0.5 fill-current" />
-                  </span>
-                </span>
-              </div>
-              <div className="pt-2 sm:pt-2.5 px-0.5 flex-1 flex flex-col gap-1">
-                <p className="text-xs sm:text-sm font-bold text-zinc-100 group-hover:text-amber-300 line-clamp-2 leading-snug">{item.title}</p>
-                {item.creator && <p className="hidden sm:block text-[11px] text-zinc-400 truncate">{item.creator}</p>}
-              </div>
-            </a>
-          </li>
-          )
-        })}
-      </ol>
+        <p className={`py-8 text-center text-sm ${HOME_T3}`}>
+          지금 진행 중인 펀딩이 없어요.{" "}
+          <Link href="/funding/new/" className="font-bold text-amber-600 dark:text-amber-300 hover:underline">
+            펀딩 열기
+          </Link>
+        </p>
       )}
-    </div>
+    </HomeSection>
   )
 }
 
 // ---------------------------------------------------------------------------
-// 3. 덕지 갤러리 인기글 (최근 24시간 인기글, 없으면 새 글)
+// 4. 덕지 갤러리 인기글 목록 (최근 24시간 인기글, 없으면 새 글)
 // ---------------------------------------------------------------------------
-function HotPostsPanel() {
+export function HomeGallerySection() {
   const [posts, setPosts] = React.useState<PostSummary[] | null>(null)
   const [isHot, setIsHot] = React.useState(true)
 
   React.useEffect(() => {
     let alive = true
-    fetchHot(undefined, 6)
+    fetchHot(undefined, 10)
       .then(async (hot) => {
         if (hot.length) return { list: hot, hot: true }
-        const { posts: latest } = await fetchFeed({ limit: 6 })
+        const { posts: latest } = await fetchFeed({ limit: 10 })
         return { list: latest, hot: false }
       })
       .then(({ list, hot }) => {
         if (!alive) return
-        setPosts(list.slice(0, 6))
+        setPosts(list.slice(0, 10))
         setIsHot(hot)
       })
       .catch(() => alive && setPosts([]))
@@ -469,111 +317,64 @@ function HotPostsPanel() {
   }, [])
 
   return (
-    <div className="h-full flex flex-col px-4 sm:px-6 pt-6 sm:pt-8 pb-6">
-      <div className="flex items-start justify-between gap-3 shrink-0">
-        <div>
-          <p className="flex items-center gap-1.5 text-xs font-bold text-emerald-400">
-            <ImageIcon className="w-3.5 h-3.5" /> 덕지 갤러리
-          </p>
-          <h2 className="mt-1 text-lg sm:text-2xl font-black text-white">{isHot ? "오늘의 인기글" : "새로 올라온 글"}</h2>
+    <HomeSection id="section-home-gallery" label="덕지 갤러리">
+      <HomeSectionHeader title={isHot ? "덕지 갤러리 인기글" : "덕지 갤러리 새 글"} sub={isHot ? "최근 24시간 동안 많이 본 글" : "방금 올라온 글"} href="/community/gallery/" linkLabel="갤러리 가기" />
+      {posts === null ? (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-10">
+          {Array.from({ length: 6 }, (_, i) => (
+            <div key={i} className={`h-14 my-1.5 rounded-lg animate-pulse ${HOME_SURFACE}`} />
+          ))}
         </div>
-        <Link
-          href="/community/gallery/"
-          className="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold text-white transition-colors"
-        >
-          갤러리 가기 <ArrowRight className="w-3.5 h-3.5" />
-        </Link>
-      </div>
-
-      <div className="flex-1 min-h-0 mt-4">
-        {posts === null ? (
-          <div className="h-full grid grid-cols-2 lg:grid-cols-3 grid-rows-2 gap-3">
-            {Array.from({ length: 6 }, (_, i) => (
-              <div key={i} className={`rounded-2xl bg-zinc-900 animate-pulse ${i >= 4 ? "hidden lg:block" : ""}`} />
-            ))}
-          </div>
-        ) : posts.length ? (
-          <ul className="h-full grid grid-cols-2 lg:grid-cols-3 grid-rows-2 gap-3">
-            {posts.map((p, i) => (
-              <li key={p.id} className={`min-h-0 ${i >= 4 ? "hidden lg:block" : ""}`}>
-                <HotPostCard post={p} rank={isHot ? i + 1 : null} />
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <div className="h-full flex flex-col items-center justify-center gap-3 text-center rounded-2xl border border-dashed border-zinc-700">
-            <img src="/images/characters/ducksoon.png" alt="" className="h-24 w-auto showcase-bob" />
-            <p className="text-sm font-bold text-zinc-200">아직 갤러리에 글이 없어요. 첫 사진을 올려 보세요!</p>
-            <Link
-              href="/community/gallery/write/"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-sm font-black text-black transition-colors"
-            >
-              <PenSquare className="w-4 h-4" /> 글쓰기
-            </Link>
-          </div>
-        )}
-      </div>
-    </div>
+      ) : posts.length ? (
+        <ol className="grid grid-cols-1 lg:grid-cols-2 lg:grid-flow-col lg:grid-rows-5 gap-x-10">
+          {posts.map((p, i) => (
+            <li key={p.id} className={`border-b border-black/[0.07] dark:border-white/[0.08] ${i === 0 || i === 5 ? "lg:border-t" : ""} ${i === 0 ? "border-t" : ""}`}>
+              <GalleryRow post={p} rank={isHot ? i + 1 : null} />
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <div className="py-8 flex flex-col items-center gap-3 text-center">
+          <p className={`text-sm ${HOME_T2}`}>아직 갤러리에 글이 없어요. 첫 사진을 올려 보세요!</p>
+          <Link href="/community/gallery/write/" className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-amber-400 hover:bg-amber-300 text-sm font-black text-zinc-950 transition-colors">
+            <PenSquare className="w-4 h-4" /> 글쓰기
+          </Link>
+        </div>
+      )}
+    </HomeSection>
   )
 }
 
-function HotPostCard({ post, rank }: { post: PostSummary; rank: number | null }) {
+function GalleryRow({ post, rank }: { post: PostSummary; rank: number | null }) {
   const cover = post.cover
   return (
-    <Link href={postHref(post.id)} className="group relative block h-full rounded-2xl overflow-hidden border border-zinc-800 bg-zinc-900 hover:border-emerald-500/60 transition-colors">
-      {cover ? (
-        cover.type === "video" ? (
-          <video src={cover.url} muted playsInline preload="metadata" className="absolute inset-0 w-full h-full object-cover" />
-        ) : (
-          <img src={cover.url} alt="" loading="lazy" className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
-        )
-      ) : (
-        <div className="absolute inset-0 p-3 text-sm text-zinc-400 line-clamp-5">{post.excerpt}</div>
+    <Link href={postHref(post.id)} className="group flex items-center gap-3 sm:gap-4 py-3">
+      {rank !== null && (
+        <span className={`w-6 shrink-0 text-center text-sm font-black tabular-nums ${rank <= 3 ? "text-amber-600 dark:text-amber-300" : HOME_T3}`}>{rank}</span>
       )}
-      {rank && <span className="absolute top-2 left-2 w-6 h-6 rounded-full bg-amber-400 text-black text-xs font-black flex items-center justify-center">{rank}</span>}
-      <div className="absolute inset-x-0 bottom-0 p-2.5 bg-gradient-to-t from-black/90 via-black/60 to-transparent">
-        <p className="text-xs text-zinc-400 truncate">{post.galleryName}</p>
-        <p className="text-sm font-bold text-white truncate">{post.title}</p>
-        <p className="mt-0.5 flex items-center gap-2.5 text-xs text-zinc-300">
-          <span className="inline-flex items-center gap-1">
-            <Heart className="w-3 h-3 text-rose-400" /> {post.upCount}
-          </span>
-          <span className="inline-flex items-center gap-1">
-            <MessageCircle className="w-3 h-3 text-sky-400" /> {post.commentCount}
-          </span>
-        </p>
-      </div>
+      <span className="min-w-0 flex-1">
+        <span className={`block text-sm sm:text-[15px] font-bold truncate ${HOME_T1} ${HOME_HOVER_TEXT}`}>{post.title}</span>
+        <span className={`mt-0.5 flex items-center gap-2 text-xs ${HOME_T3}`}>
+          <span className="truncate">{post.galleryName}</span>
+          <span aria-hidden>·</span>
+          <span className="truncate max-w-[8rem]">{post.authorName}</span>
+          <span aria-hidden>·</span>
+          <span className="shrink-0">{timeAgo(post.createdAt)}</span>
+        </span>
+      </span>
+      <span className={`shrink-0 hidden sm:flex items-center gap-2.5 text-xs tabular-nums ${HOME_T3}`}>
+        <span className="inline-flex items-center gap-1"><Heart className="w-3.5 h-3.5" /> {post.upCount}</span>
+        <span className="inline-flex items-center gap-1"><MessageCircle className="w-3.5 h-3.5" /> {post.commentCount}</span>
+      </span>
+      {cover && (
+        <span className={`w-12 h-12 shrink-0 rounded-lg overflow-hidden ${HOME_SURFACE}`}>
+          {cover.type === "video" ? (
+            <video src={cover.url} muted playsInline preload="metadata" className="w-full h-full object-cover" />
+          ) : (
+            <img src={cover.url} alt="" loading="lazy" className="w-full h-full object-cover" />
+          )}
+        </span>
+      )}
     </Link>
   )
 }
-
-const SHOWCASE_CSS = `
-.showcase-walker { left: 2%; animation: showcase-walk ease-in-out infinite; }
-.showcase-flip { animation: showcase-face steps(1) infinite; }
-@keyframes showcase-walk {
-  0% { left: 2%; }
-  50% { left: calc(98% - 110px); }
-  100% { left: 2%; }
-}
-@keyframes showcase-face { 0% { transform: scaleX(1); } 50% { transform: scaleX(-1); } 100% { transform: scaleX(1); } }
-.showcase-bob { animation: showcase-bob 0.6s ease-in-out infinite alternate; transform-origin: bottom center; }
-@keyframes showcase-bob { from { transform: translateY(0) rotate(-3deg); } to { transform: translateY(-7px) rotate(3deg); } }
-.showcase-float { animation: showcase-float 2.4s ease-in-out infinite alternate; }
-@keyframes showcase-float { from { transform: translateY(0) rotate(-4deg); } to { transform: translateY(-14px) rotate(4deg); } }
-
-.showcase-stars {
-  background-image:
-    radial-gradient(1px 1px at 12% 30%, rgba(255,255,255,.7), transparent 60%),
-    radial-gradient(1px 1px at 38% 18%, rgba(255,230,160,.8), transparent 60%),
-    radial-gradient(1.5px 1.5px at 64% 40%, rgba(255,255,255,.6), transparent 60%),
-    radial-gradient(1px 1px at 82% 22%, rgba(255,230,160,.7), transparent 60%),
-    radial-gradient(1px 1px at 92% 58%, rgba(255,255,255,.5), transparent 60%),
-    radial-gradient(120px 60px at 70% 100%, rgba(251,191,36,.18), transparent 70%);
-}
-
-.showcase-orbit .orbit-delivery, .showcase-orbit .orbit-delivery > .page { height: 100%; }
-
-@media (prefers-reduced-motion: reduce) {
-  .showcase-walker, .showcase-flip, .showcase-bob, .showcase-float { animation: none; }
-}
-`
