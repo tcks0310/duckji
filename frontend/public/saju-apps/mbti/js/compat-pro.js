@@ -31,7 +31,7 @@
     if (window.parent && window.parent !== window) {
       window.parent.postMessage(msg, window.location.origin);
     } else {
-      window.location.href = "/pay/?tab=saju&product=" + encodeURIComponent(product) + "&next=" + encodeURIComponent("/saju-mbti/");
+      window.location.href = "/mypage/charge/?tab=saju&product=" + encodeURIComponent(product) + "&next=" + encodeURIComponent("/saju-mbti/");
     }
   }
 

@@ -125,7 +125,7 @@ export function SajuAppFrame({
       if (msg.type === "DUCKJI_OPEN_PAY" && msg.product) {
         const nextPath = msg.next && msg.next.startsWith("/") ? msg.next : currentFull
         const refParam = campaign ? `&ref=${encodeURIComponent(campaign)}` : ""
-        window.location.href = `/pay/?tab=saju&product=${encodeURIComponent(msg.product)}&next=${encodeURIComponent(nextPath)}${refParam}`
+        window.location.href = `/mypage/charge/?tab=saju&product=${encodeURIComponent(msg.product)}&next=${encodeURIComponent(nextPath)}${refParam}`
       } else if (msg.type === "DUCKJI_OPEN_LOGIN") {
         const nextPath = msg.next && msg.next.startsWith("/") ? msg.next : currentFull
         window.location.href = `/login/?next=${encodeURIComponent(nextPath)}`

@@ -438,7 +438,7 @@ export function DucknyangSajuClient() {
           return
         }
         if (res.code === "insufficient_coins") {
-          showToast(`코인이 부족해요 (필요: ${cost}코인) — 결제 센터에서 바로 충전/즉시 결제할 수 있어요!`)
+          showToast(`코인이 부족해요 (필요: ${cost}코인) — 마이페이지 DP 충전에서 충전할 수 있어요!`)
           return
         }
         showToast(res.message)
@@ -917,13 +917,13 @@ export function DucknyangSajuClient() {
                 <h3 className="text-base font-extrabold text-white">🔮 덕순이 교수님 1:1 추가 고민 상담</h3>
                 <div className="flex items-center gap-2">
                   <Link
-                    href="/pay/?tab=saju&next=/play/ducknyang-saju/"
+                    href="/mypage/charge/?tab=saju&next=/play/ducknyang-saju/"
                     className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-amber-500/15 text-amber-300 border border-amber-400/40 hover:bg-amber-500/25 transition-colors"
                   >
                     🪙 {coins === null ? "로그인·충전" : `${coins.toLocaleString()} DP (+충전)`}
                   </Link>
                   <Link
-                    href={`/pay/?tab=saju&product=${chatTier === "deep" ? "saju_deep" : "saju_light"}&next=/play/ducknyang-saju/`}
+                    href={`/mypage/charge/?tab=saju&product=${chatTier === "deep" ? "saju_deep" : "saju_light"}&next=/play/ducknyang-saju/`}
                     className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-extrabold bg-gradient-to-r from-amber-400 to-orange-500 text-zinc-950 hover:brightness-110 transition-all"
                   >
                     ⚡ 즉시 결제

@@ -320,7 +320,7 @@ export function DucksoonVnClient() {
                   차 한 잔 사주고 마저 듣기 (1,000 DP · 체험)
                 </button>
                 <Link
-                  href="/pay/?tab=saju&product=saju_deep&next=/saju/"
+                  href="/mypage/charge/?tab=saju&product=saju_deep&next=/saju/"
                   className="w-full h-10 rounded-full bg-[#151220]/90 border border-[#D4AF37]/65 text-[#f4d692] font-bold text-xs flex items-center justify-center hover:bg-[#D4AF37]/20 transition"
                 >
                   🎁 심층 사주 전체 열기 (회원 19,800원)

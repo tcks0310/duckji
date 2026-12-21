@@ -3796,7 +3796,7 @@ var DJB = (function () {
   <div class="action-bar">
     <button class="btn-ghost" id="copyShareBtn" type="button">📤 결과 공유하기</button>
     <button class="btn-ghost" id="saveResultBtn" type="button">📥 결과 저장하기</button>
-    <a class="btn-ghost" href="/pay/?tab=saju&amp;product=saju_deep&amp;next=%2Fsaju%2F" target="_top" onclick="if(window.parent!==window){event.preventDefault();window.parent.postMessage({type:'DUCKJI_OPEN_PAY',product:'saju_deep',next:'/saju/'},window.location.origin);}">🔓 심층 사주 전체 해금하기</a>
+    <a class="btn-ghost" href="/mypage/charge/?tab=saju&amp;product=saju_deep&amp;next=%2Fsaju%2F" target="_top" onclick="if(window.parent!==window){event.preventDefault();window.parent.postMessage({type:'DUCKJI_OPEN_PAY',product:'saju_deep',next:'/saju/'},window.location.origin);}">🔓 심층 사주 전체 해금하기</a>
   </div>
 
   <section class="atelier" aria-labelledby="atelierTitle">
@@ -8354,7 +8354,7 @@ function mxSealPaywall() {
     <div class="seal-units" style="margin:11px 0 0;padding:9px 11px;border-radius:10px;border:1px solid rgba(214,178,106,.22);background:rgba(214,178,106,.06);font-size:13.5px;line-height:1.62;color:#cdbfa6">
       <b style="color:#f4d390">회원 할인 안내</b> 로그인 시 최대 5,000원 즉시 할인 · 비회원 정가(심층 사주 24,800원 / 삼합 올인원 39,800원)로도 바로 결제 가능
     </div>
-    <a class="seal-cta" href="/pay/?tab=saju&amp;product=saju_deep&amp;next=%2Fsaju%2F" target="_top" onclick="if(window.parent!==window){event.preventDefault();window.parent.postMessage({type:'DUCKJI_OPEN_PAY',product:'saju_deep',next:'/saju/'},window.location.origin);}">🔓 심층 사주 여섯 장 봉인 해제하기 (회원 19,800원)</a>
+    <a class="seal-cta" href="/mypage/charge/?tab=saju&amp;product=saju_deep&amp;next=%2Fsaju%2F" target="_top" onclick="if(window.parent!==window){event.preventDefault();window.parent.postMessage({type:'DUCKJI_OPEN_PAY',product:'saju_deep',next:'/saju/'},window.location.origin);}">🔓 심층 사주 여섯 장 봉인 해제하기 (회원 19,800원)</a>
     <p class="seal-note">결제 완료 즉시 CH 03~08 여섯 장이 바로 열리며, 회원은 계정에 평생 보관됩니다.</p>
   </div>`;
 }
@@ -11686,7 +11686,7 @@ function mxChapter08(saju, a, ctx, sums) {
     ${mxCompare()}
     ${mxQaCard("last")}
     <div class="qa-alt">문서로 정리해 받고 싶다면</div>
-    <a class="mx-cta" href="/pay/?tab=saju&amp;product=saju_samhap&amp;next=%2Fsaju%2F" target="_top" onclick="if(window.parent!==window){event.preventDefault();window.parent.postMessage({type:'DUCKJI_OPEN_PAY',product:'saju_samhap',next:'/saju/'},window.location.origin);}">
+    <a class="mx-cta" href="/mypage/charge/?tab=saju&amp;product=saju_samhap&amp;next=%2Fsaju%2F" target="_top" onclick="if(window.parent!==window){event.preventDefault();window.parent.postMessage({type:'DUCKJI_OPEN_PAY',product:'saju_samhap',next:'/saju/'},window.location.origin);}">
       <b>👑 삼합 올인원 패키지(사주+관상+손금)까지 확장하기</b>
       <span>심층 사주 회원 19,800원 · 삼합 올인원 회원 34,800원<br>얼굴 관상 5관 + 손금 5대선까지 3중 교차 종합 감정서로 확인하세요</span>
     </a>
@@ -15194,7 +15194,7 @@ function mxSpaceJudge() {
       '<div class="dj-qans-body">' + ans + '</div>' +
       '<div class="dj-qans-actions">' +
         '<button type="button" class="dj-qans-btn primary" id="djCopyViralBtn">📋 1줄 판정 공유 복사</button>' +
-        '<button type="button" class="dj-qans-btn" id="djMoreQBtn" onclick="if(window.parent!==window){window.parent.postMessage({type:\'DUCKJI_OPEN_PAY\',product:\'saju_deep\',next:\'/saju/\'},window.location.origin);}else{window.location.href=\'/pay/?tab=saju&product=saju_deep\';}">🔓 심층 사주풀이에서 전체 해답 확인하기 →</button>' +
+        '<button type="button" class="dj-qans-btn" id="djMoreQBtn" onclick="if(window.parent!==window){window.parent.postMessage({type:\'DUCKJI_OPEN_PAY\',product:\'saju_deep\',next:\'/saju/\'},window.location.origin);}else{window.location.href=\'/mypage/charge/?tab=saju&product=saju_deep\';}">🔓 심층 사주풀이에서 전체 해답 확인하기 →</button>' +
       '</div>';
 
     card.querySelector('#djCopyViralBtn').addEventListener('click', function(){

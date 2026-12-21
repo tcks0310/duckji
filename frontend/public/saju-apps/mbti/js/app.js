@@ -3663,7 +3663,7 @@ function duckhuCardHtml(res) {
     if (window.parent && window.parent !== window) {
       window.parent.postMessage({ type: "DUCKJI_OPEN_PAY", product: product, next: nextPath || "/saju/" }, window.location.origin);
     } else {
-      window.location.href = "/pay/?tab=saju&product=" + encodeURIComponent(product) + "&next=" + encodeURIComponent(nextPath || "/saju/");
+      window.location.href = "/mypage/charge/?tab=saju&product=" + encodeURIComponent(product) + "&next=" + encodeURIComponent(nextPath || "/saju/");
     }
   }
   function openAuthParent(kind, nextPath) {

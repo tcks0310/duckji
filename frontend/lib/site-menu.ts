@@ -26,7 +26,6 @@ import {
   Mail,
   Heart,
   Gamepad2,
-  CreditCard,
   Swords,
   Palette,
 } from "lucide-react"
@@ -82,7 +81,6 @@ export const SITE_MENU: MenuGroup[] = [
       // 지금 뜨는 팝업은 대분류 페이지(/popups/) 자체라 소분류로 두지 않음
       { id: "calendar", label: "팝업 일정·지도", desc: "달력으로 기간을, 지도로 위치를 한 번에", icon: Calendar, href: "/popups/calendar/", homeTab: "calendar", iconBg: "bg-purple-500/10 text-purple-400 border-purple-500/30" },
       { id: "pilgrimage", label: "덕지순례", desc: "근처 성지·팝업 원데이 루트 & 현장 스탬프", icon: Compass, href: "/popups/pilgrimage", badge: "스탬프", iconBg: "bg-emerald-500/10 text-emerald-400 border-emerald-500/30" },
-      { id: "mapniverse", label: "맵니버스 (TIF)", desc: "3D 메타버스 성지 큐레이션", icon: Zap, href: "/popups/mapniverse", badge: "3D", iconBg: "bg-cyan-500/10 text-cyan-400 border-cyan-500/30" },
     ],
   },
   {
@@ -111,7 +109,6 @@ export const SITE_MENU: MenuGroup[] = [
     items: [
       { id: "goods", label: "굿즈샵", desc: "공식 한정판 굿즈 & 랜덤 럭키박스", icon: ShoppingBag, href: "/store/goods/", homeTab: "shop", badge: "NEW", iconBg: "bg-rose-500/10 text-rose-400 border-rose-500/30" },
       { id: "mall", label: "덕지몰", desc: "팝업스토어 집기·디스플레이 비품 대행", icon: Store, href: "/store/mall", badge: "B2B", iconBg: "bg-amber-500/10 text-amber-400 border-amber-500/30" },
-      { id: "pay-center", label: "결제 센터", desc: "덕지 포인트(DP) 구매 & 사주 즉시 결제", icon: CreditCard, href: "/pay/", badge: "결제", iconBg: "bg-amber-500/15 text-amber-300 border-amber-400/40" },
     ],
   },
   {

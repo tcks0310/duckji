@@ -153,7 +153,7 @@ export function FortuneLockerPanel() {
             <Crown className="w-4 h-4 text-amber-300" />
             해금된 유료 리포트 (평생 보관)
           </h3>
-          <Link href="/pay/?tab=saju" className="text-xs font-bold text-amber-300 hover:underline">
+          <Link href="/mypage/charge/?tab=saju" className="text-xs font-bold text-amber-300 hover:underline">
             상품 보기 →
           </Link>
         </div>

@@ -109,8 +109,8 @@ function DuckroomInner() {
       onProfileChange: (p) => void savePatch({ intro: p.intro }),
       onBgmChange: (bgmTrack) => void savePatch({ bgmTrack }),
       onCharge: async () => {
-        if (typeof window !== "undefined") window.location.href = "/pay/"
-        return { ok: false, message: "결제 센터(/pay/)로 이동합니다." }
+        if (typeof window !== "undefined") window.location.href = "/mypage/charge/"
+        return { ok: false, message: "DP 충전 페이지로 이동합니다." }
       },
       onPurchase: async ({ itemIds, total }) => {
         const curOwned = (roomData?.state?.owned as Record<string, any>) || {}
