@@ -6,12 +6,11 @@ import Link from "next/link"
 import { MyPageShell } from "@/components/mypage/mypage-shell"
 import { useMemberPoints } from "@/lib/member-points"
 import { useIsApp } from "@/lib/app-mode"
-import { chargeDp, confirmCharge, resumePendingCharges, type ChargeResult, type PayMethod } from "@/lib/dp-charge"
+import { chargeDp, takeChargeReturn, type ChargeResult, type PayMethod } from "@/lib/dp-charge"
 
 // DP 충전 (/mypage/charge): 네이버 쿠키처럼 덕지 포인트를 돈으로 사는 페이지 (1 DP = 1원)
-// 포트원 V2 결제창 (2026-10-16 테스트 채널 KG이니시스). 흐름은 lib/dp-charge.ts
-// 1) 서버(users)에 충전 주문 → 2) 결제창 → 3) 서버가 포트원에 금액·상태 재확인 후 원장에 유료 DP 입금(paid_amount)
-// 정리 문서: docs/planning/DP-충전과-결제-검토.md (프로젝트 공유 폴더)
+// 한국결제네트웍스(KPN) 결제창. 흐름은 lib/dp-charge.ts
+// 1) 서버(users)에 충전 주문 → 2) KPN 결제창(페이지 이동) → 3) 서버가 KPN 최종 승인 후 원장에 유료 DP 입금(paid_amount)
 // ?next=/store/goods/checkout/?... 로 열면 충전을 마친 뒤 그 페이지로 돌아가는 버튼을 보여 줌 (이 사이트 주소만)
 
 const PACKAGES = [1000, 5000, 10000, 30000, 50000]
@@ -47,32 +46,35 @@ function ChargeBody() {
     if (r.status === "ok") {
       setNotice("")
       setDone(`${r.amount.toLocaleString()} DP 를 충전했어요. 보유 ${r.balance.toLocaleString()} DP`)
-    } else if (r.status === "pending") setNotice("결제 확인이 아직 안 됐어요. 잠시 뒤 이 페이지를 다시 열면 자동으로 확인해요.")
+    } else if (r.status === "pending") setNotice("결제창으로 이동하고 있어요.")
     else setNotice(r.status === "canceled" ? r.message : r.error)
   }
 
-  // 모바일 결제창에서 돌아온 경우(?paymentId=...&code=...), 그 밖엔 확인 못 마친 충전 다시 확인
+  // KPN 결제창에서 돌아온 경우(?kpn=1&paymentId=...)
   useEffect(() => {
     const q = new URLSearchParams(window.location.search)
-    const paymentId = q.get("paymentId")
-    // 모바일 결제창은 ?next 없이 이 페이지로 돌아오므로 결제 전에 기억해 둔 주소를 씀
+    const returned = q.get("kpn") === "1"
+    // 결제창은 ?next 없이 이 페이지로 돌아오므로 결제 전에 기억해 둔 주소를 씀
     let back = safeNext(q.get("next"))
     try {
       if (back) sessionStorage.setItem(NEXT_KEY, back)
-      else if (paymentId) back = safeNext(sessionStorage.getItem(NEXT_KEY))
+      else if (returned) back = safeNext(sessionStorage.getItem(NEXT_KEY))
       else sessionStorage.removeItem(NEXT_KEY)
     } catch {
       // 저장소를 못 쓰는 브라우저는 주소의 next 만 씀
     }
     setNext(back)
-    window.history.replaceState(null, "", back ? `${window.location.pathname}?next=${encodeURIComponent(back)}` : window.location.pathname)
-    if (paymentId && q.get("code")) return setNotice(q.get("message") || "결제가 취소됐어요.")
-    if (paymentId) {
+    if (returned) {
       setBusy(true)
-      confirmCharge(paymentId).then(show).finally(() => setBusy(false))
+      takeChargeReturn()
+        .then((r) => r && show(r))
+        .finally(() => {
+          setBusy(false)
+          window.history.replaceState(null, "", back ? `${window.location.pathname}?next=${encodeURIComponent(back)}` : window.location.pathname)
+        })
       return
     }
-    resumePendingCharges().then((r) => r.count && setDone(`결제를 마친 ${r.amount.toLocaleString()} DP 를 충전했어요.`))
+    window.history.replaceState(null, "", back ? `${window.location.pathname}?next=${encodeURIComponent(back)}` : window.location.pathname)
   }, [])
 
   const pay = async () => {
@@ -80,8 +82,9 @@ function ChargeBody() {
     setNotice("")
     setDone("")
     setBusy(true)
-    show(await chargeDp(amount, method))
-    setBusy(false)
+    const r = await chargeDp(amount, method, { returnPath: "/mypage/charge/" })
+    show(r)
+    if (r.status !== "pending") setBusy(false)
   }
 
   const choice = (on: boolean) =>
