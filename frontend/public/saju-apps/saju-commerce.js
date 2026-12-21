@@ -2,7 +2,7 @@
   if (window.__DUCKJI_SAJU_COMMERCE) return;
   window.__DUCKJI_SAJU_COMMERCE = true;
 
-  var API_BASE = "https://api.duckji.com/api/users/me/points/payments";
+  var API_BASE = "https://api.duckji.com/api"; // 운세 서비스 /api/fortune/*
   var isTiktokMode = (function () {
     try { return new URLSearchParams(window.location.search).get("mode") === "tiktok"; } catch (_) { return false; }
   })();
@@ -32,7 +32,7 @@
     if (window.parent && window.parent !== window) {
       window.parent.postMessage(msg, window.location.origin);
     } else {
-      window.location.href = "/mypage/charge/?product=" + encodeURIComponent(product) + "&next=" + encodeURIComponent("/play/saju-deep/");
+      window.location.href = "/play/saju-deep/"; // 결제는 덕지 운세 화면(바깥 틀)이 띄움
     }
   }
 
@@ -308,10 +308,10 @@
     Promise.all(reqs)
       .then(function (results) {
         results.forEach(function (d) {
-          if (d && d.ok && Array.isArray(d.unlocks)) {
+          if (d && d.success && Array.isArray(d.unlocks)) {
             for (var i = 0; i < d.unlocks.length; i++) {
-              var code = d.unlocks[i].product_code;
-              var tok = d.unlocks[i].unlock_token;
+              var code = d.unlocks[i].product;
+              var tok = d.unlocks[i].unlockToken;
               if (code === "saju_deep" || code === "saju_extra_person" || code === "tiktok_saju") unlockedDeep = true;
               if (code === "saju_samhap" || code === "saju_samhap_upgrade") {
                 unlockedSamhap = true;

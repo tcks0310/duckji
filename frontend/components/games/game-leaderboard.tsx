@@ -41,28 +41,16 @@ export const MINI_GAME_META: Record<
   quiz: { label: "덕력 퀴즈", unit: "점", href: "/play/quiz/", accent: "text-violet-300" },
 }
 
+// 한 판 기록 (게임 랭킹 /api/games). 이름은 서버가 정함: 회원은 지금 닉네임, 비회원은 '익명 덕후'
 export async function submitGameScore(
   gameId: Exclude<MiniGameId, "ecard">,
-  payload: { score: number; detail?: string; playerName?: string }
+  payload: { score: number; detail?: string }
 ): Promise<boolean> {
   try {
-    let playerName = payload.playerName
-    if (!playerName && typeof window !== "undefined") {
-      try {
-        const u = JSON.parse(localStorage.getItem("dukji_user") || "null")
-        if (u?.name || u?.nickname) playerName = u.name || u.nickname
-      } catch {
-        // ignore
-      }
-    }
-    const res = await apiFetch(`/api/galleries/games/${gameId}/scores`, {
+    const res = await apiFetch(`/api/games/${gameId}/scores`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        score: Math.max(0, Math.round(payload.score)),
-        detail: payload.detail || "",
-        playerName: playerName || "익명 덕후",
-      }),
+      body: JSON.stringify({ score: Math.max(0, Math.round(payload.score)), detail: payload.detail || "" }),
     })
     return res.ok
   } catch {
@@ -99,7 +87,7 @@ export function GameLeaderboard({
 
   const load = useCallback(() => {
     setLoading(true)
-    apiFetch(`/api/galleries/games/${gameId}/leaderboard?scope=${scope}&limit=${limit}`, { cache: "no-store" })
+    apiFetch(`/api/games/${gameId}/leaderboard?scope=${scope}&limit=${limit}`, { cache: "no-store" })
       .then((r) => r.json())
       .then((d) => {
         if (d?.success) setData(d)

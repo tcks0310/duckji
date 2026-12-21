@@ -6,13 +6,14 @@ import Link from "next/link"
 import { ArrowRight, Bookmark, Crown, Gamepad2, Home, Sparkles } from "lucide-react"
 import { apiFetch } from "@/lib/api"
 
+// 운세 서비스(/api/fortune) 열람권
 interface UnlockItem {
-  order_id: string
-  product_code: string
+  orderId: string
+  product: string
   amount: number
-  is_member_price: boolean
-  unlock_token: string
-  paid_at: string
+  isMemberPrice: boolean
+  unlockToken: string
+  paidAt: string
 }
 
 interface RecordItem {
@@ -71,14 +72,14 @@ export function FortuneLockerPanel() {
       try {
         const claimToken = new URLSearchParams(window.location.search).get("claim") || ""
         if (claimToken) {
-          const cRes = await apiFetch("/api/users/me/points/payments/fortune/claim", {
+          const cRes = await apiFetch("/api/fortune/claim", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ unlockToken: claimToken }),
           })
             .then((r) => r.json())
             .catch(() => null)
-          if (cRes?.ok && cRes.claimed) {
+          if (cRes?.success && cRes.claimed) {
             setClaimMsg(
               cRes.bonusDp > 0
                 ? `🎉 비회원 결제 내역이 계정에 평생 보관되었으며, 사후 가입 리워드 +${Number(cRes.bonusDp).toLocaleString()} DP가 즉시 지급되었습니다!`
@@ -89,15 +90,15 @@ export function FortuneLockerPanel() {
       } catch {}
 
       const [uRes, rRes] = await Promise.all([
-        apiFetch("/api/users/me/points/payments/fortune/unlocks", { cache: "no-store" })
+        apiFetch("/api/fortune/unlocks", { cache: "no-store" })
           .then((r) => r.json())
           .catch(() => null),
-        apiFetch("/api/users/me/points/payments/fortune/records", { cache: "no-store" })
+        apiFetch("/api/fortune/records", { cache: "no-store" })
           .then((r) => r.json())
           .catch(() => null),
       ])
-      if (uRes?.ok && Array.isArray(uRes.unlocks)) setUnlocks(uRes.unlocks)
-      if (rRes?.ok && Array.isArray(rRes.records)) setRecords(rRes.records)
+      if (uRes?.success && Array.isArray(uRes.unlocks)) setUnlocks(uRes.unlocks)
+      if (rRes?.success && Array.isArray(rRes.records)) setRecords(rRes.records)
       setLoading(false)
     }
     run()
@@ -183,13 +184,13 @@ export function FortuneLockerPanel() {
         ) : (
           <div className="space-y-2.5">
             {unlocks.map((u) => {
-              const meta = PRODUCT_META[u.product_code] || {
-                label: u.product_code,
+              const meta = PRODUCT_META[u.product] || {
+                label: u.product,
                 href: () => "/play/saju-deep/",
               }
               return (
                 <div
-                  key={u.order_id}
+                  key={u.orderId}
                   className="rounded-xl border border-amber-400/45 bg-gradient-to-r from-amber-500/10 to-zinc-950 p-4 flex flex-wrap items-center justify-between gap-3"
                 >
                   <div className="space-y-0.5">
@@ -200,11 +201,11 @@ export function FortuneLockerPanel() {
                       <span className="text-sm font-black text-white">{meta.label}</span>
                     </div>
                     <div className="text-xs text-zinc-400">
-                      결제일 {fmtDate(u.paid_at)} · {u.amount.toLocaleString()}원 · 주문번호 {u.order_id}
+                      결제일 {fmtDate(u.paidAt)} · {u.amount.toLocaleString()}원 · 주문번호 {u.orderId}
                     </div>
                   </div>
                   <Link
-                    href={meta.href(u.unlock_token)}
+                    href={meta.href(u.unlockToken)}
                     className="inline-flex items-center gap-1 px-3.5 py-2 rounded-lg bg-amber-400 hover:bg-amber-300 text-zinc-950 font-black text-xs"
                   >
                     결과 바로 열기

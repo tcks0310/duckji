@@ -2,11 +2,11 @@
 
 import { useEffect, useState } from "react"
 import { ApiError } from "@/lib/community-api"
-import { apiFetch } from "@/lib/api"
+import { API_BASE_URL, apiFetch } from "@/lib/api"
 
 // AI 덕지 갤러리 (/community/exhibition/) — 약 100평(14m × 24m = 336㎡) 3D 전시장
 // 작품은 관리자 센터 › 컨텐츠 › AI 갤러리 작품에서 액자 자리(1~21)별로 언제든 교체
-// (backend site-notices 서비스 ai-gallery.ts, 표 notices.ai_gallery_artworks)
+// (backend exhibition 서비스 /api/exhibition, 표 exhibition.artworks)
 // 비어 있는 자리는 브라우저에서 그린 샘플 작품을 걸어 둠
 
 // ---------------- 전시장 치수 (미터, 약 400평 초대형 롱 홀 3D 전시장) ----------------
@@ -357,110 +357,19 @@ async function request<T>(path: string, init?: RequestInit & { json?: unknown })
   return data as T
 }
 
-const inlineImageCache = new Map<string, string>()
-
-const isInlineImageRef = (url: string) =>
-  url.startsWith("/api/notices/ai-gallery/") && url.includes("/image-data")
-
-async function fetchSingleWithRetry(url: string, retries = 3): Promise<string | null> {
-  const cached = inlineImageCache.get(url)
-  if (cached) return cached
-  for (let attempt = 0; attempt < retries; attempt++) {
-    try {
-      const res = await apiFetch(url, { cache: "force-cache" })
-      const data = await res.json().catch(() => ({}))
-      if (res.ok && typeof data.dataUrl === "string" && data.dataUrl.length > 0) {
-        inlineImageCache.set(url, data.dataUrl)
-        return data.dataUrl
-      }
-    } catch {
-      // retry
-    }
-    if (attempt < retries - 1) {
-      await new Promise((r) => setTimeout(r, 250 * (attempt + 1)))
-    }
-  }
-  return null
-}
-
-// 27개 슬롯을 한꺼번에 27개 요청으로 쏘면 Lambda/연결 풀에 부하가 걸려 일부가 엑박이 나므로,
-// 4개씩 배치 요청(/images-batch) + 실패 시 단건 재시도로 100% 안정적으로 불러옴
-async function resolveArtworkList(list: AiGalleryArtwork[]): Promise<AiGalleryArtwork[]> {
-  const resolved = new Map<number, string>()
-  const pending: AiGalleryArtwork[] = []
-
-  for (const item of list) {
-    if (!isInlineImageRef(item.imageUrl)) {
-      resolved.set(item.slot, item.imageUrl)
-    } else {
-      const cached = inlineImageCache.get(item.imageUrl)
-      if (cached) resolved.set(item.slot, cached)
-      else pending.push(item)
-    }
-  }
-
-  // 4개씩 묶어 순차 배치 조회 (동시 2개 배치 이하로 제한해 안정성 확보)
-  const BATCH_SIZE = 4
-  const batches: AiGalleryArtwork[][] = []
-  for (let i = 0; i < pending.length; i += BATCH_SIZE) {
-    batches.push(pending.slice(i, i + BATCH_SIZE))
-  }
-
-  const runBatch = async (batch: AiGalleryArtwork[]) => {
-    const slotsParam = batch.map((b) => b.slot).join(",")
-    const vParam = encodeURIComponent(batch.map((b) => b.updatedAt).join("|"))
-    let batchOk = false
-    for (let attempt = 0; attempt < 2 && !batchOk; attempt++) {
-      try {
-        const res = await apiFetch(`/api/notices/ai-gallery/images-batch?slots=${slotsParam}&v=${vParam}`, {
-          cache: "force-cache",
-        })
-        const data = await res.json().catch(() => ({}))
-        if (res.ok && data?.success && data.images && typeof data.images === "object") {
-          for (const b of batch) {
-            const img = data.images[String(b.slot)]
-            if (typeof img === "string" && img.length > 0) {
-              inlineImageCache.set(b.imageUrl, img)
-              resolved.set(b.slot, img)
-            }
-          }
-          batchOk = true
-        }
-      } catch {
-        // fallback below
-      }
-      if (!batchOk && attempt === 0) await new Promise((r) => setTimeout(r, 200))
-    }
-
-    // 배치에서 빠진 슬롯은 단건 재시도로 확실히 복구
-    for (const b of batch) {
-      if (!resolved.has(b.slot)) {
-        const single = await fetchSingleWithRetry(b.imageUrl, 3)
-        if (single) resolved.set(b.slot, single)
-      }
-    }
-  }
-
-  // 최대 동시 2개 배치씩 실행
-  for (let i = 0; i < batches.length; i += 2) {
-    await Promise.all(batches.slice(i, i + 2).map(runBatch))
-  }
-
-  return list.map((item) => ({
-    ...item,
-    imageUrl: resolved.get(item.slot) ?? "",
-  }))
-}
+// 예전에 DB 에 넣었던 작품 사진은 API 주소(/api/exhibition/artworks/<자리>/image)로 옴 → API 서버 주소를 붙임
+const resolveArtworkList = (list: AiGalleryArtwork[]): AiGalleryArtwork[] =>
+  list.map((item) => (item.imageUrl.startsWith("/api/") ? { ...item, imageUrl: `${API_BASE_URL}${item.imageUrl}` } : item))
 
 export const fetchAiGalleryArtworks = () =>
-  request<{ artworks: AiGalleryArtwork[] }>("/api/notices/ai-gallery").then((d) => resolveArtworkList(d.artworks))
+  request<{ artworks: AiGalleryArtwork[] }>("/api/exhibition/artworks").then((d) => resolveArtworkList(d.artworks))
 export const fetchAdminAiGalleryArtworks = () =>
-  request<{ artworks: AiGalleryArtwork[] }>("/api/notices/admin/ai-gallery").then((d) => resolveArtworkList(d.artworks))
+  request<{ artworks: AiGalleryArtwork[] }>("/api/exhibition/admin/artworks").then((d) => resolveArtworkList(d.artworks))
 export const saveAiGalleryArtwork = (slot: number, input: AiGalleryArtworkInput) =>
-  request<{ artwork: AiGalleryArtwork }>(`/api/notices/admin/ai-gallery/${slot}`, { method: "PUT", json: input }).then((d) => d.artwork)
-export const deleteAiGalleryArtwork = (slot: number) => request(`/api/notices/admin/ai-gallery/${slot}`, { method: "DELETE" })
+  request<{ artwork: AiGalleryArtwork }>(`/api/exhibition/admin/artworks/${slot}`, { method: "PUT", json: input }).then((d) => d.artwork)
+export const deleteAiGalleryArtwork = (slot: number) => request(`/api/exhibition/admin/artworks/${slot}`, { method: "DELETE" })
 export const swapAiGallerySlots = (fromSlot: number, toSlot: number) =>
-  request<{ artworks: AiGalleryArtwork[] }>("/api/notices/admin/ai-gallery/swap", {
+  request<{ artworks: AiGalleryArtwork[] }>("/api/exhibition/admin/artworks/swap", {
     method: "POST",
     json: { fromSlot, toSlot },
   }).then((d) => resolveArtworkList(d.artworks))

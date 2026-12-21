@@ -71,7 +71,7 @@ export function ECardArenaWithRanking() {
   const loadLeaderboard = useCallback(async (targetScope: "all" | "today") => {
     setLoading(true)
     try {
-      const res = await apiFetch(`/api/galleries/ecard/leaderboard?scope=${targetScope}`, { cache: "no-store" })
+      const res = await apiFetch(`/api/games/ecard/leaderboard?scope=${targetScope}`, { cache: "no-store" })
       const json = (await res.json().catch(() => null)) as LeaderboardResponse | null
       if (res.ok && json?.ok) {
         setData(json)
@@ -96,7 +96,7 @@ export function ECardArenaWithRanking() {
         } catch {}
       }
       try {
-        const res = await apiFetch("/api/galleries/ecard/scores", {
+        const res = await apiFetch("/api/games/ecard/scores", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({

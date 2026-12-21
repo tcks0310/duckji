@@ -144,7 +144,7 @@ export type StorkBridgeCommand =
 /* =============================== 래퍼 콜백 =============================== */
 
 /**
- * onScoreSubmit 이 돌려줄 수 있는 응답 (예: POST /api/arcade/stork-walk/result 의 JSON).
+ * onScoreSubmit 이 돌려줄 수 있는 응답 (예: 게임 랭킹 POST /api/games/stork-walk/scores 의 JSON).
  * dp 가 양수이고 awarded 가 false 가 아니면 래퍼가 "덕포인트 +N 적립!" 토스트를 띄운다.
  */
 export interface StorkScoreSubmitResponse {

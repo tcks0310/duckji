@@ -2,7 +2,7 @@
   if (window.__DUCKJI_MBTI_COMPAT_PRO) return;
   window.__DUCKJI_MBTI_COMPAT_PRO = true;
 
-  var API_BASE = "https://api.duckji.com/api/users/me/points/payments";
+  var API_BASE = "https://api.duckji.com/api"; // 운세 서비스 /api/fortune/*
   var TYPES = [
     "INTJ", "INTP", "ENTJ", "ENTP",
     "INFJ", "INFP", "ENFJ", "ENFP",
@@ -31,7 +31,7 @@
     if (window.parent && window.parent !== window) {
       window.parent.postMessage(msg, window.location.origin);
     } else {
-      window.location.href = "/mypage/charge/?product=" + encodeURIComponent(product) + "&next=" + encodeURIComponent("/play/mbti/");
+      window.location.href = "/play/mbti/"; // 결제는 덕지 운세 화면(바깥 틀)이 띄움
     }
   }
 
@@ -217,9 +217,9 @@
       .then(function (d) {
         var found = null;
         var foundSaju = false;
-        if (d && d.ok && Array.isArray(d.unlocks)) {
+        if (d && d.success && Array.isArray(d.unlocks)) {
           for (var i = 0; i < d.unlocks.length; i++) {
-            var pc = d.unlocks[i].product_code;
+            var pc = d.unlocks[i].product;
             if (pc === "mbti_compat") {
               found = d.unlocks[i];
             }
@@ -236,7 +236,7 @@
           unlocked = true;
           try {
             var cur = JSON.parse(localStorage.getItem("duckji_fortune_unlocks") || "{}");
-            cur.mbti_compat = { token: found.unlock_token, unlockedAt: Date.now(), isGuest: !loggedIn };
+            cur.mbti_compat = { token: found.unlockToken, unlockedAt: Date.now(), isGuest: !loggedIn };
             localStorage.setItem("duckji_fortune_unlocks", JSON.stringify(cur));
           } catch (_) {}
           if (urlToken && loggedIn) {

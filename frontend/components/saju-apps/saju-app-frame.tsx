@@ -4,6 +4,7 @@ import * as React from "react"
 import { useCallback, useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { Home, LogIn, UserCheck, UserPlus } from "lucide-react"
+import { FortunePaySheet, useFortuneKpnReturn } from "@/components/fortune/fortune-pay-sheet"
 
 export type SajuAppId = "saju" | "saju-mbti" | "fortune-daily" | "fortune-2027" | "fortune-objet" | "gwansang" | "saju-dice"
 
@@ -31,6 +32,29 @@ export function SajuAppFrame({
   const [currentHref, setCurrentHref] = useState("/")
   const iframeRef = useRef<HTMLIFrameElement | null>(null)
   const cleanupRef = useRef<(() => void) | null>(null)
+  const [payProduct, setPayProduct] = useState<string | null>(null)
+  const [payNotice, setPayNotice] = useState("")
+
+  // 결제가 끝나면 운세 화면(iframe)을 ?unlock=<열람권> 으로 다시 열어 유료 내용을 보여 줌
+  const openWithUnlock = useCallback(
+    (token: string) => {
+      const sp = new URLSearchParams(window.location.search)
+      sp.set("unlock", token)
+      const sep = src.includes("?") ? "&" : "?"
+      setIframeSrc(`${src}${sep}${sp.toString()}`)
+    },
+    [src]
+  )
+
+  // 카드 결제 뒤 돌아왔을 때 (주소의 kpn 값은 여기서 먼저 지움)
+  useFortuneKpnReturn((r) => {
+    if (r.ok) {
+      setPayNotice("결제가 확인됐어요.")
+      openWithUnlock(r.unlock.unlockToken)
+    } else {
+      setPayNotice(r.error)
+    }
+  })
 
   useEffect(() => {
     if (typeof window === "undefined") return
@@ -123,9 +147,9 @@ export function SajuAppFrame({
       const msg = e.data as { type?: string; product?: string; next?: string; href?: string }
       const currentFull = `${window.location.pathname}${window.location.search}`
       if (msg.type === "DUCKJI_OPEN_PAY" && msg.product) {
-        const nextPath = msg.next && msg.next.startsWith("/") ? msg.next : currentFull
-        const refParam = campaign ? `&ref=${encodeURIComponent(campaign)}` : ""
-        window.location.href = `/mypage/charge/?product=${encodeURIComponent(msg.product)}&next=${encodeURIComponent(nextPath)}${refParam}`
+        // 상품 화면에서 바로 결제 (비회원도 카드로)
+        setPayNotice("")
+        setPayProduct(String(msg.product).slice(0, 40))
       } else if (msg.type === "DUCKJI_OPEN_LOGIN") {
         const nextPath = msg.next && msg.next.startsWith("/") ? msg.next : currentFull
         window.location.href = `/login/?next=${encodeURIComponent(nextPath)}`
@@ -219,6 +243,26 @@ export function SajuAppFrame({
         className="w-full flex-1 min-h-0 border-0 block bg-[#0d0a14]"
         allow="clipboard-write; web-share; autoplay; camera"
       />
+
+      <FortunePaySheet
+        product={payProduct}
+        returnPath={currentHref.split("?")[0] || "/play/"}
+        onClose={() => setPayProduct(null)}
+        onPaid={(u) => {
+          setPayProduct(null)
+          setPayNotice("결제가 확인됐어요.")
+          openWithUnlock(u.unlockToken)
+        }}
+      />
+      {payNotice && (
+        <button
+          type="button"
+          onClick={() => setPayNotice("")}
+          className="fixed bottom-4 left-1/2 -translate-x-1/2 z-[85] rounded-full bg-zinc-900/95 border border-zinc-700 px-4 py-2 text-xs font-bold text-zinc-100 shadow-xl"
+        >
+          {payNotice}
+        </button>
+      )}
     </div>
   )
 }

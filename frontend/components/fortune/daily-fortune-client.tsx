@@ -5,6 +5,11 @@ import { useEffect, useMemo, useState } from "react"
 import Link from "next/link"
 import { ArrowRight, Bell, Calendar, CheckCircle2, Crown, Lock, Sparkles } from "lucide-react"
 import { apiFetch } from "@/lib/api"
+import { fetchMyUnlocks } from "@/lib/fortune-pay"
+import { FortunePaySheet, useFortuneKpnReturn } from "@/components/fortune/fortune-pay-sheet"
+
+// 이 화면을 여는 운세 상품
+const OPENS_PAGE = ["fortune_mini", "saju_deep", "saju_samhap", "saju_samhap_upgrade"]
 
 const DAILY_SUMMARIES = [
   {
@@ -81,6 +86,15 @@ export function DailyFortuneClient() {
   const [birth, setBirth] = useState("")
   const [isMember, setIsMember] = useState(false)
   const [unlocked, setUnlocked] = useState(false)
+  const [payProduct, setPayProduct] = useState<string | null>(null)
+  const [payNotice, setPayNotice] = useState("")
+  // 카드 결제 뒤 돌아왔을 때
+  useFortuneKpnReturn((r) => {
+    if (r.ok) {
+      setPayNotice("")
+      if (OPENS_PAGE.includes(r.unlock.product)) setUnlocked(true)
+    } else setPayNotice(r.error)
+  })
   const [alimSaved, setAlimSaved] = useState(false)
   const [alimBusy, setAlimBusy] = useState(false)
 
@@ -101,19 +115,8 @@ export function DailyFortuneClient() {
       setIsMember(loggedIn)
       if (localStorage.getItem("duckji_daily_alimtalk") === "1") setAlimSaved(true)
 
-      if (loggedIn) {
-        apiFetch("/api/users/me/points/payments/fortune/unlocks", { cache: "no-store" })
-          .then((r) => r.json())
-          .then((d) => {
-            if (d?.ok && Array.isArray(d.unlocks)) {
-              const has = d.unlocks.some(
-                (u: any) => u.product_code === "fortune_mini" || u.product_code === "saju_deep" || u.product_code === "saju_samhap"
-              )
-              setUnlocked(has)
-            }
-          })
-          .catch(() => {})
-      }
+      // 회원 열람권 + 이 브라우저의 비회원 열람권 (서버가 결제를 확인한 것만)
+      fetchMyUnlocks().then((list) => setUnlocked(list.some((u) => OPENS_PAGE.includes(u.product))))
     } catch {}
   }, [])
 
@@ -142,7 +145,7 @@ export function DailyFortuneClient() {
     }
     setAlimBusy(true)
     try {
-      await apiFetch("/api/users/me/points/payments/fortune/records", {
+      await apiFetch("/api/fortune/records", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -308,20 +311,22 @@ export function DailyFortuneClient() {
                 심층 사주풀이(CH 03~08)를 해금하시면 오늘의 심층 추가풀이도 매일 무제한으로 함께 열립니다.
               </p>
               <div className="flex flex-wrap justify-center gap-2.5">
-                <Link
-                  href="/mypage/charge/?product=fortune_mini&next=%2Fplay%2Fdaily%2F"
+                <button
+                  type="button"
+                  onClick={() => setPayProduct("fortune_mini")}
                   className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-zinc-950 font-black text-xs sm:text-sm"
                 >
                   <Sparkles className="w-4 h-4" />
                   미니 패스 2,900원으로 바로 열기
                   <ArrowRight className="w-4 h-4" />
-                </Link>
-                <Link
-                  href="/mypage/charge/?product=saju_deep&next=%2Fplay%2Fdaily%2F"
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPayProduct("saju_deep")}
                   className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-amber-400/50 bg-zinc-900 hover:bg-zinc-800 text-amber-300 font-bold text-xs sm:text-sm"
                 >
                   심층 사주 전체 해금 (19,800원)
-                </Link>
+                </button>
               </div>
             </div>
           )}
@@ -336,6 +341,16 @@ export function DailyFortuneClient() {
           </Link>
         </div>
       </section>
+      <FortunePaySheet
+        product={payProduct}
+        returnPath="/play/daily/"
+        onClose={() => setPayProduct(null)}
+        onPaid={(u) => {
+          setPayProduct(null)
+          if (OPENS_PAGE.includes(u.product)) setUnlocked(true)
+        }}
+      />
+      {payNotice && <p className="text-center text-xs font-bold text-rose-300">{payNotice}</p>}
     </div>
   )
 }

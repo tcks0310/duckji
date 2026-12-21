@@ -9,7 +9,7 @@ import { DuckroomPage, type DuckroomHandlers } from "@/components/DuckroomPage"
 import { createMemoryStorage } from "@/components/duckroom/storage"
 import { DEMO_GOODS, DEMO_OWNER, type DuckroomOwner, type GoodsRecord, type LockedCollectionItem } from "@/data/duckroomData"
 import { apiFetch } from "@/lib/api"
-import { useMemberPoints } from "@/lib/member-points"
+import { loadPoints, useMemberPoints } from "@/lib/member-points"
 import { useStoreProducts } from "@/lib/store"
 
 type RoomApiResponse = {
@@ -56,8 +56,8 @@ function DuckroomInner() {
     setErrorMsg("")
     try {
       const endpoint = visitMemberId
-        ? `/api/galleries/duckroom/member/${encodeURIComponent(visitMemberId)}`
-        : "/api/galleries/duckroom/me"
+        ? `/api/duckroom/member/${encodeURIComponent(visitMemberId)}`
+        : "/api/duckroom/me"
       const res = await apiFetch(endpoint, { cache: "no-store" })
       if (res.status === 401 && !visitMemberId) {
         setStatus("auth_required")
@@ -87,7 +87,7 @@ function DuckroomInner() {
     async (patch: Record<string, unknown>) => {
       if (viewerMode !== "owner") return
       try {
-        await apiFetch("/api/galleries/duckroom/me", {
+        await apiFetch("/api/duckroom/me", {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(patch),
@@ -112,20 +112,24 @@ function DuckroomInner() {
         if (typeof window !== "undefined") window.location.href = "/mypage/charge/"
         return { ok: false, message: "DP 충전 페이지로 이동합니다." }
       },
-      onPurchase: async ({ itemIds, total }) => {
-        const curOwned = (roomData?.state?.owned as Record<string, any>) || {}
-        const nextOwned = { ...curOwned }
-        const now = new Date().toISOString()
-        for (const id of itemIds) nextOwned[id] = { acquiredAt: now }
-        await savePatch({ owned: nextOwned })
-        return {
-          ok: true,
-          message: `구매가 반영되었습니다 (${total.toLocaleString()}P)`,
-          owned: nextOwned,
+      // 상점 구매: 서버가 가격표로 DP 를 차감하고 보유 목록을 돌려줌 (화면이 보유를 직접 저장하지 않음)
+      onPurchase: async ({ itemIds }) => {
+        try {
+          const res = await apiFetch("/api/duckroom/me/purchase", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ itemIds }),
+          })
+          const d = await res.json().catch(() => null)
+          if (!res.ok || !d?.success) return { ok: false, message: d?.error || "구매하지 못했어요." }
+          loadPoints()
+          return { ok: true, message: d.message, owned: d.owned }
+        } catch {
+          return { ok: false, message: "서버에 연결하지 못했어요. 잠시 뒤 다시 해 주세요." }
         }
       },
     }),
-    [savePatch, roomData?.state?.owned]
+    [savePatch]
   )
 
   // 실제 덕지 스토어 판매 상품 + 회원 본인 구매 굿즈를 덕룸 굿즈·컬렉션으로 매핑

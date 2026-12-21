@@ -6,7 +6,8 @@ User-agent: *
 Allow: /
 Disallow: /admin
 Disallow: /api/
-Disallow: /tiktok/
+Disallow: /play/tiktok-saju/
+Disallow: /play/tiktok-mbti/
 
 # Domestic Search & AI Agents (Naver, Kakao/Daum)
 User-agent: Yeti
@@ -67,4 +68,5 @@ Disallow: /api/
 
 Sitemap: https://www.duckji.com/sitemap.xml
 Sitemap: https://api.duckji.com/api/galleries/sitemap.xml
+Sitemap: https://api.duckji.com/api/rewards/pilgrimage/sitemap.xml
 Host: https://www.duckji.com

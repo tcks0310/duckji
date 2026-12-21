@@ -446,7 +446,7 @@ export function DucknyangSajuClient() {
       }
 
       if (res.source === "server") {
-        setCoins(res.data.coinsAfter)
+        setCoins(res.data.balance)
         loadPoints()
       }
 
@@ -923,7 +923,7 @@ export function DucknyangSajuClient() {
                     🪙 {coins === null ? "로그인·충전" : `${coins.toLocaleString()} DP (+충전)`}
                   </Link>
                   <Link
-                    href={`/mypage/charge/?product=${chatTier === "deep" ? "saju_deep" : "saju_light"}&next=/play/ducknyang/`}
+                    href="/mypage/charge/?next=/play/ducknyang/"
                     className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-extrabold bg-gradient-to-r from-amber-400 to-orange-500 text-zinc-950 hover:brightness-110 transition-all"
                   >
                     ⚡ 즉시 결제

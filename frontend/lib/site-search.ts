@@ -342,7 +342,7 @@ async function loadStoreProductsForSearch(): Promise<StoreSearchProduct[]> {
 let artworksCache: { at: number; items: GalleryArtworkSearchItem[] } | null = null
 async function loadGalleryArtworksForSearch(): Promise<GalleryArtworkSearchItem[]> {
   if (artworksCache && Date.now() - artworksCache.at < 60_000) return artworksCache.items
-  const items = await getJson("/api/notices/ai-gallery", (j) =>
+  const items = await getJson("/api/exhibition/artworks", (j) =>
     ((j.artworks || []) as any[]).map(
       (a): GalleryArtworkSearchItem => ({
         slot: Number(a.slot),

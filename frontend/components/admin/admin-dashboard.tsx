@@ -17,7 +17,7 @@ type Summary = {
   hourly: { hour: number; sessions: number }[]
   countries: { country: string; visitors: number; sessions: number; signups: number }[]
   sources: { source: string; sessions: number; signups: number }[]
-  refTags?: { tag: string; visitors: number; sessions: number; pageviews: number; payVisits: number; paidOrders?: number; paidRevenue?: number; signups: number }[]
+  refTags?: { tag: string; visitors: number; sessions: number; pageviews: number; signups: number }[]
   devices: { device: string; sessions: number }[]
   pages: { path: string; pageviews: number; visitors: number }[]
   searches: { query: string; count: number; visitors: number }[]
@@ -208,6 +208,7 @@ function TrendChart({ points }: { points: { label: string; tip: string; a: numbe
 export function AdminDashboard({ stats }: { stats: DashboardStat[] }) {
   const [days, setDays] = useState(7)
   const [summary, setSummary] = useState<Summary | null>(null)
+  const [creatorSales, setCreatorSales] = useState<Record<string, { orders: number; revenue: number }>>({})
   const [sessions, setSessions] = useState<Session[]>([])
   const [country, setCountry] = useState("")
   const [signedUpOnly, setSignedUpOnly] = useState(false)
@@ -228,6 +229,16 @@ export function AdminDashboard({ stats }: { stats: DashboardStat[] }) {
       const [s, list] = await Promise.all([call<Summary>(`/summary?days=${days}`), call<{ sessions: Session[] }>(`/sessions?${params}`)])
       setSummary(s)
       setSessions(list.sessions)
+      // 운세 결제 완료는 운세 서버가 따로 셈 (유입 태그 = 주문의 creatorRef)
+      try {
+        const res = await apiFetch(`/api/fortune/admin/creator-sales?days=${days}`, { cache: "no-store" })
+        const json = await res.json().catch(() => null)
+        const map: Record<string, { orders: number; revenue: number }> = {}
+        for (const t of json?.tags || []) map[t.tag] = { orders: Number(t.orders) || 0, revenue: Number(t.revenue) || 0 }
+        setCreatorSales(map)
+      } catch {
+        setCreatorSales({})
+      }
     } catch (e: any) {
       setError(e.message)
     } finally {
@@ -410,7 +421,6 @@ export function AdminDashboard({ stats }: { stats: DashboardStat[] }) {
                   <th className="pb-2 pr-3 font-medium text-right">방문자</th>
                   <th className="pb-2 pr-3 font-medium text-right">방문</th>
                   <th className="pb-2 pr-3 font-medium text-right">조회수</th>
-                  <th className="pb-2 pr-3 font-medium text-right">결제창 진입</th>
                   <th className="pb-2 pr-3 font-medium text-right">결제 완료</th>
                   <th className="pb-2 font-medium text-right">가입</th>
                 </tr>
@@ -427,8 +437,7 @@ export function AdminDashboard({ stats }: { stats: DashboardStat[] }) {
                     <td className="py-2 pr-3 text-right tabular-nums text-zinc-200">{n(t.visitors)}</td>
                     <td className="py-2 pr-3 text-right tabular-nums text-zinc-300">{n(t.sessions)}</td>
                     <td className="py-2 pr-3 text-right tabular-nums text-zinc-400">{n(t.pageviews)}</td>
-                    <td className="py-2 pr-3 text-right tabular-nums text-amber-300 font-semibold">{t.payVisits ? n(t.payVisits) : "-"}</td>
-                    <td className="py-2 pr-3 text-right tabular-nums text-sky-300 font-semibold">{t.paidOrders ? `${n(t.paidOrders)}건 (${n(t.paidRevenue || 0)}원)` : "-"}</td>
+                    <td className="py-2 pr-3 text-right tabular-nums text-sky-300 font-semibold">{creatorSales[t.tag]?.orders ? `${n(creatorSales[t.tag].orders)}건 (${n(creatorSales[t.tag].revenue)}원)` : "-"}</td>
                     <td className="py-2 text-right tabular-nums text-emerald-300 font-semibold">{t.signups ? n(t.signups) : "-"}</td>
                   </tr>
                 ))}

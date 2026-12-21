@@ -1608,51 +1608,12 @@ function buildShareText(res) {
 /* ============================================================
    바이럴 트래커 — 덕지 서버 연동 훅
    ------------------------------------------------------------
-   [개발자 연동 가이드]
-   페이지 스크립트보다 "먼저" 아래를 선언하면 모든 반응이 서버로 전송됩니다.
-
-   <script>
-   window.DUCKJI_MBTI_TRACKER = {
-     // 결과가 완성된 순간 (테스트 완료)
-     onComplete: function (p) {
-       // p = { code:"M5CJ0", tier:"최강", group:"인성", ten:"정인", hot:false, mbti:"INTJ", mbtiMatch:94,
-       //       decision:84, predict:72, consistency:80, key:"강|인성|한", answers:[0,2,...] }
-       fetch("/api/mbti/track", {method:"POST", headers:{"Content-Type":"application/json"},
-         body: JSON.stringify({event:"complete", code:p.code, ten:p.ten, tier:p.tier,
-                               decision:p.decision, predict:p.predict})});
-     },
-     // 공유 버튼
-     onShare: function (p) {
-       fetch("/api/mbti/track", {method:"POST", headers:{"Content-Type":"application/json"},
-         body: JSON.stringify({event:"share", code:p.code, method:p.method})});
-     },
-     // 반응 버튼 (shock | relate | like)
-     onReaction: function (p) {
-       fetch("/api/mbti/track", {method:"POST", headers:{"Content-Type":"application/json"},
-         body: JSON.stringify({event:"reaction", code:p.code, action:p.action, count:p.count})});
-     },
-     // 댓글창 열기 / 댓글 등록
-     onCommentClick: function (p) {
-       fetch("/api/mbti/track", {method:"POST", headers:{"Content-Type":"application/json"},
-         body: JSON.stringify({event:"comment_open", code:p.code})});
-     },
-     onComment: function (p) {
-       fetch("/api/mbti/track", {method:"POST", headers:{"Content-Type":"application/json"},
-         body: JSON.stringify({event:"comment", code:p.code, name:p.name, text:p.text})});
-     },
-     // 결과지 하단 "덕지에서 만나기" 배너 클릭 (www.duckji.com 으로 이동)
-     onOrderClick: function (p) {
-       // p = { code:"M5CJ0", product:"duckji_home", tier:"최강", mbti:"INTJ" }
-       fetch("/api/mbti/track", {method:"POST", headers:{"Content-Type":"application/json"},
-         body: JSON.stringify({event:"order_click", code:p.code, product:p.product, tier:p.tier, mbti:p.mbti})});
-     },
-     // 서버의 "전체 카운트"를 화면에 반영하고 싶을 때 (선택)
-     // {shock:120, relate:88, like:64, share:41} 를 반환(또는 Promise)
-     getCounts: function (code) {
-       return fetch("/api/mbti/stats?code=" + code).then(function (r) { return r.json(); });
-     }
-   };
-   <\/script>   ← (스크립트 안에서는 이렇게 닫는 태그를 이스케이프해야 페이지가 끊기지 않습니다)
+   [연동]
+   기본 추적은 아래 DEFAULT_MBTI_TRACKER 가 덕지 운세 서버로 보냅니다.
+   - 기록: POST https://api.duckji.com/api/fortune/events {app:"mbti", event, code, action, meta}
+     (event: complete | share | reaction | comment_open | comment | order_click, 이름·댓글 내용은 보내지 않음)
+   - 집계: GET https://api.duckji.com/api/fortune/mbti/stats?code=  → {shock, relate, like, share, complete}
+   페이지가 window.DUCKJI_MBTI_TRACKER 를 먼저 선언하면 그 훅을 대신 씁니다.
 
    - 서버 카운트는 표시에만 쓰고 localStorage에 덮어쓰지 않습니다.
    - 훅이 없거나 오류가 나도 테스트는 정상 동작합니다.
@@ -1660,9 +1621,27 @@ function buildShareText(res) {
    - CustomEvent로도 받을 수 있습니다: document.addEventListener("duckji-mbti:onComplete", ...)
    ============================================================ */
 
+// 기본 추적: 운세 서비스 반응 집계(/api/fortune/events, 비식별·이름·댓글 내용 안 보냄). 페이지가 DUCKJI_MBTI_TRACKER 를 따로 주면 그것
+var FORTUNE_EVENTS_API = "https://api.duckji.com/api/fortune";
+function sendFortuneEvent(event, p, extra) {
+  var body = { app: "mbti", event: event, code: (p && p.code) || "" };
+  if (extra) for (var k in extra) body[k] = extra[k];
+  return fetch(FORTUNE_EVENTS_API + "/events", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), keepalive: true });
+}
+var DEFAULT_MBTI_TRACKER = {
+  onComplete: function (p) { return sendFortuneEvent("complete", p, { meta: { ten: p.ten, tier: p.tier, mbti: p.mbti, decision: p.decision, predict: p.predict } }); },
+  onShare: function (p) { return sendFortuneEvent("share", p, { meta: { method: p.method } }); },
+  onReaction: function (p) { return sendFortuneEvent("reaction", p, { action: p.action }); },
+  onCommentClick: function (p) { return sendFortuneEvent("comment_open", p); },
+  onComment: function (p) { return sendFortuneEvent("comment", p); },
+  onOrderClick: function (p) { return sendFortuneEvent("order_click", p, { meta: { product: p.product, tier: p.tier, mbti: p.mbti } }); },
+  getCounts: function (code) {
+    return fetch(FORTUNE_EVENTS_API + "/mbti/stats?code=" + encodeURIComponent(code)).then(function (r) { return r.json(); });
+  }
+};
 function getTracker() {
   if (typeof window === "undefined") return {};
-  return window.DUCKJI_MBTI_TRACKER || {};
+  return window.DUCKJI_MBTI_TRACKER || DEFAULT_MBTI_TRACKER;
 }
 
 function track(name, payload) {
@@ -3663,7 +3642,7 @@ function duckhuCardHtml(res) {
     if (window.parent && window.parent !== window) {
       window.parent.postMessage({ type: "DUCKJI_OPEN_PAY", product: product, next: nextPath || "/play/saju-deep/" }, window.location.origin);
     } else {
-      window.location.href = "/mypage/charge/?product=" + encodeURIComponent(product) + "&next=" + encodeURIComponent(nextPath || "/play/saju-deep/");
+      window.location.href = nextPath || "/play/saju-deep/"; // 결제는 덕지 운세 화면(바깥 틀)이 띄움
     }
   }
   function openAuthParent(kind, nextPath) {
@@ -5288,7 +5267,7 @@ const FLIP_NOTE = {
 
   /* 덕지 연결 — 결과지 하단 배너는 <a href="https://www.duckji.com"> 직접 링크 (파라미터 없음) */
 
-  var FORTUNE_API_BASE = "https://api.duckji.com/api/users/me/points/payments/fortune";
+  var FORTUNE_API_BASE = "https://api.duckji.com/api/fortune";
   var __sajuUnlockSynced = false;
   function syncTiktokSajuUnlock(force) {
     if (__sajuUnlockSynced && !force) return;
@@ -5321,15 +5300,15 @@ const FLIP_NOTE = {
     })
       .then(function (r) { return r.json(); })
       .then(function (d) {
-        if (!d || !d.ok || !Array.isArray(d.unlocks)) return;
+        if (!d || !d.success || !Array.isArray(d.unlocks)) return;
         if (d.isMember) window.__djServerLoggedIn = true;
         var foundSaju = false;
         for (var i = 0; i < d.unlocks.length; i++) {
-          var pc = d.unlocks[i].product_code;
+          var pc = d.unlocks[i].product;
           if (pc === "tiktok_saju" || pc === "test_100" || pc === "saju_deep" || pc === "saju_samhap" || pc === "saju_samhap_upgrade" || pc === "saju_extra_person") {
             foundSaju = true;
-            if (d.unlocks[i].unlock_token) {
-              try { sessionStorage.setItem("duckji_guest_saju_token", String(d.unlocks[i].unlock_token)); } catch (_) {}
+            if (d.unlocks[i].unlockToken) {
+              try { sessionStorage.setItem("duckji_guest_saju_token", String(d.unlocks[i].unlockToken)); } catch (_) {}
             }
             break;
           }
@@ -5384,7 +5363,7 @@ const FLIP_NOTE = {
         fetch(FORTUNE_API_BASE + "/records", { credentials: "include" })
           .then(function (r) { return r.json(); })
           .then(function (d) {
-            if (!d || !d.ok || !Array.isArray(d.records)) return;
+            if (!d || !d.success || !Array.isArray(d.records)) return;
             for (var i = 0; i < d.records.length; i++) {
               var rec = d.records[i];
               if (rec && rec.kind === "mbti" && rec.payload_json && rec.payload_json.code) {

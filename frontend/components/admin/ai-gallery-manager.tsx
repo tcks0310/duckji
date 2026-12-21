@@ -5,6 +5,7 @@ import { useEffect, useState } from "react"
 import { ArrowLeftRight, ExternalLink, GripVertical, Pencil, Trash2, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { ImageUploadField } from "@/components/admin/image-upload-field"
+import { uploadImageFile } from "@/lib/image-upload"
 import {
   FRAME_SPOTS,
   ZONE_NAMES,
@@ -21,10 +22,10 @@ import {
   type AiGalleryArtworkInput,
 } from "@/lib/ai-gallery"
 
-// AWS S3/CloudFront CORS 없이 3D WebGL 텍스처로 바로 쓸 수 있도록
-// 고용량 원본 파일도 브라우저에서 2K(2048px) 고화질 WebP/JPEG로 자동 최적화해 DB에 저장
+// 큰 원본도 브라우저에서 긴 변 2048px WebP(안 되면 JPEG)로 줄여 업로드 버킷(img.duckji.com/exhibition/)에 올림
+// 3D 전시장은 이미지 CloudFront 의 CORS 허용으로 그 주소를 WebGL 텍스처로 바로 씀
 const MAX_ARTWORK_SIDE = 2048
-const MAX_DATA_URL_CHARS = 3_400_000
+const MAX_UPLOAD_BYTES = 8 * 1024 * 1024
 
 async function encodeGalleryArtworkImage(file: File): Promise<string> {
   if (!file.type.startsWith("image/")) throw new Error("이미지 파일만 올릴 수 있습니다.")
@@ -50,21 +51,18 @@ async function encodeGalleryArtworkImage(file: File): Promise<string> {
     ctx.imageSmoothingQuality = "high"
     ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
 
-    // WebP 우선 시도 (미지원 시 JPEG), 고화질을 유지하면서 저장 상한(약 2.5MB) 안에 맞춤
-    const tryEncode = (mime: string, qualities: number[]) => {
-      for (const q of qualities) {
-        const dataUrl = canvas.toDataURL(mime, q)
-        if (!dataUrl.startsWith(`data:${mime};base64,`)) return null
-        if (dataUrl.length <= MAX_DATA_URL_CHARS) return dataUrl
+    const toBlob = (mime: string, q: number) => new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, mime, q))
+    let blob: Blob | null = null
+    for (const [mime, q] of [["image/webp", 0.92], ["image/webp", 0.82], ["image/jpeg", 0.9], ["image/jpeg", 0.78]] as const) {
+      const b = await toBlob(mime, q)
+      if (b && b.type === mime && b.size <= MAX_UPLOAD_BYTES) {
+        blob = b
+        break
       }
-      return canvas.toDataURL(mime, 0.7)
     }
-
-    const encoded = tryEncode("image/webp", [0.92, 0.85, 0.78]) || tryEncode("image/jpeg", [0.9, 0.82, 0.72])
-    if (!encoded || encoded.length > 3_900_000) {
-      throw new Error("이미지 변환 용량이 너무 큽니다. 해상도를 조금 줄여 다시 올려 주세요.")
-    }
-    return encoded
+    if (!blob) throw new Error("이미지 용량이 너무 큽니다. 해상도를 조금 줄여 다시 올려 주세요.")
+    const ext = blob.type === "image/webp" ? "webp" : "jpg"
+    return uploadImageFile("exhibition", new File([blob], `artwork.${ext}`, { type: blob.type }))
   } finally {
     URL.revokeObjectURL(objectUrl)
   }
@@ -386,11 +384,11 @@ export function AiGalleryManager() {
           </div>
           <ImageUploadField
             label="작품 이미지 (JPG·PNG·WEBP · 올리면 3D 전시장용으로 자동 최적화되어 바로 적용됩니다)"
-            target="notices"
+            target="exhibition"
             upload={encodeGalleryArtworkImage}
             value={form.imageUrl}
             onChange={(v) => set("imageUrl", v)}
-            hint="이미지를 고르거나 끌어다 놓으면 AWS 설정 없이 3D 액자에 바로 표시됩니다."
+            hint="이미지를 고르거나 끌어다 놓으면 3D 액자용으로 줄여 올립니다."
           />
           <label className="block space-y-1.5">
             <span className="text-xs font-bold text-zinc-400">작품명</span>
