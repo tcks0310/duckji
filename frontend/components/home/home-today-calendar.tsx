@@ -123,10 +123,10 @@ function TodayCalendar({ popups, today, children }: { popups: PopupEvent[]; toda
                 onClick={() => pick(d)}
                 aria-pressed={sel}
                 aria-label={`${d.getMonth() + 1}월 ${d.getDate()}일`}
-                className="h-10 flex flex-col items-center justify-center"
+                className="h-9 flex flex-col items-center justify-center"
               >
                 <span
-                  className={`w-8 h-8 rounded-full flex items-center justify-center text-xs tabular-nums transition-colors ${
+                  className={`w-7 h-7 rounded-full flex items-center justify-center text-xs tabular-nums transition-colors ${
                     sel
                       ? "bg-amber-400 text-zinc-950 font-black"
                       : key === keyOf(today)
@@ -155,7 +155,7 @@ function TodayCalendar({ popups, today, children }: { popups: PopupEvent[]; toda
         <div className={`mt-4 pt-3 border-t ${HOME_LINE}`}>
           <div className="flex items-center justify-between">
             <p className={`text-xs font-bold ${HOME_T3}`}>
-              {selected.getMonth() + 1}월 {selected.getDate()}일 이벤트 <span className="tabular-nums">{dayEvents.length}</span>
+              {selected.getMonth() + 1}.{selected.getDate()} 이벤트 <span className="tabular-nums">{dayEvents.length}</span>
             </p>
             <Link href="/funding/party/" className={`text-xs ${HOME_T3} hover:text-amber-600 dark:hover:text-amber-300 inline-flex items-center gap-0.5`}>
               이벤트 캘린더 <ArrowRight className="w-3 h-3" />
@@ -188,8 +188,7 @@ function TodayCalendar({ popups, today, children }: { popups: PopupEvent[]; toda
       <div className={`min-w-0 lg:border-l ${HOME_LINE} lg:pl-10`}>
         <div className="flex items-center justify-between gap-3">
           <h3 className={`text-base font-black ${HOME_T1}`}>
-            {selected.getMonth() + 1}월 {selected.getDate()}일 ({WEEK[selected.getDay()]})
-            <span className={`ml-2 text-xs font-bold ${HOME_T3}`}>열린 팝업 {dayPopups.length}</span>
+            {selected.getMonth() + 1}.{selected.getDate()} <span className={`text-xs font-bold ${HOME_T3}`}>({WEEK[selected.getDay()]}) 팝업 {dayPopups.length}</span>
           </h3>
           <div className="flex items-center gap-3">
             {!isToday && (
@@ -203,7 +202,7 @@ function TodayCalendar({ popups, today, children }: { popups: PopupEvent[]; toda
           </div>
         </div>
         {dayPopups.length ? (
-          <ul className={`mt-2 max-h-[228px] overflow-y-auto pr-1 ${HOME_DIVIDE}`}>
+          <ul className={`mt-1 max-h-[140px] overflow-y-auto pr-1 ${HOME_DIVIDE}`}>
             {dayPopups.map((p) => (
               <li key={p.id}>
                 <a href={popupDetailHref(p.id)} className="group flex items-center gap-3 py-2">
@@ -225,7 +224,7 @@ function TodayCalendar({ popups, today, children }: { popups: PopupEvent[]; toda
             ))}
           </ul>
         ) : (
-          <p className={`py-6 text-xs ${HOME_T3}`}>이날 열려 있는 팝업이 없어요.</p>
+          <p className={`py-4 text-xs ${HOME_T3}`}>이날 열려 있는 팝업이 없어요.</p>
         )}
         {children}
       </div>

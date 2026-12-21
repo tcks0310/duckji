@@ -184,7 +184,7 @@ export function Footer() {
             <span className="text-zinc-300 dark:text-zinc-700" aria-hidden>·</span>
             <a
               href="/privacy/"
-              className="font-bold text-zinc-900 hover:text-black dark:text-white transition-colors" title="개인정보처리방침은 법에 따라 다른 고지와 구분되게 표시"
+              className="text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white transition-colors"
             >
               <span>개인정보처리방침</span>
             </a>

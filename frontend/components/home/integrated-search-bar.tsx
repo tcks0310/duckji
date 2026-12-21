@@ -258,7 +258,7 @@ export function IntegratedSearchBar({ onSearch }: IntegratedSearchBarProps) {
                   }`}
                 >
                   <MessageCircle className={`w-4 h-4 ${aiMode ? "fill-amber-300/25" : ""}`} />
-                  <span>AI 대화</span>
+                  <span>AI</span>
                 </button>
                 {!aiMode && (
                   <div

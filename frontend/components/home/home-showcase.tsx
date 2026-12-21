@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { Heart, MapPin, MessageCircle, PenSquare, Play } from "lucide-react"
+import { Heart, MessageCircle, PenSquare, Play } from "lucide-react"
 import type { PopupEvent } from "@/data/popup-data"
 import { popupDetailHref } from "@/lib/popup-service"
 import { fetchFeed, fetchHot, postHref, type PostSummary } from "@/lib/community-api"
@@ -20,7 +20,6 @@ import {
   HomeArrows,
   HomeSection,
   HomeSectionHeader,
-  useHScroll,
 } from "@/components/home/home-ui"
 
 // 홈 섹션 (hj 12-22): 오늘의 덕지(달력+그날 목록, 아래 지금 열린 팝업 슬라이드) → SNS 핫클립 → 덕지 펀딩 → 덕지 갤러리 인기글
@@ -32,7 +31,7 @@ import {
 export function HomeTodaySection({ popups }: { popups: PopupEvent[] }) {
   return (
     <HomeSection id="section-home-today" label="오늘의 덕지">
-      <HomeSectionHeader title="오늘의 덕지" sub="날짜를 고르면 그날의 팝업과 이벤트" href="/popups/calendar/" linkLabel="팝업 캘린더" />
+      <HomeSectionHeader title="오늘의 덕지" href="/popups/calendar/" linkLabel="팝업 캘린더" />
       <HomeTodayCalendar popups={popups}>
         <OpenPopupsSlider popups={popups} />
       </HomeTodayCalendar>
@@ -56,8 +55,8 @@ function OpenPopupsSlider({ popups }: { popups: PopupEvent[] }) {
   const marquee = usePosterMarquee(loop.length)
 
   return (
-    <div className={`mt-4 pt-4 border-t ${HOME_LINE}`}>
-      <div className="flex items-center justify-between gap-3 mb-3">
+    <div className={`mt-3 pt-3 border-t ${HOME_LINE}`}>
+      <div className="flex items-center justify-between gap-3 mb-2">
         <h3 className={`text-base font-black ${HOME_T1}`}>
           오늘 핫한 팝업 {items.length > 0 && <span className={`ml-1 text-xs font-bold ${HOME_T3}`}>{items.length}곳</span>}
         </h3>
@@ -78,7 +77,7 @@ function OpenPopupsSlider({ popups }: { popups: PopupEvent[] }) {
         >
           <ul ref={marquee.trackRef} className="flex gap-3 w-max will-change-transform">
             {loop.map((p, i) => (
-              <li key={`${p.id}-${i}`} className="w-[112px] sm:w-[124px] shrink-0" aria-hidden={i >= loop.length / 2}>
+              <li key={`${p.id}-${i}`} className="w-[92px] sm:w-[100px] shrink-0" aria-hidden={i >= loop.length / 2}>
                 <PopupPoster popup={p} tabIndex={i >= loop.length / 2 ? -1 : 0} />
               </li>
             ))}
@@ -102,16 +101,12 @@ const mmdd = (d: string) => d.replace(/^\d{4}-/, "").replace("-", ".")
 function PopupPoster({ popup, tabIndex }: { popup: PopupEvent; tabIndex: number }) {
   return (
     <a href={popupDetailHref(popup.id)} tabIndex={tabIndex} className="group block outline-none">
-      <div className={`relative aspect-[3/4] rounded-xl overflow-hidden ${HOME_SURFACE} group-focus-visible:ring-2 group-focus-visible:ring-amber-400`}>
+      <div className={`relative aspect-[4/5] rounded-lg overflow-hidden ${HOME_SURFACE} group-focus-visible:ring-2 group-focus-visible:ring-amber-400`}>
         <img src={popup.posterUrl} alt={popup.title} loading="lazy" className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
         <span className={`absolute top-1.5 left-1.5 px-1.5 py-px rounded-full text-[10px] font-bold ${STATUS_STYLE[popup.status]}`}>{popup.statusLabel}</span>
       </div>
-      <p className={`mt-1.5 text-xs font-bold leading-snug line-clamp-2 ${HOME_T1} ${HOME_HOVER_TEXT}`}>{popup.title}</p>
-      <p className={`mt-0.5 flex items-center gap-1 text-[11px] truncate ${HOME_T3}`}>
-        <MapPin className="w-3 h-3 shrink-0" />
-        <span className="truncate">{popup.venueName || popup.location}</span>
-      </p>
-      <p className={`text-[11px] tabular-nums ${HOME_T3}`}>
+      <p className={`mt-1 text-[11px] font-bold truncate ${HOME_T1} ${HOME_HOVER_TEXT}`}>{popup.title}</p>
+      <p className={`text-[10px] tabular-nums ${HOME_T3}`}>
         {mmdd(popup.startDate)} ~ {mmdd(popup.endDate)}
       </p>
     </a>
@@ -177,7 +172,6 @@ export function HomeHotClipsSection() {
       <div className="grid grid-cols-1 gap-4 lg:gap-10 lg:grid-cols-[220px_minmax(0,1fr)]">
         <div>
           <h2 className={`text-lg sm:text-xl font-black tracking-tight ${HOME_T1}`}>SNS 핫클립</h2>
-          <p className={`mt-1 text-xs ${HOME_T3}`}>YouTube · CHZZK · TikTok 에서 덕지가 고른 영상</p>
         </div>
         {clips && clips.length === 0 ? (
           <p className={`py-6 text-sm ${HOME_T3}`}>곧 덕지가 고른 영상이 올라와요.</p>
@@ -212,81 +206,153 @@ export function HomeHotClipsSection() {
 }
 
 // ---------------------------------------------------------------------------
-// 3. 덕지 펀딩: 진행 중·목표 달성 펀딩을 좌우로 넘겨 봄
+// 3. 덕지 펀딩: 한 장씩 크게 보여 주고 좌우로 넘김 (hj 12-22, 운영 홈의 펀딩 대문처럼). 높이는 낮게 유지
+//    관리자 › 펀딩 관리 › 홈 대문 배너가 있으면 그것, 없으면 진행 중 펀딩 대표 사진
 // ---------------------------------------------------------------------------
+type FundingSlide = { key: string; imageUrl: string; mobileImageUrl?: string | null; badge: string; title: string; subtitle: string; href: string; external: boolean; project?: FundingProject }
+const FUNDING_ROTATE_MS = 6000
+
 function dDay(p: FundingProject) {
   const left = daysLeft(p.endDate)
   return left < 0 ? "마감" : left === 0 ? "오늘 마감" : `D-${left}`
 }
 
 export function HomeFundingSection() {
-  const [projects, setProjects] = React.useState<FundingProject[] | null>(null)
-  const scroller = useHScroll()
+  const [slides, setSlides] = React.useState<FundingSlide[] | null>(null)
+  const [index, setIndex] = React.useState(0)
+  const [paused, setPaused] = React.useState(false)
 
   React.useEffect(() => {
     let alive = true
-    fundingService
-      .getAllProjects()
-      .catch(() => [] as FundingProject[])
-      .then((list) => {
-        if (!alive) return
-        // 아직 마감 전인 펀딩을 앞에, 그다음 진행 중 > 목표 달성, 진행률·참여 인원 순
-        const score = (p: FundingProject) => (daysLeft(p.endDate) >= 0 ? 4 : 0) * 100000 + (p.status === "live" ? 2 : 1) * 100000 + progressOf(p) * 10 + p.currentCount
-        setProjects(list.filter((p) => p.status === "live" || p.status === "success").sort((a, b) => score(b) - score(a)).slice(0, 12))
-      })
+    Promise.all([fundingService.getHomeBanners().catch(() => []), fundingService.getAllProjects().catch(() => [] as FundingProject[])]).then(([banners, projects]) => {
+      if (!alive) return
+      const byId = new Map(projects.map((p) => [p.id, p]))
+      const isExt = (h: string) => /^https?:\/\//.test(h)
+      if (banners.length) {
+        setSlides(
+          banners.map((b) => {
+            const linked = b.projectId ? byId.get(b.projectId) : undefined
+            const href = b.linkUrl || (b.projectId ? `/funding/detail/?id=${encodeURIComponent(b.projectId)}` : "/funding/")
+            return {
+              key: `b-${b.id}`,
+              imageUrl: b.imageUrl,
+              mobileImageUrl: b.mobileImageUrl,
+              badge: b.badge || (linked ? displayStatus(linked) : "덕지 펀딩"),
+              title: b.title || linked?.title || "덕지 펀딩",
+              subtitle: b.subtitle || linked?.summary || "",
+              href,
+              external: isExt(href),
+              project: linked,
+            }
+          }),
+        )
+        return
+      }
+      // 아직 마감 전인 펀딩을 앞에, 그다음 진행 중 > 목표 달성, 진행률·참여 인원 순
+      const score = (p: FundingProject) => (daysLeft(p.endDate) >= 0 ? 400000 : 0) + (p.status === "live" ? 200000 : 100000) + progressOf(p) * 10 + p.currentCount
+      setSlides(
+        projects
+          .filter((p) => (p.status === "live" || p.status === "success") && (p.thumbnailUrl || p.images?.[0]))
+          .sort((x, y) => score(y) - score(x))
+          .slice(0, 8)
+          .map((p) => ({
+            key: `p-${p.id}`,
+            imageUrl: p.thumbnailUrl || p.images[0],
+            badge: displayStatus(p),
+            title: p.title,
+            subtitle: p.summary,
+            href: `/funding/detail/?id=${encodeURIComponent(p.id)}`,
+            external: false,
+            project: p,
+          })),
+      )
+    })
     return () => {
       alive = false
     }
   }, [])
 
+  const count = slides?.length || 0
+  React.useEffect(() => {
+    if (count < 2 || paused) return
+    const t = window.setInterval(() => setIndex((i) => (i + 1) % count), FUNDING_ROTATE_MS)
+    return () => window.clearInterval(t)
+  }, [count, paused])
+  const go = (dir: -1 | 1) => setIndex((i) => (i + dir + count) % count)
+  const cur = slides && slides.length ? slides[index % slides.length] : null
+
   return (
     <HomeSection id="section-home-funding" label="덕지 펀딩">
-      <HomeSectionHeader
-        title="덕지 펀딩"
-        sub="생일카페 · 대관 · 굿즈를 팬들과 함께"
-        href="/funding/"
-        right={projects && projects.length > 0 ? <HomeArrows label="펀딩" onPrev={scroller.prev} onNext={scroller.next} /> : null}
-      />
-      {projects === null ? (
-        <div className="flex gap-4 overflow-hidden">
-          {Array.from({ length: 5 }, (_, i) => (
-            <div key={i} className={`w-[210px] sm:w-[230px] shrink-0 aspect-[16/10] rounded-xl animate-pulse ${HOME_SURFACE}`} />
-          ))}
-        </div>
-      ) : projects.length ? (
-        <ul ref={scroller.ref} className="flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {projects.map((p) => {
-            const pct = progressOf(p)
-            const img = p.thumbnailUrl || p.images?.[0]
-            return (
-              <li key={p.id} className="w-[210px] sm:w-[230px] shrink-0 snap-start">
-                <Link href={`/funding/detail/?id=${encodeURIComponent(p.id)}`} className="group block">
-                  <div className={`relative aspect-[16/10] rounded-xl overflow-hidden ${HOME_SURFACE}`}>
-                    {img && <img src={img} alt="" loading="lazy" className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />}
-                    <span className="absolute top-1.5 left-1.5 px-1.5 py-px rounded-full bg-black/65 text-[10px] font-bold text-white">{displayStatus(p)}</span>
-                    <span className="absolute top-1.5 right-1.5 px-1.5 py-px rounded-full bg-amber-400 text-[10px] font-black text-zinc-950">{dDay(p)}</span>
-                  </div>
-                  <p className={`mt-2 text-sm font-bold truncate ${HOME_T1} ${HOME_HOVER_TEXT}`}>{p.title}</p>
-                  <div className="mt-1.5 flex items-center gap-2">
-                    <span className="text-sm font-black text-amber-600 dark:text-amber-300 tabular-nums">{pct}%</span>
-                    <span className="flex-1 h-1 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
-                      <span className="block h-full rounded-full bg-amber-500 dark:bg-amber-300" style={{ width: `${Math.min(100, pct)}%` }} />
+      <HomeSectionHeader title="덕지 펀딩" href="/funding/" linkLabel="덕지 펀딩" />
+      <div
+        className={`relative h-[220px] sm:h-[280px] lg:h-[320px] rounded-2xl overflow-hidden ${HOME_SURFACE}`}
+        onMouseEnter={() => setPaused(true)}
+        onMouseLeave={() => setPaused(false)}
+      >
+        {slides === null ? (
+          <div className="absolute inset-0 animate-pulse" />
+        ) : cur ? (
+          <>
+            <a href={cur.href} target={cur.external ? "_blank" : undefined} rel={cur.external ? "noopener noreferrer" : undefined} className="group absolute inset-0 block">
+              <picture className="block w-full h-full">
+                {cur.mobileImageUrl && <source media="(max-width: 767px)" srcSet={cur.mobileImageUrl} />}
+                <img key={cur.key} src={cur.imageUrl} alt={cur.title} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.02]" />
+              </picture>
+              <span className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/80 via-black/40 to-transparent" />
+              <span className="absolute left-5 sm:left-8 bottom-5 sm:bottom-7 right-16 max-w-xl text-white">
+                <span className="flex items-center gap-1.5">
+                  <span className="px-2 py-0.5 rounded-full bg-amber-400 text-[11px] font-black text-zinc-950">{cur.badge}</span>
+                  {cur.project && daysLeft(cur.project.endDate) >= 0 && <span className="px-2 py-0.5 rounded-full bg-black/55 text-[11px] font-bold tabular-nums">{dDay(cur.project)}</span>}
+                </span>
+                <span className="mt-2 block text-lg sm:text-2xl font-black leading-tight line-clamp-2 break-keep">{cur.title}</span>
+                {cur.subtitle && <span className="hidden sm:block mt-1 text-sm text-white/80 line-clamp-1">{cur.subtitle}</span>}
+                {cur.project && (
+                  <span className="mt-3 flex items-center gap-2 max-w-sm">
+                    <span className="text-sm font-black text-amber-300 tabular-nums">{progressOf(cur.project)}%</span>
+                    <span className="flex-1 h-1 rounded-full bg-white/20 overflow-hidden">
+                      <span className="block h-full rounded-full bg-amber-300" style={{ width: `${Math.min(100, progressOf(cur.project))}%` }} />
                     </span>
-                    <span className={`text-[11px] tabular-nums ${HOME_T3}`}>{p.currentCount}명</span>
-                  </div>
-                </Link>
-              </li>
-            )
-          })}
-        </ul>
-      ) : (
-        <p className={`py-8 text-center text-sm ${HOME_T3}`}>
-          지금 진행 중인 펀딩이 없어요.{" "}
-          <Link href="/funding/new/" className="font-bold text-amber-600 dark:text-amber-300 hover:underline">
-            펀딩 열기
-          </Link>
-        </p>
-      )}
+                    <span className="text-[11px] text-white/70 tabular-nums">{cur.project.currentCount}명</span>
+                  </span>
+                )}
+              </span>
+            </a>
+            {count > 1 && (
+              <>
+                {([-1, 1] as const).map((dir) => (
+                  <button
+                    key={dir}
+                    type="button"
+                    aria-label={dir < 0 ? "이전 펀딩" : "다음 펀딩"}
+                    onClick={() => go(dir)}
+                    className={`absolute top-1/2 -translate-y-1/2 ${dir < 0 ? "left-3" : "right-3"} w-9 h-9 rounded-full bg-black/45 hover:bg-black/70 text-white flex items-center justify-center transition-colors`}
+                  >
+                    <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2.4}><path d={dir < 0 ? "m15 18-6-6 6-6" : "m9 18 6-6-6-6"} /></svg>
+                  </button>
+                ))}
+                <div className="absolute right-4 top-4 sm:top-auto sm:right-5 sm:bottom-5 flex items-center gap-1.5">
+                  {slides.map((sl, i) => (
+                    <button
+                      key={sl.key}
+                      type="button"
+                      aria-label={`${i + 1}번째 펀딩`}
+                      onClick={() => setIndex(i)}
+                      className={`h-1.5 rounded-full transition-all ${i === index % count ? "w-5 bg-amber-300" : "w-1.5 bg-white/50 hover:bg-white/80"}`}
+                    />
+                  ))}
+                </div>
+              </>
+            )}
+          </>
+        ) : (
+          <div className={`absolute inset-0 flex flex-col items-center justify-center gap-2 text-sm ${HOME_T3}`}>
+            지금 진행 중인 펀딩이 없어요.
+            <Link href="/funding/new/" className="font-bold text-amber-600 dark:text-amber-300 hover:underline">
+              펀딩 열기
+            </Link>
+          </div>
+        )}
+      </div>
     </HomeSection>
   )
 }
@@ -320,7 +386,7 @@ export function HomeGallerySection() {
   // 5개를 한 줄로 길게 (hj 12-22). 좁은 화면은 옆으로 밀어 봄
   return (
     <HomeSection id="section-home-gallery" label="오늘의 인기글">
-      <HomeSectionHeader title={isHot ? "오늘의 인기글" : "덕지 갤러리 새 글"} sub="덕지 갤러리" href="/community/gallery/" linkLabel="갤러리 가기" />
+      <HomeSectionHeader title={isHot ? "오늘의 인기글" : "새로 올라온 글"} href="/community/gallery/" linkLabel="덕지 갤러리" />
       {posts === null ? (
         <div className={`h-16 rounded-lg animate-pulse ${HOME_SURFACE}`} />
       ) : posts.length ? (
