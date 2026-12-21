@@ -98,7 +98,7 @@ export function HeaderAuth({
         <a
           href="/login"
           onClick={() => setIsPerksOpen(false)}
-          className="inline-flex items-center gap-1 h-8 px-2.5 rounded-full text-xs font-bold text-zinc-300 hover:text-white hover:bg-zinc-800/60 transition-colors whitespace-nowrap"
+          className="inline-flex items-center gap-1 h-8 px-2.5 rounded-full text-xs font-bold text-zinc-700 hover:text-black hover:bg-black/5 dark:text-zinc-300 dark:hover:text-white dark:hover:bg-zinc-800/60 transition-colors whitespace-nowrap"
         >
           <User className="w-3.5 h-3.5 sm:hidden" />
           <span>로그인</span>

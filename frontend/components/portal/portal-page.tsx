@@ -41,6 +41,7 @@ import { HomeShowcase } from "@/components/home/home-showcase"
 import { IntegratedSearchBar } from "@/components/home/integrated-search-bar"
 import { AD_APPLY_HREF, BottomAdSlot, WingAdSlot } from "@/components/home/home-ad-slot"
 import { PopupHero } from "@/components/portal/popup-hero"
+import { WinterStage } from "@/components/home/winter-stage"
 
 // 대분류 페이지(store·community·play)는 소분류 바로가기만, 소분류 페이지는 그 섹션 하나만 보여 줌
 // 팝업 대분류(/popups/)는 바로가기 대신 '지금 뜨는 팝업' 목록을 바로 보여 줌
@@ -192,7 +193,7 @@ export function PortalPage({ view = "home" }: { view?: PortalView }) {
   }
 
   return (
-    <div className="min-h-screen bg-transparent text-zinc-100 flex flex-col selection:bg-amber-400 selection:text-black">
+    <div className={`min-h-screen text-zinc-100 flex flex-col selection:bg-amber-400 selection:text-black ${view === "home" ? "bg-white dark:bg-black" : "bg-transparent"}`}>
       {/* Top Navigation */}
       <Navbar
         activeTab={activeTab}
@@ -211,8 +212,13 @@ export function PortalPage({ view = "home" }: { view?: PortalView }) {
 
       {view === "home" && (
       <>
+      {/* 0. 상단 메뉴 바로 아래 겨울 무대: 크리스마스 장식·눈·쌓인 눈 위에서 노는 3D 덕지 캐릭터 (hj 12-21) */}
+      <div style={{ paddingTop: "var(--site-header-h, 96px)" }}>
+        <WinterStage />
+      </div>
+
       {/* 1. 상단 파노라마 와이드 레이아웃: 맨 위 통합검색 + 왼쪽 광고 + 가운데 큰 카드 + 오른쪽 광고 */}
-      <div className="w-full max-w-[1720px] mx-auto px-2 sm:px-4 lg:px-6 pt-24 sm:pt-28 lg:pt-32 pb-8">
+      <div className="w-full max-w-[1720px] mx-auto px-2 sm:px-4 lg:px-6 pt-6 sm:pt-8 pb-8">
         {/* 맨 위 통합 검색창: 좌우 배너까지 이어지는 포털식 긴 검색창 */}
         <section id="section-search" className="relative z-40 w-full mb-4 lg:mb-5">
           <IntegratedSearchBar onSearch={(q) => setSearchQuery(q)} />

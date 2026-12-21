@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { useEffect, useRef } from "react"
+import { usePathname } from "next/navigation"
 
 interface Flake {
   x: number
@@ -16,15 +17,16 @@ interface Flake {
   sparkle: boolean
 }
 
-const FAIRY_COLORS = [
-  "bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.85)]",
-  "bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.85)]",
-  "bg-sky-200 shadow-[0_0_8px_rgba(186,230,253,0.85)]",
-  "bg-rose-400 shadow-[0_0_8px_rgba(251,113,133,0.85)]",
-  "bg-white shadow-[0_0_8px_rgba(255,255,255,0.9)]",
-]
 
+// 홈(/)은 상단 메뉴 바로 아래 겨울 무대(components/home/winter-stage.tsx)가 눈·장식을 따로 그려서 여기선 그리지 않음.
+// 다른 화면은 눈이 상단 메뉴 아래로만 보이게 상단 메뉴(z-50)보다 아래(z-40)에 깜
 export function ChristmasSnowEffect() {
+  const onHome = usePathname() === "/"
+  if (onHome) return null
+  return <ChristmasSnowLayer />
+}
+
+function ChristmasSnowLayer() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
 
   useEffect(() => {
@@ -139,25 +141,11 @@ export function ChristmasSnowEffect() {
         }}
       />
 
-      {/* 상단 최상단 크리스마스 전구 가랜드 (초슬림, 클릭 방해 없음) */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed top-0 inset-x-0 z-[65] flex items-center justify-around px-3 h-2.5 overflow-hidden"
-      >
-        {Array.from({ length: 18 }).map((_, idx) => (
-          <span
-            key={idx}
-            className={`w-1.5 h-1.5 rounded-full xmas-twinkle ${FAIRY_COLORS[idx % FAIRY_COLORS.length]}`}
-            style={{ animationDelay: `${(idx % 5) * 0.45}s` }}
-          />
-        ))}
-      </div>
-
       {/* 전역 눈 내리는 캔버스 */}
       <canvas
         ref={canvasRef}
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-[55]"
+        className="pointer-events-none fixed inset-0 z-40"
       />
     </>
   )

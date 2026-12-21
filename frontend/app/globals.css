@@ -281,3 +281,31 @@
     padding-bottom: calc(60px + env(safe-area-inset-bottom));
   }
 }
+
+/* 홈 겨울 무대 (components/home/winter-stage.tsx) — 라이트: 겨울 낮 하늘 / 다크: 눈 내리는 밤 */
+.winter-sky {
+  background:
+    radial-gradient(900px 220px at 20% 0%, rgba(255, 255, 255, 0.55), transparent 70%),
+    linear-gradient(180deg, #b9cfe6 0%, #d6e4f2 55%, #e9f1f9 100%);
+}
+.dark .winter-sky {
+  background:
+    radial-gradient(640px 220px at 18% 8%, rgba(34, 197, 94, 0.10), transparent 70%),
+    radial-gradient(640px 220px at 82% 8%, rgba(56, 189, 248, 0.10), transparent 70%),
+    linear-gradient(180deg, #02040a 0%, #07101f 55%, #0d1a33 100%);
+}
+.winter-hill-far { fill: #c9d9ea; }
+.winter-hill-near { fill: #dbe6f2; }
+.dark .winter-hill-far { fill: #13203a; }
+.dark .winter-hill-near { fill: #1b2b4a; }
+.winter-snow-shade { stop-color: #dce7f3; }
+.dark .winter-snow-shade { stop-color: #c3d1e3; }
+.dark .winter-front-drift { fill: #eef3fa; }
+.winter-bulb { animation: winter-bulb 2.2s ease-in-out infinite; }
+@keyframes winter-bulb {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .winter-bulb { animation: none; opacity: 0.9; }
+}

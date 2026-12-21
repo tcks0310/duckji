@@ -82,7 +82,7 @@ export function LanguageSelector({ isMobile = false }: { isMobile?: boolean }) {
   }
 
   return (
-    <div className="flex items-center bg-zinc-900/90 border border-zinc-800/90 p-0.5 sm:p-1 rounded-full shadow-inner select-none gap-0.5 sm:gap-1">
+    <div className="flex items-center bg-zinc-100 border border-black/10 dark:bg-zinc-900/90 dark:border-white/10 p-0.5 sm:p-1 rounded-full shadow-inner select-none gap-0.5 sm:gap-1">
       {SUPPORTED_LANGUAGES.map((lang) => {
         const isSelected = currentLang === lang.code
         return (
@@ -91,8 +91,8 @@ export function LanguageSelector({ isMobile = false }: { isMobile?: boolean }) {
             onClick={() => handleSelectLanguage(lang.code)}
             className={`relative flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-full transition-all cursor-pointer ${
               isSelected
-                ? "bg-zinc-800 border border-zinc-500 text-white"
-                : "border border-transparent hover:bg-zinc-800/80 hover:border-zinc-700 opacity-75 hover:opacity-100"
+                ? "bg-white border border-black/20 text-zinc-900 dark:bg-zinc-800 dark:border-white/30 dark:text-white"
+                : "border border-transparent hover:bg-black/5 dark:hover:bg-zinc-800/80 opacity-75 hover:opacity-100"
             }`}
             title={`${lang.name} (${lang.nativeName})`}
             aria-label={`${lang.name} 번역`}

@@ -33,8 +33,8 @@ export function EffectsToggle() {
     <button
       type="button"
       onClick={toggle}
-      className={`h-8 w-8 inline-flex items-center justify-center rounded-full transition-colors shrink-0 hover:bg-zinc-800/60 ${
-        on ? "text-amber-300 hover:text-amber-200" : "text-zinc-500 hover:text-zinc-300"
+      className={`h-8 w-8 inline-flex items-center justify-center rounded-full transition-colors shrink-0 hover:bg-black/5 dark:hover:bg-zinc-800/60 ${
+        on ? "text-amber-600 hover:text-amber-700 dark:text-amber-300 dark:hover:text-amber-200" : "text-zinc-400 hover:text-zinc-700 dark:text-zinc-500 dark:hover:text-zinc-300"
       }`}
       title={label}
       aria-label={label}

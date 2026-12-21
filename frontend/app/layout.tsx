@@ -10,6 +10,7 @@ import { MouseDuckjiFollower } from "@/components/effects/mouse-duckji-follower"
 import { HideInApp } from "@/components/effects/hide-in-app"
 import { AppModeMarker } from "@/components/effects/app-mode-marker"
 import { APP_DETECT_SCRIPT } from "@/lib/app-mode-script"
+import { THEME_INIT_SCRIPT } from "@/lib/site-theme-script"
 import { ChristmasSnowEffect } from "@/components/effects/christmas-snow-effect"
 import { HideOnAdmin } from "@/components/effects/hide-on-admin"
 import { MobileTabBar } from "@/components/navigation/mobile-tab-bar"
@@ -260,7 +261,7 @@ export default function RootLayout({
   }
 
   return (
-    <html lang="ko" className="dark scroll-smooth">
+    <html lang="ko" className="dark scroll-smooth" suppressHydrationWarning>
       <head>
         {/* duckji.com -> www.duckji.com 즉시 리다이렉트 (클라이언트 0ms 안전장치) */}
         <script
@@ -270,6 +271,8 @@ export default function RootLayout({
         />
         {/* 덕지 앱(웹뷰)에서 열렸으면 <html class="is-app"> (lib/app-mode.ts) */}
         <script dangerouslySetInnerHTML={{ __html: APP_DETECT_SCRIPT }} />
+        {/* 라이트·다크 모드: 저장된 값을 첫 화면 전에 붙임 (lib/site-theme.ts) */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <link rel="icon" href="/logo.png" />
         <link rel="apple-touch-icon" href="/logo.png" />
         <link rel="alternate" type="text/plain" title="LLMs.txt" href="https://www.duckji.com/llms.txt" />
