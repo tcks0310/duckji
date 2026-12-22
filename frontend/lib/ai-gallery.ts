@@ -261,6 +261,8 @@ export type AiGalleryArtworkInput = Omit<AiGalleryArtwork, "slot" | "updatedAt" 
 // 화면에 거는 작품 (관리자가 올린 작품 또는 샘플)
 export interface DisplayArtwork {
   slot: number
+  displayNo?: number // 전체 순번 (1관: 1~20, 2관: 21~40, ..., 5관: 81~100)
+  sourceSlot?: number // DB 원본 슬롯 번호 (구매 링크 연동)
   title: string
   artist: string
   description: string
@@ -268,6 +270,8 @@ export interface DisplayArtwork {
   sample: boolean
   sale: ArtworkSale | null
 }
+
+export const HALL_SIZE = 20
 
 const SAMPLE_INFO: { title: string; desc: string }[] = [
   { title: "새벽의 파동", desc: "해가 뜨기 직전 한강 위로 번지는 빛의 결을 알고리즘으로 풀어낸 작품" },
@@ -341,8 +345,37 @@ export function buildDisplayArtworks(registered: AiGalleryArtwork[] | null): Dis
   return FRAME_SPOTS.map((spot) => {
     const a = registered?.find((r) => r.slot === spot.slot)
     return a
-      ? { slot: a.slot, title: a.title, artist: a.artist, description: a.description, imageUrl: a.imageUrl || null, sample: false, sale: a.sale ?? null }
-      : sampleArtwork(spot.slot)
+      ? { slot: a.slot, displayNo: a.slot, sourceSlot: a.slot, title: a.title, artist: a.artist, description: a.description, imageUrl: a.imageUrl || null, sample: false, sale: a.sale ?? null }
+      : { ...sampleArtwork(spot.slot), displayNo: spot.slot, sourceSlot: spot.slot }
+  })
+}
+
+// 1관(1~20), 2관(21~40), 3관(41~60), 4관(61~80), 5관(81~100) 순번대로 20점씩 구성
+export function buildHallArtworks(registered: AiGalleryArtwork[] | null, hallNo: number): DisplayArtwork[] {
+  const start = (hallNo - 1) * HALL_SIZE + 1
+  return Array.from({ length: HALL_SIZE }, (_, idx) => {
+    const globalNo = start + idx
+    const physicalSlot = idx + 1
+    const a = registered?.find((r) => r.slot === globalNo)
+    if (a) {
+      return {
+        slot: physicalSlot,
+        displayNo: globalNo,
+        sourceSlot: globalNo,
+        title: a.title,
+        artist: a.artist,
+        description: a.description,
+        imageUrl: a.imageUrl || null,
+        sample: false,
+        sale: a.sale ?? null,
+      }
+    }
+    return {
+      ...sampleArtwork(globalNo),
+      slot: physicalSlot,
+      displayNo: globalNo,
+      sourceSlot: globalNo,
+    }
   })
 }
 
@@ -433,4 +466,19 @@ export function useAiGalleryArtworks() {
     }
   }, [])
   return artworks
+}
+
+// 등록 작품 원본 목록 (1관~5관 전환 시 재요청 없이 20개씩 순번대로 슬라이스)
+export function useAiGalleryRawArtworks() {
+  const [raw, setRaw] = useState<AiGalleryArtwork[] | null | undefined>(undefined)
+  useEffect(() => {
+    let alive = true
+    fetchAiGalleryArtworks()
+      .then((list) => alive && setRaw(list))
+      .catch(() => alive && setRaw(null))
+    return () => {
+      alive = false
+    }
+  }, [])
+  return raw
 }

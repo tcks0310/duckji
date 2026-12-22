@@ -1224,7 +1224,7 @@ function useArtworkTexture(art: DisplayArtwork) {
     let alive = true
     let made: THREE.Texture | null = null
     if (!art.imageUrl) {
-      const c = drawSampleArt(art.slot)
+      const c = drawSampleArt(art.displayNo ?? art.slot)
       made = canvasTexture(c)
       setState({ tex: made, aspect: c.width / c.height, failed: false })
     } else {
@@ -1265,7 +1265,7 @@ function useArtworkTexture(art: DisplayArtwork) {
       alive = false
       made?.dispose()
     }
-  }, [art.slot, art.imageUrl, art.title])
+  }, [art.slot, art.displayNo, art.imageUrl, art.title])
   return state
 }
 
@@ -1300,7 +1300,7 @@ function ArtFrame({
           ctx.fillRect(0, 0, w, h)
           ctx.fillStyle = "#9a9aa0"
           ctx.font = `600 34px ${FONT}`
-          ctx.fillText(`No. ${String(art.slot).padStart(2, "0")}`, 28, 52)
+          ctx.fillText(`No. ${String(art.displayNo ?? art.slot).padStart(2, "0")}`, 28, 52)
           ctx.fillStyle = "#1f1f22"
           ctx.font = `700 44px ${FONT}`
           ctx.fillText(art.title.length > 13 ? `${art.title.slice(0, 13)}…` : art.title, 28, 112)
@@ -1311,7 +1311,7 @@ function ArtFrame({
         512,
         200
       ),
-    [art.slot, art.title, art.artist]
+    [art.slot, art.displayNo, art.title, art.artist]
   )
   useEffect(() => () => washTex.dispose(), [washTex])
   useEffect(() => () => label.dispose(), [label])

@@ -34,6 +34,7 @@ import {
 } from "lucide-react"
 import {
   FRAME_SPOTS,
+  HALL_SIZE,
   LARGE_MEDIA_WALL,
   PARTITIONS,
   ROOM,
@@ -41,9 +42,10 @@ import {
   ROOM_AREA_PYEONG,
   STATIONS,
   artworkBuyHref,
+  buildHallArtworks,
   ZONE_NAMES,
   routeBetween,
-  useAiGalleryArtworks,
+  useAiGalleryRawArtworks,
   zoneOf,
   type DisplayArtwork,
 } from "@/lib/ai-gallery"
@@ -82,7 +84,7 @@ function loadHallNames(): Record<HallNo, string> {
 }
 
 function artSrc(art: DisplayArtwork) {
-  return art.imageUrl ?? drawSampleArt(art.slot).toDataURL("image/jpeg", 0.9)
+  return art.imageUrl ?? drawSampleArt(art.displayNo ?? art.slot).toDataURL("image/jpeg", 0.9)
 }
 
 // ---------------- 평면도 (로드맵) ----------------
@@ -90,8 +92,8 @@ interface MiniMapHandle {
   setPose: (p: GalleryPose) => void
 }
 
-const MiniMap = React.forwardRef<MiniMapHandle, { current: number | null; focus: number | null; onStation: (id: number) => void; onSlot: (slot: number) => void }>(
-  function MiniMap({ current, focus, onStation, onSlot }, ref) {
+const MiniMap = React.forwardRef<MiniMapHandle, { current: number | null; focus: number | null; hallStart: number; onStation: (id: number) => void; onSlot: (slot: number) => void }>(
+  function MiniMap({ current, focus, hallStart, onStation, onSlot }, ref) {
     const [pose, setPose] = useState<GalleryPose>({ x: STATIONS[0].x, z: STATIONS[0].z, yaw: 0 })
     useImperativeHandle(ref, () => ({ setPose }), [])
     const S = 4.2 // px per m (400평 22m x 60m 스케일)
@@ -138,7 +140,7 @@ const MiniMap = React.forwardRef<MiniMapHandle, { current: number | null; focus:
           <title>{LARGE_MEDIA_WALL.title}</title>
         </rect>
         <polyline points={route} fill="none" stroke="#f0a020" strokeWidth={2.2} strokeDasharray="5 5" />
-        {FRAME_SPOTS.map((f) => (
+        {FRAME_SPOTS.slice(0, HALL_SIZE).map((f, idx) => (
           <circle
             key={f.slot}
             cx={px(f.x)}
@@ -148,7 +150,7 @@ const MiniMap = React.forwardRef<MiniMapHandle, { current: number | null; focus:
             className="cursor-pointer"
             onClick={() => onSlot(f.slot)}
           >
-            <title>{`No. ${f.slot}`}</title>
+            <title>{`No. ${hallStart + idx}`}</title>
           </circle>
         ))}
         {STATIONS.map((s) => (
@@ -265,7 +267,7 @@ function VideoModal({ onClose }: { onClose: () => void }) {
 
 // ---------------- 메인 ----------------
 export default function GalleryExperience() {
-  const artworks = useAiGalleryArtworks()
+  const rawArtworks = useAiGalleryRawArtworks()
   const controllerRef = useRef<GalleryController | null>(null)
   const miniRef = useRef<MiniMapHandle>(null)
   const poseRef = useRef<GalleryPose>({ x: STATIONS[0].x, z: STATIONS[0].z, yaw: 0 })
@@ -360,13 +362,21 @@ export default function GalleryExperience() {
     controllerRef.current?.focusSlot(slot)
   }, [userInput])
 
-  // 지금 위치에서 다음·이전 작품
+  // 지금 위치에서 다음·이전 작품 (현재 관 20점 기준 순환)
+  const artworks = useMemo(
+    () => (rawArtworks === undefined ? null : buildHallArtworks(rawArtworks, activeHall)),
+    [rawArtworks, activeHall]
+  )
+  const hallStart = (activeHall - 1) * HALL_SIZE + 1
+  const hallEnd = activeHall * HALL_SIZE
+
   const stepSlot = useCallback(
     (dir: 1 | -1) => {
-      const total = FRAME_SPOTS.length
+      const activeSpots = FRAME_SPOTS.slice(0, HALL_SIZE)
+      const total = activeSpots.length
       if (state.focus !== null) return ((state.focus - 1 + dir + total) % total) + 1
       const zone = zoneOf(poseRef.current.z)
-      const inZone = FRAME_SPOTS.filter((f) => zoneOf(f.z + (f.rotY === 0 ? 0.5 : f.rotY === Math.PI ? -0.5 : 0)) === zone)
+      const inZone = activeSpots.filter((f) => zoneOf(f.z + (f.rotY === 0 ? 0.5 : f.rotY === Math.PI ? -0.5 : 0)) === zone)
       const first = inZone[0]?.slot ?? 1
       return dir === 1 ? first : (((first - 2 + total) % total) + 1)
     },
@@ -466,6 +476,8 @@ export default function GalleryExperience() {
           <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="전시관 목록">
             {HALL_NUMBERS.map((n) => {
               const selected = activeHall === n
+              const rangeStart = (n - 1) * HALL_SIZE + 1
+              const rangeEnd = n * HALL_SIZE
               const label = hallNames[n] === `${n}관` ? `갤러리 ${n}관` : `${n}관 · ${hallNames[n]}`
               return (
                 <button
@@ -480,7 +492,7 @@ export default function GalleryExperience() {
                       : "bg-zinc-900 text-zinc-300 border border-zinc-800 hover:border-zinc-600 hover:text-white"
                   }`}
                 >
-                  {label}
+                  {label} <span className={`text-[11px] font-semibold ${selected ? "text-zinc-600" : "text-zinc-500"}`}>({rangeStart}~{rangeEnd})</span>
                 </button>
               )
             })}
@@ -624,7 +636,7 @@ export default function GalleryExperience() {
           >
             {fullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
           </button>
-          <MiniMap ref={miniRef} current={state.station} focus={state.focus} onStation={(id) => goStation(id)} onSlot={(s) => focusSlot(s)} />
+          <MiniMap ref={miniRef} current={state.station} focus={state.focus} hallStart={hallStart} onStation={(id) => goStation(id)} onSlot={(s) => focusSlot(s)} />
         </div>
 
         {/* 처음 안내 */}
@@ -639,7 +651,7 @@ export default function GalleryExperience() {
           <div className="absolute left-3 bottom-20 sm:left-4 sm:bottom-24 w-[min(300px,calc(100%-24px))] rounded-xl bg-white/95 shadow-xl border border-zinc-200 p-4 text-zinc-900">
             <div className="flex items-center justify-between gap-2">
               <span className="text-[11px] font-bold text-zinc-500">
-                No. {String(focused.slot).padStart(2, "0")} / {FRAME_SPOTS.length}
+                No. {String(focused.displayNo ?? focused.slot).padStart(2, "0")} ({hallStart}~{hallEnd}번)
               </span>
               {focused.sample && <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-500">샘플</span>}
             </div>
@@ -725,13 +737,15 @@ export default function GalleryExperience() {
       {/* 작품 목록 */}
       <section className="space-y-3">
         <div className="flex items-end justify-between gap-2">
-          <h2 className="text-lg font-extrabold text-zinc-900 dark:text-white">전시 작품 {FRAME_SPOTS.length}점</h2>
+          <h2 className="text-lg font-extrabold text-zinc-900 dark:text-white">
+            {activeHallBadge} 전시 작품 {HALL_SIZE}점 <span className="text-sm font-semibold text-zinc-400">({hallStart}번 ~ {hallEnd}번)</span>
+          </h2>
           <p className="text-xs text-zinc-500">작품을 누르면 전시장 안 그 액자 앞으로 이동해요</p>
         </div>
         <div className="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-7 gap-3">
           {(artworks ?? []).map((art) => (
             <ArtCard
-              key={`${art.slot}:${art.imageUrl ?? "s"}`}
+              key={`${activeHall}:${art.displayNo ?? art.slot}:${art.imageUrl ?? "s"}`}
               art={art}
               active={state.focus === art.slot}
               onClick={() => {
@@ -867,7 +881,7 @@ function SaleAction({ art, onClick }: { art: DisplayArtwork; onClick?: () => voi
   const price = `${art.sale.priceDp.toLocaleString()} DP`
   if (art.sale.soldOut) return <span className="text-xs font-bold text-zinc-400">{price} · 품절</span>
   return (
-    <Link href={artworkBuyHref(art.slot)} onClick={onClick} className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-zinc-900 text-white text-xs font-bold hover:bg-zinc-700">
+    <Link href={artworkBuyHref(art.sourceSlot ?? art.slot)} onClick={onClick} className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-zinc-900 text-white text-xs font-bold hover:bg-zinc-700">
       {price} 구매하기
     </Link>
   )
@@ -875,16 +889,18 @@ function SaleAction({ art, onClick }: { art: DisplayArtwork; onClick?: () => voi
 
 function ArtCard({ art, active, onClick }: { art: DisplayArtwork; active: boolean; onClick: () => void }) {
   const [src, setSrc] = useState<string | null>(art.imageUrl)
+  const displayNo = art.displayNo ?? art.slot
   useEffect(() => {
-    if (!art.imageUrl) setSrc(drawSampleArt(art.slot).toDataURL("image/jpeg", 0.7))
-  }, [art.imageUrl, art.slot])
+    if (!art.imageUrl) setSrc(drawSampleArt(displayNo).toDataURL("image/jpeg", 0.7))
+    else setSrc(art.imageUrl)
+  }, [art.imageUrl, displayNo])
   return (
     <button type="button" onClick={onClick} className={`group text-left rounded-xl overflow-hidden border bg-white dark:bg-zinc-900/70 transition-all hover:-translate-y-0.5 ${active ? "border-amber-400" : "border-black/10 dark:border-zinc-800 hover:border-black/15 dark:hover:border-zinc-600"}`}>
       <div className="aspect-[4/5] bg-[#f2f2f0] p-2 flex items-center justify-center">
         {src && <img src={src} alt={art.title} loading="lazy" className="max-w-full max-h-full object-contain shadow-md" />}
       </div>
       <div className="p-2">
-        <div className="text-[10px] font-bold text-zinc-500">No. {String(art.slot).padStart(2, "0")}</div>
+        <div className="text-[10px] font-bold text-zinc-500">No. {String(displayNo).padStart(2, "0")}</div>
         <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100 truncate group-hover:text-amber-700 dark:group-hover:text-amber-300">{art.title}</div>
         <div className="text-[10px] text-zinc-500 truncate">{art.artist}</div>
         {art.sale && (
