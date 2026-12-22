@@ -3,7 +3,7 @@
 import * as React from "react"
 import { useState, useEffect, useRef } from "react"
 import { motion, AnimatePresence } from "framer-motion"
-import { User, Edit3, LogOut, Settings, Heart, Ticket, Zap, ChevronDown } from "lucide-react"
+import { User, Edit3, LogOut, Settings, Heart, Ticket, ChevronDown } from "lucide-react"
 import { UserProfile } from "@/components/auth/types"
 import { useIsAdmin } from "@/lib/admin-access"
 import { useMemberPoints } from "@/lib/member-points"
@@ -132,23 +132,10 @@ export function HeaderAuth({
                 transition={{ duration: 0.16, ease: "easeOut" }}
                 className="absolute top-full right-0 pt-2 z-50 w-[260px]"
               >
-                <div className="bg-zinc-950/95 backdrop-blur-2xl border border-zinc-700/80 rounded-2xl p-3 shadow-xl space-y-2.5">
-                  <div className="flex items-center gap-1.5">
-                    <span className="font-black text-xs text-white">신규 가입 이벤트</span>
-                  </div>
-                  <div className="p-2.5 rounded-2xl bg-zinc-900 border border-zinc-800 space-y-1">
-                    <div className="text-[11px] font-bold text-amber-300 flex items-center gap-1">
-                      <span>신규 가입 즉시 350 DP 증정</span>
-                    </div>
-                    <p className="text-[10px] text-zinc-400 leading-snug">
-                      카카오·네이버로 3초 만에 시작하고 팝업 사전예약 &amp; MBTI 무료 분석을 즐겨보세요.
-                    </p>
-                  </div>
-                  <div className="grid grid-cols-3 gap-1 text-[9px] text-center font-bold text-zinc-300">
-                    <div className="p-1 rounded-lg bg-zinc-900 border border-zinc-800">+350 DP</div>
-                    <div className="p-1 rounded-lg bg-zinc-900 border border-zinc-800">사전예약</div>
-                    <div className="p-1 rounded-lg bg-zinc-900 border border-zinc-800">무료 MBTI</div>
-                  </div>
+                <div className="rounded-xl p-3.5 space-y-1 bg-white text-zinc-900 border border-black/10 shadow-xl shadow-black/10 dark:bg-black dark:text-zinc-100 dark:border-white/10 dark:shadow-black/70">
+                  <p className="text-xs font-black">신규 가입 이벤트</p>
+                  <p className="text-xs font-bold text-amber-600 dark:text-amber-300">가입 즉시 350 DP 증정</p>
+                  <p className="text-[11px] leading-snug text-zinc-500 dark:text-zinc-400">카카오·네이버로 3초 만에 시작하고 팝업 사전예약 &amp; MBTI 무료 분석을 즐겨보세요.</p>
                 </div>
               </motion.div>
             )}
@@ -159,85 +146,86 @@ export function HeaderAuth({
   }
 
   const menuItem =
-    "w-full flex items-center gap-2 p-2 rounded-xl text-xs font-bold text-zinc-200 hover:text-white hover:bg-zinc-900 transition-colors"
+    "w-full flex items-center gap-2.5 px-5 py-2 text-sm font-semibold text-zinc-700 hover:text-zinc-950 hover:bg-black/[0.03] dark:text-zinc-300 dark:hover:text-white dark:hover:bg-white/[0.04] transition-colors"
+  const menuIcon = "w-4 h-4 text-zinc-400 dark:text-zinc-500"
 
   return (
-    <div
-      ref={rootRef}
-      className="relative shrink-0"
-    >
+    <div ref={rootRef} className="shrink-0">
       <button
         onClick={() => setIsMenuOpen((prev) => !prev)}
         aria-haspopup="menu"
         aria-expanded={isMenuOpen}
         aria-label="내 정보"
-        className="flex items-center gap-1.5 h-8 p-0.5 xl:pl-1 xl:pr-2 rounded-full bg-zinc-900 hover:bg-zinc-800 border border-emerald-500/40 text-xs font-bold text-white transition-colors"
+        className={`flex items-center gap-1.5 h-8 p-0.5 xl:pl-1 xl:pr-2 rounded-full text-xs font-bold transition-colors ${
+          isMenuOpen
+            ? "bg-black/[0.06] text-zinc-950 dark:bg-white/10 dark:text-white"
+            : "text-zinc-700 hover:text-zinc-950 hover:bg-black/5 dark:text-zinc-300 dark:hover:text-white dark:hover:bg-white/10"
+        }`}
       >
         {user.avatarUrl ? (
           <img src={user.avatarUrl} alt={user.name} className="w-6 h-6 rounded-full object-cover" />
         ) : (
-          <div className="w-6 h-6 rounded-full bg-emerald-500 text-black flex items-center justify-center text-[10px] font-black">
+          <div className="w-6 h-6 rounded-full bg-amber-400 text-zinc-950 flex items-center justify-center text-[10px] font-black">
             {user.name?.[0]}
           </div>
         )}
         {/* 좁은 화면(사이드탭을 쓰는 폭)에서는 프로필 사진만 */}
         <span className="hidden xl:inline max-w-[80px] truncate">{user.name}</span>
-        <span className="hidden xl:inline text-emerald-400 font-black">{userPoints}P</span>
-        <ChevronDown className={`hidden xl:block w-3.5 h-3.5 text-zinc-500 transition-transform duration-200 ${isMenuOpen ? "rotate-180" : ""}`} />
+        <ChevronDown className={`hidden xl:block w-3.5 h-3.5 text-zinc-400 transition-transform duration-200 ${isMenuOpen ? "rotate-180" : ""}`} />
       </button>
 
+      {/* 내 정보 창: 상단 메뉴 바로 아래 오른쪽에 붙어, 전체 메뉴와 같은 바탕·속도로 미끄러져 내려옴 */}
       <AnimatePresence>
         {isMenuOpen && (
           <motion.div
             role="menu"
-            initial={{ opacity: 0, y: 8, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 6, scale: 0.96 }}
-            transition={{ duration: 0.16, ease: "easeOut" }}
-            className="absolute top-full right-0 pt-2 z-50 w-60"
+            initial={{ clipPath: "inset(0 0 100% 0)", y: -8 }}
+            animate={{ clipPath: "inset(0 0 0% 0)", y: 0 }}
+            exit={{ clipPath: "inset(0 0 100% 0)", y: -8 }}
+            transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+            className="absolute right-0 top-full z-30 w-72 pb-2 overflow-hidden bg-white text-zinc-900 border-b border-l border-black/10 shadow-xl shadow-black/10 dark:bg-black dark:text-zinc-100 dark:border-white/10 dark:shadow-black/70"
           >
-            <div className="bg-zinc-950/95 backdrop-blur-2xl border border-zinc-800/90 rounded-2xl p-2 shadow-2xl shadow-black/90 ring-1 ring-white/10 space-y-1">
-              <div className="px-2 pt-1 pb-2 border-b border-zinc-900">
-                <div className="font-extrabold text-xs text-white truncate">{user.name}</div>
-                <div className="text-[10px] text-zinc-400 truncate">{user.email}</div>
+            <div className="flex items-center gap-3 px-5 pt-4 pb-3">
+              {user.avatarUrl ? (
+                <img src={user.avatarUrl} alt="" className="w-10 h-10 rounded-full object-cover" />
+              ) : (
+                <div className="w-10 h-10 rounded-full bg-amber-400 text-zinc-950 flex items-center justify-center text-sm font-black">{user.name?.[0]}</div>
+              )}
+              <div className="min-w-0 flex-1">
+                <div className="text-sm font-black truncate">{user.name}</div>
+                <div className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">{user.email}</div>
               </div>
-
-              <div className="p-2 rounded-xl bg-zinc-900 border border-emerald-500/30 flex items-center justify-between">
-                <a href="/mypage/?tab=points" className="flex items-center gap-2">
-                  <div className="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
-                    <Zap className="w-3.5 h-3.5 fill-emerald-400" />
-                  </div>
-                  <div>
-                    <div className="text-[9px] text-zinc-400 font-bold uppercase">보유 덕지포인트</div>
-                    <div className="text-xs font-black text-emerald-400">{userPoints} DP</div>
-                  </div>
-                </a>
-              </div>
-
+              <a href="/mypage/?tab=points" className="shrink-0 text-right">
+                <div className="text-[10px] font-bold text-zinc-400 dark:text-zinc-500">보유 DP</div>
+                <div className="text-sm font-black text-amber-600 dark:text-amber-300 tabular-nums">{userPoints.toLocaleString()}</div>
+              </a>
+            </div>
+            <div className="mx-5 border-t border-black/10 dark:border-white/10" />
+            <div className="py-1.5">
               <a role="menuitem" href="/mypage/" className={menuItem}>
-                <Edit3 className="w-3.5 h-3.5 text-emerald-400" />
+                <Edit3 className={menuIcon} />
                 <span>마이페이지</span>
               </a>
               <a role="menuitem" href="/mypage/?tab=tickets" className={menuItem}>
-                <Ticket className="w-3.5 h-3.5 text-amber-400" />
+                <Ticket className={menuIcon} />
                 <span>예약·웨이팅</span>
               </a>
               <a role="menuitem" href="/mypage/liked/" className={menuItem}>
-                <Heart className="w-3.5 h-3.5 text-rose-400" />
-                <span>찜한 항목 ({likedCount})</span>
+                <Heart className={menuIcon} />
+                <span>찜한 항목</span>
+                {likedCount > 0 && <span className="ml-auto text-xs text-zinc-400 tabular-nums">{likedCount}</span>}
               </a>
+            </div>
+            <div className="mx-5 border-t border-black/10 dark:border-white/10" />
+            <div className="pt-1.5">
               {isAdmin && (
-                <a role="menuitem" href="/admin" className={`app-hide ${menuItem} text-red-400 hover:text-red-300`}>
-                  <Settings className="w-3.5 h-3.5 text-red-400" />
+                <a role="menuitem" href="/admin" className={`app-hide ${menuItem}`}>
+                  <Settings className={menuIcon} />
                   <span>관리자 센터</span>
                 </a>
               )}
-              <button
-                role="menuitem"
-                onClick={handleLogout}
-                className="w-full flex items-center gap-2 p-2 rounded-xl text-[11px] text-zinc-500 hover:text-red-400 hover:bg-red-500/10 transition-colors"
-              >
-                <LogOut className="w-3 h-3" />
+              <button role="menuitem" onClick={handleLogout} className={`${menuItem} text-left`}>
+                <LogOut className={menuIcon} />
                 <span>로그아웃</span>
               </button>
             </div>
