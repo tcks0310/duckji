@@ -177,9 +177,16 @@ export function Navbar({
       )
     }
     measure()
+    const ro = new ResizeObserver(() => measure())
+    ro.observe(header)
+    header.querySelectorAll("nav, nav a, div").forEach((el) => ro.observe(el))
+    document.fonts?.ready.then(measure)
     window.addEventListener("resize", measure)
-    return () => window.removeEventListener("resize", measure)
-  }, [menuOpen])
+    return () => {
+      ro.disconnect()
+      window.removeEventListener("resize", measure)
+    }
+  }, [menuOpen, activeDropdown])
   // 판 높이 = 가장 긴 세로줄 높이. 글자가 길어 옆 줄과 겹치면 다음 줄만 그만큼 오른쪽으로 밀어 줌
   React.useLayoutEffect(() => {
     if (!menuOpen) return
@@ -190,8 +197,8 @@ export function Navbar({
       const col = megaCols[i]
       const el = megaColRefs.current[i]
       if (!col || !el) return col?.left ?? 0
-      const left = Math.max(col.left, prevRight)
-      prevRight = left + el.offsetWidth
+      const left = prevRight > col.left + 1 ? prevRight : col.left
+      prevRight = left + el.getBoundingClientRect().width
       return left
     })
     if (lefts.some((v, i) => v !== megaLefts[i])) setMegaLefts(lefts)
@@ -399,6 +406,7 @@ export function Navbar({
             size="iconSm"
             className="xl:hidden phone-hide rounded-full text-zinc-700 dark:text-zinc-300 ml-1 shrink-0 hover:bg-black/5 dark:hover:bg-zinc-800/60"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            aria-label="전체 메뉴 열기"
           >
             {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </Button>
@@ -495,7 +503,7 @@ export function Navbar({
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
             transition={{ type: "tween", duration: 0.25, ease: "easeOut" }}
-            className="xl:hidden fixed top-0 right-0 bottom-0 z-[61] w-[85vw] max-w-sm flex flex-col [&>*]:shrink-0 bg-black/95 border-l border-white/10 px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))] space-y-3 backdrop-blur-2xl overflow-y-auto overscroll-contain shadow-2xl shadow-black/60"
+            className="xl:hidden fixed top-0 right-0 bottom-0 z-[61] w-[85vw] max-w-sm flex flex-col [&>*]:shrink-0 bg-white dark:bg-black/95 border-l border-black/10 dark:border-white/10 px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))] space-y-3 backdrop-blur-2xl overflow-y-auto overscroll-contain shadow-2xl shadow-black/10 dark:shadow-black/60"
           >
             {/* 맨 위: 덕지 로고 (Gold) + 닫기 */}
             <div className="flex items-center justify-between pb-1">
@@ -517,7 +525,7 @@ export function Navbar({
                 className={`sm:ml-auto mr-1 shrink-0 inline-flex items-center gap-1 h-7 px-2.5 rounded-full border text-[11px] font-bold whitespace-nowrap transition-colors ${
                   currentPath === "/about"
                     ? "text-red-300 bg-red-500/15 border-red-500/40"
-                    : "text-amber-200 border-amber-400/30 hover:text-white hover:bg-zinc-800/60"
+                    : "text-zinc-600 border-black/10 hover:text-zinc-900 hover:bg-black/5 dark:text-zinc-300 dark:border-white/15 dark:hover:text-white dark:hover:bg-white/10"
                 }`}
               >
                 <Sparkles className="w-3 h-3 hidden min-[400px]:block" />
@@ -526,7 +534,7 @@ export function Navbar({
               <Button
                 variant="ghost"
                 size="iconSm"
-                className="rounded-full text-zinc-300 hover:bg-zinc-800/60"
+                className="rounded-full text-zinc-700 dark:text-zinc-300 hover:bg-black/5 dark:hover:bg-zinc-800/60"
                 onClick={() => setIsMobileMenuOpen(false)}
                 aria-label="메뉴 닫기"
               >
@@ -560,10 +568,10 @@ export function Navbar({
                     <a
                       href={group.href}
                       onClick={() => setIsMobileMenuOpen(false)}
-                      className="flex-1 flex items-center gap-2 px-2 py-2.5 rounded-xl hover:bg-white/5 transition-colors"
+                      className="flex-1 flex items-center gap-2 px-2 py-2.5 rounded-xl hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
                     >
                       <GroupIcon className={`w-4 h-4 ${tone.icon}`} />
-                      <span className="font-black text-sm text-white">{group.label}</span>
+                      <span className="font-black text-sm text-zinc-900 dark:text-white">{group.label}</span>
                     </a>
                     {hasChildren && (
                     <button
@@ -571,7 +579,7 @@ export function Navbar({
                       onClick={() => toggleMobileAccordion(group.id)}
                       aria-expanded={expanded}
                       aria-label={`${group.label} 소분류 ${expanded ? "접기" : "펼치기"}`}
-                      className="shrink-0 w-9 h-9 flex items-center justify-center rounded-xl text-zinc-400 hover:text-white hover:bg-white/5 transition-colors [@media(hover:hover)]:hidden"
+                      className="shrink-0 w-9 h-9 flex items-center justify-center rounded-xl text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 transition-colors [@media(hover:hover)]:hidden"
                     >
                       <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${expanded ? "rotate-180" : ""}`} />
                     </button>
@@ -584,7 +592,7 @@ export function Navbar({
                         initial={{ height: 0, opacity: 0 }}
                         animate={{ height: "auto", opacity: 1 }}
                         exit={{ height: 0, opacity: 0 }}
-                        className="ml-[15px] pl-3 mb-1 border-l border-white/10 overflow-hidden"
+                        className="ml-[15px] pl-3 mb-1 border-l border-black/10 dark:border-white/10 overflow-hidden"
                       >
                         {group.items.map((item) => {
                           const Icon = item.icon
@@ -597,16 +605,16 @@ export function Navbar({
                               onClick={(e) => runMenuItem(item, e)}
                               aria-current={active ? "page" : undefined}
                               className={`relative flex items-start gap-2.5 py-2 pl-1 pr-2 text-sm transition-colors ${
-                                active ? "text-emerald-300" : isSpecial ? "text-amber-200 hover:text-amber-100" : "text-zinc-200 hover:text-white"
+                                active ? "text-emerald-700 dark:text-emerald-300" : isSpecial ? "text-amber-700 dark:text-amber-200 hover:text-amber-800 dark:hover:text-amber-100" : "text-zinc-800 dark:text-zinc-200 hover:text-zinc-900 dark:hover:text-white"
                               }`}
                             >
-                              {active && <span className="absolute -left-[13px] top-2 bottom-2 w-0.5 rounded-full bg-emerald-400" />}
-                              <Icon className={`w-4 h-4 mt-0.5 shrink-0 ${active ? "text-emerald-400" : isSpecial ? "text-amber-300" : "text-zinc-500"}`} />
+                              {active && <span className="absolute -left-[13px] top-2 bottom-2 w-0.5 rounded-full bg-emerald-500 dark:bg-emerald-400" />}
+                              <Icon className={`w-4 h-4 mt-0.5 shrink-0 ${active ? "text-emerald-600 dark:text-emerald-400" : isSpecial ? "text-amber-600 dark:text-amber-300" : "text-zinc-500"}`} />
                               <span className="min-w-0">
                                 <span className="flex items-center gap-1.5 font-semibold">
                                   {item.label}
                                   {item.badge && (
-                                    <span className={`text-[9px] font-extrabold ${isSpecial ? "text-amber-300" : "text-emerald-400"}`}>{item.badge}</span>
+                                    <span className={`text-[9px] font-extrabold ${isSpecial ? "text-amber-600 dark:text-amber-300" : "text-emerald-600 dark:text-emerald-400"}`}>{item.badge}</span>
                                   )}
                                 </span>
                                 <span className={`block text-[11px] leading-snug ${active ? "text-emerald-300/70" : isSpecial ? "text-amber-200/70" : "text-zinc-500"}`}>{item.desc}</span>
@@ -619,7 +627,7 @@ export function Navbar({
                                     key={sub.id}
                                     href={sub.href}
                                     onClick={() => setIsMobileMenuOpen(false)}
-                                    className="flex items-center justify-between gap-2 py-1.5 text-xs font-semibold text-zinc-400 hover:text-white transition-colors"
+                                    className="flex items-center justify-between gap-2 py-1.5 text-xs font-semibold text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors"
                                   >
                                     <span>{sub.label}</span>
                                     {sub.badge && <span className={`text-[8px] font-extrabold px-1.5 py-0.2 rounded-full border ${tone.badge}`}>{sub.badge}</span>}
@@ -638,8 +646,8 @@ export function Navbar({
             })}
 
             {/* 파트너(B2B): 입점·광고 신청, 제휴 문의 */}
-            <div className="pt-2 border-t border-zinc-800/80 space-y-1.5">
-              <div className="flex items-center gap-1.5 px-1 text-[10px] font-black text-amber-400 uppercase tracking-wider">
+            <div className="pt-2 border-t border-black/10 dark:border-white/10 space-y-1.5">
+              <div className="flex items-center gap-1.5 px-1 text-[10px] font-black text-amber-600 dark:text-amber-400 uppercase tracking-wider">
                 <Crown className="w-3.5 h-3.5" />
                 <span>파트너 (B2B)</span>
               </div>
@@ -651,9 +659,9 @@ export function Navbar({
                       key={item.id}
                       href={item.href}
                       onClick={(e) => runMenuItem(item, e)}
-                      className="flex items-center gap-1.5 px-1 py-2 text-xs font-semibold text-zinc-300 hover:text-amber-200 transition-colors"
+                      className="flex items-center gap-1.5 px-1 py-2 text-xs font-semibold text-zinc-700 dark:text-zinc-300 hover:text-amber-700 dark:hover:text-amber-200 transition-colors"
                     >
-                      <Icon className="w-3.5 h-3.5 text-amber-400/80 shrink-0" />
+                      <Icon className="w-3.5 h-3.5 text-amber-600/80 dark:text-amber-400/80 shrink-0" />
                       <span className="truncate">{item.label}</span>
                     </a>
                   )
@@ -680,26 +688,25 @@ export function Navbar({
             <div className="!mt-auto pt-3">
             {/* 맨 아래: 로그인·회원가입 (로그인 후엔 내 정보 카드) */}
             {sidebarUser ? (
-              <div className="pt-3 border-t border-white/10 space-y-2">
+              <div className="pt-3 border-t border-black/10 dark:border-white/10 space-y-2">
                 <div className="flex items-center gap-2.5">
                   {sidebarUser.avatarUrl ? (
                     <img
                       src={sidebarUser.avatarUrl}
                       alt={sidebarUser.name}
-                      className="w-10 h-10 rounded-xl object-cover border border-emerald-400/60 shadow-sm"
+                      className="w-10 h-10 rounded-full object-cover"
                     />
                   ) : (
-                    <div className="w-10 h-10 rounded-xl bg-emerald-500 text-black font-black flex items-center justify-center text-sm">
+                    <div className="w-10 h-10 rounded-full bg-amber-400 text-zinc-950 font-black flex items-center justify-center text-sm">
                       {sidebarUser.name[0]}
                     </div>
                   )}
                   <div className="min-w-0 flex-1">
-                    <div className="text-xs font-bold text-white truncate flex items-center gap-1.5">
+                    <div className="text-xs font-bold text-zinc-900 dark:text-white truncate flex items-center gap-1.5">
                       <span>{sidebarUser.name}</span>
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                    </div>
-                    <div className="text-[10px] text-zinc-400 truncate">{sidebarUser.email}</div>
-                    <a href="/mypage/?tab=points" className="block text-[10px] font-bold text-emerald-400 mt-0.5 hover:underline">보유: {userPoints} DP</a>
+                                          </div>
+                    <div className="text-[10px] text-zinc-500 dark:text-zinc-400 truncate">{sidebarUser.email}</div>
+                    <a href="/mypage/?tab=points" className="block text-[10px] font-bold text-amber-600 dark:text-amber-300 mt-0.5 hover:underline">보유: {userPoints} DP</a>
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
@@ -710,7 +717,7 @@ export function Navbar({
                       setIsMobileMenuOpen(false)
                       window.location.href = "/mypage/"
                     }}
-                    className="flex-1 text-xs border-emerald-500/40 text-emerald-400 hover:bg-emerald-500/10 h-8 font-semibold"
+                    className="flex-1 text-xs bg-transparent dark:bg-transparent border-black/10 dark:border-white/15 text-zinc-800 dark:text-zinc-100 hover:bg-black/5 dark:hover:bg-white/10 h-8 font-semibold"
                   >
                     <Edit3 className="w-3.5 h-3.5 mr-1" />
                     마이페이지
@@ -736,7 +743,7 @@ export function Navbar({
                   <a
                     href="/login"
                     onClick={() => setIsMobileMenuOpen(false)}
-                    className="flex items-center justify-center gap-1.5 h-11 rounded-2xl text-sm font-bold text-zinc-200 bg-zinc-900 border border-zinc-700 hover:text-white hover:bg-zinc-800 transition-colors"
+                    className="flex items-center justify-center gap-1.5 h-11 rounded-2xl text-sm font-bold text-zinc-800 dark:text-zinc-200 bg-zinc-100 dark:bg-zinc-900 border border-black/10 dark:border-white/15 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-200 dark:hover:bg-zinc-800 transition-colors"
                   >
                     <User className="w-4 h-4" />
                     <span>로그인</span>
@@ -750,7 +757,7 @@ export function Navbar({
                   </a>
                 </div>
                 {/* 화면이 터치라 hover 대신 가입 혜택을 한 줄로 */}
-                <div className="text-[11px] font-bold text-amber-300 flex items-center justify-center gap-1">
+                <div className="text-[11px] font-bold text-amber-600 dark:text-amber-300 flex items-center justify-center gap-1">
                   <span>신규 가입 즉시 350 DP 증정</span>
                 </div>
               </div>
