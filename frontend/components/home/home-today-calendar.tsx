@@ -89,7 +89,7 @@ function TodayCalendar({ popups, today, children }: { popups: PopupEvent[]; toda
 
 
   return (
-    <div className="grid grid-cols-1 gap-6 lg:gap-10 lg:grid-cols-[340px_minmax(0,1fr)]">
+    <div className="grid grid-cols-1 gap-6 xl:gap-10 lg:grid-cols-[260px_minmax(0,1fr)] xl:grid-cols-[340px_minmax(0,1fr)]">
       {/* 달력 */}
       <div>
         <div className="flex items-center justify-between mb-2">
@@ -185,7 +185,7 @@ function TodayCalendar({ popups, today, children }: { popups: PopupEvent[]; toda
       </div>
 
       {/* 고른 날의 팝업 목록, 그 아래 오늘 핫한 팝업 */}
-      <div className={`min-w-0 lg:border-l ${HOME_LINE} lg:pl-10`}>
+      <div className={`min-w-0 lg:border-l ${HOME_LINE} lg:pl-6 xl:pl-10`}>
         <div className="flex items-center justify-between gap-3">
           <h3 className={`text-base font-black ${HOME_T1}`}>
             {selected.getMonth() + 1}.{selected.getDate()} <span className={`text-xs font-bold ${HOME_T3}`}>({WEEK[selected.getDay()]}) 팝업 {dayPopups.length}</span>

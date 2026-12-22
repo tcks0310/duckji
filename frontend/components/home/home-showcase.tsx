@@ -170,7 +170,7 @@ export function HomeHotClipsSection() {
   const clips = useHotClips()
   return (
     <HomeSection id="section-home-hotclips" label="SNS 핫클립">
-      <div className="grid grid-cols-1 gap-4 lg:gap-10 lg:grid-cols-[220px_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-4 lg:gap-6 xl:gap-10 lg:grid-cols-[110px_minmax(0,1fr)] xl:grid-cols-[220px_minmax(0,1fr)]">
         <div>
           <h2 className={`text-lg sm:text-xl font-black tracking-tight ${HOME_T1}`}>SNS 핫클립</h2>
         </div>
@@ -303,8 +303,8 @@ function FundingCarousel() {
                   <span className="px-2 py-0.5 rounded-full bg-amber-400 text-[11px] font-black text-zinc-950">{cur.badge}</span>
                   {cur.project && daysLeft(cur.project.endDate) >= 0 && <span className="px-2 py-0.5 rounded-full bg-black/55 text-[11px] font-bold tabular-nums">{dDay(cur.project)}</span>}
                 </span>
-                <span className="mt-2 block text-lg sm:text-2xl font-black leading-tight line-clamp-2 break-keep">{cur.title}</span>
-                {cur.subtitle && <span className="hidden sm:block mt-1 text-sm text-white/80 line-clamp-1">{cur.subtitle}</span>}
+                <span className="mt-2 text-lg sm:text-2xl font-black leading-tight line-clamp-2 break-keep">{cur.title}</span>
+                {cur.subtitle && <span className="max-sm:hidden mt-1 text-sm text-white/80 line-clamp-1">{cur.subtitle}</span>}
                 {cur.project && (
                   <span className="mt-3 flex items-center gap-2 max-w-sm">
                     <span className="text-sm font-black text-amber-300 tabular-nums">{progressOf(cur.project)}%</span>
@@ -362,7 +362,7 @@ function FundingCarousel() {
 export function HomeFundingHotSection() {
   return (
     <HomeSection id="section-home-funding" label="덕지 펀딩 · 오늘의 인기글">
-      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)] gap-8 lg:gap-10">
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)] gap-8 lg:gap-6 xl:gap-10">
         <div className="min-w-0">
           <HomeSectionHeader title="덕지 펀딩" href="/funding/" linkLabel="덕지 펀딩" />
           <FundingCarousel />

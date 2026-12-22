@@ -12,7 +12,7 @@ export const HOME_LINE = "border-black/10 dark:border-white/10"
 export const HOME_DIVIDE = "divide-y divide-black/[0.07] dark:divide-white/[0.08]"
 export const HOME_SURFACE = "bg-black/[0.04] dark:bg-white/[0.06]"
 export const HOME_HOVER_TEXT = "group-hover:text-amber-600 dark:group-hover:text-amber-300"
-export const HOME_CONTAINER = "mx-auto w-full max-w-[1400px] px-4 sm:px-6 lg:px-8"
+export const HOME_CONTAINER = "mx-auto w-full max-w-[1400px] px-4 sm:px-6 lg:px-0 2xl:px-8"
 
 export function HomeSection({
   id,
