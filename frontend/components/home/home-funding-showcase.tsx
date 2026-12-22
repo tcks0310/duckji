@@ -372,7 +372,7 @@ export function HomeFundingShowcase() {
 
         <div className="p-3.5 border-t border-zinc-800/80 space-y-2 shrink-0 bg-zinc-950">
           <Link
-            href="/ai-gallery/"
+            href="/community/exhibition/"
             className="flex items-center justify-between px-3.5 h-10 rounded-xl bg-gradient-to-r from-cyan-500/20 via-sky-500/15 to-amber-500/15 hover:from-cyan-500/30 hover:to-amber-500/25 border border-cyan-400/35 text-xs font-extrabold text-cyan-200 transition-colors"
           >
             <span className="inline-flex items-center gap-1.5">

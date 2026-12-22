@@ -2,7 +2,7 @@
   if (window.__DUCKJI_MBTI_COMPAT_PRO) return;
   window.__DUCKJI_MBTI_COMPAT_PRO = true;
 
-  var API_BASE = "https://api.duckji.com/api/users/me/points/payments";
+  var API_BASE = "https://api.duckji.com/api"; // 운세 서비스 /api/fortune/*
   var TYPES = [
     "INTJ", "INTP", "ENTJ", "ENTP",
     "INFJ", "INFP", "ENFJ", "ENFP",
@@ -27,20 +27,20 @@
         localStorage.setItem("duckji_mbti_last_code", String(st.result.code));
       }
     } catch (_) {}
-    var msg = { type: "DUCKJI_OPEN_PAY", product: product, next: "/saju-mbti/" };
+    var msg = { type: "DUCKJI_OPEN_PAY", product: product, next: "/play/mbti/" };
     if (window.parent && window.parent !== window) {
       window.parent.postMessage(msg, window.location.origin);
     } else {
-      window.location.href = "/pay/?tab=saju&product=" + encodeURIComponent(product) + "&next=" + encodeURIComponent("/saju-mbti/");
+      window.location.href = "/play/mbti/"; // 결제는 덕지 운세 화면(바깥 틀)이 띄움
     }
   }
 
   function openParentLogin() {
-    var msg = { type: "DUCKJI_OPEN_LOGIN", next: "/saju-mbti/" };
+    var msg = { type: "DUCKJI_OPEN_LOGIN", next: "/play/mbti/" };
     if (window.parent && window.parent !== window) {
       window.parent.postMessage(msg, window.location.origin);
     } else {
-      window.location.href = "/login/?next=" + encodeURIComponent("/saju-mbti/");
+      window.location.href = "/login/?next=" + encodeURIComponent("/play/mbti/");
     }
   }
 
@@ -217,9 +217,9 @@
       .then(function (d) {
         var found = null;
         var foundSaju = false;
-        if (d && d.ok && Array.isArray(d.unlocks)) {
+        if (d && d.success && Array.isArray(d.unlocks)) {
           for (var i = 0; i < d.unlocks.length; i++) {
-            var pc = d.unlocks[i].product_code;
+            var pc = d.unlocks[i].product;
             if (pc === "mbti_compat") {
               found = d.unlocks[i];
             }
@@ -236,7 +236,7 @@
           unlocked = true;
           try {
             var cur = JSON.parse(localStorage.getItem("duckji_fortune_unlocks") || "{}");
-            cur.mbti_compat = { token: found.unlock_token, unlockedAt: Date.now(), isGuest: !loggedIn };
+            cur.mbti_compat = { token: found.unlockToken, unlockedAt: Date.now(), isGuest: !loggedIn };
             localStorage.setItem("duckji_fortune_unlocks", JSON.stringify(cur));
           } catch (_) {}
           if (urlToken && loggedIn) {
@@ -521,7 +521,7 @@
     var invBtn = document.getElementById("djcpInviteBtn");
     if (invBtn) {
       invBtn.addEventListener("click", function () {
-        var baseInvite = isTiktokMode ? "https://www.duckji.com/tiktok/mbti/" : "https://www.duckji.com/saju-mbti/";
+        var baseInvite = isTiktokMode ? "https://www.duckji.com/play/tiktok-mbti/" : "https://www.duckji.com/play/mbti/";
         var inviteUrl = baseInvite + "?ref=compat_invite&from=" + encodeURIComponent(myMbti);
         var shareText = "나랑 궁합 보려고 덕지 무료 MBTI 초대 보냈어! 1분이면 끝나고 결과 무료야 👉 " + inviteUrl;
         if (navigator.share) {
@@ -546,7 +546,7 @@
     if (payG) payG.addEventListener("click", function () { openParentPay("mbti_compat"); });
     var goS = document.getElementById("djcpGoSaju");
     if (goS) goS.addEventListener("click", function () {
-      navigateParent(isTiktokMode ? ("/tiktok/saju/?from=love&mbti=" + encodeURIComponent(myType || "INTJ")) : "/saju/");
+      navigateParent(isTiktokMode ? ("/play/tiktok-saju/?from=love&mbti=" + encodeURIComponent(myType || "INTJ")) : "/play/saju-deep/");
     });
   }
 

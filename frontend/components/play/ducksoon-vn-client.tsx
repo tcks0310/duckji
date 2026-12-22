@@ -104,7 +104,7 @@ export function DucksoonVnClient() {
         ecosystemLink: {
           tag: "부족 오행 맞춤 처방",
           title: `내 용신(${sajuState.yong}) 채우는 개운 오브제`,
-          href: "/fortune/objet/",
+          href: "/play/objet/",
           cta: "보러가기 →",
         },
       })
@@ -139,7 +139,7 @@ export function DucksoonVnClient() {
         ecosystemLink: {
           tag: "부족 기운 보완",
           title: `내 사주 용신(${sajuState.yong}) 개운 오브제`,
-          href: "/fortune/objet/",
+          href: "/play/objet/",
           cta: "보러가기 →",
         },
       })
@@ -187,7 +187,7 @@ export function DucksoonVnClient() {
         ecosystemLink: {
           tag: "유흥 · DP 적립",
           title: "덕지 미니게임 한 판 즐기기",
-          href: "/games/",
+          href: "https://games.duckji.com/",
           cta: "게임 가기 →",
         },
       })
@@ -203,7 +203,7 @@ export function DucksoonVnClient() {
         ecosystemLink: {
           tag: "재물 기운 보완",
           title: `부족한 ${sajuState.yong} 채우는 개운 오브제`,
-          href: "/fortune/objet/",
+          href: "/play/objet/",
           cta: "오브제 →",
         },
       })
@@ -245,7 +245,7 @@ export function DucksoonVnClient() {
       ecosystemLink: {
         tag: "무료로 DP 모으기",
         title: "덕지 미니게임 한 판하고 DP 챙기기",
-        href: "/games/",
+        href: "https://games.duckji.com/",
         cta: "게임 가기 →",
       },
     })
@@ -320,7 +320,7 @@ export function DucksoonVnClient() {
                   차 한 잔 사주고 마저 듣기 (1,000 DP · 체험)
                 </button>
                 <Link
-                  href="/pay/?tab=saju&product=saju_deep&next=/saju/"
+                  href="/play/saju-deep/"
                   className="w-full h-10 rounded-full bg-[#151220]/90 border border-[#D4AF37]/65 text-[#f4d692] font-bold text-xs flex items-center justify-center hover:bg-[#D4AF37]/20 transition"
                 >
                   🎁 심층 사주 전체 열기 (회원 19,800원)
@@ -475,8 +475,8 @@ export function DucksoonVnClient() {
         <section className="grid grid-cols-2 gap-2">
           <EcoMini icon={<Compass className="w-3.5 h-3.5" />} label="데이트" target="덕지순례" href="/popups/pilgrimage/" />
           <EcoMini icon={<MessageSquare className="w-3.5 h-3.5" />} label="주제 대화" target="덕지 게시판" href="/community/gallery/" />
-          <EcoMini icon={<Gamepad2 className="w-3.5 h-3.5" />} label="유흥 · DP" target="덕지 게임" href="/games/" />
-          <EcoMini icon={<Gift className="w-3.5 h-3.5" />} label="선물 · 개운" target="오브제 · 덕룸" href="/fortune/objet/" />
+          <EcoMini icon={<Gamepad2 className="w-3.5 h-3.5" />} label="유흥 · DP" target="덕지 게임" href="https://games.duckji.com/" />
+          <EcoMini icon={<Gift className="w-3.5 h-3.5" />} label="선물 · 개운" target="오브제 · 덕룸" href="/play/objet/" />
         </section>
       </main>
     </div>

@@ -10,7 +10,6 @@ import {
   Flame,
   Calendar,
   Compass,
-  Zap,
   Sparkles,
   PlusCircle,
   Package,
@@ -26,8 +25,6 @@ import {
   Mail,
   Heart,
   Gamepad2,
-  CreditCard,
-  Swords,
   Palette,
 } from "lucide-react"
 
@@ -82,7 +79,6 @@ export const SITE_MENU: MenuGroup[] = [
       // 지금 뜨는 팝업은 대분류 페이지(/popups/) 자체라 소분류로 두지 않음
       { id: "calendar", label: "팝업 일정·지도", desc: "달력으로 기간을, 지도로 위치를 한 번에", icon: Calendar, href: "/popups/calendar/", homeTab: "calendar", iconBg: "bg-purple-500/10 text-purple-400 border-purple-500/30" },
       { id: "pilgrimage", label: "덕지순례", desc: "근처 성지·팝업 원데이 루트 & 현장 스탬프", icon: Compass, href: "/popups/pilgrimage", badge: "스탬프", iconBg: "bg-emerald-500/10 text-emerald-400 border-emerald-500/30" },
-      { id: "mapniverse", label: "맵니버스 (TIF)", desc: "3D 메타버스 성지 큐레이션", icon: Zap, href: "/popups/mapniverse", badge: "3D", iconBg: "bg-cyan-500/10 text-cyan-400 border-cyan-500/30" },
     ],
   },
   {
@@ -111,7 +107,6 @@ export const SITE_MENU: MenuGroup[] = [
     items: [
       { id: "goods", label: "굿즈샵", desc: "공식 한정판 굿즈 & 랜덤 럭키박스", icon: ShoppingBag, href: "/store/goods/", homeTab: "shop", badge: "NEW", iconBg: "bg-rose-500/10 text-rose-400 border-rose-500/30" },
       { id: "mall", label: "덕지몰", desc: "팝업스토어 집기·디스플레이 비품 대행", icon: Store, href: "/store/mall", badge: "B2B", iconBg: "bg-amber-500/10 text-amber-400 border-amber-500/30" },
-      { id: "pay-center", label: "결제 센터", desc: "덕지 포인트(DP) 구매 & 사주 즉시 결제", icon: CreditCard, href: "/pay/", badge: "결제", iconBg: "bg-amber-500/15 text-amber-300 border-amber-400/40" },
     ],
   },
   {
@@ -119,35 +114,13 @@ export const SITE_MENU: MenuGroup[] = [
     label: "커뮤니티",
     href: "/community/",
     title: "덕지 커뮤니티",
-    desc: "덕지 갤러리: 사진·이달의 코스어·이달의 굿즈·스쿼드",
+    desc: "덕지 갤러리 · 3D 갤러리 · 덕룸",
     icon: ImageIcon,
     tone: "cyan",
     items: [
-      { id: "gallery", label: "커뮤니티 갤러리", desc: "사진 피드 · 이달의 코스어·굿즈 · 스쿼드 · 내 갤러리", icon: ImageIcon, href: "/community/gallery/", badge: "NEW", iconBg: "bg-emerald-500/10 text-emerald-400 border-emerald-500/30" },
-    ],
-  },
-  {
-    id: "ai-gallery",
-    label: "덕지 갤러리",
-    href: "/ai-gallery/",
-    title: "덕지 갤러리 (400평 3D 전시장)",
-    desc: "약 400평 3D 가상 전시장 · 48개 전시 자리 · AINOV KOREA 공식 파트너",
-    icon: Palette,
-    tone: "cyan",
-    items: [
-      { id: "ai-gallery-3d", label: "덕지 갤러리", desc: "약 400평 3D 전시장 · 48개 전시 자리 · 대형 미디어 월 · 자동 관람", icon: Palette, href: "/ai-gallery/", badge: "3D", highlighted: true, iconBg: "bg-cyan-500/10 text-cyan-300 border-cyan-500/30" },
-    ],
-  },
-  {
-    id: "duckroom",
-    label: "덕룸",
-    href: "/duckroom/",
-    title: "덕룸 쇼룸 (TEST)",
-    desc: "회원별 나만의 굿즈 진열장·덕캐·미니어처 쇼룸 (테스트 운영 중)",
-    icon: Sparkles,
-    tone: "amber",
-    items: [
-      { id: "duckroom-my", label: "내 덕룸 열기", desc: "구매한 스토어 굿즈를 진열하고 조명·진열장·덕캐를 꾸미는 나만의 공간", icon: Sparkles, href: "/duckroom/", badge: "TEST", highlighted: true, iconBg: "bg-amber-500/15 text-amber-300 border-amber-400/50" },
+      { id: "gallery", label: "덕지 갤러리", desc: "사진 피드 · 이달의 코스어·굿즈 · 스쿼드 · 내 갤러리", icon: ImageIcon, href: "/community/gallery/", badge: "NEW", iconBg: "bg-emerald-500/10 text-emerald-400 border-emerald-500/30" },
+      { id: "exhibition", label: "3D 갤러리", desc: "약 400평 3D 전시장 · 48개 전시 자리 · 대형 미디어 월 · 자동 관람", icon: Palette, href: "/community/exhibition/", badge: "3D", highlighted: true, iconBg: "bg-cyan-500/10 text-cyan-300 border-cyan-500/30" },
+      { id: "duckroom", label: "덕룸", desc: "구매한 스토어 굿즈를 진열하고 조명·진열장·덕캐를 꾸미는 나만의 공간", icon: Sparkles, href: "/community/duckroom/", badge: "TEST", highlighted: true, iconBg: "bg-amber-500/15 text-amber-300 border-amber-400/50" },
     ],
   },
   {
@@ -159,29 +132,13 @@ export const SITE_MENU: MenuGroup[] = [
     icon: Sparkles,
     tone: "purple",
     items: [
-      { id: "saju-mbti", label: "심층 MBTI", desc: "50문항 무료 심층 분석 + 2인 멀티 궁합(성격·업무·연애·속궁합)", icon: Brain, href: "/saju-mbti/", badge: "HOT", highlighted: true, iconBg: "bg-purple-500/15 text-purple-300 border-purple-400/50" },
-      { id: "saju-main", label: "심층 사주풀이", desc: "무료 원국·CH 01~02 + 심층 사주 & 삼합 올인원(사주+관상+손금)", icon: Sparkles, href: "/saju/", badge: "BEST", highlighted: true, iconBg: "bg-amber-500/20 text-amber-300 border-amber-400/60" },
-      { id: "fortune-daily", label: "오늘의 운세", desc: "매일 무료 오늘의 운세 · 회원 카카오톡 알림 & 심층 추가풀이", icon: Calendar, href: "/fortune/daily/", badge: "NEW", iconBg: "bg-sky-500/15 text-sky-300 border-sky-400/50" },
-      { id: "fortune-2027", label: "27년 운세", desc: "2027 정미년 무료 총운 · 월별 대운·세운 정밀풀이", icon: Flame, href: "/fortune/2027/", badge: "2027", iconBg: "bg-rose-500/15 text-rose-300 border-rose-400/50" },
-      { id: "fortune-objet", label: "개운 오브제", desc: "내 사주 부족 기운(용신)을 보완하는 맞춤 개운 오브제 추천·구매", icon: ShoppingBag, href: "/fortune/objet/", badge: "SHOP", iconBg: "bg-emerald-500/15 text-emerald-300 border-emerald-400/50" },
-    ],
-  },
-  {
-    id: "minigame",
-    label: "미니게임",
-    href: "/games/",
-    title: "덕지 미니게임",
-    desc: "덕지 황새 걷기·덕지 광클 티켓팅·덕지덕지·덕구리·덕지 팡팡·덕지 악당·덕지 E-카드",
-    icon: Gamepad2,
-    tone: "red",
-    items: [
-      { id: "stork-walk", label: "덕지 황새 걷기", desc: "아주 긴 황새 다리로 뒤뚱뒤뚱! ±48° 균형을 잡고 천상계까지 가장 멀리 걸어가기", icon: Gamepad2, href: "/play/stork-walk/", badge: "NEW", highlighted: true, iconBg: "bg-amber-500/15 text-amber-300 border-amber-400/50" },
-      { id: "ticketing", label: "덕지 광클 티켓팅", desc: "오픈 0.1초 광클·대기열·포도알 좌석·보안문자 30초 실전 티켓팅", icon: Zap, href: "/play/ticketing/", badge: "NEW", highlighted: true, iconBg: "bg-pink-500/15 text-pink-300 border-pink-400/50" },
-      { id: "duckjiduckji", label: "덕지덕지", desc: "보스를 물리치고 스테이지를 돌파하는 아케이드 액션 미니게임", icon: Gamepad2, href: "/play/duckjiduckji/", badge: "NEW", highlighted: true, iconBg: "bg-cyan-500/15 text-cyan-300 border-cyan-400/50" },
-      { id: "duckguri", label: "덕구리", desc: "사다리를 오르고 함정을 피해 스테이지를 클리어하는 클래식 아케이드", icon: Gamepad2, href: "/play/duckguri/", badge: "NEW", highlighted: true, iconBg: "bg-emerald-500/15 text-emerald-300 border-emerald-400/50" },
-      { id: "wonder-duckji", label: "덕지 팡팡", desc: "여덟 황금알 대모험 · 8스테이지 액션 러닝 미니게임", icon: Gamepad2, href: "/play/wonder-duckji/", badge: "HOT", iconBg: "bg-amber-500/15 text-amber-300 border-amber-400/50" },
-      { id: "pang-duckji", label: "덕지 악당", desc: "3×3 황금 구멍 보드 · 30초 콤보 어택 미니게임", icon: Zap, href: "/play/pang-duckji/", iconBg: "bg-rose-500/15 text-rose-300 border-rose-400/40" },
-      { id: "ecard", label: "덕지 E-카드 게임", desc: "천상계 vs 지하계 12장 캐릭터 심리전 미니게임 (5배 보너스)", icon: Swords, href: "/play/ecard/", badge: "HOT", iconBg: "bg-rose-500/15 text-rose-300 border-rose-400/40" },
+      // 덕지게임: 운세·놀이 맨 위. 게임은 모두 덕지게임 사이트(games.duckji.com)에 있고 여기엔 링크만
+      { id: "games", label: "덕지게임 ↗", desc: "덕지 로그라이크 · 천명 E-CARD · 미니게임 · 랭킹", icon: Gamepad2, href: "https://games.duckji.com/", badge: "GAME", highlighted: true, iconBg: "bg-rose-500/15 text-rose-300 border-rose-400/50" },
+      { id: "saju-mbti", label: "심층 MBTI", desc: "50문항 무료 심층 분석 + 2인 멀티 궁합(성격·업무·연애·속궁합)", icon: Brain, href: "/play/tarot/", badge: "HOT", highlighted: true, iconBg: "bg-purple-500/15 text-purple-300 border-purple-400/50" },
+      { id: "saju-main", label: "심층 사주풀이", desc: "무료 원국·CH 01~02 + 심층 사주 & 삼합 올인원(사주+관상+손금)", icon: Sparkles, href: "/play/saju-deep/", badge: "BEST", highlighted: true, iconBg: "bg-amber-500/20 text-amber-300 border-amber-400/60" },
+      { id: "fortune-daily", label: "오늘의 운세", desc: "매일 무료 오늘의 운세 · 회원 카카오톡 알림 & 심층 추가풀이", icon: Calendar, href: "/play/daily/", badge: "NEW", iconBg: "bg-sky-500/15 text-sky-300 border-sky-400/50" },
+      { id: "fortune-2027", label: "27년 운세", desc: "2027 정미년 무료 총운 · 월별 대운·세운 정밀풀이", icon: Flame, href: "/play/2027/", badge: "2027", iconBg: "bg-rose-500/15 text-rose-300 border-rose-400/50" },
+      { id: "fortune-objet", label: "개운 오브제", desc: "내 사주 부족 기운(용신)을 보완하는 맞춤 개운 오브제 추천·구매", icon: ShoppingBag, href: "/play/objet/", badge: "SHOP", iconBg: "bg-emerald-500/15 text-emerald-300 border-emerald-400/50" },
     ],
   },
 ]

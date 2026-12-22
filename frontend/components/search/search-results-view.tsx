@@ -306,7 +306,7 @@ export function SearchResultsView() {
                       <ul className="divide-y divide-zinc-800 border border-zinc-800 rounded-md">
                         {r.artworks.slice(0, limit(4)).map((a) => (
                           <li key={a.slot}>
-                            <a href="/ai-gallery/" className="block px-3.5 py-3 hover:bg-zinc-900 transition-colors">
+                            <a href="/community/exhibition/" className="block px-3.5 py-3 hover:bg-zinc-900 transition-colors">
                               <div className="flex items-center gap-2 text-xs text-zinc-400">
                                 <span className="text-cyan-300 font-semibold">덕지 갤러리 3D 전시장 · No.{String(a.slot).padStart(2, "0")}</span>
                                 {a.artist && <span>{a.artist}</span>}

@@ -53,8 +53,8 @@ function detectRefTag(path: string): string | null {
     if (!tag) {
       const existing = sessionStorage.getItem(CREATOR_REF_KEY)
       if (existing) return existing
-      if (path.startsWith("/tiktok/mbti")) tag = "tiktok-mbti"
-      else if (path.startsWith("/tiktok/saju")) tag = "tiktok-saju"
+      if (path.startsWith("/play/tiktok-mbti")) tag = "tiktok-mbti"
+      else if (path.startsWith("/play/tiktok-saju")) tag = "tiktok-saju"
     }
     if (tag) {
       sessionStorage.setItem(CREATOR_REF_KEY, tag)

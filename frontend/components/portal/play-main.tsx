@@ -61,21 +61,21 @@ export function PlayMain() {
             </p>
             <div className="flex flex-wrap items-center gap-3 pt-2">
               <Link
-                href="/saju-mbti/"
+                href="/play/mbti/"
                 className="inline-flex items-center gap-2 h-12 px-6 rounded-[14px] bg-gradient-to-r from-[#f4d692] to-[#D4AF37] hover:brightness-105 text-[#161004] font-extrabold shadow-[0_10px_24px_rgba(212,175,55,0.28)] transition"
               >
                 심층 MBTI 무료 시작
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
-                href="/saju/"
+                href="/play/saju-deep/"
                 className="inline-flex items-center gap-2 h-12 px-6 rounded-[14px] bg-white/10 hover:bg-white/15 border border-[#D4AF37]/40 text-white font-bold transition"
               >
                 심층 사주풀이 보기
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
-                href="/fortune/daily/"
+                href="/play/daily/"
                 className="inline-flex items-center h-12 px-5 rounded-[14px] border border-zinc-700 hover:border-zinc-500 text-zinc-100 font-semibold transition"
               >
                 오늘의 운세
@@ -95,7 +95,7 @@ export function PlayMain() {
             <ol className="divide-y divide-white/10 border-y border-white/10">
               {SAJU_DAILY.map((t) => (
                 <li key={t.id}>
-                  <Link href="/fortune/daily/" className="flex items-center gap-3 py-3 group">
+                  <Link href="/play/daily/" className="flex items-center gap-3 py-3 group">
                     <span className="w-9 h-9 rounded-lg bg-[#D4AF37]/10 border border-[#D4AF37]/25 flex items-center justify-center text-lg shrink-0">{t.icon}</span>
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-semibold text-white truncate group-hover:text-[#f4d692] transition-colors">{t.label}</p>
@@ -161,9 +161,9 @@ export function PlayMain() {
 
         {/* 하단 연결 */}
         <section className="grid md:grid-cols-3 gap-6 border-t border-white/10 pt-10 text-sm">
-          <Connect title="심층 MBTI 무료 검사" body="20문항 1분 빠른 검사 또는 50문항 정밀 검사로 내 성향 좌표를 무료로 확인하세요." href="/saju-mbti/" label="심층 MBTI 바로가기" />
-          <Connect title="심층 사주 & 삼합 올인원" body="만세력 원국과 CH 01~02 무료 체험 후 재물·연애·대운·관상·손금까지 확장할 수 있어요." href="/saju/" label="심층 사주풀이 가기" />
-          <Connect title="개운 오브제 스토어" body="사주에서 부족한 오행(용신)에 맞춘 개운 오브제를 추천받고 바로 구매할 수 있어요." href="/fortune/objet/" label="개운 오브제 보기" />
+          <Connect title="심층 MBTI 무료 검사" body="20문항 1분 빠른 검사 또는 50문항 정밀 검사로 내 성향 좌표를 무료로 확인하세요." href="/play/mbti/" label="심층 MBTI 바로가기" />
+          <Connect title="심층 사주 & 삼합 올인원" body="만세력 원국과 CH 01~02 무료 체험 후 재물·연애·대운·관상·손금까지 확장할 수 있어요." href="/play/saju-deep/" label="심층 사주풀이 가기" />
+          <Connect title="개운 오브제 스토어" body="사주에서 부족한 오행(용신)에 맞춘 개운 오브제를 추천받고 바로 구매할 수 있어요." href="/play/objet/" label="개운 오브제 보기" />
         </section>
       </main>
 

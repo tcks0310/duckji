@@ -2,7 +2,7 @@
   if (window.__DUCKJI_SAJU_COMMERCE) return;
   window.__DUCKJI_SAJU_COMMERCE = true;
 
-  var API_BASE = "https://api.duckji.com/api/users/me/points/payments";
+  var API_BASE = "https://api.duckji.com/api"; // 운세 서비스 /api/fortune/*
   var isTiktokMode = (function () {
     try { return new URLSearchParams(window.location.search).get("mode") === "tiktok"; } catch (_) { return false; }
   })();
@@ -28,20 +28,20 @@
         }));
       }
     } catch (_) {}
-    var msg = { type: "DUCKJI_OPEN_PAY", product: product, next: "/saju/" };
+    var msg = { type: "DUCKJI_OPEN_PAY", product: product, next: "/play/saju-deep/" };
     if (window.parent && window.parent !== window) {
       window.parent.postMessage(msg, window.location.origin);
     } else {
-      window.location.href = "/pay/?tab=saju&product=" + encodeURIComponent(product) + "&next=" + encodeURIComponent("/saju/");
+      window.location.href = "/play/saju-deep/"; // 결제는 덕지 운세 화면(바깥 틀)이 띄움
     }
   }
 
   function openParentLogin() {
-    var msg = { type: "DUCKJI_OPEN_LOGIN", next: "/saju/" };
+    var msg = { type: "DUCKJI_OPEN_LOGIN", next: "/play/saju-deep/" };
     if (window.parent && window.parent !== window) {
       window.parent.postMessage(msg, window.location.origin);
     } else {
-      window.location.href = "/login/?next=" + encodeURIComponent("/saju/");
+      window.location.href = "/login/?next=" + encodeURIComponent("/play/saju-deep/");
     }
   }
 
@@ -308,10 +308,10 @@
     Promise.all(reqs)
       .then(function (results) {
         results.forEach(function (d) {
-          if (d && d.ok && Array.isArray(d.unlocks)) {
+          if (d && d.success && Array.isArray(d.unlocks)) {
             for (var i = 0; i < d.unlocks.length; i++) {
-              var code = d.unlocks[i].product_code;
-              var tok = d.unlocks[i].unlock_token;
+              var code = d.unlocks[i].product;
+              var tok = d.unlocks[i].unlockToken;
               if (code === "saju_deep" || code === "saju_extra_person" || code === "tiktok_saju") unlockedDeep = true;
               if (code === "saju_samhap" || code === "saju_samhap_upgrade") {
                 unlockedSamhap = true;
@@ -581,7 +581,7 @@
     var buyDeep = document.getElementById("djBuyDeep");
     if (buyDeep && !unlockedDeep) buyDeep.addEventListener("click", function () { openParentPay(isTiktokMode ? "tiktok_saju" : "saju_deep"); });
     var backTiktokMbti = document.getElementById("djBackTiktokMbti");
-    if (backTiktokMbti) backTiktokMbti.addEventListener("click", function () { navigateParent("/tiktok/mbti/"); });
+    if (backTiktokMbti) backTiktokMbti.addEventListener("click", function () { navigateParent("/play/tiktok-mbti/"); });
     var buySam = document.getElementById("djBuySamhap");
     if (buySam && !unlockedSamhap) buySam.addEventListener("click", function () { openParentPay("saju_samhap"); });
     var buyExtra = document.getElementById("djBuyExtraPerson");
@@ -591,7 +591,7 @@
     var loginBtn = document.getElementById("djSajuLoginBtn");
     if (loginBtn) loginBtn.addEventListener("click", openParentLogin);
     var goObj = document.getElementById("djGoObjetBtn");
-    if (goObj) goObj.addEventListener("click", function () { navigateParent("/fortune/objet/"); });
+    if (goObj) goObj.addEventListener("click", function () { navigateParent("/play/objet/"); });
 
     var bindSel = function (id, key) {
       var el = document.getElementById(id);

@@ -17,6 +17,7 @@ export const IMAGE_UPLOAD_PATHS = {
   inquiry: "/api/b2b/inquiries/uploads", // 누구나: 견적·제작 문의 첨부 (시안·참고 사진, 비공개 보관)
   squad: "/api/rewards/squads/uploads", // 스쿼드 리더: 스쿼드 아이콘·표지 이미지
   store: "/api/store/admin/uploads", // 관리자: 굿즈샵 상품 사진
+  exhibition: "/api/exhibition/admin/uploads", // 관리자: 3D 갤러리 작품 사진
 } as const
 
 export type ImageUploadTarget = keyof typeof IMAGE_UPLOAD_PATHS

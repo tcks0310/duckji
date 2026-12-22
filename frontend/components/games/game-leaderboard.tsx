@@ -5,7 +5,8 @@ import { useCallback, useEffect, useState } from "react"
 import { Crown, Medal, RefreshCw, Trophy } from "lucide-react"
 import { apiFetch } from "@/lib/api"
 
-export type MiniGameId = "stork-walk" | "ticketing" | "wonder-duckji" | "pang-duckji" | "duckjiduckji" | "duckguri" | "ecard" | "saju-dice" | "quiz"
+// 덕지 사이트 안에서 기록하는 놀이 (미니게임 6개는 덕지게임 games.duckji.com 으로 옮김)
+export type MiniGameId = "saju-dice" | "quiz"
 
 export interface GameRankingRow {
   rank: number
@@ -30,39 +31,20 @@ export const MINI_GAME_META: Record<
   MiniGameId,
   { label: string; unit: string; href: string; accent: string }
 > = {
-  "stork-walk": { label: "덕지 황새 걷기", unit: "m", href: "/play/stork-walk/", accent: "text-amber-300" },
-  ticketing: { label: "덕지 광클 티켓팅", unit: "점", href: "/play/ticketing/", accent: "text-pink-300" },
-  "wonder-duckji": { label: "덕지 팡팡", unit: "점", href: "/play/wonder-duckji/", accent: "text-amber-300" },
-  "pang-duckji": { label: "덕지 악당", unit: "점", href: "/play/pang-duckji/", accent: "text-rose-300" },
-  duckjiduckji: { label: "덕지덕지", unit: "점", href: "/play/duckjiduckji/", accent: "text-cyan-300" },
-  duckguri: { label: "덕구리", unit: "점", href: "/play/duckguri/", accent: "text-emerald-300" },
-  ecard: { label: "덕지 E-카드", unit: "P", href: "/play/ecard/", accent: "text-amber-300" },
-  "saju-dice": { label: "12지지 천운 주사위", unit: "점", href: "/saju-dice/", accent: "text-emerald-300" },
+  "saju-dice": { label: "12지지 천운 주사위", unit: "점", href: "/play/saju-dice/", accent: "text-emerald-300" },
   quiz: { label: "덕력 퀴즈", unit: "점", href: "/play/quiz/", accent: "text-violet-300" },
 }
 
+// 한 판 기록 (게임 랭킹 /api/games). 이름은 서버가 정함: 회원은 지금 닉네임, 비회원은 '익명 덕후'
 export async function submitGameScore(
-  gameId: Exclude<MiniGameId, "ecard">,
-  payload: { score: number; detail?: string; playerName?: string }
+  gameId: MiniGameId,
+  payload: { score: number; detail?: string }
 ): Promise<boolean> {
   try {
-    let playerName = payload.playerName
-    if (!playerName && typeof window !== "undefined") {
-      try {
-        const u = JSON.parse(localStorage.getItem("dukji_user") || "null")
-        if (u?.name || u?.nickname) playerName = u.name || u.nickname
-      } catch {
-        // ignore
-      }
-    }
-    const res = await apiFetch(`/api/galleries/games/${gameId}/scores`, {
+    const res = await apiFetch(`/api/games/${gameId}/scores`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        score: Math.max(0, Math.round(payload.score)),
-        detail: payload.detail || "",
-        playerName: playerName || "익명 덕후",
-      }),
+      body: JSON.stringify({ score: Math.max(0, Math.round(payload.score)), detail: payload.detail || "" }),
     })
     return res.ok
   } catch {
@@ -99,7 +81,7 @@ export function GameLeaderboard({
 
   const load = useCallback(() => {
     setLoading(true)
-    apiFetch(`/api/galleries/games/${gameId}/leaderboard?scope=${scope}&limit=${limit}`, { cache: "no-store" })
+    apiFetch(`/api/games/${gameId}/leaderboard?scope=${scope}&limit=${limit}`, { cache: "no-store" })
       .then((r) => r.json())
       .then((d) => {
         if (d?.success) setData(d)

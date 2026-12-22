@@ -38,9 +38,9 @@ try {
     const p = normalizePath(m[1])
     if (!p) continue
     const prio =
-      p === "/popups/" || p === "/funding/" || p === "/saju/" || p === "/saju-mbti/" || p === "/play/ducknyang-saju/"
+      p === "/popups/" || p === "/funding/" || p === "/play/saju-deep/" || p === "/play/mbti/" || p === "/play/ducknyang/"
         ? "0.9"
-        : p === "/popups/pilgrimage/" || p === "/community/gallery/" || p === "/saju-dice/" || p === "/play/ecard/"
+        : p === "/popups/pilgrimage/" || p === "/community/gallery/" || p === "/play/saju-dice/"
           ? "0.8"
           : "0.7"
     const freq = p.includes("/popups/") || p.includes("/funding/") || p.includes("/community/") ? "daily" : "weekly"

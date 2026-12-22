@@ -6,18 +6,18 @@
 <meta name="theme-color" content="#0b0a10">
 <meta name="robots" content="index,follow">
 <meta name="duckji-api-base" content="">
-<title>덕지·덕순 · 시그니처 실전사주 감정서 — /saju/</title>
+<title>덕지·덕순 · 시그니처 실전사주 감정서 — /play/saju-deep/</title>
 <meta name="description" content="여덟 글자로 읽는 내 사주. 무료 원국표와 적성·10년 판세를 먼저 보고, 3~8장은 결제 확인 후 엽니다. 덕지·덕순 아틀리에.">
 <!--
-  덕지·덕순 · /saju/ 서버 분리형 클라이언트 (무료 구간 전용)
+  덕지·덕순 · /play/saju-deep/ 서버 분리형 클라이언트 (무료 구간 전용)
   · 유료 CH03~CH08 본문 생성 로직/데이터는 이 파일에 없습니다. (서버: server_chapter_generator.js)
-  · 결제 검증과 유료 본문은 window.DUCKJI_API { verifyPayment, fetchPaidChapters, trackEvent } 로만 받습니다.
+  · 결제 검증과 유료 본문은 window.DUCKJI_API { fetchPaidChapters, trackEvent } 로만 받습니다.
   · localStorage '결제됨' 플래그를 사용하지 않으며, 서버 응답 성공 시에만 메모리에 렌더합니다.
   · API 키·시크릿 없음.
 -->
 <style>
 /* ══════════════════════════════════════════════════════════════════════
-   덕지·덕순 · 시그니처 실전사주 감정서 (/saju/) — 서버 분리형 클라이언트
+   덕지·덕순 · 시그니처 실전사주 감정서 (/play/saju-deep/) — 서버 분리형 클라이언트
    다크 옵시디언 + 샴페인 골드 · 390px 모바일 우선 · 외부 리소스 0
    ══════════════════════════════════════════════════════════════════════ */
 :root{
@@ -1436,11 +1436,11 @@ img,svg,video{max-width:100%}
 </script>
 <script>
 /* ══════════════════════════════════════════════════════════════════════
-   덕지·덕순 · /saju/ 서버 분리형 클라이언트
+   덕지·덕순 · /play/saju-deep/ 서버 분리형 클라이언트
    - 무료 구간(원국표 · CH01 · CH02 · CH03 1장 미리보기 · 개운 오브제 · 결제 시트)만 렌더합니다.
    - 유료 CH03~CH08 본문은 이 파일 어디에도 없습니다. 서버 응답(JSON/HTML) 성공 시에만
      메모리에 렌더하며, localStorage '결제됨' 플래그를 절대 신뢰하지 않습니다.
-   - window.DUCKJI_API = { verifyPayment, fetchPaidChapters, trackEvent }
+   - window.DUCKJI_API = { fetchPaidChapters, trackEvent }
    ══════════════════════════════════════════════════════════════════════ */
 (function () {
   "use strict";
@@ -1480,7 +1480,7 @@ img,svg,video{max-width:100%}
     return "s_" + s;
   })();
 
-  var FORTUNE_API = "https://api.duckji.com/api/users/me/points/payments/fortune";
+  var FORTUNE_API = "https://api.duckji.com/api/fortune";
   var SKUS = [
     { id: "tiktok_saju", name: "틱톡 크리에이터 특별 사주 패키지", price: 9900, priceText: "9,900원", line: "정밀 사주 CH01~CH08 전체 + 2026·2027 돈 흐름 + 틱톡 MBTI 본체·재물 자동 해제", tag: "50% 특가" }
   ];
@@ -1509,8 +1509,9 @@ img,svg,video{max-width:100%}
       window.dispatchEvent(new CustomEvent("duckji:track", { detail: payload }));
     } catch (e) { /* 구형 브라우저 무시 */ }
     try {
-      var url = apiUrl("/api/saju/events");
-      var body = JSON.stringify(payload);
+      // 운세 서비스 반응 집계 (비식별, 단계 이름과 허용된 값만)
+      var url = FORTUNE_API + "/events";
+      var body = JSON.stringify({ app: "tiktok-saju", event: payload.step, meta: payload.meta });
       if (navigator.sendBeacon) {
         var ok = false;
         try { ok = navigator.sendBeacon(url, new Blob([body], { type: "application/json" })); } catch (e2) { ok = false; }
@@ -1523,21 +1524,6 @@ img,svg,video{max-width:100%}
   }
 
   /* ── 결제 · 유료 본문 API 훅 ─────────────────────────────────── */
-  function verifyPayment(params) {
-    params = params || {};
-    return fetch(apiUrl("/api/saju/verify-payment"), {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ sku: params.sku || "", orderId: params.orderId || "", paymentKey: params.paymentKey || "" })
-    }).then(function (r) {
-      return r.json().catch(function () { return null; }).then(function (data) {
-        if (!r.ok || !data || data.ok !== true || !data.orderToken) {
-          throw new Error((data && data.error) || "결제 검증에 실패했습니다.");
-        }
-        return data; // { ok:true, orderToken, sku, expiresAt }
-      });
-    });
-  }
   function fetchPaidChapters(params) {
     params = params || {};
     return fetch(FORTUNE_API + "/saju-chapters", {
@@ -1547,7 +1533,7 @@ img,svg,video{max-width:100%}
       body: JSON.stringify({ unlockToken: params.orderToken || "", saju: params.saju || {} })
     }).then(function (r) {
       return r.json().catch(function () { return null; }).then(function (data) {
-        if (!r.ok || !data || data.ok !== true || !Array.isArray(data.chapters)) {
+        if (!r.ok || !data || data.success !== true || !Array.isArray(data.chapters)) {
           var err = new Error((data && data.error) || "유료 본문을 불러오지 못했습니다.");
           err.code = data && data.code;
           err.boundBirths = (data && data.boundBirths) || [];
@@ -1558,7 +1544,6 @@ img,svg,video{max-width:100%}
     });
   }
   window.DUCKJI_API = {
-    verifyPayment: verifyPayment,
     fetchPaidChapters: fetchPaidChapters,
     trackEvent: trackEvent
   };
@@ -2281,7 +2266,7 @@ function mxTenDeep(saju, a) { return dhTenHTML(mxDhP(saju, a)); }
     if (!user) {
       if (creatorBox) creatorBox.hidden = true;
       if (guestBox) {
-        var nextUrl = "/tiktok/saju/" + (tok ? ("?unlock=" + encodeURIComponent(tok)) : "");
+        var nextUrl = "/play/tiktok-saju/" + (tok ? ("?unlock=" + encodeURIComponent(tok)) : "");
         guestBox.innerHTML =
           '<p style="margin:0 0 10px;font-size:13px;color:#fef3c7;line-height:1.6;word-break:keep-all">' +
             '<b>⚠️ 브라우저를 닫으면 결과가 사라질 수 있어요!</b><br>' +
@@ -2315,8 +2300,8 @@ function mxTenDeep(saju, a) { return dhTenHTML(mxDhP(saju, a)); }
       if (guestBox) guestBox.hidden = true;
       if (creatorBox) {
         var rawId = String(user.nickname || user.id || user.email || "creator").replace(/[^a-zA-Z0-9가-힣_-]/g, "").slice(0, 24) || "creator";
-        var mbtiLink = "https://www.duckji.com/tiktok/mbti/?c=" + encodeURIComponent(rawId);
-        var sajuLink = "https://www.duckji.com/tiktok/saju/?c=" + encodeURIComponent(rawId);
+        var mbtiLink = "https://www.duckji.com/play/tiktok-mbti/?c=" + encodeURIComponent(rawId);
+        var sajuLink = "https://www.duckji.com/play/tiktok-saju/?c=" + encodeURIComponent(rawId);
         creatorBox.innerHTML =
           '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">' +
             '<span style="font-size:11.5px;font-weight:900;color:#fcd34d">🎬 내 틱톡 크리에이터 홍보 링크</span>' +
@@ -2351,7 +2336,7 @@ function mxTenDeep(saju, a) { return dhTenHTML(mxDhP(saju, a)); }
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ unlockToken: tok })
     }).then(function (r) { return r.json(); }).then(function (d) {
-      if (d && d.ok) {
+      if (d && d.success) {
         try { sessionStorage.removeItem("duckji_guest_saju_token"); } catch (_) {}
       }
     }).catch(function () {});
@@ -2389,10 +2374,10 @@ function mxTenDeep(saju, a) { return dhTenHTML(mxDhP(saju, a)); }
     fetch(ep, { credentials: "include" })
       .then(function (r) { return r.json(); })
       .then(function (d) {
-        if (!d || !d.ok || !Array.isArray(d.unlocks)) return;
+        if (!d || !d.success || !Array.isArray(d.unlocks)) return;
         var eligible = [];
         for (var i = 0; i < d.unlocks.length; i++) {
-          var pc = d.unlocks[i].product_code;
+          var pc = d.unlocks[i].product;
           if (pc === "tiktok_saju" || pc === "test_100" || pc === "saju_deep" || pc === "saju_samhap" || pc === "saju_samhap_upgrade" || pc === "saju_extra_person") {
             eligible.push(d.unlocks[i]);
           }
@@ -2404,7 +2389,7 @@ function mxTenDeep(saju, a) { return dhTenHTML(mxDhP(saju, a)); }
         var unbound = null;
         var otherBoundLabels = [];
         for (var j = 0; j < eligible.length; j++) {
-          var pj = eligible[j].payload_json || {};
+          var pj = eligible[j].meta || {};
           var bk = String(pj.boundBirthKey || "");
           if (curBirthKey && bk === curBirthKey) {
             matched = eligible[j];
@@ -2419,8 +2404,8 @@ function mxTenDeep(saju, a) { return dhTenHTML(mxDhP(saju, a)); }
 
         var chosen = matched || unbound;
         if (chosen) {
-          state.pendingOrderToken = chosen.unlock_token || tok;
-          try { if (chosen.unlock_token) sessionStorage.setItem("duckji_guest_saju_token", chosen.unlock_token); } catch (_) {}
+          state.pendingOrderToken = chosen.unlockToken || tok;
+          try { if (chosen.unlockToken) sessionStorage.setItem("duckji_guest_saju_token", chosen.unlockToken); } catch (_) {}
           if (state.input && !state.paid) {
             loadPaidWithToken(state.pendingOrderToken, chosen);
           }
@@ -2436,27 +2421,12 @@ function mxTenDeep(saju, a) { return dhTenHTML(mxDhP(saju, a)); }
     if (!state.res) { toast("먼저 생년월일을 넣어 사주를 열어 주세요"); return; }
     try { sessionStorage.setItem("duckji_tiktok_saju_autorun", "1"); } catch (_) {}
     trackEvent("checkout_attempt", { sku: sku.id, price: sku.price, currency: "KRW" });
-    var msg = { type: "DUCKJI_OPEN_PAY", product: "tiktok_saju", next: "/tiktok/saju/" };
+    var msg = { type: "DUCKJI_OPEN_PAY", product: "tiktok_saju", next: "/play/tiktok-saju/" };
     if (window.parent && window.parent !== window) {
       window.parent.postMessage(msg, window.location.origin);
     } else {
-      location.href = "/pay/?tab=saju&product=tiktok_saju&next=" + encodeURIComponent("/tiktok/saju/") + "&ref=tiktok-saju";
+      location.href = "/play/tiktok-saju/"; // 결제는 덕지 운세 화면(바깥 틀)이 띄움
     }
-  }
-
-  function verifyAndLoad(p) {
-    setPayStatus("결제를 확인하고 있습니다…");
-    $("payBtn").disabled = true;
-    return verifyPayment({ sku: p.sku, orderId: p.orderId, paymentKey: p.paymentKey }).then(function (v) {
-      var sku = SKUS.filter(function (s) { return s.id === (v.sku || p.sku); })[0] || SKUS.filter(function (s) { return s.id === p.sku; })[0];
-      trackEvent("checkout_complete", { sku: (sku && sku.id) || p.sku, price: sku ? sku.price : 0, currency: "KRW" });
-      setPayStatus("유료 본문을 불러오는 중입니다…");
-      return loadPaidWithToken(v.orderToken, v);
-    }).catch(function (err) {
-      setPayStatus((err && err.message) || "결제 검증에 실패했습니다.");
-      toast((err && err.message) || "결제 검증에 실패했습니다.");
-      $("payBtn").disabled = false;
-    });
   }
 
   function loadPaidWithToken(orderToken, v) {
@@ -2478,7 +2448,7 @@ function mxTenDeep(saju, a) { return dhTenHTML(mxDhP(saju, a)); }
       var host = $("paidChapters");
       function goTiktokMbti() {
         try { sessionStorage.setItem("duckji_mbti_return_result", "1"); } catch (_) {}
-        var targetHref = "/tiktok/mbti/?focus=cross";
+        var targetHref = "/play/tiktok-mbti/?focus=cross";
         try {
           if (window.top && window.top !== window) {
             window.top.location.href = targetHref;

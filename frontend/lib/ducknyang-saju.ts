@@ -3,7 +3,6 @@ import {
   analyzeSaju,
   buildCards,
   calcSajuFromSolar,
-  generateConsultationReply,
   getBaseDateContext,
   lunarToSolar,
   todayKstYmd,
@@ -15,8 +14,8 @@ import {
 } from "./ducknyang-saju-engine"
 
 // 덕지 사주 「운명 치트키 9」 — 자체 API 클라이언트 (개발자전달용_덕지사주_API명세서 v1.0)
-// 모든 사주 관련 분석·통변은 POST /api/saju/analyze, POST /api/saju/consult 를 우선 호출하며,
-// 네트워크/미배포 시에도 동일한 정통 명리 엔진(ducknyang-saju-engine.ts)으로 100% 동일한 결과를 산출한다.
+// 분석은 POST /api/fortune/saju/analyze (서버가 안 되면 같은 엔진으로 화면에서 계산),
+// 추가 질문은 POST /api/fortune/saju/consult (DP 차감, 서버 답변만)
 
 export * from "./ducknyang-saju-engine"
 
@@ -63,8 +62,8 @@ export interface ConsultRequest {
 export interface ConsultResponseData {
   tier: "light" | "deep"
   answerHtml: string
-  coinsCharged: number
-  coinsAfter: number
+  dpCharged: number
+  balance: number
   answerId: string
 }
 
@@ -113,7 +112,7 @@ function analyzeLocally(req: AnalyzeRequest): ApiOutcome<AnalyzeResponseData> {
 
 export async function requestSajuAnalyze(req: AnalyzeRequest): Promise<ApiOutcome<AnalyzeResponseData>> {
   try {
-    const res = await apiFetch("/api/saju/analyze", {
+    const res = await apiFetch("/api/fortune/saju/analyze", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ ...req, baseDate: req.baseDate || todayKstYmd() }),
@@ -134,7 +133,7 @@ export async function requestSajuAnalyze(req: AnalyzeRequest): Promise<ApiOutcom
 export async function requestSajuConsult(req: ConsultRequest): Promise<ApiOutcome<ConsultResponseData>> {
   const baseDate = req.baseDate || todayKstYmd()
   try {
-    const res = await apiFetch("/api/saju/consult", {
+    const res = await apiFetch("/api/fortune/saju/consult", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ ...req, baseDate }),
@@ -155,27 +154,17 @@ export async function requestSajuConsult(req: ConsultRequest): Promise<ApiOutcom
     // 서버 미연결 시 로컬 폴백
   }
 
-  // 서버 미배포/오프라인 환경에서는 동일 엔진으로 답변 생성 (과금 없음)
-  const answerHtml = generateConsultationReply(req.question, req.tier === "deep", req.saju, req.analysis, req.gender, baseDate)
-  return {
-    ok: true,
-    source: "local",
-    data: {
-      tier: req.tier,
-      answerHtml,
-      coinsCharged: 0,
-      coinsAfter: 0,
-      answerId: `local_${Date.now()}`,
-    },
-  }
+  // 추가 질문은 유료(DP)라 서버 답변만 씀 (서버가 안 되면 무료로 대신 만들어 주지 않음)
+  return { ok: false, status: 503, code: "server_unavailable", message: "지금은 답변 서버에 연결할 수 없어요. 잠시 뒤 다시 해 주세요." }
 }
 
 export async function fetchSajuCoins(): Promise<number | null> {
   try {
-    const res = await apiFetch("/api/saju/coins", { cache: "no-store" })
+    // 덕순이 AI 사주 추가 질문은 DP 로 차감 (운세 서비스가 보여 주는 내 DP 잔액)
+    const res = await apiFetch("/api/fortune/balance", { cache: "no-store" })
     if (!res.ok) return null
     const json = await res.json().catch(() => null)
-    if (json?.ok && typeof json.data?.coins === "number") return json.data.coins
+    if (json?.success && typeof json.balance === "number") return json.balance
   } catch {}
   return null
 }

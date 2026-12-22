@@ -3,7 +3,7 @@ import Constants from "expo-constants"
 import * as Notifications from "expo-notifications"
 
 // 앱 푸시: 알림 허용 → 기기 토큰(안드로이드 FCM) → 웹 화면에 넘겨 로그인한 회원에 등록 (frontend/lib/app-bridge.ts)
-// 서버가 FCM 으로 보냄 (backend/src/services/push). 아이폰은 애플 가입 뒤 FCM 연결과 함께 켬
+// 서버가 FCM 으로 보냄 (push 서비스). 아이폰은 애플 가입 뒤 FCM 연결과 함께 켬
 // Firebase 설정 파일(google-services.json)이 없는 빌드는 토큰을 못 받아서 조용히 넘어감
 
 export type PushDevice = { token: string; platform: "android" | "ios"; appVersion: string }

@@ -6,13 +6,14 @@ import Link from "next/link"
 import { ArrowRight, Bookmark, Crown, Gamepad2, Home, Sparkles } from "lucide-react"
 import { apiFetch } from "@/lib/api"
 
+// 운세 서비스(/api/fortune) 열람권
 interface UnlockItem {
-  order_id: string
-  product_code: string
+  orderId: string
+  product: string
   amount: number
-  is_member_price: boolean
-  unlock_token: string
-  paid_at: string
+  isMemberPrice: boolean
+  unlockToken: string
+  paidAt: string
 }
 
 interface RecordItem {
@@ -28,27 +29,27 @@ interface RecordItem {
 const PRODUCT_META: Record<string, { label: string; href: (token: string) => string }> = {
   fortune_mini: {
     label: "오늘의 심층 운세 + 2027 핵심 월별 미니 패스",
-    href: (tok) => `/fortune/daily/?unlock=${encodeURIComponent(tok)}`,
+    href: (tok) => `/play/daily/?unlock=${encodeURIComponent(tok)}`,
   },
   mbti_compat: {
     label: "심층 MBTI 멀티 궁합 & 베스트 매칭",
-    href: (tok) => `/saju-mbti/?unlock=${encodeURIComponent(tok)}`,
+    href: (tok) => `/play/mbti/?unlock=${encodeURIComponent(tok)}`,
   },
   saju_deep: {
     label: "심층 사주풀이 (CH 03~08 전체 해금)",
-    href: (tok) => `/saju/?unlock=${encodeURIComponent(tok)}&pkg=saju_deep`,
+    href: (tok) => `/play/saju-deep/?unlock=${encodeURIComponent(tok)}&pkg=saju_deep`,
   },
   saju_samhap: {
     label: "삼합 올인원 패키지 (사주 + 관상 + 손금)",
-    href: (tok) => `/saju/?unlock=${encodeURIComponent(tok)}&pkg=saju_samhap`,
+    href: (tok) => `/play/saju-deep/?unlock=${encodeURIComponent(tok)}&pkg=saju_samhap`,
   },
   saju_samhap_upgrade: {
     label: "삼합 올인원 차액 업그레이드 (관상 + 손금 종합)",
-    href: (tok) => `/saju/?unlock=${encodeURIComponent(tok)}&pkg=saju_samhap`,
+    href: (tok) => `/play/saju-deep/?unlock=${encodeURIComponent(tok)}&pkg=saju_samhap`,
   },
   saju_extra_person: {
     label: "소중한 사람 1인 추가 심층 감정권 (50% 할인)",
-    href: (tok) => `/saju/?unlock=${encodeURIComponent(tok)}&pkg=saju_deep`,
+    href: (tok) => `/play/saju-deep/?unlock=${encodeURIComponent(tok)}&pkg=saju_deep`,
   },
 }
 
@@ -71,14 +72,14 @@ export function FortuneLockerPanel() {
       try {
         const claimToken = new URLSearchParams(window.location.search).get("claim") || ""
         if (claimToken) {
-          const cRes = await apiFetch("/api/users/me/points/payments/fortune/claim", {
+          const cRes = await apiFetch("/api/fortune/claim", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ unlockToken: claimToken }),
           })
             .then((r) => r.json())
             .catch(() => null)
-          if (cRes?.ok && cRes.claimed) {
+          if (cRes?.success && cRes.claimed) {
             setClaimMsg(
               cRes.bonusDp > 0
                 ? `🎉 비회원 결제 내역이 계정에 평생 보관되었으며, 사후 가입 리워드 +${Number(cRes.bonusDp).toLocaleString()} DP가 즉시 지급되었습니다!`
@@ -89,15 +90,15 @@ export function FortuneLockerPanel() {
       } catch {}
 
       const [uRes, rRes] = await Promise.all([
-        apiFetch("/api/users/me/points/payments/fortune/unlocks", { cache: "no-store" })
+        apiFetch("/api/fortune/unlocks", { cache: "no-store" })
           .then((r) => r.json())
           .catch(() => null),
-        apiFetch("/api/users/me/points/payments/fortune/records", { cache: "no-store" })
+        apiFetch("/api/fortune/records", { cache: "no-store" })
           .then((r) => r.json())
           .catch(() => null),
       ])
-      if (uRes?.ok && Array.isArray(uRes.unlocks)) setUnlocks(uRes.unlocks)
-      if (rRes?.ok && Array.isArray(rRes.records)) setRecords(rRes.records)
+      if (uRes?.success && Array.isArray(uRes.unlocks)) setUnlocks(uRes.unlocks)
+      if (rRes?.success && Array.isArray(rRes.records)) setRecords(rRes.records)
       setLoading(false)
     }
     run()
@@ -113,7 +114,7 @@ export function FortuneLockerPanel() {
       {/* 회원 전용 4대 혜택 바로가기 허브 */}
       <section className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <Link
-          href="/saju/"
+          href="/play/saju-deep/"
           className="rounded-xl border border-amber-400/30 bg-zinc-900/70 hover:border-amber-400 p-4 space-y-1.5 transition-all"
         >
           <Sparkles className="w-5 h-5 text-amber-300" />
@@ -137,7 +138,7 @@ export function FortuneLockerPanel() {
           <div className="text-[11px] text-zinc-400">찜한 팝업·일정</div>
         </Link>
         <Link
-          href="/duckroom/"
+          href="/community/duckroom/"
           className="rounded-xl border border-zinc-800 bg-zinc-900/70 hover:border-emerald-400/60 p-4 space-y-1.5 transition-all"
         >
           <Home className="w-5 h-5 text-emerald-300" />
@@ -153,7 +154,7 @@ export function FortuneLockerPanel() {
             <Crown className="w-4 h-4 text-amber-300" />
             해금된 유료 리포트 (평생 보관)
           </h3>
-          <Link href="/pay/?tab=saju" className="text-xs font-bold text-amber-300 hover:underline">
+          <Link href="/mypage/charge/" className="text-xs font-bold text-amber-300 hover:underline">
             상품 보기 →
           </Link>
         </div>
@@ -167,13 +168,13 @@ export function FortuneLockerPanel() {
             <p>아직 결제해 해금한 유료 운세·MBTI 리포트가 없어요.</p>
             <div className="flex flex-wrap gap-2">
               <Link
-                href="/saju-mbti/"
+                href="/play/mbti/"
                 className="inline-flex items-center gap-1 px-3.5 py-2 rounded-lg bg-amber-400 text-zinc-950 font-extrabold text-xs"
               >
                 심층 MBTI 무료 테스트 →
               </Link>
               <Link
-                href="/saju/"
+                href="/play/saju-deep/"
                 className="inline-flex items-center gap-1 px-3.5 py-2 rounded-lg border border-zinc-700 text-zinc-200 font-bold text-xs"
               >
                 심층 사주 무료 맛보기 →
@@ -183,13 +184,13 @@ export function FortuneLockerPanel() {
         ) : (
           <div className="space-y-2.5">
             {unlocks.map((u) => {
-              const meta = PRODUCT_META[u.product_code] || {
-                label: u.product_code,
-                href: () => "/saju/",
+              const meta = PRODUCT_META[u.product] || {
+                label: u.product,
+                href: () => "/play/saju-deep/",
               }
               return (
                 <div
-                  key={u.order_id}
+                  key={u.orderId}
                   className="rounded-xl border border-amber-400/45 bg-gradient-to-r from-amber-500/10 to-zinc-950 p-4 flex flex-wrap items-center justify-between gap-3"
                 >
                   <div className="space-y-0.5">
@@ -200,11 +201,11 @@ export function FortuneLockerPanel() {
                       <span className="text-sm font-black text-white">{meta.label}</span>
                     </div>
                     <div className="text-xs text-zinc-400">
-                      결제일 {fmtDate(u.paid_at)} · {u.amount.toLocaleString()}원 · 주문번호 {u.order_id}
+                      결제일 {fmtDate(u.paidAt)} · {u.amount.toLocaleString()}원 · 주문번호 {u.orderId}
                     </div>
                   </div>
                   <Link
-                    href={meta.href(u.unlock_token)}
+                    href={meta.href(u.unlockToken)}
                     className="inline-flex items-center gap-1 px-3.5 py-2 rounded-lg bg-amber-400 hover:bg-amber-300 text-zinc-950 font-black text-xs"
                   >
                     결과 바로 열기
@@ -232,12 +233,12 @@ export function FortuneLockerPanel() {
               const mbtiCode = rec.payload_json?.code || rec.payload_json?.mbti || ""
               const href =
                 rec.kind === "mbti"
-                  ? `/saju-mbti/${mbtiCode ? `?mycode=${encodeURIComponent(mbtiCode)}` : ""}`
+                  ? `/play/mbti/${mbtiCode ? `?mycode=${encodeURIComponent(mbtiCode)}` : ""}`
                   : rec.kind === "daily_alimtalk"
-                    ? "/fortune/daily/"
+                    ? "/play/daily/"
                     : rec.kind === "fortune_2027_alimtalk"
-                      ? "/fortune/2027/"
-                      : "/saju/"
+                      ? "/play/2027/"
+                      : "/play/saju-deep/"
               return (
                 <div key={rec.id} className="py-3.5 flex flex-wrap items-center justify-between gap-2">
                   <div className="space-y-0.5">
