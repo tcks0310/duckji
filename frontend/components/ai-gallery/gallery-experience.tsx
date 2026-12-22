@@ -10,6 +10,7 @@ import { Canvas } from "@react-three/fiber"
 import {
   Award,
   Building2,
+  Check,
   ChevronLeft,
   ChevronRight,
   Cpu,
@@ -23,7 +24,9 @@ import {
   Minimize2,
   Music,
   Pause,
+  Pencil,
   Play,
+  RotateCcw,
   Sparkles,
   Volume2,
   VolumeX,
@@ -49,6 +52,34 @@ import { drawSampleArt } from "./sample-art"
 
 const AUTO_START_IDLE_MS = 12000 // 입장 후 아무 조작이 없으면 자동 관람 시작
 const AUTO_DWELL_MS = 6500 // 작품 한 점을 보여 주는 시간
+
+const HALL_NUMBERS = [1, 2, 3, 4, 5] as const
+type HallNo = (typeof HALL_NUMBERS)[number]
+const HALL_NAMES_STORAGE_KEY = "duckji_3d_gallery_halls_v1"
+const DEFAULT_HALL_NAMES: Record<HallNo, string> = {
+  1: "1관",
+  2: "2관",
+  3: "3관",
+  4: "4관",
+  5: "5관",
+}
+
+function loadHallNames(): Record<HallNo, string> {
+  if (typeof window === "undefined") return { ...DEFAULT_HALL_NAMES }
+  try {
+    const raw = localStorage.getItem(HALL_NAMES_STORAGE_KEY)
+    if (!raw) return { ...DEFAULT_HALL_NAMES }
+    const parsed = JSON.parse(raw) as Record<string, string>
+    const out = { ...DEFAULT_HALL_NAMES }
+    for (const n of HALL_NUMBERS) {
+      const v = typeof parsed[String(n)] === "string" ? parsed[String(n)].trim().slice(0, 24) : ""
+      if (v) out[n] = v
+    }
+    return out
+  } catch {
+    return { ...DEFAULT_HALL_NAMES }
+  }
+}
 
 function artSrc(art: DisplayArtwork) {
   return art.imageUrl ?? drawSampleArt(art.slot).toDataURL("image/jpeg", 0.9)
@@ -249,6 +280,63 @@ export default function GalleryExperience() {
   const [fullscreen, setFullscreen] = useState(false)
   const lastInput = useRef(Date.now())
 
+  // 갤러리 1관 ~ 5관 선택 및 관별 이름 설정
+  const [activeHall, setActiveHall] = useState<HallNo>(1)
+  const [hallNames, setHallNames] = useState<Record<HallNo, string>>(() => ({ ...DEFAULT_HALL_NAMES }))
+  const [editingHall, setEditingHall] = useState(false)
+  const [hallNameInput, setHallNameInput] = useState("")
+
+  useEffect(() => {
+    setHallNames(loadHallNames())
+    const param = Number(new URLSearchParams(window.location.search).get("hall"))
+    if (param >= 1 && param <= 5) setActiveHall(param as HallNo)
+  }, [])
+
+  const selectHall = useCallback((hallNo: HallNo) => {
+    setActiveHall(hallNo)
+    setEditingHall(false)
+    setLightbox(null)
+    setAuto(false)
+    setState({ station: 0, focus: null, moving: false })
+    controllerRef.current?.goToStation(0)
+    try {
+      const url = new URL(window.location.href)
+      url.searchParams.set("hall", String(hallNo))
+      window.history.replaceState({}, "", url.toString())
+    } catch {}
+  }, [])
+
+  const openRenameHall = useCallback(() => {
+    setHallNameInput(hallNames[activeHall])
+    setEditingHall(true)
+  }, [activeHall, hallNames])
+
+  const saveHallName = useCallback((e?: React.FormEvent) => {
+    e?.preventDefault()
+    const cleaned = hallNameInput.trim().slice(0, 24) || DEFAULT_HALL_NAMES[activeHall]
+    setHallNames((prev) => {
+      const next = { ...prev, [activeHall]: cleaned }
+      try {
+        localStorage.setItem(HALL_NAMES_STORAGE_KEY, JSON.stringify(next))
+      } catch {}
+      return next
+    })
+    setEditingHall(false)
+  }, [activeHall, hallNameInput])
+
+  const resetHallName = useCallback(() => {
+    const def = DEFAULT_HALL_NAMES[activeHall]
+    setHallNameInput(def)
+    setHallNames((prev) => {
+      const next = { ...prev, [activeHall]: def }
+      try {
+        localStorage.setItem(HALL_NAMES_STORAGE_KEY, JSON.stringify(next))
+      } catch {}
+      return next
+    })
+    setEditingHall(false)
+  }, [activeHall])
+
   const [zone, setZone] = useState(zoneOf(STATIONS[0].z))
   const onPose = useCallback((p: GalleryPose) => {
     poseRef.current = p
@@ -367,8 +455,92 @@ export default function GalleryExperience() {
     setMvOpen(true)
   }, [userInput])
 
+  const activeHallName = hallNames[activeHall]
+  const activeHallBadge = activeHallName === `${activeHall}관` ? `갤러리 ${activeHall}관` : `${activeHall}관 · ${activeHallName}`
+
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
+      {/* 상위 갤러리 1관 ~ 5관 선택 바 + 관 이름 설정 */}
+      <section aria-label="갤러리 관 선택" className="rounded-2xl border border-zinc-800 bg-zinc-950/85 p-3 sm:p-4 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="전시관 목록">
+            {HALL_NUMBERS.map((n) => {
+              const selected = activeHall === n
+              const label = hallNames[n] === `${n}관` ? `갤러리 ${n}관` : `${n}관 · ${hallNames[n]}`
+              return (
+                <button
+                  key={n}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  onClick={() => selectHall(n)}
+                  className={`px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition-colors whitespace-nowrap ${
+                    selected
+                      ? "bg-white text-black shadow-sm"
+                      : "bg-zinc-900 text-zinc-300 border border-zinc-800 hover:border-zinc-600 hover:text-white"
+                  }`}
+                >
+                  {label}
+                </button>
+              )
+            })}
+          </div>
+
+          <button
+            type="button"
+            onClick={openRenameHall}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-zinc-700 bg-zinc-900 hover:bg-zinc-800 text-xs font-bold text-zinc-200 transition-colors shrink-0"
+          >
+            <Pencil className="w-3.5 h-3.5" />
+            {activeHall}관 이름 정하기
+          </button>
+        </div>
+
+        {editingHall && (
+          <form onSubmit={saveHallName} className="flex flex-wrap items-center gap-2 pt-2 border-t border-zinc-800">
+            <label htmlFor="gallery-hall-name-input" className="text-xs font-bold text-zinc-300 shrink-0">
+              갤러리 {activeHall}관 이름
+            </label>
+            <input
+              id="gallery-hall-name-input"
+              type="text"
+              value={hallNameInput}
+              onChange={(e) => setHallNameInput(e.target.value)}
+              maxLength={24}
+              placeholder="예: 메인 특별전, 원화관, 피규어관"
+              autoFocus
+              className="flex-1 min-w-[180px] h-9 rounded-lg bg-zinc-900 border border-zinc-700 px-3 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-white"
+            />
+            <button
+              type="submit"
+              className="inline-flex items-center gap-1 h-9 px-3.5 rounded-lg bg-white text-black text-xs font-extrabold hover:bg-zinc-200"
+            >
+              <Check className="w-3.5 h-3.5" />
+              저장
+            </button>
+            <button
+              type="button"
+              onClick={resetHallName}
+              className="inline-flex items-center gap-1 h-9 px-2.5 rounded-lg border border-zinc-700 text-zinc-300 hover:text-white text-xs font-semibold"
+              title="기본 이름으로 되돌리기"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              기본값
+            </button>
+            <button
+              type="button"
+              onClick={() => setEditingHall(false)}
+              className="h-9 px-2.5 rounded-lg text-zinc-400 hover:text-white text-xs font-semibold"
+            >
+              취소
+            </button>
+            <p className="w-full text-[11px] text-zinc-500">
+              ※ 현재 브라우저에 바로 반영됩니다. 전체 사용자 공유용 서버 저장 기능은 준비 중입니다.
+            </p>
+          </form>
+        )}
+      </section>
+
       {/* 덕지 갤러리 배경음악 (IITERNITI - 영에서) — MV 모달 열릴 때는 자동 일시정지 */}
       {bgmOn && !mvOpen && (
         <iframe
@@ -399,6 +571,7 @@ export default function GalleryExperience() {
       >
         {artworks ? (
           <Canvas
+            key={`hall-${activeHall}`}
             dpr={[1, 1.75]}
             gl={{ antialias: true, powerPreference: "high-performance" }}
             camera={{ fov: 62, near: 0.05, far: 130, position: [STATIONS[0].x, ROOM.eye, STATIONS[0].z] }}
@@ -427,7 +600,7 @@ export default function GalleryExperience() {
         {/* 왼쪽 위: 전시장 이름 */}
         <div className="pointer-events-none absolute top-3 left-3 sm:top-4 sm:left-4 flex flex-col items-start gap-1">
           <div className="inline-flex items-center gap-1.5 rounded-full bg-zinc-900/85 text-white px-3 py-1 text-[11px] font-extrabold tracking-wide">
-            DUCKJI GALLERY
+            DUCKJI GALLERY · {activeHallBadge}
             <span className="text-zinc-400 font-semibold">· {ROOM_AREA_M2.toLocaleString()}㎡ (약 {Math.round(ROOM_AREA_PYEONG)}평)</span>
           </div>
           <div className="flex flex-wrap items-center gap-1.5">
