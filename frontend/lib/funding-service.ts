@@ -118,6 +118,8 @@ export type SetupInput = {
 
 class FundingService {
   private likedIds = new Set<string>()
+  // 마지막으로 연 펀딩 응답의 내 회원 공개 번호 (개설자·내 댓글 확인용, 비로그인이면 null)
+  viewerId: string | null = null
 
   // 공개 펀딩 (펀딩 받는 중·목표 달성·종료)
   async getAllProjects(): Promise<FundingProject[]> {
@@ -146,7 +148,8 @@ class FundingService {
   // 견적 전·오픈 준비·반려 펀딩은 개설자와 관리자에게만 보임
   async getProjectById(id: string): Promise<FundingProject | null> {
     try {
-      const data = await request<{ project: FundingProject; liked: boolean }>(`/projects/${enc(id)}`)
+      const data = await request<{ project: FundingProject; liked: boolean; viewerId?: string | null }>(`/projects/${enc(id)}`)
+      this.viewerId = data.viewerId ?? null
       if (data.liked) this.likedIds.add(id)
       else this.likedIds.delete(id)
       return data.project
