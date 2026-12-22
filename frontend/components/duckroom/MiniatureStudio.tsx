@@ -641,7 +641,7 @@ export function MiniatureStudio({
       {step === 'style' ? (
         <div className="dk-studio-style">
           <div className="dk-style-grid" role="radiogroup" aria-label="미니어처 스타일">
-            {(Object.keys(MINIATURE_STYLE_INFO) as MiniatureStyle[]).map((key) => {
+            {(Object.keys(MINIATURE_STYLE_INFO) as MiniatureStyle[]).filter((key) => key !== 'figure3d' || provider3d).map((key) => {
               const info = MINIATURE_STYLE_INFO[key];
               const disabled = key === 'figure3d' && !provider3d;
               return (

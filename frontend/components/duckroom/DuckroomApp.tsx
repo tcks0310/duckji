@@ -75,6 +75,26 @@ async function call(method: string, path: string, body?: unknown): Promise<ApiRe
   }
 }
 
+const GALLERY_SLUG = "duckroom-show"
+
+// 덕룸 자랑 글 → 덕지 갤러리 글 (갤러리 글쓰기 규칙·제한은 갤러리 서버가 그대로 적용)
+async function shareToGallery(post: GoodsPost, sourceImage?: string): Promise<string> {
+  const src = sourceImage || post.image
+  if (!src) throw new Error("사진이 없어요")
+  const blob = await (await fetch(src)).blob()
+  const url = await uploadImageFile("gallery", new File([blob], "duckroom.png", { type: blob.type || "image/png" }))
+  const lines = [post.story, post.source ? `구매처·시리즈: ${post.source}` : "", post.price > 0 ? `가격: ${post.price.toLocaleString()}원` : ""].filter(Boolean)
+  const res = await call("POST", "/api/galleries/posts", {
+    gallerySlug: GALLERY_SLUG,
+    title: post.title.slice(0, 100),
+    body: lines.join("\n"),
+    media: [url],
+    hashtags: post.tags,
+  })
+  if (!res.ok || !res.data?.post?.id) throw new Error(res.message || "잠시 뒤 다시 해 주세요")
+  return String(res.data.post.id)
+}
+
 const blobFile = (blob: Blob, name: string) => new File([blob], name, { type: blob.type || "image/png" })
 const REPORT_LABEL = { guestbook: "방명록", review: "덕메 한마디", photo: "사진", photo_comment: "댓글" } as const
 
@@ -448,10 +468,21 @@ function DuckroomInner() {
         viewerLook={roomData.viewer?.look}
         viewerIsIlchon={Boolean(social?.isFriend)}
         initialGoodsPosts={st.goodsPosts}
-        onGoodsPostCreate={(post) => {
-          const clean = { ...post, image: post.image.startsWith("data:") ? "" : post.image, shareToGallery: false }
-          postsRef.current = [clean, ...(postsRef.current ?? st.goodsPosts ?? [])].slice(0, 100)
-          void savePatch({ goodsPosts: postsRef.current })
+        onGoodsPostCreate={(post, sourceImage) => {
+          const save = (p: GoodsPost) => {
+            const clean = { ...p, image: p.image.startsWith("data:") ? "" : p.image }
+            postsRef.current = [clean, ...(postsRef.current ?? st.goodsPosts ?? []).filter((x: GoodsPost) => x.id !== p.id)].slice(0, 100)
+            void savePatch({ goodsPosts: postsRef.current })
+          }
+          if (!post.shareToGallery) {
+            save(post)
+            return
+          }
+          save({ ...post, shareToGallery: false })
+          return shareToGallery(post, sourceImage).then((galleryPostId) => {
+            save({ ...post, galleryPostId })
+            return { galleryPostId }
+          })
         }}
         storage={memoryStorage}
         handlers={handlers}
