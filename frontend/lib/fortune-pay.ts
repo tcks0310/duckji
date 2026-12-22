@@ -1,5 +1,5 @@
 import { apiFetch } from "@/lib/api"
-import { openKpnPayment } from "@/lib/kpn-pay"
+import { closeKpnPopup, openKpnPayment, reserveKpnPopup } from "@/lib/kpn-pay"
 
 // 운세 상품 결제 (/api/fortune). 회원은 DP 또는 카드, 비회원은 카드(KPN)만 — 비회원 결제는 운세 상품에만
 // 비회원 열람권은 unlockToken 으로 다시 열고(브라우저에 보관), 가입 뒤 /api/fortune/claim 으로 계정에 붙음
@@ -51,6 +51,7 @@ export async function startFortuneOrder(params: {
   returnPath: string // 결제 뒤 돌아올 /play/... 화면
   meta?: Record<string, unknown> // 크리에이터 태그(creatorRef) 등
 }): Promise<OrderResult> {
+  if (params.payMethod === "KPN") reserveKpnPopup()
   let d: any = null
   try {
     const res = await apiFetch("/api/fortune/orders", {
@@ -59,11 +60,16 @@ export async function startFortuneOrder(params: {
       body: JSON.stringify(params),
     })
     d = await res.json().catch(() => null)
-    if (!res.ok || !d?.success) return { status: "error", error: d?.error || "결제를 시작하지 못했어요." }
+    if (!res.ok || !d?.success) {
+      closeKpnPopup()
+      return { status: "error", error: d?.error || "결제를 시작하지 못했어요." }
+    }
   } catch {
+    closeKpnPopup()
     return { status: "error", error: "결제 서버에 연결하지 못했어요. 잠시 뒤 다시 해 주세요." }
   }
   if (d.paid) {
+    closeKpnPopup()
     const unlock = { product: d.product as string, unlockToken: d.unlockToken as string }
     rememberUnlock(unlock)
     return { status: "paid", unlock }
