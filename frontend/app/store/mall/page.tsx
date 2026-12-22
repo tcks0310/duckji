@@ -136,7 +136,7 @@ export default function PopupMallPage() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-black/10 dark:border-zinc-700 px-5 py-4">
             <div className="space-y-0.5">
               <p className="text-base font-semibold text-zinc-900 dark:text-white">구매한 작품으로 맞춤 굿즈 만들기</p>
-              <p className="text-sm text-zinc-500 dark:text-zinc-400 break-keep">3D 갤러리에서 구매한 작품의 디자인으로 아크릴 스탠드, 액자, 머그컵 같은 굿즈 제작을 신청할 수 있어요.</p>
+              <p className="text-sm text-zinc-500 dark:text-zinc-400 break-keep">3D 갤러리에서 구매한 작품의 디자인으로 덕지몰 맞춤제작 품목을 만들어 드려요.</p>
             </div>
             <Link
               href={artworkGoodsHref()}

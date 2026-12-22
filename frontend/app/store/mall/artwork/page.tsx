@@ -9,13 +9,13 @@ import { ArrowLeft, CheckCircle2, ImageOff } from "lucide-react"
 import { SubPageHeader } from "@/components/portal/sub-page-header"
 import { Footer } from "@/components/footer"
 import { AttachmentField, EmailField, FieldLabel, fieldClass, type Attachment } from "@/components/store/inquiry-fields"
-import { ARTWORK_GOODS_TYPES, fetchMyArtworkGoods, submitArtworkGoods, type ArtworkGoodsRequest, type ArtworkGoodsType } from "@/lib/mall"
+import { fetchMallItems, fetchMyArtworkGoods, isCustomMade, submitArtworkGoods, type ArtworkGoodsRequest, type MallItem } from "@/lib/mall"
 import { fetchMyGalleryOrders, type GalleryOrder } from "@/lib/ai-gallery"
 import { getMyInfo, goToLogin } from "@/lib/member-auth"
 import { ApiError } from "@/lib/community-api"
 
 // 스토어 › 덕지몰 › 구매 작품으로 굿즈 만들기 (/store/mall/artwork/?order=<작품 주문 번호>)
-// 3D 갤러리에서 산 작품을 골라 맞춤 굿즈 제작을 신청 → 관리자가 '덕지몰 관리'에서 견적 답변 → 아래 '내 제작 신청'에 보임
+// 3D 갤러리에서 산 작품과 덕지몰 '맞춤제작' 품목(관리자가 덕지몰 관리에서 올림)을 골라 제작을 신청 → 관리자가 '덕지몰 관리'에서 견적 답변 → 아래 '내 제작 신청'에 보임
 // 산 작품인지는 서버가 주문으로 확인함
 
 const fmtDate = (s: string) => new Date(s).toLocaleDateString("ko-KR", { year: "numeric", month: "2-digit", day: "2-digit" })
@@ -56,7 +56,8 @@ function ArtworkGoodsInner() {
   const [orders, setOrders] = useState<GalleryOrder[]>([])
   const [requests, setRequests] = useState<ArtworkGoodsRequest[]>([])
   const [orderNo, setOrderNo] = useState("")
-  const [goodsType, setGoodsType] = useState<ArtworkGoodsType>(ARTWORK_GOODS_TYPES[0])
+  const [goodsItems, setGoodsItems] = useState<MallItem[] | null>(null)
+  const [itemId, setItemId] = useState<number | null>(null)
   const [quantity, setQuantity] = useState(1)
   const [contactName, setContactName] = useState("")
   const [phone, setPhone] = useState("")
@@ -84,6 +85,11 @@ function ArtworkGoodsInner() {
         loadRequests()
       })
       .catch((e) => setStatus(e instanceof ApiError && e.status === 401 ? "login" : "error"))
+    fetchMallItems().then((r) => {
+      const list = r.ok ? r.items.filter(isCustomMade) : []
+      setGoodsItems(list)
+      setItemId(list[0]?.id ?? null)
+    })
     getMyInfo().then((r) => {
       if (!r.success) return
       setContactName((v) => v || r.info.profile.realName || r.info.user.name || "")
@@ -105,11 +111,11 @@ function ArtworkGoodsInner() {
     setError("")
     if (!picked) return setError("굿즈로 만들 작품을 골라 주세요.")
     if (!email) return setError("이메일 아이디와 도메인을 모두 입력해 주세요.")
-    if (goodsType === "기타" && !message.trim()) return setError("만들고 싶은 굿즈를 요청 사항에 적어 주세요.")
+    if (!itemId) return setError("만들 굿즈 품목을 골라 주세요.")
     setSubmitting(true)
     const r = await submitArtworkGoods({
       artworkOrderNo: picked.orderNo,
-      goodsType,
+      itemId,
       quantity,
       contactName,
       contactPhone: phone,
@@ -200,33 +206,42 @@ function ArtworkGoodsInner() {
             </Section>
 
             <Section title="만들 굿즈">
-              <div className="grid sm:grid-cols-[minmax(0,1fr)_8rem] gap-4">
-                <div>
-                  <FieldLabel htmlFor="ag-type" required>
-                    굿즈 종류
-                  </FieldLabel>
-                  <select id="ag-type" value={goodsType} onChange={(e) => setGoodsType(e.target.value as ArtworkGoodsType)} className={fieldClass}>
-                    {ARTWORK_GOODS_TYPES.map((t) => (
-                      <option key={t} value={t}>
-                        {t === "기타" ? "기타 (요청 사항에 적기)" : t}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <FieldLabel htmlFor="ag-qty" required>
-                    수량
-                  </FieldLabel>
-                  <input
-                    id="ag-qty"
-                    type="number"
-                    min={1}
-                    max={10000}
-                    value={quantity}
-                    onChange={(e) => setQuantity(Math.min(Math.max(1, parseInt(e.target.value, 10) || 1), 10000))}
-                    className={fieldClass}
-                  />
-                </div>
+              {goodsItems === null ? (
+                <p className="text-sm text-zinc-500">품목을 불러오는 중...</p>
+              ) : goodsItems.length === 0 ? (
+                <p className="text-sm text-zinc-500 break-keep">지금은 맞춤 제작할 수 있는 품목이 없어요. 품목이 올라오면 신청할 수 있어요.</p>
+              ) : (
+                <ul className="divide-y divide-black/10 dark:divide-zinc-800 rounded-lg border border-black/10 dark:border-zinc-800">
+                  {goodsItems.map((it) => (
+                    <li key={it.id}>
+                      <label className="flex items-center gap-3 px-3 py-3 cursor-pointer">
+                        <input type="radio" name="goods" checked={itemId === it.id} onChange={() => setItemId(it.id)} className="w-4 h-4 accent-emerald-400 shrink-0" />
+                        <Thumb src={it.imageUrls[0] || ""} />
+                        <span className="flex-1 min-w-0">
+                          <span className="block text-sm font-semibold text-zinc-900 dark:text-white truncate">{it.name}</span>
+                          <span className="block text-xs text-zinc-500 truncate">
+                            {it.categoryName}
+                            {it.spec ? ` · ${it.spec}` : ""}
+                          </span>
+                        </span>
+                      </label>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <div className="sm:max-w-[8rem]">
+                <FieldLabel htmlFor="ag-qty" required>
+                  수량
+                </FieldLabel>
+                <input
+                  id="ag-qty"
+                  type="number"
+                  min={1}
+                  max={10000}
+                  value={quantity}
+                  onChange={(e) => setQuantity(Math.min(Math.max(1, parseInt(e.target.value, 10) || 1), 10000))}
+                  className={fieldClass}
+                />
               </div>
               <div>
                 <FieldLabel htmlFor="ag-note">요청 사항</FieldLabel>
@@ -273,7 +288,7 @@ function ArtworkGoodsInner() {
               {error && <p className="rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-700 dark:text-red-300">{error}</p>}
               <button
                 type="submit"
-                disabled={submitting || uploading}
+                disabled={submitting || uploading || !itemId}
                 className="w-full py-3.5 rounded-full bg-emerald-400 hover:bg-emerald-300 text-zinc-950 text-base font-semibold disabled:opacity-60"
               >
                 {submitting ? "보내는 중..." : uploading ? "사진 올리는 중..." : "제작 신청 보내기"}

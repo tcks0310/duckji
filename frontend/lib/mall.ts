@@ -91,21 +91,8 @@ export const EMAIL_DOMAINS = [
 // ---- 구매 작품 맞춤 굿즈 제작 (3D 갤러리에서 산 작품 디자인으로, 회원만) ----
 // 신청은 /store/mall/artwork 에서, 관리자 센터 '덕지몰 관리 › 구매 작품 맞춤 굿즈 제작'에서 견적 답변
 
-// 서버 b2b/inquiries.ts ARTWORK_GOODS_TYPES 와 같게
-export const ARTWORK_GOODS_TYPES = [
-  "아크릴 스탠드",
-  "아크릴 키링",
-  "액자·포스터",
-  "캔버스 액자",
-  "엽서·스티커",
-  "머그컵",
-  "티셔츠",
-  "에코백",
-  "폰케이스",
-  "미니 피규어",
-  "기타",
-] as const
-export type ArtworkGoodsType = (typeof ARTWORK_GOODS_TYPES)[number]
+// 고를 수 있는 품목 = 관리자가 덕지몰 관리에서 올린 품목 중 공급 방식에 '맞춤제작'이 있는 품목
+export const isCustomMade = (item: MallItem) => item.supplyTypes.includes("맞춤제작")
 
 export const artworkGoodsHref = (orderNo?: string) => `/store/mall/artwork/${orderNo ? `?order=${encodeURIComponent(orderNo)}` : ""}`
 
@@ -133,7 +120,7 @@ export async function fetchMyArtworkGoods(): Promise<{ ok: true; items: ArtworkG
 
 export async function submitArtworkGoods(input: {
   artworkOrderNo: string
-  goodsType: ArtworkGoodsType
+  itemId: number
   quantity: number
   contactName: string
   contactPhone: string
