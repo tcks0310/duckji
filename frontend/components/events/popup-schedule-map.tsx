@@ -150,12 +150,12 @@ export function PopupScheduleMap({ events, status }: { events: PopupEvent[]; sta
   return (
     <section id="section-calendar" className="space-y-5">
       <div>
-        <h1 className="text-2xl sm:text-3xl font-bold text-white">팝업 일정·지도</h1>
-        <p className="text-sm text-zinc-400 mt-1">색 막대 하나가 팝업 하나의 기간이에요. 날짜나 막대를 누르면 지도에서 위치를 바로 볼 수 있어요.</p>
+        <h1 className="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-white">팝업 일정·지도</h1>
+        <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1">색 막대 하나가 팝업 하나의 기간이에요. 날짜나 막대를 누르면 지도에서 위치를 바로 볼 수 있어요.</p>
       </div>
 
       {status !== "ok" && (
-        <p className="rounded-2xl bg-zinc-900/80 border border-zinc-800 p-5 text-sm text-zinc-300">
+        <p className="rounded-2xl bg-zinc-50/80 dark:bg-zinc-900/80 border border-black/10 dark:border-zinc-800 p-5 text-sm text-zinc-700 dark:text-zinc-300">
           {status === "loading" ? "팝업 일정을 불러오는 중이에요." : "팝업 일정을 불러오지 못했어요. 잠시 후 다시 시도해 주세요."}
         </p>
       )}
@@ -163,24 +163,24 @@ export function PopupScheduleMap({ events, status }: { events: PopupEvent[]; sta
       {/* PC: 왼쪽 작은 달력 + 목록, 오른쪽 큰 지도(고정). 모바일: 달력 → 지도 → 목록 */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,500px)_minmax(0,1fr)] items-start">
         {/* 달력 */}
-        <div className="rounded-3xl bg-zinc-900/80 border border-zinc-800 p-3 sm:p-4">
+        <div className="rounded-3xl bg-zinc-50/80 dark:bg-zinc-900/80 border border-black/10 dark:border-zinc-800 p-3 sm:p-4">
           <div className="flex items-center justify-between gap-3 px-1 pb-3">
             <div className="flex items-center gap-0.5">
-              <button type="button" onClick={() => moveMonth(-1)} aria-label="이전 달" className="p-1.5 rounded-full text-zinc-300 hover:text-white hover:bg-zinc-800">
+              <button type="button" onClick={() => moveMonth(-1)} aria-label="이전 달" className="p-1.5 rounded-full text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800">
                 <ChevronLeft className="w-5 h-5" />
               </button>
-              <h2 className="min-w-[7.5rem] text-center text-base sm:text-lg font-bold text-white tabular-nums">
+              <h2 className="min-w-[7.5rem] text-center text-base sm:text-lg font-bold text-zinc-900 dark:text-white tabular-nums">
                 {year}년 {month + 1}월
               </h2>
-              <button type="button" onClick={() => moveMonth(1)} aria-label="다음 달" className="p-1.5 rounded-full text-zinc-300 hover:text-white hover:bg-zinc-800">
+              <button type="button" onClick={() => moveMonth(1)} aria-label="다음 달" className="p-1.5 rounded-full text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800">
                 <ChevronRight className="w-5 h-5" />
               </button>
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-sm text-zinc-400">
-                팝업 <strong className="text-white font-semibold">{monthEvents.length}</strong>개
+              <span className="text-sm text-zinc-500 dark:text-zinc-400">
+                팝업 <strong className="text-zinc-900 dark:text-white font-semibold">{monthEvents.length}</strong>개
               </span>
-              <button type="button" onClick={goToday} className="h-8 px-3 rounded-full bg-zinc-800 text-sm text-zinc-100 hover:bg-zinc-700">
+              <button type="button" onClick={goToday} className="h-8 px-3 rounded-full bg-zinc-100 dark:bg-zinc-800 text-sm text-zinc-900 dark:text-zinc-100 hover:bg-zinc-200 dark:hover:bg-zinc-700">
                 오늘
               </button>
             </div>
@@ -188,7 +188,7 @@ export function PopupScheduleMap({ events, status }: { events: PopupEvent[]; sta
 
           <div className="grid grid-cols-7 text-center text-xs pb-1">
             {WEEK.map((d, i) => (
-              <div key={d} className={i === 0 ? "text-rose-400" : i === 6 ? "text-sky-400" : "text-zinc-500"}>
+              <div key={d} className={i === 0 ? "text-rose-600 dark:text-rose-400" : i === 6 ? "text-sky-600 dark:text-sky-400" : "text-zinc-500"}>
                 {d}
               </div>
             ))}
@@ -218,18 +218,18 @@ export function PopupScheduleMap({ events, status }: { events: PopupEvent[]; sta
                       aria-pressed={isSelected}
                       aria-label={`${month + 1}월 ${day}일, 팝업 ${eventsOn(key).length}개`}
                       className={`flex flex-col justify-between items-center rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-zinc-300 ${
-                        isSelected ? "bg-zinc-800" : "hover:bg-zinc-800/50"
+                        isSelected ? "bg-zinc-100 dark:bg-zinc-800" : "hover:bg-zinc-100/50 dark:hover:bg-zinc-800/50"
                       }`}
                       style={{ gridColumn: col + 1, gridRow: "1 / -1" }}
                     >
                       <span
                         className={`mt-0.5 inline-flex w-6 h-6 items-center justify-center rounded-full text-xs sm:text-[13px] tabular-nums ${
-                          isToday ? "bg-white text-zinc-950 font-bold" : col === 0 ? "text-rose-400" : col === 6 ? "text-sky-400" : "text-zinc-200"
+                          isToday ? "bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 font-bold" : col === 0 ? "text-rose-600 dark:text-rose-400" : col === 6 ? "text-sky-600 dark:text-sky-400" : "text-zinc-800 dark:text-zinc-200"
                         } ${key < today && !isToday ? "opacity-40" : ""}`}
                       >
                         {day}
                       </span>
-                      <span className="text-[10px] leading-[0.875rem] text-zinc-400">{hidden > 0 ? `+${hidden}` : ""}</span>
+                      <span className="text-[10px] leading-[0.875rem] text-zinc-500 dark:text-zinc-400">{hidden > 0 ? `+${hidden}` : ""}</span>
                     </button>
                   )
                 })}
@@ -245,7 +245,7 @@ export function PopupScheduleMap({ events, status }: { events: PopupEvent[]; sta
                       onClick={() => selectPopup(seg.ev.id, true)}
                       title={`${seg.ev.title} (${shortDate(seg.ev.startDate)} ~ ${shortDate(seg.ev.endDate)})`}
                       aria-label={`${seg.ev.title} 운영 기간`}
-                      className={`relative z-10 my-[2px] h-1.5 sm:h-4 min-w-0 text-left text-[10px] font-medium text-white truncate sm:px-1.5 leading-4 transition-opacity ${colorOf(seg.ev.id).bar} ${
+                      className={`relative z-10 my-[2px] h-1.5 sm:h-4 min-w-0 text-left text-[10px] font-medium text-zinc-900 dark:text-white truncate sm:px-1.5 leading-4 transition-opacity ${colorOf(seg.ev.id).bar} ${
                         seg.contLeft ? "" : "rounded-l-full ml-1"
                       } ${seg.contRight ? "" : "rounded-r-full mr-1"} ${active ? "ring-2 ring-white" : ""} ${dim ? "opacity-30" : ""}`}
                       style={{ gridColumn: `${seg.startCol + 1} / ${seg.endCol + 2}`, gridRow: seg.lane + 2 }}
@@ -262,7 +262,7 @@ export function PopupScheduleMap({ events, status }: { events: PopupEvent[]; sta
         {/* 지도 (PC 오른쪽, 달력·목록 높이만큼 고정) */}
         <div
           ref={mapRef}
-          className="relative h-80 sm:h-[440px] lg:h-[calc(100vh-200px)] lg:min-h-[560px] rounded-3xl overflow-hidden border border-zinc-800 bg-zinc-900 scroll-mt-24 lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:sticky lg:top-24"
+          className="relative h-80 sm:h-[440px] lg:h-[calc(100vh-200px)] lg:min-h-[560px] rounded-3xl overflow-hidden border border-black/10 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 scroll-mt-24 lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:sticky lg:top-24"
         >
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-sm text-zinc-500 p-6 text-center">
             <MapPin className="w-8 h-8 opacity-40" />
@@ -276,7 +276,7 @@ export function PopupScheduleMap({ events, status }: { events: PopupEvent[]; sta
             selectedId={selectedId}
           />
           {/* 지도 위 안내: 지금 지도에 무엇이 찍혀 있는지 */}
-          <div className="absolute left-3 top-3 z-10 rounded-full bg-zinc-950/85 backdrop-blur px-3 py-1.5 text-sm text-zinc-200 shadow">
+          <div className="absolute left-3 top-3 z-10 rounded-full bg-white/85 dark:bg-zinc-950/85 backdrop-blur px-3 py-1.5 text-sm text-zinc-800 dark:text-zinc-200 shadow">
             {scope === "day" ? longDate(selectedDate) : `${month + 1}월 전체`} · 지도에 {mapEvents.length}곳
           </div>
           {/* 고른 팝업: 지도 아래쪽에 띄움 */}
@@ -288,13 +288,13 @@ export function PopupScheduleMap({ events, status }: { events: PopupEvent[]; sta
         </div>
 
         {/* 고른 날짜(또는 이 달 전체) 팝업 목록 */}
-        <div className="rounded-3xl bg-zinc-900/80 border border-zinc-800 lg:col-start-1 lg:row-start-2">
+        <div className="rounded-3xl bg-zinc-50/80 dark:bg-zinc-900/80 border border-black/10 dark:border-zinc-800 lg:col-start-1 lg:row-start-2">
           <div className="flex items-center justify-between gap-2 px-4 pt-4 pb-2">
-            <h2 className="text-sm sm:text-base font-bold text-white">
+            <h2 className="text-sm sm:text-base font-bold text-zinc-900 dark:text-white">
               {scope === "day" ? longDate(selectedDate) : `${month + 1}월 전체`}
-              <span className="ml-1.5 text-zinc-400 font-normal">{listed.length}개</span>
+              <span className="ml-1.5 text-zinc-500 dark:text-zinc-400 font-normal">{listed.length}개</span>
             </h2>
-            <div className="inline-flex rounded-full bg-zinc-800 p-0.5 text-xs sm:text-sm">
+            <div className="inline-flex rounded-full bg-zinc-100 dark:bg-zinc-800 p-0.5 text-xs sm:text-sm">
               {(["day", "month"] as const).map((sc) => (
                 <button
                   key={sc}
@@ -303,7 +303,7 @@ export function PopupScheduleMap({ events, status }: { events: PopupEvent[]; sta
                     setScope(sc)
                     setSelectedId(null)
                   }}
-                  className={`h-7 px-3 rounded-full ${scope === sc ? "bg-white text-zinc-950 font-semibold" : "text-zinc-300 hover:text-white"}`}
+                  className={`h-7 px-3 rounded-full ${scope === sc ? "bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 font-semibold" : "text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white"}`}
                 >
                   {sc === "day" ? "고른 날짜" : "이 달 전체"}
                 </button>
@@ -312,12 +312,12 @@ export function PopupScheduleMap({ events, status }: { events: PopupEvent[]; sta
           </div>
           <div className="px-4 pb-2">
             {listed.length === 0 ? (
-              <div className="py-8 text-center text-sm text-zinc-400 space-y-2">
+              <div className="py-8 text-center text-sm text-zinc-500 dark:text-zinc-400 space-y-2">
                 <CalendarIcon className="w-7 h-7 mx-auto opacity-40" />
                 <p>{scope === "day" ? "이 날 운영하는 팝업이 없어요." : "이 달에 운영하는 팝업이 없어요."}</p>
               </div>
             ) : (
-              <ul className="divide-y divide-zinc-800/80">
+              <ul className="divide-y divide-black/10 dark:divide-zinc-800/80">
                 {listed.map((ev) => (
                   <PopupRow key={ev.id} event={ev} today={today} color={colorOf(ev.id).dot} active={ev.id === selectedId} onSelect={() => selectPopup(ev.id, true)} />
                 ))}
@@ -336,18 +336,18 @@ function PopupRow({ event: ev, today, color, active, onSelect }: { event: PopupE
   const left = periodText(ev, today)
   return (
     <li>
-      <button type="button" onClick={onSelect} className={`w-full text-left flex gap-3 py-3 -mx-2 px-2 rounded-xl ${active ? "bg-zinc-800" : "hover:bg-zinc-800/50"}`}>
-        <img src={ev.posterUrl} alt="" className="w-14 h-14 rounded-xl object-cover bg-zinc-800 shrink-0" />
+      <button type="button" onClick={onSelect} className={`w-full text-left flex gap-3 py-3 -mx-2 px-2 rounded-xl ${active ? "bg-zinc-100 dark:bg-zinc-800" : "hover:bg-zinc-100/50 dark:hover:bg-zinc-800/50"}`}>
+        <img src={ev.posterUrl} alt="" className="w-14 h-14 rounded-xl object-cover bg-zinc-100 dark:bg-zinc-800 shrink-0" />
         <div className="min-w-0 flex-1">
-          <h3 className="flex items-center gap-1.5 text-sm font-semibold text-white">
+          <h3 className="flex items-center gap-1.5 text-sm font-semibold text-zinc-900 dark:text-white">
             <span className={`w-2 h-2 rounded-full shrink-0 ${color}`} />
             <span className="truncate">{ev.title}</span>
           </h3>
-          <p className="text-sm text-zinc-300 mt-0.5">
+          <p className="text-sm text-zinc-700 dark:text-zinc-300 mt-0.5">
             {shortDate(ev.startDate)} ~ {shortDate(ev.endDate)}
-            {left && <span className={left === "종료" ? "text-zinc-500" : "text-zinc-400"}> · {left}</span>}
+            {left && <span className={left === "종료" ? "text-zinc-500" : "text-zinc-500 dark:text-zinc-400"}> · {left}</span>}
           </p>
-          <p className="text-sm text-zinc-400 truncate">
+          <p className="text-sm text-zinc-500 dark:text-zinc-400 truncate">
             {ev.venueName || ev.location}
             {!hasMap && <span className="text-zinc-500"> · 지도 위치 미등록</span>}
           </p>
@@ -360,22 +360,22 @@ function PopupRow({ event: ev, today, color, active, onSelect }: { event: PopupE
 function SelectedCard({ event: ev, today, color, onClose }: { event: PopupEvent; today: string; color: string; onClose: () => void }) {
   const left = periodText(ev, today)
   return (
-    <div className="rounded-2xl border border-zinc-700 bg-zinc-950/95 backdrop-blur p-3 space-y-3 shadow-xl">
+    <div className="rounded-2xl border border-black/10 dark:border-zinc-700 bg-white/95 dark:bg-zinc-950/95 backdrop-blur p-3 space-y-3 shadow-xl">
       <div className="flex gap-3">
-        <img src={ev.posterUrl} alt="" className="w-16 h-16 rounded-xl object-cover bg-zinc-800 shrink-0" />
+        <img src={ev.posterUrl} alt="" className="w-16 h-16 rounded-xl object-cover bg-zinc-100 dark:bg-zinc-800 shrink-0" />
         <div className="min-w-0 flex-1">
-          <h3 className="flex items-start gap-1.5 text-sm font-semibold text-white leading-snug">
+          <h3 className="flex items-start gap-1.5 text-sm font-semibold text-zinc-900 dark:text-white leading-snug">
             <span className={`w-2 h-2 rounded-full shrink-0 mt-1.5 ${color}`} />
             <span className="line-clamp-2">{ev.title}</span>
           </h3>
-          <p className="text-sm text-zinc-300 mt-0.5">
+          <p className="text-sm text-zinc-700 dark:text-zinc-300 mt-0.5">
             {shortDate(ev.startDate)} ~ {shortDate(ev.endDate)}
-            {left && <span className="text-zinc-400"> · {left}</span>}
+            {left && <span className="text-zinc-500 dark:text-zinc-400"> · {left}</span>}
           </p>
-          <p className="text-sm text-zinc-400 truncate">{[ev.venueName, ev.location].filter(Boolean).join(" · ")}</p>
-          {ev.operatingHours && <p className="text-sm text-zinc-400">{ev.operatingHours}</p>}
+          <p className="text-sm text-zinc-500 dark:text-zinc-400 truncate">{[ev.venueName, ev.location].filter(Boolean).join(" · ")}</p>
+          {ev.operatingHours && <p className="text-sm text-zinc-500 dark:text-zinc-400">{ev.operatingHours}</p>}
         </div>
-        <button type="button" onClick={onClose} className="self-start text-sm text-zinc-400 hover:text-white">
+        <button type="button" onClick={onClose} className="self-start text-sm text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white">
           닫기
         </button>
       </div>
@@ -384,7 +384,7 @@ function SelectedCard({ event: ev, today, color, onClose }: { event: PopupEvent;
           href={`https://map.naver.com/p/search/${encodeURIComponent(ev.location || ev.venueName)}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center justify-center gap-1.5 h-9 rounded-full border border-zinc-700 text-sm text-zinc-200 hover:bg-zinc-800"
+          className="inline-flex items-center justify-center gap-1.5 h-9 rounded-full border border-black/10 dark:border-zinc-700 text-sm text-zinc-800 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800"
         >
           <Navigation className="w-4 h-4" />
           길찾기

@@ -256,12 +256,12 @@ export function PortalPage({ view = "home" }: { view?: PortalView }) {
         <>
         {/* 3. Events Curation & Map Hover Showcase Section */}
         <section id="section-events" className="space-y-6 scroll-mt-28">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-t border-zinc-800 pt-10">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-t border-black/10 dark:border-zinc-800 pt-10">
             <div className="space-y-1">
-              <h2 className="text-xl sm:text-2xl font-bold text-white">지금 뜨는 팝업</h2>
-              <p className="text-sm text-zinc-400">진행 중이거나 곧 열리는 팝업 {filteredEvents.length}개</p>
+              <h2 className="text-xl sm:text-2xl font-bold text-zinc-900 dark:text-white">지금 뜨는 팝업</h2>
+              <p className="text-sm text-zinc-500 dark:text-zinc-400">진행 중이거나 곧 열리는 팝업 {filteredEvents.length}개</p>
             </div>
-            <a href={AD_APPLY_HREF} className="self-start sm:self-auto text-sm text-zinc-300 hover:text-white underline underline-offset-4">
+            <a href={AD_APPLY_HREF} className="self-start sm:self-auto text-sm text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white underline underline-offset-4">
               팝업 주최사라면 입점·광고 신청
             </a>
           </div>
@@ -280,14 +280,14 @@ export function PortalPage({ view = "home" }: { view?: PortalView }) {
 
           {popupStatus !== "ok" ? (
             // 서버에서 목록을 못 받으면 예시 팝업 대신 안내만
-            <div className="text-center py-20 bg-zinc-900/30 rounded-3xl border border-zinc-800 text-zinc-400 space-y-2">
+            <div className="text-center py-20 bg-zinc-50/30 dark:bg-zinc-900/30 rounded-3xl border border-black/10 dark:border-zinc-800 text-zinc-500 dark:text-zinc-400 space-y-2">
               <p className="text-base font-semibold">
                 {popupStatus === "loading" ? "팝업 목록을 불러오는 중입니다." : "팝업 목록을 불러오지 못했습니다."}
               </p>
               {popupStatus === "error" && <p className="text-sm text-zinc-500">잠시 후 다시 시도해주세요.</p>}
             </div>
           ) : filteredEvents.length === 0 ? (
-            <div className="text-center py-20 bg-zinc-900/30 rounded-3xl border border-zinc-800 text-zinc-500 space-y-3">
+            <div className="text-center py-20 bg-zinc-50/30 dark:bg-zinc-900/30 rounded-3xl border border-black/10 dark:border-zinc-800 text-zinc-500 space-y-3">
               <Compass className="w-12 h-12 mx-auto opacity-30" />
               <p className="text-base font-semibold">조건에 맞는 팝업스토어가 없습니다.</p>
               <Button

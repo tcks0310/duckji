@@ -75,7 +75,7 @@ export function AlertModal({ event, isOpen, onClose, onRequireLogin }: AlertModa
           initial={{ opacity: 0, scale: 0.95, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95 }}
-          className="relative w-full max-w-md bg-zinc-900 border border-zinc-700/80 rounded-3xl p-6 shadow-2xl z-10 space-y-5"
+          className="relative w-full max-w-md bg-zinc-50 dark:bg-zinc-900 border border-black/10 dark:border-zinc-700/80 rounded-3xl p-6 shadow-2xl z-10 space-y-5"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Header */}
@@ -85,17 +85,17 @@ export function AlertModal({ event, isOpen, onClose, onRequireLogin }: AlertModa
                 <Bell className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-lg font-bold text-white">
+                <h3 className="text-lg font-bold text-zinc-900 dark:text-white">
                   오픈 & 티켓팅 알림 신청
                 </h3>
-                <p className="text-xs text-zinc-400">
+                <p className="text-xs text-zinc-500 dark:text-zinc-400">
                   {event.title}
                 </p>
               </div>
             </div>
             <button
               onClick={close}
-              className="text-zinc-400 hover:text-white p-1 rounded-full hover:bg-zinc-800"
+              className="text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white p-1 rounded-full hover:bg-zinc-100 dark:hover:bg-zinc-800"
             >
               <X className="w-5 h-5" />
             </button>
@@ -106,10 +106,10 @@ export function AlertModal({ event, isOpen, onClose, onRequireLogin }: AlertModa
               <div className="w-14 h-14 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto">
                 <CheckCircle2 className="w-8 h-8" />
               </div>
-              <h4 className="text-base font-bold text-white">
+              <h4 className="text-base font-bold text-zinc-900 dark:text-white">
                 알림 신청을 저장했습니다
               </h4>
-              <p className="text-xs text-zinc-400">
+              <p className="text-xs text-zinc-500 dark:text-zinc-400">
                 마이페이지 &apos;찜·알림&apos;에서 확인하고 취소할 수 있습니다.
               </p>
             </div>
@@ -123,7 +123,7 @@ export function AlertModal({ event, isOpen, onClose, onRequireLogin }: AlertModa
                   className={`flex items-center justify-center gap-2 p-3 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
                     channel === "kakao"
                       ? "bg-amber-400/10 border-amber-400 text-amber-300 shadow-md"
-                      : "bg-zinc-950 border-zinc-800 text-zinc-400 hover:text-white"
+                      : "bg-white dark:bg-zinc-950 border-black/10 dark:border-zinc-800 text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white"
                   }`}
                 >
                   <Phone className="w-4 h-4" />
@@ -135,7 +135,7 @@ export function AlertModal({ event, isOpen, onClose, onRequireLogin }: AlertModa
                   className={`flex items-center justify-center gap-2 p-3 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
                     channel === "email"
                       ? "bg-emerald-500/10 border-emerald-400 text-emerald-300 shadow-md"
-                      : "bg-zinc-950 border-zinc-800 text-zinc-400 hover:text-white"
+                      : "bg-white dark:bg-zinc-950 border-black/10 dark:border-zinc-800 text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white"
                   }`}
                 >
                   <Mail className="w-4 h-4" />
@@ -148,11 +148,11 @@ export function AlertModal({ event, isOpen, onClose, onRequireLogin }: AlertModa
               </div>
 
               {existing && (
-                <div className="text-[11px] text-emerald-300">
+                <div className="text-[11px] text-emerald-600 dark:text-emerald-300">
                   이미 {existing.channel === "kakao" ? "카카오톡 알림톡" : "이메일"}으로 신청했습니다.
                 </div>
               )}
-              {error && <div className="text-[11px] text-red-300">{error}</div>}
+              {error && <div className="text-[11px] text-red-600 dark:text-red-300">{error}</div>}
 
               <Button
                 type="submit"
@@ -166,7 +166,7 @@ export function AlertModal({ event, isOpen, onClose, onRequireLogin }: AlertModa
                   type="button"
                   onClick={handleCancel}
                   disabled={isSaving}
-                  className="w-full text-xs text-zinc-400 hover:text-white"
+                  className="w-full text-xs text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white"
                 >
                   알림 신청 취소
                 </button>

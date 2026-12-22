@@ -70,20 +70,20 @@ export function CartDrawer({
           animate={{ x: 0 }}
           exit={{ x: "100%" }}
           transition={{ type: "spring", stiffness: 350, damping: 32 }}
-          className="relative w-full max-w-md bg-zinc-900 border-l border-zinc-800 h-full flex flex-col z-10 shadow-2xl"
+          className="relative w-full max-w-md bg-zinc-50 dark:bg-zinc-900 border-l border-black/10 dark:border-zinc-800 h-full flex flex-col z-10 shadow-2xl"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Drawer Header */}
-          <div className="p-5 border-b border-zinc-800 flex items-center justify-between bg-zinc-950/60">
+          <div className="p-5 border-b border-black/10 dark:border-zinc-800 flex items-center justify-between bg-white/60 dark:bg-zinc-950/60">
             <div className="flex items-center gap-2">
-              <ShoppingBag className="w-5 h-5 text-emerald-400" />
-              <h2 className="font-extrabold text-base text-white">
+              <ShoppingBag className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+              <h2 className="font-extrabold text-base text-zinc-900 dark:text-white">
                 굿즈 장바구니 ({cart.reduce((a, b) => a + b.quantity, 0)})
               </h2>
             </div>
             <button
               onClick={onClose}
-              className="p-1.5 rounded-full text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors"
+              className="p-1.5 rounded-full text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
             >
               <X className="w-5 h-5" />
             </button>
@@ -103,21 +103,21 @@ export function CartDrawer({
               cart.map((item) => (
                 <div
                   key={item.goods.id}
-                  className="flex gap-3 bg-zinc-950/60 p-3.5 rounded-2xl border border-zinc-800/80 items-center"
+                  className="flex gap-3 bg-white/60 dark:bg-zinc-950/60 p-3.5 rounded-2xl border border-black/10 dark:border-zinc-800/80 items-center"
                 >
                   <img
                     src={item.goods.imageUrl}
                     alt={item.goods.name}
-                    className="w-16 h-16 rounded-xl object-cover border border-zinc-800 flex-shrink-0"
+                    className="w-16 h-16 rounded-xl object-cover border border-black/10 dark:border-zinc-800 flex-shrink-0"
                   />
                   <div className="flex-1 min-w-0">
-                    <div className="text-[10px] font-bold text-emerald-400 truncate">
+                    <div className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 truncate">
                       {item.goods.series}
                     </div>
-                    <h4 className="text-xs font-bold text-white truncate">
+                    <h4 className="text-xs font-bold text-zinc-900 dark:text-white truncate">
                       {item.goods.name}
                     </h4>
-                    <div className="text-xs font-black text-zinc-200 mt-1">
+                    <div className="text-xs font-black text-zinc-800 dark:text-zinc-200 mt-1">
                       {(item.goods.price * item.quantity).toLocaleString()}원
                     </div>
                   </div>
@@ -126,24 +126,24 @@ export function CartDrawer({
                   <div className="flex flex-col items-end gap-2">
                     <button
                       onClick={() => onRemoveItem(item.goods.id)}
-                      className="text-zinc-500 hover:text-rose-400 transition-colors p-1"
+                      className="text-zinc-500 hover:text-rose-600 dark:hover:text-rose-400 transition-colors p-1"
                       title="삭제"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
-                    <div className="flex items-center gap-1.5 bg-zinc-900 border border-zinc-700 px-2 py-0.5 rounded-lg text-xs">
+                    <div className="flex items-center gap-1.5 bg-zinc-50 dark:bg-zinc-900 border border-black/10 dark:border-zinc-700 px-2 py-0.5 rounded-lg text-xs">
                       <button
                         onClick={() => onUpdateQuantity(item.goods.id, -1)}
-                        className="text-zinc-400 hover:text-white"
+                        className="text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white"
                       >
                         <Minus className="w-3 h-3" />
                       </button>
-                      <span className="font-bold text-white px-1">
+                      <span className="font-bold text-zinc-900 dark:text-white px-1">
                         {item.quantity}
                       </span>
                       <button
                         onClick={() => onUpdateQuantity(item.goods.id, 1)}
-                        className="text-zinc-400 hover:text-white"
+                        className="text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white"
                       >
                         <Plus className="w-3 h-3" />
                       </button>
@@ -156,30 +156,30 @@ export function CartDrawer({
 
           {/* Drawer Footer */}
           {cart.length > 0 && (
-            <div className="p-5 border-t border-zinc-800 bg-zinc-950/80 space-y-4">
+            <div className="p-5 border-t border-black/10 dark:border-zinc-800 bg-white/80 dark:bg-zinc-950/80 space-y-4">
               <div className="space-y-1.5 text-xs">
-                <div className="flex justify-between text-zinc-400">
+                <div className="flex justify-between text-zinc-500 dark:text-zinc-400">
                   <span>상품 합계</span>
-                  <span className="font-medium text-white">{subtotal.toLocaleString()}원</span>
+                  <span className="font-medium text-zinc-900 dark:text-white">{subtotal.toLocaleString()}원</span>
                 </div>
-                <div className="flex justify-between text-zinc-400">
+                <div className="flex justify-between text-zinc-500 dark:text-zinc-400">
                   <span className="flex items-center gap-1">
                     <Truck className="w-3.5 h-3.5 text-zinc-500" />
                     배송비 (5만원 이상 무료)
                   </span>
-                  <span className="font-medium text-white">
+                  <span className="font-medium text-zinc-900 dark:text-white">
                     {shippingFee === 0 ? "무료배송" : `${shippingFee.toLocaleString()}원`}
                   </span>
                 </div>
-                <div className="flex justify-between text-sm font-extrabold text-white pt-2 border-t border-zinc-800">
+                <div className="flex justify-between text-sm font-extrabold text-zinc-900 dark:text-white pt-2 border-t border-black/10 dark:border-zinc-800">
                   <span>최종 결제 금액</span>
-                  <span className="text-emerald-400 text-base">{totalPrice.toLocaleString()}원</span>
+                  <span className="text-emerald-600 dark:text-emerald-400 text-base">{totalPrice.toLocaleString()}원</span>
                 </div>
               </div>
 
               <Button
                 onClick={handleCheckout}
-                className="w-full bg-zinc-800 hover:bg-zinc-700 text-amber-400 border border-amber-500/40 font-extrabold h-12 rounded-xl shadow-lg flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-amber-600 dark:text-amber-400 border border-amber-500/40 font-extrabold h-12 rounded-xl shadow-lg flex items-center justify-center gap-2 cursor-pointer"
               >
                 <span>덕지몰 COMING SOON (결제 준비중)</span>
               </Button>

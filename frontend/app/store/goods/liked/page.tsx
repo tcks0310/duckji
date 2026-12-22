@@ -23,20 +23,20 @@ export default function GoodsLikedPage() {
   const loading = saved.status === "unknown" || saved.status === "loading" || status === "idle" || status === "loading"
 
   return (
-    <div className="min-h-screen bg-transparent text-zinc-100 flex flex-col">
+    <div className="min-h-screen bg-transparent text-zinc-900 dark:text-zinc-100 flex flex-col">
       <GoodsShopHeader active="liked" />
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-24 space-y-5">
         <div className={`pb-3 border-b ${LINE}`}>
-          <h1 className="text-2xl font-black text-white">찜 목록</h1>
+          <h1 className="text-2xl font-black text-zinc-900 dark:text-white">찜 목록</h1>
           {saved.status === "member" && (
-            <p className="mt-1 text-sm text-zinc-400">
-              찜한 굿즈 <span className="font-bold text-zinc-200">{list.length}</span>개
+            <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+              찜한 굿즈 <span className="font-bold text-zinc-800 dark:text-zinc-200">{list.length}</span>개
             </p>
           )}
         </div>
 
         {loading ? (
-          <p className="py-24 text-center text-sm text-zinc-400">불러오는 중...</p>
+          <p className="py-24 text-center text-sm text-zinc-500 dark:text-zinc-400">불러오는 중...</p>
         ) : saved.status === "guest" ? (
           <ShopNotice
             action={

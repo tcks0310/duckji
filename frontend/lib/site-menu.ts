@@ -153,11 +153,11 @@ export const PARTNER_MENU: MenuItem[] = [
 
 // 대분류 색 (기존 상단 메뉴 버튼·드롭다운의 색 조합)
 export const MENU_TONES: Record<MenuGroup["tone"], { icon: string; hover: string; badge: string; border: string; active: string }> = {
-  red: { icon: "text-red-400", hover: "group-hover:text-red-400", badge: "bg-red-500/20 text-red-400 border-red-500/30", border: "border-zinc-800/90", active: "text-red-400" },
-  emerald: { icon: "text-emerald-400", hover: "group-hover:text-emerald-300", badge: "bg-emerald-500/20 text-emerald-400 border-emerald-500/30", border: "border-emerald-500/40", active: "text-emerald-400" },
-  amber: { icon: "text-amber-400", hover: "group-hover:text-amber-400", badge: "bg-amber-500/20 text-amber-300 border-amber-500/30", border: "border-zinc-800/90", active: "text-amber-400" },
-  cyan: { icon: "text-cyan-400", hover: "group-hover:text-cyan-300", badge: "bg-cyan-500/20 text-cyan-300 border-cyan-500/30", border: "border-zinc-800/90", active: "text-cyan-400" },
-  purple: { icon: "text-amber-200", hover: "group-hover:text-amber-300", badge: "bg-amber-500/20 text-amber-300 border-amber-500/30", border: "border-amber-500/40", active: "text-amber-300" },
+  red: { icon: "text-red-600 dark:text-red-400", hover: "group-hover:text-red-600 dark:group-hover:text-red-400", badge: "bg-red-500/20 text-red-600 dark:text-red-400 border-red-500/30", border: "border-black/10 dark:border-zinc-800/90", active: "text-red-600 dark:text-red-400" },
+  emerald: { icon: "text-emerald-600 dark:text-emerald-400", hover: "group-hover:text-emerald-600 dark:group-hover:text-emerald-300", badge: "bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border-emerald-500/30", border: "border-emerald-500/40", active: "text-emerald-600 dark:text-emerald-400" },
+  amber: { icon: "text-amber-600 dark:text-amber-400", hover: "group-hover:text-amber-600 dark:group-hover:text-amber-400", badge: "bg-amber-500/20 text-amber-600 dark:text-amber-300 border-amber-500/30", border: "border-black/10 dark:border-zinc-800/90", active: "text-amber-600 dark:text-amber-400" },
+  cyan: { icon: "text-cyan-600 dark:text-cyan-400", hover: "group-hover:text-cyan-600 dark:group-hover:text-cyan-300", badge: "bg-cyan-500/20 text-cyan-600 dark:text-cyan-300 border-cyan-500/30", border: "border-black/10 dark:border-zinc-800/90", active: "text-cyan-600 dark:text-cyan-400" },
+  purple: { icon: "text-amber-600 dark:text-amber-200", hover: "group-hover:text-amber-600 dark:group-hover:text-amber-300", badge: "bg-amber-500/20 text-amber-600 dark:text-amber-300 border-amber-500/30", border: "border-amber-500/40", active: "text-amber-600 dark:text-amber-300" },
 }
 
 // 소분류 id 로 찾기 (한 단계 더 아래 항목이면 parent 에 그 소분류가 들어감)

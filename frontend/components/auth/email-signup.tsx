@@ -82,7 +82,7 @@ export function EmailSignup() {
 
       {step === 0 && (
         <div className="space-y-8">
-          <div className="rounded-lg border border-zinc-800 divide-y divide-zinc-800">
+          <div className="rounded-lg border border-black/10 dark:border-zinc-800 divide-y divide-black/10 dark:divide-zinc-800">
             <div className="p-4">
               <CheckRow strong checked={all} onChange={setAll} label="전체 동의하기" />
               <p className="mt-1.5 pl-8 text-xs text-zinc-500">선택 항목(마케팅 수신)도 함께 동의해요.</p>
@@ -159,7 +159,7 @@ export function EmailSignup() {
             </Notice>
           )}
           <div className="flex gap-3 pt-2">
-            <button type="button" onClick={() => setStep(0)} className="w-28 h-12 rounded-lg border border-zinc-700 text-sm font-bold text-zinc-300 hover:text-white">
+            <button type="button" onClick={() => setStep(0)} className="w-28 h-12 rounded-lg border border-black/10 dark:border-zinc-700 text-sm font-bold text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white">
               이전
             </button>
             <PrimaryButton type="submit" disabled={busy} className="flex-1">
@@ -189,9 +189,9 @@ export function EmailSignup() {
         </div>
       )}
 
-      <p className="mt-10 text-center text-sm text-zinc-400">
+      <p className="mt-10 text-center text-sm text-zinc-500 dark:text-zinc-400">
         이미 회원이신가요?{" "}
-        <Link href="/login/" className="font-bold text-white underline">
+        <Link href="/login/" className="font-bold text-zinc-900 dark:text-white underline">
           로그인
         </Link>
       </p>

@@ -48,7 +48,7 @@ function MemberHome() {
             profile={profile}
             actions={viewerId && viewerId !== profile.id ? <ReportButton targetType="member" targetId={profile.id} label="회원 신고" onError={(e: any) => alert(e?.message)} /> : null}
           />
-          <h2 className="text-base font-bold text-white">{profile.name} 님의 글</h2>
+          <h2 className="text-base font-bold text-zinc-900 dark:text-white">{profile.name} 님의 글</h2>
           {feed.posts === null ? <Notice>불러오는 중...</Notice> : <PostGrid posts={feed.posts} showGallery emptyText="아직 쓴 글이 없어요." />}
           <MoreButton onClick={feed.more} />
         </>

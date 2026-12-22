@@ -19,7 +19,7 @@ import { checkReferralCode, forgetReferralCode, normalizeReferralCode, remembere
 // 닉네임·휴대폰(본인인증 또는 문자 인증)·필수 약관을 받아야 회원이 만들어짐. 화면은 로그인 페이지 스타일을 그대로 씀
 
 const signupInput =
-  "w-full h-12 bg-zinc-900 border border-zinc-700 rounded-lg pl-10 pr-4 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-red-500 disabled:text-zinc-400"
+  "w-full h-12 bg-zinc-50 dark:bg-zinc-900 border border-black/10 dark:border-zinc-700 rounded-lg pl-10 pr-4 text-sm text-zinc-900 dark:text-white placeholder-zinc-500 focus:outline-none focus:border-red-500 disabled:text-zinc-500 dark:disabled:text-zinc-400"
 
 const PROVIDER_LABEL: Record<string, string> = {
   kakao: "카카오",
@@ -154,10 +154,10 @@ export default function SignupPage() {
       />
       {pending && !pending.reverify && (pending.provider === "cognito" || pending.provider === "email") && <StepBar steps={SIGNUP_STEPS} current={3} />}
         {pending === undefined ? (
-          <p className="text-center text-xs text-zinc-400 py-6">불러오는 중...</p>
+          <p className="text-center text-xs text-zinc-500 dark:text-zinc-400 py-6">불러오는 중...</p>
         ) : pending === null ? (
           <div className="text-center space-y-4 py-6">
-            <p className="text-xs text-zinc-400">가입 시간이 지났거나 로그인 정보가 없습니다. 다시 로그인해주세요.</p>
+            <p className="text-xs text-zinc-500 dark:text-zinc-400">가입 시간이 지났거나 로그인 정보가 없습니다. 다시 로그인해주세요.</p>
             <Button
               onClick={() => router.push("/login/")}
               className="w-full bg-red-600 hover:bg-red-500 text-white font-extrabold py-3 rounded-2xl text-xs"
@@ -168,7 +168,7 @@ export default function SignupPage() {
         ) : (
           <form onSubmit={handleSubmit} className="space-y-5">
             {notice && (
-              <div className="text-sm text-red-300 bg-red-950/40 border border-red-900/60 rounded-lg px-4 py-3">
+              <div className="text-sm text-red-600 dark:text-red-300 bg-red-950/40 border border-red-900/60 rounded-lg px-4 py-3">
                 {notice}{" "}
                 <button type="button" onClick={handleCancel} className="underline font-bold">
                   로그인 화면으로
@@ -177,7 +177,7 @@ export default function SignupPage() {
             )}
 
             <div>
-              <label className="block text-sm text-zinc-200 font-bold mb-2">닉네임 (필수)</label>
+              <label className="block text-sm text-zinc-800 dark:text-zinc-200 font-bold mb-2">닉네임 (필수)</label>
               <div className="relative">
                 <input
                   type="text"
@@ -194,7 +194,7 @@ export default function SignupPage() {
             </div>
 
             <div>
-              <label className="block text-sm text-zinc-200 font-bold mb-2">이메일 주소 (필수)</label>
+              <label className="block text-sm text-zinc-800 dark:text-zinc-200 font-bold mb-2">이메일 주소 (필수)</label>
               <div className="relative">
                 <input
                   type="email"
@@ -220,7 +220,7 @@ export default function SignupPage() {
 
             {!pending.reverify && (
             <div>
-              <label htmlFor="signup-referral" className="block text-sm text-zinc-200 font-bold mb-2">
+              <label htmlFor="signup-referral" className="block text-sm text-zinc-800 dark:text-zinc-200 font-bold mb-2">
                 추천인 ID (선택)
               </label>
               <div className="flex gap-2">
@@ -244,12 +244,12 @@ export default function SignupPage() {
                   type="button"
                   onClick={() => verifyReferral(referral)}
                   disabled={!referral.trim() || referralChecking}
-                  className="shrink-0 px-4 rounded-lg bg-zinc-800 text-sm hover:bg-zinc-700 text-xs font-bold text-white disabled:opacity-40"
+                  className="shrink-0 px-4 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-sm hover:bg-zinc-200 dark:hover:bg-zinc-700 text-xs font-bold text-zinc-900 dark:text-white disabled:opacity-40"
                 >
                   {referralChecking ? "확인 중" : "확인"}
                 </button>
               </div>
-              <p className={`mt-1.5 text-xs ${referralCheck ? (referralCheck.valid ? "text-emerald-400" : "text-red-400") : "text-zinc-500"}`}>
+              <p className={`mt-1.5 text-xs ${referralCheck ? (referralCheck.valid ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400") : "text-zinc-500"}`}>
                 {referralCheck
                   ? referralCheck.valid
                     ? `${referralCheck.name} 님의 추천 ID 예요. 가입하면 50 DP 를 받아요.`
@@ -259,8 +259,8 @@ export default function SignupPage() {
             </div>
             )}
 
-            <div className="space-y-3 pt-4 border-t border-zinc-800/80 text-sm">
-              <label className="flex items-center gap-2 cursor-pointer font-bold text-white">
+            <div className="space-y-3 pt-4 border-t border-black/10 dark:border-zinc-800/80 text-sm">
+              <label className="flex items-center gap-2 cursor-pointer font-bold text-zinc-900 dark:text-white">
                 <input
                   type="checkbox"
                   checked={agreeAll}
@@ -270,7 +270,7 @@ export default function SignupPage() {
                 <span>전체 동의하기</span>
               </label>
 
-              <div className="pl-1 space-y-3 text-zinc-300">
+              <div className="pl-1 space-y-3 text-zinc-700 dark:text-zinc-300">
                 <label className="flex items-center gap-2 cursor-pointer">
                   <input
                     type="checkbox"
@@ -288,7 +288,7 @@ export default function SignupPage() {
                     className="w-5 h-5 accent-red-600"
                   />
                   <span>[필수] 서비스 이용약관 동의</span>
-                  <a href="/terms/" target="_blank" rel="noopener noreferrer" className="ml-auto text-zinc-500 underline hover:text-white">보기</a>
+                  <a href="/terms/" target="_blank" rel="noopener noreferrer" className="ml-auto text-zinc-500 underline hover:text-zinc-900 dark:hover:text-white">보기</a>
                 </label>
                 <label className="flex items-center gap-2 cursor-pointer">
                   <input
@@ -298,7 +298,7 @@ export default function SignupPage() {
                     className="w-5 h-5 accent-red-600"
                   />
                   <span>[필수] 개인정보 수집 및 이용 동의</span>
-                  <a href="/privacy/" target="_blank" rel="noopener noreferrer" className="ml-auto text-zinc-500 underline hover:text-white">보기</a>
+                  <a href="/privacy/" target="_blank" rel="noopener noreferrer" className="ml-auto text-zinc-500 underline hover:text-zinc-900 dark:hover:text-white">보기</a>
                 </label>
                 <label className="flex items-center gap-2 cursor-pointer">
                   <input
@@ -329,12 +329,12 @@ export default function SignupPage() {
           </form>
         )}
 
-        <div className="mt-8 flex items-center justify-between text-sm text-zinc-400">
+        <div className="mt-8 flex items-center justify-between text-sm text-zinc-500 dark:text-zinc-400">
           <span className="flex items-center gap-1.5">
-            <ShieldCheck className="w-4 h-4 text-emerald-400" />
+            <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
             개인정보는 암호화해 보관해요.
           </span>
-          <button type="button" onClick={handleCancel} className="hover:text-white underline">
+          <button type="button" onClick={handleCancel} className="hover:text-zinc-900 dark:hover:text-white underline">
             가입 취소
           </button>
         </div>

@@ -155,7 +155,7 @@ function DetailContent() {
 
   if (!id) return <Shell><Message text="덕지순례를 찾을 수 없어요." /></Shell>
   if (error) return <Shell><Message text={error} /></Shell>
-  if (!course) return <Shell><p className="py-20 text-center text-sm text-zinc-400">불러오는 중...</p></Shell>
+  if (!course) return <Shell><p className="py-20 text-center text-sm text-zinc-500 dark:text-zinc-400">불러오는 중...</p></Shell>
 
   const total = course.spots.length
   const doneCount = course.spots.filter((s) => visited.has(s.id)).length
@@ -170,12 +170,12 @@ function DetailContent() {
       }}
     >
       {toast && (
-        <div role="status" className="fixed top-6 left-1/2 -translate-x-1/2 z-50 max-w-[90vw] px-4 py-2.5 rounded-xl bg-zinc-900 border border-zinc-700 text-sm text-white shadow-lg">
+        <div role="status" className="fixed top-6 left-1/2 -translate-x-1/2 z-50 max-w-[90vw] px-4 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-black/10 dark:border-zinc-700 text-sm text-zinc-900 dark:text-white shadow-lg">
           {toast}
         </div>
       )}
 
-      <Link href="/popups/pilgrimage/" className="inline-flex items-center gap-1 text-sm text-zinc-400 hover:text-white">
+      <Link href="/popups/pilgrimage/" className="inline-flex items-center gap-1 text-sm text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white">
         <ArrowLeft className="w-4 h-4" />
         덕지순례 목록
       </Link>
@@ -183,7 +183,7 @@ function DetailContent() {
       {/* 대표 사진 + 소개 */}
       <section className="grid gap-6 lg:grid-cols-[1.2fr_1fr] items-start">
         <div className="space-y-2">
-          <div className="relative aspect-[16/10] rounded-2xl overflow-hidden bg-zinc-900 border border-zinc-800">
+          <div className="relative aspect-[16/10] rounded-2xl overflow-hidden bg-zinc-50 dark:bg-zinc-900 border border-black/10 dark:border-zinc-800">
             {photos[photo] ? <img src={photos[photo]} alt="" className="w-full h-full object-cover" /> : null}
             {/* 모든 장소에 도장을 찍었으면 왼쪽 위 완주 표시 */}
             {isCompleted && <CompletedBadge large />}
@@ -207,17 +207,17 @@ function DetailContent() {
 
         <div className="space-y-4">
           <div className="flex items-center gap-2 flex-wrap text-sm">
-            {course.region && <span className="px-2 py-0.5 rounded bg-zinc-800 text-zinc-200 font-semibold">{course.region}</span>}
-            {course.theme && <span className="text-zinc-400">{course.theme}</span>}
+            {course.region && <span className="px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 font-semibold">{course.region}</span>}
+            {course.theme && <span className="text-zinc-500 dark:text-zinc-400">{course.theme}</span>}
           </div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-white leading-tight">
+          <h1 className="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-white leading-tight">
             {course.title}
           </h1>
-          {course.summary && <p className="text-sm sm:text-base text-zinc-300 leading-relaxed">{course.summary}</p>}
+          {course.summary && <p className="text-sm sm:text-base text-zinc-700 dark:text-zinc-300 leading-relaxed">{course.summary}</p>}
           {course.tags.length > 0 && (
             <div className="flex flex-wrap gap-1.5">
               {course.tags.map((t) => (
-                <span key={t} className="text-sm text-zinc-400">
+                <span key={t} className="text-sm text-zinc-500 dark:text-zinc-400">
                   #{t}
                 </span>
               ))}
@@ -235,20 +235,20 @@ function DetailContent() {
 
           {/* 내 진행 */}
           {isMember ? (
-              <div className="pt-4 border-t border-white/10 space-y-3">
+              <div className="pt-4 border-t border-black/10 dark:border-white/10 space-y-3">
                 <div className="flex justify-between text-sm">
-                  <span className="text-zinc-300 font-semibold">내 스탬프</span>
-                  <span className={isCompleted ? "text-emerald-400 font-bold" : "text-white font-semibold"}>
+                  <span className="text-zinc-700 dark:text-zinc-300 font-semibold">내 스탬프</span>
+                  <span className={isCompleted ? "text-emerald-600 dark:text-emerald-400 font-bold" : "text-zinc-900 dark:text-white font-semibold"}>
                     {isCompleted ? "완주했어요" : `${doneCount} / ${total}`}
                   </span>
                 </div>
                 <StampBook spots={course.spots} visited={visited} justStamped={justStamped} />
-                {!isCompleted && <p className="text-sm text-zinc-400">장소 근처(보통 300m 안)에서 아래 '도장 찍기'를 누르면 도장이 찍혀요.</p>}
+                {!isCompleted && <p className="text-sm text-zinc-500 dark:text-zinc-400">장소 근처(보통 300m 안)에서 아래 '도장 찍기'를 누르면 도장이 찍혀요.</p>}
               </div>
             ) : (
-              <div className="pt-4 border-t border-white/10 text-sm text-zinc-300 flex items-center gap-3 flex-wrap">
+              <div className="pt-4 border-t border-black/10 dark:border-white/10 text-sm text-zinc-700 dark:text-zinc-300 flex items-center gap-3 flex-wrap">
                 <span>로그인하면 장소마다 스탬프를 찍고 진행이 저장돼요.</span>
-                <a href="/login" className="text-emerald-400 font-semibold hover:underline">
+                <a href="/login" className="text-emerald-600 dark:text-emerald-400 font-semibold hover:underline">
                   로그인
                 </a>
               </div>
@@ -259,8 +259,8 @@ function DetailContent() {
       {/* 지도 + 동선 */}
       <section className="space-y-4">
         <div className="flex items-end justify-between gap-3 flex-wrap">
-          <h2 className="text-lg font-bold text-white">동선</h2>
-          <div className="flex items-center gap-3 text-sm text-zinc-400">
+          <h2 className="text-lg font-bold text-zinc-900 dark:text-white">동선</h2>
+          <div className="flex items-center gap-3 text-sm text-zinc-500 dark:text-zinc-400">
             <span className="inline-flex items-center gap-1.5">
               <span className="inline-flex">
                 {[0, 1, 2, 3, 4, 5, 6].map((i) => (
@@ -271,7 +271,7 @@ function DetailContent() {
             </span>
             {isMember && (
               <span className="inline-flex items-center gap-1.5">
-                <span className={`w-4 h-4 rounded-full flex items-center justify-center bg-zinc-600 text-white ${STAMPED_RING}`}>
+                <span className={`w-4 h-4 rounded-full flex items-center justify-center bg-zinc-600 text-zinc-900 dark:text-white ${STAMPED_RING}`}>
                   <Check className="w-2.5 h-2.5" />
                 </span>
                 도장 찍음
@@ -286,7 +286,7 @@ function DetailContent() {
               points={points4map}
               legs={course.routeLegs}
               onSelect={selectSpot}
-              className="w-full h-72 sm:h-96 rounded-2xl overflow-hidden border border-zinc-800 bg-zinc-900"
+              className="w-full h-72 sm:h-96 rounded-2xl overflow-hidden border border-black/10 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900"
               fallback={<RouteList spots={course.spots} />}
             />
             {/* 한눈에 흐름 */}
@@ -295,7 +295,7 @@ function DetailContent() {
                 <li key={s.id} className="flex items-center gap-1">
                   <button type="button" onClick={() => selectSpot(i)} className="flex items-center gap-1 hover:underline underline-offset-2">
                     <span className={`w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center ${stepColor(i, total)}`}>{i + 1}</span>
-                    <span className="text-zinc-200">{s.name}</span>
+                    <span className="text-zinc-800 dark:text-zinc-200">{s.name}</span>
                   </button>
                   {i < total - 1 && <span className="text-zinc-500 px-1">→</span>}
                 </li>
@@ -340,11 +340,11 @@ function DetailContent() {
       {completed && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-black/60" onClick={() => setCompleted(null)} />
-          <div role="dialog" aria-modal="true" className="relative w-full max-w-sm rounded-2xl bg-zinc-900 border border-zinc-700 p-6 text-center space-y-3">
-            <h3 className="text-xl font-bold text-white">완주했어요</h3>
-            <p className="text-sm text-zinc-300">{completed.title}의 모든 장소에 도장을 찍었어요.</p>
-            {completed.dp > 0 && <p className="text-base font-semibold text-amber-300">완주 보상 +{completed.dp.toLocaleString()} DP</p>}
-            <p className="text-sm text-zinc-400">어땠는지 아래에 한줄평을 남겨 주세요.</p>
+          <div role="dialog" aria-modal="true" className="relative w-full max-w-sm rounded-2xl bg-zinc-50 dark:bg-zinc-900 border border-black/10 dark:border-zinc-700 p-6 text-center space-y-3">
+            <h3 className="text-xl font-bold text-zinc-900 dark:text-white">완주했어요</h3>
+            <p className="text-sm text-zinc-700 dark:text-zinc-300">{completed.title}의 모든 장소에 도장을 찍었어요.</p>
+            {completed.dp > 0 && <p className="text-base font-semibold text-amber-600 dark:text-amber-300">완주 보상 +{completed.dp.toLocaleString()} DP</p>}
+            <p className="text-sm text-zinc-500 dark:text-zinc-400">어땠는지 아래에 한줄평을 남겨 주세요.</p>
             <button
               type="button"
               onClick={() => {
@@ -364,13 +364,13 @@ function DetailContent() {
 
 function Shell({ children, onShare }: { children: React.ReactNode; onShare?: () => void }) {
   return (
-    <div className="min-h-screen bg-transparent text-zinc-100">
+    <div className="min-h-screen bg-transparent text-zinc-900 dark:text-zinc-100">
       <SubPageHeader
         groupId="popup"
         itemId="pilgrimage"
         actions={
           onShare ? (
-            <Button size="sm" onClick={onShare} className="bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-700 rounded-full h-8 text-xs font-bold">
+            <Button size="sm" onClick={onShare} className="bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 border border-black/10 dark:border-zinc-700 rounded-full h-8 text-xs font-bold">
               <Share2 className="w-3.5 h-3.5 mr-1" />
               공유
             </Button>
@@ -386,8 +386,8 @@ function Shell({ children, onShare }: { children: React.ReactNode; onShare?: () 
 function Message({ text }: { text: string }) {
   return (
     <div className="py-16 text-center space-y-4">
-      <p className="text-sm text-zinc-300">{text}</p>
-      <Link href="/popups/pilgrimage/" className="text-sm text-emerald-400 hover:underline">
+      <p className="text-sm text-zinc-700 dark:text-zinc-300">{text}</p>
+      <Link href="/popups/pilgrimage/" className="text-sm text-emerald-600 dark:text-emerald-400 hover:underline">
         목록으로
       </Link>
     </div>
@@ -397,11 +397,11 @@ function Message({ text }: { text: string }) {
 function Fact({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
   return (
     <div className="flex items-center gap-1.5">
-      <dt className="flex items-center gap-1.5 text-zinc-400">
+      <dt className="flex items-center gap-1.5 text-zinc-500 dark:text-zinc-400">
         {icon}
         {label}
       </dt>
-      <dd className="font-semibold text-white">{value}</dd>
+      <dd className="font-semibold text-zinc-900 dark:text-white">{value}</dd>
     </div>
   )
 }

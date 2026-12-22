@@ -213,8 +213,8 @@ function GalleryWrite() {
     }
   }
 
-  const input = "w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-emerald-500"
-  const label = "block text-sm font-semibold text-zinc-300 mb-1.5"
+  const input = "w-full bg-white dark:bg-zinc-950 border border-black/10 dark:border-zinc-800 rounded-xl px-3 py-2.5 text-sm text-zinc-900 dark:text-white placeholder-zinc-600 focus:outline-none focus:border-emerald-500"
+  const label = "block text-sm font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5"
 
   // 쓸 수 있는 갤러리 (운영팀 갤러리는 관리자만)
   const writable = (tree?.groups || []).map((g) => ({
@@ -231,7 +231,7 @@ function GalleryWrite() {
       <GalleryLayout>
         <Notice>
           로그인하면 글을 쓸 수 있어요.{" "}
-          <Link href="/login" className="text-emerald-400 font-semibold">
+          <Link href="/login" className="text-emerald-600 dark:text-emerald-400 font-semibold">
             로그인하기
           </Link>
         </Notice>
@@ -244,17 +244,17 @@ function GalleryWrite() {
 
   return (
     <GalleryLayout activeSlug={gallery?.slug ?? null}>
-      <h1 className="text-xl font-bold text-white">{editId ? "글 고치기" : "글쓰기"}</h1>
+      <h1 className="text-xl font-bold text-zinc-900 dark:text-white">{editId ? "글 고치기" : "글쓰기"}</h1>
       {partyEvent && (
-        <p className="text-sm text-zinc-400">
-          <Link href={`/funding/party/event?slug=${encodeURIComponent(partyEvent.slug)}`} className="text-emerald-400 font-semibold">
+        <p className="text-sm text-zinc-500 dark:text-zinc-400">
+          <Link href={`/funding/party/event?slug=${encodeURIComponent(partyEvent.slug)}`} className="text-emerald-600 dark:text-emerald-400 font-semibold">
             {partyEvent.title}
           </Link>{" "}
           이벤트의 &quot;파티할래요?&quot; 글로 연결돼요.
         </p>
       )}
 
-      <form onSubmit={handleSubmit} className="p-4 sm:p-6 rounded-2xl bg-zinc-900/60 border border-zinc-800 space-y-5">
+      <form onSubmit={handleSubmit} className="p-4 sm:p-6 rounded-2xl bg-zinc-50/60 dark:bg-zinc-900/60 border border-black/10 dark:border-zinc-800 space-y-5">
         <div className="grid sm:grid-cols-[1fr_1fr_10rem] gap-3">
           <div>
             <label className={label} htmlFor="w-group">
@@ -317,11 +317,11 @@ function GalleryWrite() {
         <div>
           <span className={label}>
             사진·동영상 <span className="font-normal text-zinc-500">{media.length}/{MAX_MEDIA}</span>
-            {gallery?.layout === "grid" && <span className="ml-1.5 font-normal text-xs text-emerald-400">사진 갤러리는 1개 이상 필요해요</span>}
+            {gallery?.layout === "grid" && <span className="ml-1.5 font-normal text-xs text-emerald-600 dark:text-emerald-400">사진 갤러리는 1개 이상 필요해요</span>}
           </span>
           <div {...drop.dropProps} className={`flex flex-wrap gap-2 ${drop.dragging ? dropHighlight : ""}`}>
             {media.map((url, i) => (
-              <div key={url} className="relative w-24 h-24 rounded-xl overflow-hidden border border-zinc-800 bg-black">
+              <div key={url} className="relative w-24 h-24 rounded-xl overflow-hidden border border-black/10 dark:border-zinc-800 bg-white dark:bg-black">
                 {isVideoUrl(url) ? <video src={`${url}#t=0.1`} muted playsInline preload="metadata" className="w-full h-full object-cover" /> : <img src={url} alt="" className="w-full h-full object-cover" />}
                 {i === 0 && <span className="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-black/70 text-white text-xs">대표</span>}
                 <div className="absolute top-1 right-1 flex gap-0.5">
@@ -341,7 +341,7 @@ function GalleryWrite() {
               <button
                 type="button"
                 onClick={() => fileInput.current?.click()}
-                className="w-24 h-24 rounded-xl border border-dashed border-zinc-700 text-zinc-500 hover:text-white hover:border-zinc-500 flex flex-col items-center justify-center gap-1 text-xs"
+                className="w-24 h-24 rounded-xl border border-dashed border-black/10 dark:border-zinc-700 text-zinc-500 hover:text-zinc-900 dark:hover:text-white hover:border-black/30 dark:hover:border-zinc-500 flex flex-col items-center justify-center gap-1 text-xs"
               >
                 <ImagePlus className="w-5 h-5" />
                 {uploading ? `올리는 중 ${uploading}` : "추가"}
@@ -383,7 +383,7 @@ function GalleryWrite() {
           <span className={label}>
             해시태그 <span className="font-normal text-zinc-500">{tags.length}/{MAX_TAGS}</span>
           </span>
-          <div className="flex flex-wrap items-center gap-1.5 p-2 rounded-xl bg-zinc-950 border border-zinc-800 focus-within:border-emerald-500">
+          <div className="flex flex-wrap items-center gap-1.5 p-2 rounded-xl bg-white dark:bg-zinc-950 border border-black/10 dark:border-zinc-800 focus-within:border-emerald-500">
             {tags.map((t) => (
               <span key={t} className="inline-flex items-center gap-1 pl-2.5 pr-1 py-1 rounded-full bg-sky-500/15 text-sky-300 text-sm">
                 #{t}
@@ -404,7 +404,7 @@ function GalleryWrite() {
                 }}
                 onBlur={() => tagInput.trim() && addTag(tagInput)}
                 placeholder={tags.length ? "" : "태그를 쓰고 엔터"}
-                className="flex-1 min-w-[8rem] bg-transparent px-1 py-1 text-sm text-white placeholder-zinc-600 focus:outline-none"
+                className="flex-1 min-w-[8rem] bg-transparent px-1 py-1 text-sm text-zinc-900 dark:text-white placeholder-zinc-600 focus:outline-none"
               />
             )}
           </div>
@@ -451,12 +451,12 @@ function GalleryWrite() {
         {/* 스쿼드 이름으로 쓰기 */}
         {gallery && !who?.isAdmin && squad && (
           gallery.postAsSquad ? (
-            <p className="text-sm text-zinc-400">
+            <p className="text-sm text-zinc-500 dark:text-zinc-400">
               이 갤러리 글은 <span className="font-semibold text-emerald-300">{squad.name}</span> 스쿼드 이름으로 올라가요.
             </p>
           ) : (
             !editId && (
-              <label className="flex items-center gap-2 text-sm text-zinc-300">
+              <label className="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
                 <input type="checkbox" checked={asSquad} onChange={(e) => setAsSquad(e.target.checked)} />
                 {squad.name} 스쿼드 이름으로 올리기
               </label>
@@ -466,9 +466,9 @@ function GalleryWrite() {
 
         {/* 운영팀: 공지 고정 · 투표 (이달의 굿즈·코스어) */}
         {who?.isAdmin && (
-          <div className="space-y-3 p-4 rounded-xl border border-zinc-700 bg-zinc-950/50">
-            <div className="text-sm font-semibold text-zinc-200">운영팀</div>
-            <label className="flex items-center gap-2 text-sm text-zinc-300">
+          <div className="space-y-3 p-4 rounded-xl border border-black/10 dark:border-zinc-700 bg-white/50 dark:bg-zinc-950/50">
+            <div className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">운영팀</div>
+            <label className="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
               <input type="checkbox" checked={isNotice} onChange={(e) => setIsNotice(e.target.checked)} />
               공지로 고정 (갤러리 맨 위)
             </label>
@@ -516,12 +516,12 @@ function PollDeadline({ endsAt, onChange }: { endsAt: string | null; onChange: (
     d.setDate(d.getDate() + days)
     onChange(toIso(localParts(d.toISOString()).date, time))
   }
-  const field = "bg-zinc-950 border border-zinc-800 rounded-lg px-2.5 py-1.5 text-sm text-white [color-scheme:dark] focus:outline-none focus:border-emerald-500"
-  const quick = "px-2.5 py-1 rounded-lg border border-zinc-800 text-xs text-zinc-300 hover:border-zinc-600 hover:text-white"
+  const field = "bg-white dark:bg-zinc-950 border border-black/10 dark:border-zinc-800 rounded-lg px-2.5 py-1.5 text-sm text-zinc-900 dark:text-white [color-scheme:light] dark:[color-scheme:dark] focus:outline-none focus:border-emerald-500"
+  const quick = "px-2.5 py-1 rounded-lg border border-black/10 dark:border-zinc-800 text-xs text-zinc-700 dark:text-zinc-300 hover:border-black/15 dark:hover:border-zinc-600 hover:text-zinc-900 dark:hover:text-white"
   const timeList = TIME_OPTIONS.includes(time) ? TIME_OPTIONS : [...TIME_OPTIONS, time].sort()
   return (
     <div className="space-y-2">
-      <div className="flex flex-wrap items-center gap-2 text-sm text-zinc-400">
+      <div className="flex flex-wrap items-center gap-2 text-sm text-zinc-500 dark:text-zinc-400">
         <span>마감</span>
         <DatePicker
           aria-label="마감 날짜"
@@ -541,7 +541,7 @@ function PollDeadline({ endsAt, onChange }: { endsAt: string | null; onChange: (
           ))}
         </select>
         {endsAt && (
-          <button type="button" onClick={() => onChange(null)} className="text-xs text-zinc-500 hover:text-red-400">
+          <button type="button" onClick={() => onChange(null)} className="text-xs text-zinc-500 hover:text-red-600 dark:hover:text-red-400">
             마감일 지우기
           </button>
         )}
@@ -572,7 +572,7 @@ function PollDeadline({ endsAt, onChange }: { endsAt: string | null; onChange: (
 
 // 투표 만들기 (운영팀): 질문·마감·후보(이름·설명·사진·링크)
 function PollEditor({ poll, onChange, onRemove, onError }: { poll: PollInput; onChange: (p: PollInput) => void; onRemove: () => void; onError: (m: string) => void }) {
-  const input = "w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-emerald-500"
+  const input = "w-full bg-white dark:bg-zinc-950 border border-black/10 dark:border-zinc-800 rounded-lg px-3 py-2 text-sm text-zinc-900 dark:text-white placeholder-zinc-600 focus:outline-none focus:border-emerald-500"
   const setOption = (i: number, patch: Partial<PollInput["options"][number]>) => onChange({ ...poll, options: poll.options.map((o, j) => (j === i ? { ...o, ...patch } : o)) })
   const upload = async (i: number, file?: File) => {
     if (!file) return
@@ -585,11 +585,11 @@ function PollEditor({ poll, onChange, onRemove, onError }: { poll: PollInput; on
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <span className="flex items-center gap-1.5 text-sm font-semibold text-zinc-200">
+        <span className="flex items-center gap-1.5 text-sm font-semibold text-zinc-800 dark:text-zinc-200">
           <BarChart3 className="w-4 h-4" />
           투표
         </span>
-        <button type="button" onClick={onRemove} className="text-xs text-zinc-500 hover:text-red-400">
+        <button type="button" onClick={onRemove} className="text-xs text-zinc-500 hover:text-red-600 dark:hover:text-red-400">
           투표 빼기
         </button>
       </div>
@@ -597,8 +597,8 @@ function PollEditor({ poll, onChange, onRemove, onError }: { poll: PollInput; on
       <PollDeadline endsAt={poll.endsAt} onChange={(endsAt) => onChange({ ...poll, endsAt })} />
       <ol className="space-y-2">
         {poll.options.map((o, i) => (
-          <li key={o.id ?? `n${i}`} className="flex gap-2 p-2 rounded-lg border border-zinc-800">
-            <label className="shrink-0 w-16 h-16 rounded-lg border border-dashed border-zinc-700 overflow-hidden flex items-center justify-center cursor-pointer text-zinc-500 hover:text-white">
+          <li key={o.id ?? `n${i}`} className="flex gap-2 p-2 rounded-lg border border-black/10 dark:border-zinc-800">
+            <label className="shrink-0 w-16 h-16 rounded-lg border border-dashed border-black/10 dark:border-zinc-700 overflow-hidden flex items-center justify-center cursor-pointer text-zinc-500 hover:text-zinc-900 dark:hover:text-white">
               {o.imageUrl ? <img src={o.imageUrl} alt="" className="w-full h-full object-cover" /> : <ImagePlus className="w-4 h-4" />}
               <input type="file" accept="image/*" hidden onChange={(e) => upload(i, e.target.files?.[0])} />
             </label>
@@ -612,7 +612,7 @@ function PollEditor({ poll, onChange, onRemove, onError }: { poll: PollInput; on
               onClick={() => onChange({ ...poll, options: poll.options.filter((_, j) => j !== i) })}
               disabled={poll.options.length <= 2}
               aria-label="후보 빼기"
-              className="self-start p-1 text-zinc-500 hover:text-red-400 disabled:opacity-30"
+              className="self-start p-1 text-zinc-500 hover:text-red-600 dark:hover:text-red-400 disabled:opacity-30"
             >
               <Trash2 className="w-4 h-4" />
             </button>
@@ -623,7 +623,7 @@ function PollEditor({ poll, onChange, onRemove, onError }: { poll: PollInput; on
         <button
           type="button"
           onClick={() => onChange({ ...poll, options: [...poll.options, { label: "", description: "", imageUrl: null, linkUrl: null }] })}
-          className="inline-flex items-center gap-1 text-sm text-emerald-400 hover:underline"
+          className="inline-flex items-center gap-1 text-sm text-emerald-600 dark:text-emerald-400 hover:underline"
         >
           <Plus className="w-4 h-4" />
           후보 추가

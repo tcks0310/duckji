@@ -86,14 +86,14 @@ export default function FundingBrowsePage() {
   }
 
   return (
-    <div className="min-h-screen bg-transparent text-zinc-100">
+    <div className="min-h-screen bg-transparent text-zinc-900 dark:text-zinc-100">
       <SubPageHeader groupId="funding" itemId="funding-browse" />
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-24 space-y-8">
         <section className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div className="space-y-2">
-            <h1 className="text-2xl sm:text-3xl font-bold text-white">펀딩 둘러보기</h1>
-            <p className="text-sm sm:text-base text-zinc-400">참여는 DP 로 하고, 목표를 못 채우면 그대로 돌려드려요.</p>
+            <h1 className="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-white">펀딩 둘러보기</h1>
+            <p className="text-sm sm:text-base text-zinc-500 dark:text-zinc-400">참여는 DP 로 하고, 목표를 못 채우면 그대로 돌려드려요.</p>
           </div>
           <Link href="/funding/new" className="self-start md:self-auto inline-flex items-center h-10 px-5 rounded-full bg-emerald-400 hover:bg-emerald-300 text-zinc-950 text-sm font-semibold">
             펀딩 열기
@@ -101,13 +101,13 @@ export default function FundingBrowsePage() {
         </section>
 
         {/* 분류 */}
-        <div className="border-b border-zinc-800 flex gap-6 overflow-x-auto">
+        <div className="border-b border-black/10 dark:border-zinc-800 flex gap-6 overflow-x-auto">
           {([{ id: "all", label: "전체" }, ...BROWSE_GROUPS] as { id: Group; label: string }[]).map((g) => (
             <button
               key={g.id}
               onClick={() => setGroup(g.id)}
               className={`pb-3 -mb-px text-base whitespace-nowrap border-b-2 ${
-                group === g.id ? "border-emerald-400 text-white font-semibold" : "border-transparent text-zinc-400 hover:text-white"
+                group === g.id ? "border-emerald-400 text-zinc-900 dark:text-white font-semibold" : "border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white"
               }`}
             >
               {g.label}
@@ -127,7 +127,7 @@ export default function FundingBrowsePage() {
                     {t.name}
                   </Chip>
                 ))}
-                <span className="w-px h-4 bg-zinc-700 mx-2" />
+                <span className="w-px h-4 bg-zinc-200 dark:bg-zinc-700 mx-2" />
               </>
             )}
             <Chip active={!showEnded} onClick={() => setShowEnded(false)}>
@@ -144,14 +144,14 @@ export default function FundingBrowsePage() {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="제목·작품·장소·굿즈 검색"
-                className="w-full bg-transparent border-b border-zinc-700 pl-6 py-2 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-400"
+                className="w-full bg-transparent border-b border-black/10 dark:border-zinc-700 pl-6 py-2 text-sm text-zinc-900 dark:text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-400"
               />
             </label>
             <select
               value={sort}
               onChange={(e) => setSort(e.target.value as Sort)}
               aria-label="정렬"
-              className="bg-transparent text-sm text-zinc-200 py-2 focus:outline-none [color-scheme:dark]"
+              className="bg-transparent text-sm text-zinc-800 dark:text-zinc-200 py-2 focus:outline-none [color-scheme:light] dark:[color-scheme:dark]"
             >
               {SORTS.map((s) => (
                 <option key={s.id} value={s.id}>
@@ -162,15 +162,15 @@ export default function FundingBrowsePage() {
           </div>
         </div>
 
-        {error && <p className="text-sm text-zinc-300">{error}</p>}
+        {error && <p className="text-sm text-zinc-700 dark:text-zinc-300">{error}</p>}
 
         {projects === null ? (
           <p className="py-16 text-center text-sm text-zinc-500">불러오는 중...</p>
         ) : shown.length === 0 ? (
           <div className="py-16 text-center space-y-3">
-            <p className="text-base text-zinc-300">{showEnded ? "끝난 펀딩이 아직 없어요." : "조건에 맞는 펀딩이 없어요."}</p>
+            <p className="text-base text-zinc-700 dark:text-zinc-300">{showEnded ? "끝난 펀딩이 아직 없어요." : "조건에 맞는 펀딩이 없어요."}</p>
             {!showEnded && (
-              <Link href="/funding/new" className="text-sm text-emerald-300 underline underline-offset-4">
+              <Link href="/funding/new" className="text-sm text-emerald-600 dark:text-emerald-300 underline underline-offset-4">
                 원하는 펀딩을 직접 열어 보세요
               </Link>
             )}
@@ -194,7 +194,7 @@ function Chip({ active, onClick, children }: { active: boolean; onClick: () => v
     <button
       onClick={onClick}
       className={`px-3 h-8 rounded-full text-sm whitespace-nowrap border ${
-        active ? "bg-white text-zinc-950 border-white font-semibold" : "border-zinc-700 text-zinc-300 hover:border-zinc-500"
+        active ? "bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 border-white font-semibold" : "border-black/10 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:border-black/30 dark:hover:border-zinc-500"
       }`}
     >
       {children}

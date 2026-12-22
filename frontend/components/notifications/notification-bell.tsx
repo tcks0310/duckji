@@ -33,8 +33,8 @@ export function NotificationBell({ scope = "member", onNavigate }: { scope?: "me
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className={`relative h-8 w-8 inline-flex items-center justify-center rounded-full transition-colors hover:bg-zinc-800/60 ${
-          open ? "text-white bg-zinc-800/60" : "text-zinc-300 hover:text-white"
+        className={`relative h-8 w-8 inline-flex items-center justify-center rounded-full transition-colors hover:bg-zinc-100/60 dark:hover:bg-zinc-800/60 ${
+          open ? "text-zinc-900 dark:text-white bg-zinc-100/60 dark:bg-zinc-800/60" : "text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white"
         }`}
         title={label}
         aria-label={label}
@@ -49,7 +49,7 @@ export function NotificationBell({ scope = "member", onNavigate }: { scope?: "me
       </button>
 
       {open && (
-        <div className="fixed sm:absolute right-4 sm:right-0 top-16 sm:top-10 z-[60] w-[calc(100vw-2rem)] sm:w-[360px] rounded-xl border border-zinc-800 bg-zinc-950 shadow-2xl shadow-black/60 overflow-hidden">
+        <div className="fixed sm:absolute right-4 sm:right-0 top-16 sm:top-10 z-[60] w-[calc(100vw-2rem)] sm:w-[360px] rounded-xl border border-black/10 dark:border-zinc-800 bg-white dark:bg-zinc-950 shadow-2xl shadow-black/60 overflow-hidden">
           <NotificationList
             scope={scope}
             compact
@@ -62,7 +62,7 @@ export function NotificationBell({ scope = "member", onNavigate }: { scope?: "me
             <Link
               href="/notifications/"
               onClick={() => setOpen(false)}
-              className="block border-t border-zinc-800 py-3 text-center text-sm font-bold text-zinc-300 hover:text-white hover:bg-white/[0.03]"
+              className="block border-t border-black/10 dark:border-zinc-800 py-3 text-center text-sm font-bold text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white hover:bg-black/[0.03] dark:hover:bg-white/[0.03]"
             >
               전체 보기
             </Link>

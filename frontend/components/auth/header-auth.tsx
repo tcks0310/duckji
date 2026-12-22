@@ -185,7 +185,7 @@ export function HeaderAuth({
             animate={{ clipPath: "inset(0 0 0% 0)", y: 0 }}
             exit={{ clipPath: "inset(0 0 100% 0)", y: -8 }}
             transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute right-0 top-full z-30 w-72 pb-2 overflow-hidden bg-white text-zinc-900 border-b border-l border-black/10 shadow-xl shadow-black/10 dark:bg-black dark:text-zinc-100 dark:border-white/10 dark:shadow-black/70"
+            className="absolute right-2 sm:right-4 top-full z-30 w-72 pb-2 overflow-hidden rounded-b-2xl bg-white text-zinc-900 border-x border-b border-black/10 shadow-xl shadow-black/10 dark:bg-black dark:text-zinc-100 dark:border-white/10 dark:shadow-black/70"
           >
             <div className="flex items-center gap-3 px-5 pt-4 pb-3">
               {user.avatarUrl ? (

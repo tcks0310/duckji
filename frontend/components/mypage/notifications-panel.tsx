@@ -38,10 +38,10 @@ export function NotificationsPanel() {
   return (
     <div className="space-y-6">
       <section>
-        <div className="border-y border-zinc-800 divide-y divide-zinc-800">
+        <div className="border-y border-black/10 dark:border-zinc-800 divide-y divide-black/10 dark:divide-zinc-800">
           <div className="py-4 flex items-center justify-between gap-4">
             <div className="min-w-0">
-              <div className="text-sm font-bold text-zinc-200">주문·결제·예약·계정</div>
+              <div className="text-sm font-bold text-zinc-800 dark:text-zinc-200">주문·결제·예약·계정</div>
               <p className="mt-0.5 text-[13px] text-zinc-500">주문 접수·배송, DP 충전, 예약·웨이팅 호출처럼 꼭 필요한 안내라 항상 받아요.</p>
             </div>
             <span className="text-xs font-bold text-zinc-500 whitespace-nowrap">항상 받음</span>
@@ -51,7 +51,7 @@ export function NotificationsPanel() {
             return (
               <div key={t.key} className="py-4 flex items-center justify-between gap-4">
                 <div className="min-w-0">
-                  <div className="text-sm font-bold text-zinc-200">{t.label}</div>
+                  <div className="text-sm font-bold text-zinc-800 dark:text-zinc-200">{t.label}</div>
                   <p className="mt-0.5 text-[13px] text-zinc-500">{t.description}</p>
                 </div>
                 <button
@@ -61,7 +61,7 @@ export function NotificationsPanel() {
                   aria-label={t.label}
                   disabled={!prefs || saving !== null}
                   onClick={() => toggle(t.key)}
-                  className={`relative w-11 h-6 rounded-full shrink-0 transition-colors disabled:opacity-60 ${on ? "bg-red-600" : "bg-zinc-700"}`}
+                  className={`relative w-11 h-6 rounded-full shrink-0 transition-colors disabled:opacity-60 ${on ? "bg-red-600" : "bg-zinc-200 dark:bg-zinc-700"}`}
                 >
                   <span className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white transition-transform ${on ? "translate-x-5" : ""}`} />
                 </button>
@@ -69,10 +69,10 @@ export function NotificationsPanel() {
             )
           })}
         </div>
-        {error && <p className="mt-3 text-sm text-red-400">{error}</p>}
+        {error && <p className="mt-3 text-sm text-red-600 dark:text-red-400">{error}</p>}
         <p className="mt-3 text-[13px] text-zinc-500">이벤트·혜택 같은 광고 소식은 '수신 동의·탈퇴'의 마케팅 수신 동의를 따라요.</p>
       </section>
-      <Link href="/notifications/" className="inline-block text-sm font-bold text-zinc-400 hover:text-white">
+      <Link href="/notifications/" className="inline-block text-sm font-bold text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white">
         받은 알림 보기 →
       </Link>
     </div>

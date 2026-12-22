@@ -63,7 +63,7 @@ export function LoginForm() {
               localStorage.removeItem("dukji_user")
               setCurrent(null)
             }}
-            className="w-full h-12 rounded-lg border border-zinc-700 text-sm font-bold text-zinc-300 hover:text-white hover:border-zinc-500"
+            className="w-full h-12 rounded-lg border border-black/10 dark:border-zinc-700 text-sm font-bold text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white hover:border-black/30 dark:hover:border-zinc-500"
           >
             다른 계정으로 로그인
           </button>
@@ -101,12 +101,12 @@ export function LoginForm() {
           {busy ? "로그인 중..." : "로그인"}
         </PrimaryButton>
       </form>
-      <div className="mt-5 flex items-center justify-center gap-4 text-sm text-zinc-400">
-        <Link href={`/login/forgot/${email ? `?email=${encodeURIComponent(email)}` : ""}`} className="hover:text-white">
+      <div className="mt-5 flex items-center justify-center gap-4 text-sm text-zinc-500 dark:text-zinc-400">
+        <Link href={`/login/forgot/${email ? `?email=${encodeURIComponent(email)}` : ""}`} className="hover:text-zinc-900 dark:hover:text-white">
           비밀번호 찾기
         </Link>
-        <span className="w-px h-3 bg-zinc-700" />
-        <Link href="/join/" className="hover:text-white">
+        <span className="w-px h-3 bg-zinc-200 dark:bg-zinc-700" />
+        <Link href="/join/" className="hover:text-zinc-900 dark:hover:text-white">
           회원가입
         </Link>
       </div>

@@ -36,20 +36,20 @@ export default function FundingMainPage() {
   const countOf = (types: string[]) => open.filter((p) => types.includes(p.type)).length
 
   return (
-    <div className="min-h-screen bg-transparent text-zinc-100">
+    <div className="min-h-screen bg-transparent text-zinc-900 dark:text-zinc-100">
       <SubPageHeader groupId="funding" />
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-24 space-y-20 sm:space-y-24">
         {/* 소개 + 파티 캘린더 (상단 오른쪽) */}
         <section className="grid lg:grid-cols-[minmax(0,1fr)_420px] gap-12 lg:gap-16 items-start">
           <div className="space-y-5 lg:pt-6">
-            <p className="text-sm text-emerald-300">덕지 펀딩</p>
-            <h1 className="text-3xl sm:text-5xl font-bold text-white leading-[1.2] break-keep">
+            <p className="text-sm text-emerald-600 dark:text-emerald-300">덕지 펀딩</p>
+            <h1 className="text-3xl sm:text-5xl font-bold text-zinc-900 dark:text-white leading-[1.2] break-keep">
               좋아하는 마음이 모이면
               <br />
               생일카페가 열리고 굿즈가 만들어져요
             </h1>
-            <p className="text-base sm:text-lg text-zinc-300 leading-relaxed max-w-2xl break-keep">
+            <p className="text-base sm:text-lg text-zinc-700 dark:text-zinc-300 leading-relaxed max-w-2xl break-keep">
               장소를 빌리고, 함께 나눌 굿즈를 만들고, 같은 작품을 좋아하는 사람을 모아요. 견적과 진행은 덕지 담당자가 처음부터 끝까지 함께해요.
             </p>
             <div className="flex flex-wrap items-center gap-3 pt-2">
@@ -57,14 +57,14 @@ export default function FundingMainPage() {
                 펀딩 열기
                 <ArrowRight className="w-4 h-4" />
               </Link>
-              <Link href="/funding/browse" className="inline-flex items-center h-12 px-6 rounded-full border border-zinc-600 hover:border-zinc-400 text-white">
+              <Link href="/funding/browse" className="inline-flex items-center h-12 px-6 rounded-full border border-black/15 dark:border-zinc-600 hover:border-black/30 dark:hover:border-zinc-400 text-zinc-900 dark:text-white">
                 펀딩 둘러보기
               </Link>
-              <Link href={FUNDING_RECRUIT_GALLERY_HREF} className="inline-flex items-center h-12 px-2 text-zinc-300 hover:text-white underline underline-offset-4">
+              <Link href={FUNDING_RECRUIT_GALLERY_HREF} className="inline-flex items-center h-12 px-2 text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white underline underline-offset-4">
                 펀딩 모집 갤러리
               </Link>
             </div>
-            <dl className="grid grid-cols-3 gap-6 pt-8 mt-4 border-t border-zinc-800 max-w-xl">
+            <dl className="grid grid-cols-3 gap-6 pt-8 mt-4 border-t border-black/10 dark:border-zinc-800 max-w-xl">
               <Stat label="지금 열린 펀딩" value={stats ? `${stats.liveProjectsCount}개` : "-"} />
               <Stat label="함께한 덕후" value={stats ? `${stats.totalParticipantsCount.toLocaleString()}명` : "-"} />
               <Stat label="곧 마감" value={stats ? `${stats.closingSoonCount}개` : "-"} />
@@ -73,8 +73,8 @@ export default function FundingMainPage() {
 
           <aside id="party" className="space-y-3 scroll-mt-28">
             <div className="flex items-baseline justify-between gap-3">
-              <h2 className="text-lg font-semibold text-white">파티 캘린더</h2>
-              <p className="text-xs text-zinc-400">생일·기념일로 펀딩 열기</p>
+              <h2 className="text-lg font-semibold text-zinc-900 dark:text-white">파티 캘린더</h2>
+              <p className="text-xs text-zinc-500 dark:text-zinc-400">생일·기념일로 펀딩 열기</p>
             </div>
             <PartyCalendar compact />
           </aside>
@@ -82,20 +82,20 @@ export default function FundingMainPage() {
 
         {/* 진행 방식 */}
         <section className="space-y-8">
-          <h2 className="text-xl sm:text-2xl font-bold text-white">이렇게 진행돼요</h2>
+          <h2 className="text-xl sm:text-2xl font-bold text-zinc-900 dark:text-white">이렇게 진행돼요</h2>
           <ol className="grid sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-8">
             {STEPS.map((s, i) => (
-              <li key={s.title} className="border-t border-zinc-700 pt-5 space-y-2">
-                <span className="text-sm text-emerald-300 tabular-nums">{String(i + 1).padStart(2, "0")}</span>
-                <h3 className="text-lg font-semibold text-white">{s.title}</h3>
-                <p className="text-sm text-zinc-400 leading-relaxed break-keep">{s.body}</p>
+              <li key={s.title} className="border-t border-black/10 dark:border-zinc-700 pt-5 space-y-2">
+                <span className="text-sm text-emerald-600 dark:text-emerald-300 tabular-nums">{String(i + 1).padStart(2, "0")}</span>
+                <h3 className="text-lg font-semibold text-zinc-900 dark:text-white">{s.title}</h3>
+                <p className="text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed break-keep">{s.body}</p>
               </li>
             ))}
           </ol>
         </section>
 
         {/* 두 가지 펀딩 */}
-        <section className="grid md:grid-cols-2 gap-px bg-zinc-800 border-y border-zinc-800">
+        <section className="grid md:grid-cols-2 gap-px bg-zinc-100 dark:bg-zinc-800 border-y border-black/10 dark:border-zinc-800">
           <KindLink
             href="/funding/browse/?group=venue"
             title="대관 펀딩"
@@ -113,8 +113,8 @@ export default function FundingMainPage() {
         {/* 지금 열린 펀딩 */}
         <section className="space-y-6">
           <div className="flex items-end justify-between gap-4">
-            <h2 className="text-xl sm:text-2xl font-bold text-white">지금 모이고 있어요</h2>
-            <Link href="/funding/browse" className="text-sm text-zinc-300 hover:text-white inline-flex items-center gap-1">
+            <h2 className="text-xl sm:text-2xl font-bold text-zinc-900 dark:text-white">지금 모이고 있어요</h2>
+            <Link href="/funding/browse" className="text-sm text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white inline-flex items-center gap-1">
               전체 보기
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
@@ -122,9 +122,9 @@ export default function FundingMainPage() {
           {projects === null ? (
             <p className="py-10 text-sm text-zinc-500">불러오는 중...</p>
           ) : featured.length === 0 ? (
-            <div className="py-10 border-y border-zinc-800 space-y-3">
-              <p className="text-base text-zinc-300">아직 열린 펀딩이 없어요. 첫 번째 펀딩을 열어 보세요.</p>
-              <Link href="/funding/new" className="text-sm text-emerald-300 underline underline-offset-4">
+            <div className="py-10 border-y border-black/10 dark:border-zinc-800 space-y-3">
+              <p className="text-base text-zinc-700 dark:text-zinc-300">아직 열린 펀딩이 없어요. 첫 번째 펀딩을 열어 보세요.</p>
+              <Link href="/funding/new" className="text-sm text-emerald-600 dark:text-emerald-300 underline underline-offset-4">
                 펀딩 열기
               </Link>
             </div>
@@ -138,7 +138,7 @@ export default function FundingMainPage() {
         </section>
 
         {/* 커뮤니티·스토어 연결 */}
-        <section className="grid md:grid-cols-3 gap-8 border-t border-zinc-800 pt-10 text-sm">
+        <section className="grid md:grid-cols-3 gap-8 border-t border-black/10 dark:border-zinc-800 pt-10 text-sm">
           <Connect title="같은 프로필로 만나요" body="개설자와 참여자를 누르면 덕지 갤러리 피드로 이어져요. 펀딩 후기도 갤러리에 남겨 보세요." href="/community/" label="덕지 갤러리" />
           <Connect title="굿즈는 덕지몰에서" body="펀딩에 넣는 굿즈는 덕지몰 품목과 같아요. 펀딩 없이 바로 견적을 받고 싶다면 덕지몰로 가요." href="/store/mall" label="덕지몰" />
           <Connect title="참여는 DP 로" body="1 DP 는 1원이에요. 목표를 못 채우거나 참여를 취소하면 쓴 DP 를 그대로 돌려드려요." href="/mypage/charge" label="DP 충전" />
@@ -153,21 +153,21 @@ export default function FundingMainPage() {
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <dt className="text-sm text-zinc-400">{label}</dt>
-      <dd className="text-2xl sm:text-3xl font-semibold text-white tabular-nums mt-1">{value}</dd>
+      <dt className="text-sm text-zinc-500 dark:text-zinc-400">{label}</dt>
+      <dd className="text-2xl sm:text-3xl font-semibold text-zinc-900 dark:text-white tabular-nums mt-1">{value}</dd>
     </div>
   )
 }
 
 function KindLink({ href, title, desc, note }: { href: string; title: string; desc: string; note: string }) {
   return (
-    <Link href={href} className="group block bg-[hsl(var(--background))] p-6 sm:p-8 space-y-3 hover:bg-white/[0.03] transition-colors">
+    <Link href={href} className="group block bg-[hsl(var(--background))] p-6 sm:p-8 space-y-3 hover:bg-black/[0.03] dark:hover:bg-white/[0.03] transition-colors">
       <div className="flex items-center justify-between gap-4">
-        <h3 className="text-xl font-semibold text-white">{title}</h3>
+        <h3 className="text-xl font-semibold text-zinc-900 dark:text-white">{title}</h3>
         <ArrowRight className="w-5 h-5 text-zinc-500 group-hover:text-emerald-300 group-hover:translate-x-1 transition-all" />
       </div>
-      <p className="text-sm text-zinc-400 leading-relaxed break-keep max-w-md">{desc}</p>
-      {note && <p className="text-sm text-emerald-300">{note}</p>}
+      <p className="text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed break-keep max-w-md">{desc}</p>
+      {note && <p className="text-sm text-emerald-600 dark:text-emerald-300">{note}</p>}
     </Link>
   )
 }
@@ -175,10 +175,10 @@ function KindLink({ href, title, desc, note }: { href: string; title: string; de
 function Connect({ title, body, href, label }: { title: string; body: string; href: string; label: string }) {
   return (
     <div className="space-y-2">
-      <h3 className="text-base font-semibold text-white">{title}</h3>
-      <p className="text-zinc-400 leading-relaxed break-keep">{body}</p>
+      <h3 className="text-base font-semibold text-zinc-900 dark:text-white">{title}</h3>
+      <p className="text-zinc-500 dark:text-zinc-400 leading-relaxed break-keep">{body}</p>
       {/* 앱에서는 DP 충전 링크를 숨김 (결제 화면에서 모자란 금액만 카드로) */}
-      <Link href={href} className={`inline-block text-emerald-300 hover:text-emerald-200 underline underline-offset-4 ${href.startsWith("/mypage/charge") ? "app-hide" : ""}`}>
+      <Link href={href} className={`inline-block text-emerald-600 dark:text-emerald-300 hover:text-emerald-600 dark:hover:text-emerald-200 underline underline-offset-4 ${href.startsWith("/mypage/charge") ? "app-hide" : ""}`}>
         {label}
       </Link>
     </div>

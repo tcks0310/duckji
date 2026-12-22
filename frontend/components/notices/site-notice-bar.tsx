@@ -20,7 +20,7 @@ export function SiteNoticeBar({ notice, onClose, onLinkClick, preview }: SiteNot
 
   if (notice.template === "image" && notice.imageUrl) {
     return (
-      <div role="region" aria-label="공지 배너" className={`${position} bg-zinc-950 border-t border-zinc-800`}>
+      <div role="region" aria-label="공지 배너" className={`${position} bg-white dark:bg-zinc-950 border-t border-black/10 dark:border-zinc-800`}>
         <NoticeLink href={notice.linkUrl} newTab={notice.linkNewTab} onClick={onLinkClick} className="block">
           <NoticeImage
             imageUrl={notice.imageUrl}
@@ -33,7 +33,7 @@ export function SiteNoticeBar({ notice, onClose, onLinkClick, preview }: SiteNot
         <button
           onClick={onClose}
           aria-label="배너 닫기"
-          className="absolute top-1/2 -translate-y-1/2 right-2 p-1 rounded-full bg-black/60 text-zinc-300 hover:text-white cursor-pointer"
+          className="absolute top-1/2 -translate-y-1/2 right-2 p-1 rounded-full bg-black/60 text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white cursor-pointer"
         >
           <X className="w-4 h-4" />
         </button>
@@ -43,13 +43,13 @@ export function SiteNoticeBar({ notice, onClose, onLinkClick, preview }: SiteNot
 
   const text = (
     <span className="truncate">
-      <span className="font-black text-white">{notice.title}</span>
-      {notice.body && <span className="hidden sm:inline text-zinc-300"> · {notice.body}</span>}
+      <span className="font-black text-zinc-900 dark:text-white">{notice.title}</span>
+      {notice.body && <span className="hidden sm:inline text-zinc-700 dark:text-zinc-300"> · {notice.body}</span>}
     </span>
   )
 
   return (
-    <div role="region" aria-label="공지 배너" className={`${position} bg-zinc-950/95 border-t border-amber-500/40 backdrop-blur-xl text-xs`}>
+    <div role="region" aria-label="공지 배너" className={`${position} bg-white/95 dark:bg-zinc-950/95 border-t border-amber-500/40 backdrop-blur-xl text-xs`}>
       <div className="max-w-6xl mx-auto flex items-center gap-3 px-4 py-2.5">
         {notice.imageUrl && <img src={notice.imageUrl} alt="" className="w-8 h-8 rounded-lg object-cover shrink-0" />}
         {notice.linkUrl ? (
@@ -62,7 +62,7 @@ export function SiteNoticeBar({ notice, onClose, onLinkClick, preview }: SiteNot
         ) : (
           <div className="flex-1 min-w-0 flex items-center">{text}</div>
         )}
-        <button onClick={onClose} aria-label="배너 닫기" className="shrink-0 p-1 rounded-full text-zinc-400 hover:text-white cursor-pointer">
+        <button onClick={onClose} aria-label="배너 닫기" className="shrink-0 p-1 rounded-full text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white cursor-pointer">
           <X className="w-4 h-4" />
         </button>
       </div>

@@ -125,10 +125,10 @@ export function MyPageShell({
   const isApp = usePhoneLayout()
   if (isApp) {
     return (
-      <div className="min-h-screen bg-zinc-950 text-zinc-100 flex flex-col">
+      <div className="min-h-screen bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 flex flex-col">
         <main className="flex-1 px-4 pt-2 pb-10">
           {info === undefined ? (
-            <div className="py-24 text-center text-sm text-zinc-400">불러오는 중...</div>
+            <div className="py-24 text-center text-sm text-zinc-500 dark:text-zinc-400">불러오는 중...</div>
           ) : active === "home" ? (
             <AppMyHome info={info} loadError={loadError} />
           ) : active === "app" ? (
@@ -138,7 +138,7 @@ export function MyPageShell({
           ) : (
             <MyPageContext.Provider value={{ info, setInfo, reload, reservations, reloadReservations }}>
               <AppTopBar title={title} back="/mypage/" />
-              {description && <p className="mb-5 text-sm text-zinc-400">{description}</p>}
+              {description && <p className="mb-5 text-sm text-zinc-500 dark:text-zinc-400">{description}</p>}
               {children}
             </MyPageContext.Provider>
           )}
@@ -148,17 +148,17 @@ export function MyPageShell({
   }
 
   return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-100 flex flex-col">
+    <div className="min-h-screen bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 flex flex-col">
       <Navbar activeTab="" setActiveTab={() => {}} searchQuery="" setSearchQuery={() => {}} />
       <main className="flex-1 pt-28 sm:pt-32 pb-20 app-nav-offset">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h1 className="text-2xl font-bold text-white mb-6">마이페이지</h1>
+          <h1 className="text-2xl font-bold text-zinc-900 dark:text-white mb-6">마이페이지</h1>
 
           {info === undefined ? (
-            <div className="py-24 text-center text-sm text-zinc-400">불러오는 중...</div>
+            <div className="py-24 text-center text-sm text-zinc-500 dark:text-zinc-400">불러오는 중...</div>
           ) : info === null ? (
             <div className="max-w-md mx-auto py-16 text-center space-y-4">
-              <p className="text-sm text-zinc-300">{loadError || "로그인하면 예약, 찜, 포인트를 한 곳에서 볼 수 있어요."}</p>
+              <p className="text-sm text-zinc-700 dark:text-zinc-300">{loadError || "로그인하면 예약, 찜, 포인트를 한 곳에서 볼 수 있어요."}</p>
               <Button asChild className="h-11 px-8 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-sm">
                 <a href="/login/">로그인하기</a>
               </Button>
@@ -170,9 +170,9 @@ export function MyPageShell({
               <div className="mt-8 lg:grid lg:grid-cols-[180px_1fr] lg:gap-12">
                 <SideNav active={active} />
                 <section className="min-w-0">
-                  <div className="pb-4 mb-6 border-b border-zinc-800">
-                    <h2 className="text-lg font-bold text-white">{title}</h2>
-                    {description && <p className="mt-1 text-sm text-zinc-400">{description}</p>}
+                  <div className="pb-4 mb-6 border-b border-black/10 dark:border-zinc-800">
+                    <h2 className="text-lg font-bold text-zinc-900 dark:text-white">{title}</h2>
+                    {description && <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">{description}</p>}
                   </div>
                   {children}
                 </section>
@@ -199,7 +199,7 @@ function ProfileSummary({ info, reservations }: { info: MyInfo; reservations: Re
 
   // 박스 없이 위아래 얇은 선만: 왼쪽 프로필, 오른쪽 숫자 3개 (세로 선으로 구분)
   return (
-    <div className="py-5 border-y border-zinc-800 flex flex-col md:flex-row md:items-center gap-5 md:gap-8">
+    <div className="py-5 border-y border-black/10 dark:border-zinc-800 flex flex-col md:flex-row md:items-center gap-5 md:gap-8">
       <div className="flex items-center gap-4 min-w-0 md:flex-1">
         <img
           src={info.user.avatarUrl || "/images/avatar/female.jpg"}
@@ -207,19 +207,19 @@ function ProfileSummary({ info, reservations }: { info: MyInfo; reservations: Re
           className="w-14 h-14 rounded-full object-cover shrink-0"
         />
         <div className="min-w-0">
-          <div className="text-base font-bold text-white truncate">{info.user.name} 님</div>
-          <div className="text-sm text-zinc-400 truncate">{info.user.email}</div>
-          <Link href="/mypage/?tab=info" className="mt-1 inline-flex items-center text-xs text-zinc-400 hover:text-white">
+          <div className="text-base font-bold text-zinc-900 dark:text-white truncate">{info.user.name} 님</div>
+          <div className="text-sm text-zinc-500 dark:text-zinc-400 truncate">{info.user.email}</div>
+          <Link href="/mypage/?tab=info" className="mt-1 inline-flex items-center text-xs text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white">
             회원 정보 수정
             <ChevronRight className="w-3.5 h-3.5" />
           </Link>
         </div>
       </div>
-      <div className="grid grid-cols-3 divide-x divide-zinc-800 md:w-[420px] shrink-0">
+      <div className="grid grid-cols-3 divide-x divide-black/10 dark:divide-zinc-800 md:w-[420px] shrink-0">
         {stats.map((s) => (
           <Link key={s.label} href={s.href} className="px-3 first:pl-0 md:px-5 md:first:pl-5 group">
-            <div className="text-xs text-zinc-400">{s.label}</div>
-            <div className="mt-1 text-base font-bold text-white group-hover:underline">{s.value}</div>
+            <div className="text-xs text-zinc-500 dark:text-zinc-400">{s.label}</div>
+            <div className="mt-1 text-base font-bold text-zinc-900 dark:text-white group-hover:underline">{s.value}</div>
           </Link>
         ))}
       </div>
@@ -239,7 +239,7 @@ function SideNav({ active }: { active: MyPageSection }) {
   return (
     <>
       {/* 휴대폰·태블릿: 가로로 넘기는 메뉴 */}
-      <nav ref={barRef} className="relative lg:hidden -mx-4 sm:-mx-6 px-4 sm:px-6 mb-5 overflow-x-auto border-b border-zinc-800" aria-label="마이페이지 메뉴">
+      <nav ref={barRef} className="relative lg:hidden -mx-4 sm:-mx-6 px-4 sm:px-6 mb-5 overflow-x-auto border-b border-black/10 dark:border-zinc-800" aria-label="마이페이지 메뉴">
         <div className="flex gap-1 w-max">
           {all.map((item) => (
             <Link
@@ -247,7 +247,7 @@ function SideNav({ active }: { active: MyPageSection }) {
               href={item.href}
               aria-current={active === item.id ? "page" : undefined}
               className={`px-3 py-3 text-sm whitespace-nowrap border-b-2 -mb-px transition-colors ${
-                active === item.id ? "border-white text-white font-bold" : "border-transparent text-zinc-400 hover:text-zinc-200"
+                active === item.id ? "border-white text-zinc-900 dark:text-white font-bold" : "border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200"
               }`}
             >
               {item.label}
@@ -260,14 +260,14 @@ function SideNav({ active }: { active: MyPageSection }) {
       <nav className="hidden lg:block space-y-7" aria-label="마이페이지 메뉴">
         {MYPAGE_NAV.map((group) => (
           <div key={group.title}>
-            <div className="text-sm font-bold text-white pb-2 mb-1 border-b border-zinc-800">{group.title}</div>
+            <div className="text-sm font-bold text-zinc-900 dark:text-white pb-2 mb-1 border-b border-black/10 dark:border-zinc-800">{group.title}</div>
             <ul>
               {group.items.map((item) => (
                 <li key={item.id}>
                   <Link
                     href={item.href}
                     className={`block py-2 text-sm transition-colors ${
-                      active === item.id ? "text-white font-bold" : "text-zinc-400 hover:text-zinc-200"
+                      active === item.id ? "text-zinc-900 dark:text-white font-bold" : "text-zinc-500 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200"
                     }`}
                   >
                     {item.label}

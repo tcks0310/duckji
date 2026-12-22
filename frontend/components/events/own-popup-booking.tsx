@@ -19,10 +19,10 @@ import {
 // 자사 팝업 예약·현장 웨이팅 (팝업 상세 페이지 안). 서버: lib/popup-booking
 // 결제 연동 전이라 무료 예약만. 호출 알림톡은 발송 연동 뒤 — 지금은 이 화면·내 티켓에서 호출 상태를 확인
 
-const card = "p-4 sm:p-5 rounded-2xl bg-zinc-950/80 border border-zinc-800 space-y-3"
+const card = "p-4 sm:p-5 rounded-2xl bg-white/80 dark:bg-zinc-950/80 border border-black/10 dark:border-zinc-800 space-y-3"
 const chip = (active: boolean) =>
   `px-3 py-2 rounded-xl border text-sm font-bold transition-colors cursor-pointer ${
-    active ? "bg-amber-500/20 border-amber-400 text-amber-200" : "bg-zinc-900 border-zinc-800 text-zinc-300 hover:border-zinc-600"
+    active ? "bg-amber-500/20 border-amber-400 text-amber-200" : "bg-zinc-50 dark:bg-zinc-900 border-black/10 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:border-black/15 dark:hover:border-zinc-600"
   } disabled:opacity-40 disabled:cursor-not-allowed`
 const weekday = (d: string) => "일월화수목금토"[new Date(`${d}T00:00:00`).getDay()]
 const dayLabel = (d: string) => `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}(${weekday(d)})`
@@ -30,7 +30,7 @@ const dayLabel = (d: string) => `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10
 function PartyPicker({ max, value, onChange }: { max: number; value: number; onChange: (n: number) => void }) {
   return (
     <div className="flex items-center gap-2">
-      <span className="text-sm text-zinc-400 font-bold shrink-0">인원</span>
+      <span className="text-sm text-zinc-500 dark:text-zinc-400 font-bold shrink-0">인원</span>
       {Array.from({ length: max }, (_, i) => i + 1).map((n) => (
         <button key={n} type="button" onClick={() => onChange(n)} className={chip(value === n)}>
           {n}명
@@ -88,7 +88,7 @@ export function OwnPopupBooking({
   }
 
   if (!booking || !waiting) {
-    return <div className={`${card} text-center text-zinc-400`}>{error || "불러오는 중..."}</div>
+    return <div className={`${card} text-center text-zinc-500 dark:text-zinc-400`}>{error || "불러오는 중..."}</div>
   }
 
   const errorBox = error && <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-sm text-red-300">{error}</div>
@@ -99,35 +99,35 @@ export function OwnPopupBooking({
       <div className="space-y-3">
         <div className={card}>
           <div className="flex items-center justify-between">
-            <span className="flex items-center gap-1.5 font-black text-white">
-              <Users className="w-4 h-4 text-amber-400" /> 현장 웨이팅
+            <span className="flex items-center gap-1.5 font-black text-zinc-900 dark:text-white">
+              <Users className="w-4 h-4 text-amber-600 dark:text-amber-400" /> 현장 웨이팅
             </span>
-            <button onClick={() => void load()} className="text-zinc-400 hover:text-white" aria-label="새로고침">
+            <button onClick={() => void load()} className="text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white" aria-label="새로고침">
               <RefreshCw className="w-3.5 h-3.5" />
             </button>
           </div>
-          <div className="text-zinc-300">
-            지금 대기 <b className="text-white">{waiting.waitingTeams}팀</b> ({waiting.waitingPeople}명)
+          <div className="text-zinc-700 dark:text-zinc-300">
+            지금 대기 <b className="text-zinc-900 dark:text-white">{waiting.waitingTeams}팀</b> ({waiting.waitingPeople}명)
           </div>
         </div>
 
         {mine && errorBox}
         {mine ? (
           <div className="p-5 rounded-2xl bg-emerald-950/40 border border-emerald-500/40 text-center space-y-2">
-            <div className="text-sm text-emerald-300 font-bold">내 대기 번호</div>
-            <div className="text-4xl font-black text-white">{mine.number}번</div>
+            <div className="text-sm text-emerald-600 dark:text-emerald-300 font-bold">내 대기 번호</div>
+            <div className="text-4xl font-black text-zinc-900 dark:text-white">{mine.number}번</div>
             {mine.status === "called" ? (
-              <div className="text-sm font-black text-amber-300">입장 차례입니다. 입구에서 번호를 보여주세요.</div>
+              <div className="text-sm font-black text-amber-600 dark:text-amber-300">입장 차례입니다. 입구에서 번호를 보여주세요.</div>
             ) : (
-              <div className="text-sm text-zinc-300">
-                내 앞 <b className="text-white">{mine.ahead ?? 0}팀</b> · {mine.partySize}명
+              <div className="text-sm text-zinc-700 dark:text-zinc-300">
+                내 앞 <b className="text-zinc-900 dark:text-white">{mine.ahead ?? 0}팀</b> · {mine.partySize}명
               </div>
             )}
             <p className="text-xs text-zinc-500">차례가 되면 덕지 알림함·앱 푸시·카카오 알림톡으로 알려 드려요. 이 화면이나 내 티켓에서도 순서를 볼 수 있어요.</p>
             <button
               disabled={busy}
               onClick={() => confirm("웨이팅을 취소할까요?") && void handle(cancelWaiting(popupId))}
-              className="text-sm text-zinc-400 hover:text-white underline"
+              className="text-sm text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white underline"
             >
               웨이팅 취소
             </button>
@@ -145,7 +145,7 @@ export function OwnPopupBooking({
             </Button>
           </div>
         ) : (
-          <div className={`${card} text-center text-zinc-400`}>지금은 현장 웨이팅을 받지 않습니다. 운영 시간에 현장에서 등록해주세요.</div>
+          <div className={`${card} text-center text-zinc-500 dark:text-zinc-400`}>지금은 현장 웨이팅을 받지 않습니다. 운영 시간에 현장에서 등록해주세요.</div>
         )}
       </div>
     )
@@ -162,25 +162,25 @@ export function OwnPopupBooking({
       {booking.mine.length > 0 && errorBox}
       {booking.mine.map((b) => (
         <div key={b.code} className="p-4 rounded-2xl bg-emerald-950/40 border border-emerald-500/40 space-y-1.5">
-          <div className="flex items-center gap-1.5 text-emerald-300 font-black">
+          <div className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-300 font-black">
             <CheckCircle2 className="w-4 h-4" /> 예약 완료
           </div>
-          <div className="text-white font-bold">
+          <div className="text-zinc-900 dark:text-white font-bold">
             {dayLabel(b.date)} {b.startTime}~{b.endTime} · {b.partySize}명
           </div>
-          <div className="text-sm text-zinc-300">
-            예약 번호 <span className="font-mono font-bold text-amber-300">{b.code}</span> (현장에서 보여주세요)
+          <div className="text-sm text-zinc-700 dark:text-zinc-300">
+            예약 번호 <span className="font-mono font-bold text-amber-600 dark:text-amber-300">{b.code}</span> (현장에서 보여주세요)
           </div>
           <div className="flex gap-3 pt-1">
             {onOpenMyTickets && (
-              <button onClick={onOpenMyTickets} className="text-sm text-zinc-300 hover:text-white underline">
+              <button onClick={onOpenMyTickets} className="text-sm text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white underline">
                 내 티켓 보기
               </button>
             )}
             <button
               disabled={busy}
               onClick={() => confirm("예약을 취소할까요?") && void handle(cancelBooking(b.code))}
-              className="text-sm text-zinc-400 hover:text-white underline"
+              className="text-sm text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white underline"
             >
               예약 취소
             </button>
@@ -189,13 +189,13 @@ export function OwnPopupBooking({
       ))}
 
       {!booking.enabled ? (
-        <div className={`${card} text-center text-zinc-400`}>지금은 예약을 받지 않습니다.</div>
+        <div className={`${card} text-center text-zinc-500 dark:text-zinc-400`}>지금은 예약을 받지 않습니다.</div>
       ) : dates.length === 0 ? (
-        <div className={`${card} text-center text-zinc-400`}>예약할 수 있는 시간이 아직 없습니다.</div>
+        <div className={`${card} text-center text-zinc-500 dark:text-zinc-400`}>예약할 수 있는 시간이 아직 없습니다.</div>
       ) : (
         <div className={card}>
-          <div className="flex items-center gap-1.5 font-black text-white">
-            <Calendar className="w-4 h-4 text-amber-400" /> 날짜
+          <div className="flex items-center gap-1.5 font-black text-zinc-900 dark:text-white">
+            <Calendar className="w-4 h-4 text-amber-600 dark:text-amber-400" /> 날짜
           </div>
           <div className="flex flex-wrap gap-2">
             {dates.map((d) => (
@@ -204,8 +204,8 @@ export function OwnPopupBooking({
               </button>
             ))}
           </div>
-          <div className="flex items-center gap-1.5 font-black text-white pt-1">
-            <Clock className="w-4 h-4 text-amber-400" /> 시간
+          <div className="flex items-center gap-1.5 font-black text-zinc-900 dark:text-white pt-1">
+            <Clock className="w-4 h-4 text-amber-600 dark:text-amber-400" /> 시간
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
             {slots.map((s) => (

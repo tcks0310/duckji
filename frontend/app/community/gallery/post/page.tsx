@@ -191,20 +191,20 @@ function GalleryPost() {
   return (
     <GalleryLayout activeSlug={gallery.slug}>
       <div className="flex flex-wrap items-center gap-3 text-sm">
-        <Link href={galleryHref(gallery.slug)} className="inline-flex items-center gap-1 text-zinc-400 hover:text-white">
+        <Link href={galleryHref(gallery.slug)} className="inline-flex items-center gap-1 text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white">
           <ArrowLeft className="w-4 h-4" />
           {gallery.name}
         </Link>
         {partyEvent && (
-          <Link href={`/funding/party/event?slug=${encodeURIComponent(partyEvent.slug)}`} className="text-emerald-400 hover:underline">
+          <Link href={`/funding/party/event?slug=${encodeURIComponent(partyEvent.slug)}`} className="text-emerald-600 dark:text-emerald-400 hover:underline">
             {partyEvent.title} 파티 이벤트로
           </Link>
         )}
       </div>
 
-      <article className="rounded-2xl border border-zinc-800 bg-zinc-900/60 overflow-hidden">
-        <header className="p-4 sm:p-5 space-y-2 border-b border-zinc-800">
-          <h1 className="text-xl sm:text-2xl font-bold text-white break-words">
+      <article className="rounded-2xl border border-black/10 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/60 overflow-hidden">
+        <header className="p-4 sm:p-5 space-y-2 border-b border-black/10 dark:border-zinc-800">
+          <h1 className="text-xl sm:text-2xl font-bold text-zinc-900 dark:text-white break-words">
             {post.isNotice && (
               <span className="mr-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-red-500 text-white text-sm font-bold align-middle">
                 <Pin className="w-3.5 h-3.5" />
@@ -216,7 +216,7 @@ function GalleryPost() {
           </h1>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm text-zinc-500">
             {post.postedAsSquad && (
-              <Link href={squadHomeHref(post.postedAsSquad.id)} className="font-bold text-emerald-300 hover:underline">
+              <Link href={squadHomeHref(post.postedAsSquad.id)} className="font-bold text-emerald-600 dark:text-emerald-300 hover:underline">
                 {post.postedAsSquad.name} 스쿼드
               </Link>
             )}
@@ -226,7 +226,7 @@ function GalleryPost() {
               <Eye className="w-3.5 h-3.5" />
               {post.viewCount.toLocaleString()}
             </span>
-            {post.status !== "published" && <span className="text-red-400 font-semibold">{post.status === "hidden" ? "숨김 처리된 글" : "지운 글"}</span>}
+            {post.status !== "published" && <span className="text-red-600 dark:text-red-400 font-semibold">{post.status === "hidden" ? "숨김 처리된 글" : "지운 글"}</span>}
           </div>
         </header>
 
@@ -237,7 +237,7 @@ function GalleryPost() {
         )}
 
         <div className="p-4 sm:p-5 space-y-4">
-          {post.body && <div className="text-[15px] leading-relaxed text-zinc-200 whitespace-pre-wrap break-words">{post.body}</div>}
+          {post.body && <div className="text-[15px] leading-relaxed text-zinc-800 dark:text-zinc-200 whitespace-pre-wrap break-words">{post.body}</div>}
           <HashtagList tags={post.hashtags} />
           {post.links.length > 0 && (
             <ul className="flex flex-wrap gap-2">
@@ -247,7 +247,7 @@ function GalleryPost() {
                     href={l.url}
                     target="_blank"
                     rel="noopener noreferrer nofollow"
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-zinc-700 text-sm text-zinc-200 hover:border-emerald-500"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-black/10 dark:border-zinc-700 text-sm text-zinc-800 dark:text-zinc-200 hover:border-emerald-500"
                   >
                     <Link2 className="w-3.5 h-3.5" />
                     {l.label}
@@ -268,7 +268,7 @@ function GalleryPost() {
               disabled={viewer.isAuthor}
               aria-pressed={viewer.reaction === 1}
               className={`flex flex-col items-center min-w-[5.5rem] px-4 py-2.5 rounded-2xl border transition-colors disabled:opacity-50 ${
-                viewer.reaction === 1 ? "border-emerald-400 bg-emerald-500/15 text-emerald-200" : "border-zinc-700 text-zinc-300 hover:border-emerald-500"
+                viewer.reaction === 1 ? "border-emerald-400 bg-emerald-500/15 text-emerald-200" : "border-black/10 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:border-emerald-500"
               }`}
             >
               <span className="flex items-center gap-1.5 text-sm font-bold">
@@ -283,7 +283,7 @@ function GalleryPost() {
               disabled={viewer.isAuthor}
               aria-pressed={viewer.reaction === -1}
               className={`flex flex-col items-center min-w-[5.5rem] px-4 py-2.5 rounded-2xl border transition-colors disabled:opacity-50 ${
-                viewer.reaction === -1 ? "border-zinc-400 bg-zinc-700/40 text-zinc-100" : "border-zinc-700 text-zinc-400 hover:border-zinc-500"
+                viewer.reaction === -1 ? "border-zinc-400 bg-zinc-200/40 dark:bg-zinc-700/40 text-zinc-900 dark:text-zinc-100" : "border-black/10 dark:border-zinc-700 text-zinc-500 dark:text-zinc-400 hover:border-black/30 dark:hover:border-zinc-500"
               }`}
             >
               <span className="flex items-center gap-1.5 text-sm font-bold">
@@ -295,15 +295,15 @@ function GalleryPost() {
           </div>
           {viewer.isAuthor && <p className="text-center text-xs text-zinc-500">내 글에는 덕업·덕다운을 누를 수 없어요.</p>}
 
-          <div className="flex flex-wrap items-center justify-end gap-3 pt-2 border-t border-zinc-800">
+          <div className="flex flex-wrap items-center justify-end gap-3 pt-2 border-t border-black/10 dark:border-zinc-800">
             {viewer.isAuthor && post.status === "published" && (
-              <Link href={`/community/gallery/write/?id=${post.id}`} className="inline-flex items-center gap-1 text-xs text-zinc-400 hover:text-white">
+              <Link href={`/community/gallery/write/?id=${post.id}`} className="inline-flex items-center gap-1 text-xs text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white">
                 <Pencil className="w-3 h-3" />
                 고치기
               </Link>
             )}
             {canManage && post.status !== "deleted" && (
-              <button type="button" onClick={handleDelete} className="inline-flex items-center gap-1 text-xs text-zinc-400 hover:text-red-400">
+              <button type="button" onClick={handleDelete} className="inline-flex items-center gap-1 text-xs text-zinc-500 dark:text-zinc-400 hover:text-red-600 dark:hover:text-red-400">
                 <Trash2 className="w-3 h-3" />
                 지우기
               </button>
@@ -333,7 +333,7 @@ function GalleryPost() {
       />
 
       {toast && (
-        <div role="status" className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-zinc-800 border border-zinc-700 text-sm text-white shadow-lg">
+        <div role="status" className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-black/10 dark:border-zinc-700 text-sm text-zinc-900 dark:text-white shadow-lg">
           {toast}
         </div>
       )}
@@ -360,10 +360,10 @@ function PollView({ postId, poll, loggedIn, onChange, onError }: { postId: numbe
   }
   const showResults = poll.totalVotes !== null
   return (
-    <section className="rounded-2xl border border-zinc-700 bg-zinc-950/60 p-4 space-y-3">
+    <section className="rounded-2xl border border-black/10 dark:border-zinc-700 bg-white/60 dark:bg-zinc-950/60 p-4 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="flex items-center gap-1.5 text-base font-bold text-white">
-          <BarChart3 className="w-4 h-4 text-emerald-400" />
+        <h2 className="flex items-center gap-1.5 text-base font-bold text-zinc-900 dark:text-white">
+          <BarChart3 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
           {poll.question}
         </h2>
         <span className="text-xs text-zinc-500">
@@ -382,22 +382,22 @@ function PollView({ postId, poll, loggedIn, onChange, onError }: { postId: numbe
                 onClick={() => pick(o.id)}
                 disabled={poll.closed || busy}
                 className={`relative w-full flex items-center gap-3 p-2.5 rounded-xl border text-left overflow-hidden transition-colors ${
-                  mine ? "border-emerald-400" : "border-zinc-700 hover:border-zinc-500"
+                  mine ? "border-emerald-400" : "border-black/10 dark:border-zinc-700 hover:border-black/30 dark:hover:border-zinc-500"
                 } disabled:cursor-default`}
               >
                 {showResults && <span className="absolute inset-y-0 left-0 bg-emerald-500/15" style={{ width: `${pct}%` }} aria-hidden />}
                 {o.imageUrl && <img src={o.imageUrl} alt="" className="relative w-12 h-12 rounded-lg object-cover shrink-0" />}
                 <span className="relative flex-1 min-w-0">
-                  <span className="block text-sm font-semibold text-zinc-100 truncate">
+                  <span className="block text-sm font-semibold text-zinc-900 dark:text-zinc-100 truncate">
                     {o.label}
-                    {mine && <span className="ml-1.5 text-xs text-emerald-300">내 선택</span>}
+                    {mine && <span className="ml-1.5 text-xs text-emerald-600 dark:text-emerald-300">내 선택</span>}
                   </span>
-                  {o.description && <span className="block text-xs text-zinc-400 line-clamp-2">{o.description}</span>}
+                  {o.description && <span className="block text-xs text-zinc-500 dark:text-zinc-400 line-clamp-2">{o.description}</span>}
                 </span>
-                {showResults && <span className="relative text-sm font-bold text-zinc-200 shrink-0">{pct}%</span>}
+                {showResults && <span className="relative text-sm font-bold text-zinc-800 dark:text-zinc-200 shrink-0">{pct}%</span>}
               </button>
               {o.linkUrl && (
-                <a href={o.linkUrl} target="_blank" rel="noopener noreferrer nofollow" className="mt-1 inline-flex items-center gap-1 text-xs text-zinc-500 hover:text-zinc-300">
+                <a href={o.linkUrl} target="_blank" rel="noopener noreferrer nofollow" className="mt-1 inline-flex items-center gap-1 text-xs text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300">
                   <ExternalLink className="w-3 h-3" />
                   자세히 보기
                 </a>
@@ -464,24 +464,24 @@ function Comments({
     const alive = c.status === "published"
     const mine = viewer.memberId === c.authorId || (viewer.isAdmin && c.authorId === "admin")
     return (
-      <div className={`py-3 ${isReply ? "pl-6 sm:pl-8 border-l-2 border-zinc-800 ml-2" : ""}`}>
+      <div className={`py-3 ${isReply ? "pl-6 sm:pl-8 border-l-2 border-black/10 dark:border-zinc-800 ml-2" : ""}`}>
         {alive ? (
           <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-500">
             <AuthorName author={c} />
-            {c.authorId === postAuthorId && <span className="px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300">글쓴이</span>}
+            {c.authorId === postAuthorId && <span className="px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">글쓴이</span>}
             <span>{formatPostDate(c.createdAt)}</span>
           </div>
         ) : null}
-        <p className={`mt-1 text-sm whitespace-pre-wrap break-words ${alive ? "text-zinc-200" : "text-zinc-600 italic"}`}>{c.body}</p>
+        <p className={`mt-1 text-sm whitespace-pre-wrap break-words ${alive ? "text-zinc-800 dark:text-zinc-200" : "text-zinc-600 italic"}`}>{c.body}</p>
         {alive && (
           <div className="mt-1.5 flex flex-wrap items-center gap-3">
             {!isReply && viewer.canComment && (
-              <button type="button" onClick={() => setReplyTo(c)} className="text-xs text-zinc-500 hover:text-white">
+              <button type="button" onClick={() => setReplyTo(c)} className="text-xs text-zinc-500 hover:text-zinc-900 dark:hover:text-white">
                 답글
               </button>
             )}
             {(mine || viewer.isAdmin) && (
-              <button type="button" onClick={() => remove(c)} className="text-xs text-zinc-500 hover:text-red-400">
+              <button type="button" onClick={() => remove(c)} className="text-xs text-zinc-500 hover:text-red-600 dark:hover:text-red-400">
                 지우기
               </button>
             )}
@@ -493,12 +493,12 @@ function Comments({
   }
 
   return (
-    <section className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4 sm:p-5 space-y-3">
-      <h2 className="flex items-center gap-1.5 text-base font-bold text-white">
+    <section className="rounded-2xl border border-black/10 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/60 p-4 sm:p-5 space-y-3">
+      <h2 className="flex items-center gap-1.5 text-base font-bold text-zinc-900 dark:text-white">
         <MessageCircle className="w-4 h-4" />
         댓글 {comments.filter((c) => c.status === "published").length}
       </h2>
-      <div className="divide-y divide-zinc-800/70">
+      <div className="divide-y divide-black/10 dark:divide-zinc-800/70">
         {roots.map((c) => (
           <div key={c.id}>
             {row(c, false)}
@@ -511,11 +511,11 @@ function Comments({
       </div>
 
       {viewer.canComment ? (
-        <form onSubmit={submit} className="space-y-2 pt-2 border-t border-zinc-800">
+        <form onSubmit={submit} className="space-y-2 pt-2 border-t border-black/10 dark:border-zinc-800">
           {replyTo && (
-            <div className="flex items-center justify-between text-xs text-zinc-400">
+            <div className="flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400">
               <span>{replyTo.authorName} 님에게 답글</span>
-              <button type="button" onClick={() => setReplyTo(null)} className="text-zinc-500 hover:text-white">
+              <button type="button" onClick={() => setReplyTo(null)} className="text-zinc-500 hover:text-zinc-900 dark:hover:text-white">
                 취소
               </button>
             </div>
@@ -526,7 +526,7 @@ function Comments({
             maxLength={1000}
             rows={3}
             placeholder="댓글을 남겨 주세요"
-            className="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-3 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-emerald-500"
+            className="w-full bg-white dark:bg-zinc-950 border border-black/10 dark:border-zinc-800 rounded-xl p-3 text-sm text-zinc-900 dark:text-white placeholder-zinc-600 focus:outline-none focus:border-emerald-500"
           />
           <div className="flex justify-end">
             <button type="submit" disabled={isSending || !text.trim()} className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black text-sm font-bold disabled:opacity-40">
@@ -535,10 +535,10 @@ function Comments({
           </div>
         </form>
       ) : (
-        <p className="pt-2 border-t border-zinc-800 text-sm text-zinc-500">
+        <p className="pt-2 border-t border-black/10 dark:border-zinc-800 text-sm text-zinc-500">
           {viewer.commentBlockedReason}
           {!viewer.loggedIn && (
-            <Link href="/login" className="ml-1.5 text-emerald-400 font-semibold">
+            <Link href="/login" className="ml-1.5 text-emerald-600 dark:text-emerald-400 font-semibold">
               로그인
             </Link>
           )}

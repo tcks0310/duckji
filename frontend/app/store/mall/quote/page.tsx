@@ -52,10 +52,10 @@ const EMPTY: Form = {
 
 function Section({ title, desc, children }: { title: string; desc?: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-xl border border-zinc-700 bg-white/[0.03] p-5 sm:p-6 space-y-4">
+    <section className="rounded-xl border border-black/10 dark:border-zinc-700 bg-black/[0.03] dark:bg-white/[0.03] p-5 sm:p-6 space-y-4">
       <div className="space-y-1">
-        <h2 className="text-lg font-bold text-white">{title}</h2>
-        {desc && <p className="text-sm text-zinc-400">{desc}</p>}
+        <h2 className="text-lg font-bold text-zinc-900 dark:text-white">{title}</h2>
+        {desc && <p className="text-sm text-zinc-500 dark:text-zinc-400">{desc}</p>}
       </div>
       {children}
     </section>
@@ -114,28 +114,28 @@ export default function MallQuotePage() {
   }
 
   return (
-    <div className="min-h-screen bg-transparent text-zinc-100 flex flex-col">
+    <div className="min-h-screen bg-transparent text-zinc-900 dark:text-zinc-100 flex flex-col">
       <SubPageHeader groupId="store" itemId="mall" />
 
       <main className="flex-1 w-full max-w-3xl mx-auto px-4 sm:px-6 pt-6 pb-20 space-y-6">
-        <Link href="/store/mall" className="inline-flex items-center gap-1.5 text-sm text-zinc-400 hover:text-white">
+        <Link href="/store/mall" className="inline-flex items-center gap-1.5 text-sm text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white">
           <ArrowLeft className="w-4 h-4" />
           덕지몰로 돌아가기
         </Link>
 
         {done ? (
-          <div className="rounded-xl border border-zinc-700 bg-white/[0.03] px-6 py-12 text-center space-y-5">
-            <CheckCircle2 className="w-12 h-12 text-emerald-400 mx-auto" />
+          <div className="rounded-xl border border-black/10 dark:border-zinc-700 bg-black/[0.03] dark:bg-white/[0.03] px-6 py-12 text-center space-y-5">
+            <CheckCircle2 className="w-12 h-12 text-emerald-600 dark:text-emerald-400 mx-auto" />
             <div className="space-y-2">
-              <h1 className="text-2xl font-bold text-white">견적 요청을 받았어요</h1>
-              <p className="text-base text-zinc-300 leading-relaxed break-keep">
-                담당자가 확인한 뒤 <strong className="text-white">{done.email}</strong> 또는 남겨 주신 연락처로 견적서와 일정을 보내 드립니다.
+              <h1 className="text-2xl font-bold text-zinc-900 dark:text-white">견적 요청을 받았어요</h1>
+              <p className="text-base text-zinc-700 dark:text-zinc-300 leading-relaxed break-keep">
+                담당자가 확인한 뒤 <strong className="text-zinc-900 dark:text-white">{done.email}</strong> 또는 남겨 주신 연락처로 견적서와 일정을 보내 드립니다.
               </p>
             </div>
             {done.code && (
-              <div className="inline-block rounded-xl border border-zinc-700 px-6 py-4">
-                <p className="text-sm text-zinc-400">접수 번호</p>
-                <p className="text-2xl font-bold text-white tracking-wide tabular-nums">{done.code}</p>
+              <div className="inline-block rounded-xl border border-black/10 dark:border-zinc-700 px-6 py-4">
+                <p className="text-sm text-zinc-500 dark:text-zinc-400">접수 번호</p>
+                <p className="text-2xl font-bold text-zinc-900 dark:text-white tracking-wide tabular-nums">{done.code}</p>
                 <p className="text-xs text-zinc-500 mt-1">문의할 때 이 번호를 알려 주세요.</p>
               </div>
             )}
@@ -149,7 +149,7 @@ export default function MallQuotePage() {
                   setForm(EMPTY)
                   setAttachments([])
                 }}
-                className="px-5 py-3 rounded-full border border-zinc-600 hover:border-zinc-400 text-zinc-100 text-sm font-semibold"
+                className="px-5 py-3 rounded-full border border-black/15 dark:border-zinc-600 hover:border-black/30 dark:hover:border-zinc-400 text-zinc-900 dark:text-zinc-100 text-sm font-semibold"
               >
                 새 견적 신청하기
               </button>
@@ -158,8 +158,8 @@ export default function MallQuotePage() {
         ) : (
           <>
             <header className="space-y-2">
-              <h1 className="text-3xl sm:text-4xl font-bold text-white">견적 신청</h1>
-              <p className="text-base text-zinc-400 leading-relaxed break-keep">
+              <h1 className="text-3xl sm:text-4xl font-bold text-zinc-900 dark:text-white">견적 신청</h1>
+              <p className="text-base text-zinc-500 dark:text-zinc-400 leading-relaxed break-keep">
                 일정과 장소를 알려 주시면 담당자가 확인해 견적서를 보내 드립니다. 사이트에서 결제하지 않아요.
               </p>
             </header>
@@ -181,18 +181,18 @@ export default function MallQuotePage() {
                 desc={cart.length ? `${cart.length}종을 담았어요. 수량과 방식은 여기서 바꿀 수 있어요.` : "담은 품목이 없어 일반 문의로 보냅니다."}
               >
                 {cart.length > 0 ? (
-                  <ul className="divide-y divide-zinc-800 rounded-lg border border-zinc-800">
+                  <ul className="divide-y divide-black/10 dark:divide-zinc-800 rounded-lg border border-black/10 dark:border-zinc-800">
                     {cart.map((c) => (
                       <li key={c.id} className="flex flex-wrap sm:flex-nowrap items-center gap-3 px-3 py-3">
                         {c.imageUrl ? (
-                          <img src={c.imageUrl} alt="" className="w-12 h-12 rounded-md object-cover bg-zinc-800 shrink-0" />
+                          <img src={c.imageUrl} alt="" className="w-12 h-12 rounded-md object-cover bg-zinc-100 dark:bg-zinc-800 shrink-0" />
                         ) : (
-                          <div className="w-12 h-12 rounded-md bg-zinc-800 flex items-center justify-center text-zinc-600 shrink-0">
+                          <div className="w-12 h-12 rounded-md bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center text-zinc-600 shrink-0">
                             <ImageOff className="w-4 h-4" />
                           </div>
                         )}
                         <div className="flex-1 min-w-0">
-                          <p className="text-sm font-semibold text-white truncate">{c.name}</p>
+                          <p className="text-sm font-semibold text-zinc-900 dark:text-white truncate">{c.name}</p>
                           <p className="text-xs text-zinc-500">{c.categoryName}</p>
                         </div>
                         <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
@@ -200,7 +200,7 @@ export default function MallQuotePage() {
                             aria-label="공급 방식"
                             value={c.serviceType}
                             onChange={(e) => updateCart(cart.map((x) => (x.id === c.id ? { ...x, serviceType: e.target.value as SupplyType } : x)))}
-                            className="bg-zinc-950 border border-zinc-700 rounded-md px-2 py-1.5 text-sm text-white [color-scheme:dark]"
+                            className="bg-white dark:bg-zinc-950 border border-black/10 dark:border-zinc-700 rounded-md px-2 py-1.5 text-sm text-zinc-900 dark:text-white [color-scheme:light] dark:[color-scheme:dark]"
                           >
                             {SUPPLY_TYPES.map((t) => (
                               <option key={t} value={t}>
@@ -212,7 +212,7 @@ export default function MallQuotePage() {
                             <button
                               type="button"
                               onClick={() => updateCart(cart.map((x) => (x.id === c.id ? { ...x, quantity: Math.max(1, x.quantity - 1) } : x)))}
-                              className="p-1.5 rounded-md bg-zinc-800 text-zinc-300"
+                              className="p-1.5 rounded-md bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300"
                               aria-label="수량 빼기"
                             >
                               <Minus className="w-3.5 h-3.5" />
@@ -227,12 +227,12 @@ export default function MallQuotePage() {
                                   cart.map((x) => (x.id === c.id ? { ...x, quantity: Math.min(Math.max(1, parseInt(e.target.value, 10) || 1), 9999) } : x))
                                 )
                               }
-                              className="w-14 bg-zinc-950 border border-zinc-700 rounded-md py-1.5 text-center text-sm text-white"
+                              className="w-14 bg-white dark:bg-zinc-950 border border-black/10 dark:border-zinc-700 rounded-md py-1.5 text-center text-sm text-zinc-900 dark:text-white"
                             />
                             <button
                               type="button"
                               onClick={() => updateCart(cart.map((x) => (x.id === c.id ? { ...x, quantity: Math.min(x.quantity + 1, 9999) } : x)))}
-                              className="p-1.5 rounded-md bg-zinc-800 text-zinc-300"
+                              className="p-1.5 rounded-md bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300"
                               aria-label="수량 더하기"
                             >
                               <Plus className="w-3.5 h-3.5" />
@@ -241,7 +241,7 @@ export default function MallQuotePage() {
                           <button
                             type="button"
                             onClick={() => updateCart(cart.filter((x) => x.id !== c.id))}
-                            className="p-1.5 text-zinc-500 hover:text-red-400"
+                            className="p-1.5 text-zinc-500 hover:text-red-600 dark:hover:text-red-400"
                             aria-label={`${c.name} 빼기`}
                           >
                             <Trash2 className="w-4 h-4" />
@@ -251,7 +251,7 @@ export default function MallQuotePage() {
                     ))}
                   </ul>
                 ) : null}
-                <Link href="/store/mall" className="inline-block text-sm text-emerald-300 hover:text-emerald-200 underline underline-offset-4">
+                <Link href="/store/mall" className="inline-block text-sm text-emerald-600 dark:text-emerald-300 hover:text-emerald-600 dark:hover:text-emerald-200 underline underline-offset-4">
                   덕지몰에서 품목 {cart.length ? "더 " : ""}담기
                 </Link>
               </Section>
@@ -346,7 +346,7 @@ export default function MallQuotePage() {
                     className={fieldClass}
                   />
                 </div>
-                <label className="flex items-start gap-3 rounded-xl border border-zinc-700 px-4 py-3 cursor-pointer">
+                <label className="flex items-start gap-3 rounded-xl border border-black/10 dark:border-zinc-700 px-4 py-3 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={form.needInstallService}
@@ -354,8 +354,8 @@ export default function MallQuotePage() {
                     className="mt-0.5 w-4 h-4 accent-emerald-400"
                   />
                   <span>
-                    <span className="block text-sm font-semibold text-zinc-100">현장 설치·철거 필요</span>
-                    <span className="block text-sm text-zinc-400">장소와 일정을 보고 가능 여부와 비용을 함께 안내합니다.</span>
+                    <span className="block text-sm font-semibold text-zinc-900 dark:text-zinc-100">현장 설치·철거 필요</span>
+                    <span className="block text-sm text-zinc-500 dark:text-zinc-400">장소와 일정을 보고 가능 여부와 비용을 함께 안내합니다.</span>
                   </span>
                 </label>
                 {form.needInstallService && (

@@ -34,7 +34,7 @@ export const SQUAD_COLORS: { id: string; label: string; tile: string; pill: stri
   { id: "emerald", label: "초록", tile: "bg-emerald-500/15 text-emerald-300 border-emerald-500/40", pill: "bg-emerald-500/10 text-emerald-200 border-emerald-500/30", swatch: "bg-emerald-500" },
   { id: "teal", label: "청록", tile: "bg-teal-500/15 text-teal-300 border-teal-500/40", pill: "bg-teal-500/10 text-teal-200 border-teal-500/30", swatch: "bg-teal-500" },
   { id: "orange", label: "주황", tile: "bg-orange-500/15 text-orange-300 border-orange-500/40", pill: "bg-orange-500/10 text-orange-200 border-orange-500/30", swatch: "bg-orange-500" },
-  { id: "zinc", label: "회색", tile: "bg-zinc-700/40 text-zinc-200 border-zinc-500/50", pill: "bg-zinc-700/40 text-zinc-200 border-zinc-600", swatch: "bg-zinc-400" },
+  { id: "zinc", label: "회색", tile: "bg-zinc-200/40 dark:bg-zinc-700/40 text-zinc-800 dark:text-zinc-200 border-zinc-500/50", pill: "bg-zinc-200/40 dark:bg-zinc-700/40 text-zinc-800 dark:text-zinc-200 border-black/15 dark:border-zinc-600", swatch: "bg-zinc-400" },
 ]
 
 export const squadColor = (id?: string | null) => SQUAD_COLORS.find((c) => c.id === id) || SQUAD_COLORS[0]
@@ -59,7 +59,7 @@ export function SquadIcon({
   const src = imageUrl || (isImage(icon) ? icon : null)
   if (src) {
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={src} alt="" className={`${box} object-cover border border-zinc-700 shrink-0 ${className}`} />
+    return <img src={src} alt="" className={`${box} object-cover border border-black/10 dark:border-zinc-700 shrink-0 ${className}`} />
   }
   const Icon = (SQUAD_ICONS.find((i) => i.id === icon) || SQUAD_ICONS[0]).Icon
   return (

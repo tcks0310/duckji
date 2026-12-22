@@ -75,20 +75,20 @@ export default function CartPage() {
   const loading = saved.status === "unknown" || saved.status === "loading" || (saved.cart.length > 0 && (status === "idle" || status === "loading"))
 
   return (
-    <div className="min-h-screen bg-transparent text-zinc-100 flex flex-col">
+    <div className="min-h-screen bg-transparent text-zinc-900 dark:text-zinc-100 flex flex-col">
       <GoodsShopHeader active="cart" />
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-24">
         <div className={`pb-3 mb-6 border-b ${LINE}`}>
-          <h1 className="text-2xl font-black text-white">장바구니</h1>
+          <h1 className="text-2xl font-black text-zinc-900 dark:text-white">장바구니</h1>
           {saved.status === "member" && (
-            <p className="mt-1 text-sm text-zinc-400">
-              담은 상품 <span className="font-bold text-zinc-200">{qtyOf(saved.cart)}</span>개
+            <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+              담은 상품 <span className="font-bold text-zinc-800 dark:text-zinc-200">{qtyOf(saved.cart)}</span>개
             </p>
           )}
         </div>
 
         {loading ? (
-          <p className="py-24 text-center text-sm text-zinc-400">불러오는 중...</p>
+          <p className="py-24 text-center text-sm text-zinc-500 dark:text-zinc-400">불러오는 중...</p>
         ) : saved.status === "guest" ? (
           <ShopNotice
             action={
@@ -113,11 +113,11 @@ export default function CartPage() {
           <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-8 lg:items-start space-y-6 lg:space-y-0">
             <div className="space-y-4">
               <div className={`${PANEL} px-4 sm:px-5 h-14 flex items-center justify-between gap-3`}>
-                <label className="flex items-center gap-3 text-sm font-bold text-white cursor-pointer">
+                <label className="flex items-center gap-3 text-sm font-bold text-zinc-900 dark:text-white cursor-pointer">
                   <input type="checkbox" checked={allChecked} onChange={toggleAll} className="w-5 h-5 accent-red-600" />
                   전체 선택 ({checked.length}/{saved.cart.length})
                 </label>
-                <button type="button" onClick={removeChecked} disabled={!checked.length} className="text-sm text-zinc-400 hover:text-white disabled:text-zinc-600">
+                <button type="button" onClick={removeChecked} disabled={!checked.length} className="text-sm text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white disabled:text-zinc-600">
                   선택 삭제
                 </button>
               </div>
@@ -126,13 +126,13 @@ export default function CartPage() {
                 <section key={g.id} className={PANEL}>
                   <div className={`px-4 sm:px-5 py-3 flex items-center justify-between gap-3 border-b ${LINE}`}>
                     <div className="min-w-0">
-                      <h2 className="text-base font-bold text-white">
+                      <h2 className="text-base font-bold text-zinc-900 dark:text-white">
                         {g.label} <span className="text-zinc-500 font-normal">{g.items.length}</span>
                       </h2>
                       <p className="text-xs text-zinc-500">{g.desc}</p>
                     </div>
                     {g.href && (
-                      <Link href={g.href} className="text-sm text-zinc-400 hover:text-white shrink-0">
+                      <Link href={g.href} className="text-sm text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white shrink-0">
                         더 담으러 가기
                       </Link>
                     )}
@@ -155,20 +155,20 @@ export default function CartPage() {
             </div>
 
             <aside className={`lg:sticky lg:top-28 ${PANEL} p-5 space-y-4`}>
-              <h2 className="text-base font-bold text-white">주문 예상 금액</h2>
+              <h2 className="text-base font-bold text-zinc-900 dark:text-white">주문 예상 금액</h2>
               <dl className="space-y-2.5 text-sm">
                 <div className="flex justify-between">
-                  <dt className="text-zinc-400">선택 상품 ({qtyOf(toOrder)}개)</dt>
-                  <dd className="text-zinc-200 tabular-nums">{dp(total)}</dd>
+                  <dt className="text-zinc-500 dark:text-zinc-400">선택 상품 ({qtyOf(toOrder)}개)</dt>
+                  <dd className="text-zinc-800 dark:text-zinc-200 tabular-nums">{dp(total)}</dd>
                 </div>
                 <div className="flex justify-between">
-                  <dt className="text-zinc-400">배송비</dt>
-                  <dd className="text-zinc-200 tabular-nums">0 DP</dd>
+                  <dt className="text-zinc-500 dark:text-zinc-400">배송비</dt>
+                  <dd className="text-zinc-800 dark:text-zinc-200 tabular-nums">0 DP</dd>
                 </div>
               </dl>
               <div className={`pt-4 border-t ${LINE} flex justify-between items-baseline`}>
-                <span className="text-sm font-bold text-zinc-200">결제 예정 금액</span>
-                <span className="text-2xl font-black text-amber-300 tabular-nums">{dp(total)}</span>
+                <span className="text-sm font-bold text-zinc-800 dark:text-zinc-200">결제 예정 금액</span>
+                <span className="text-2xl font-black text-amber-600 dark:text-amber-300 tabular-nums">{dp(total)}</span>
               </div>
               {skipped > 0 && <p className="text-xs text-zinc-500">선택한 상품 중 품절·가격 공개 전 상품과 사주 맞춤 굿즈 {skipped}개는 아직 주문할 수 없어 빠져요.</p>}
               {toOrder.length > 0 ? (
@@ -176,7 +176,7 @@ export default function CartPage() {
                   선택 상품 주문하기 ({toOrder.length})
                 </Link>
               ) : (
-                <div className="w-full h-14 rounded-xl bg-zinc-800 text-zinc-400 font-bold text-base flex items-center justify-center">주문할 상품을 선택해 주세요</div>
+                <div className="w-full h-14 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 font-bold text-base flex items-center justify-center">주문할 상품을 선택해 주세요</div>
               )}
               <p className="text-xs text-zinc-500 text-center">덕지 포인트(DP)로 결제해요. 1 DP = 1원</p>
             </aside>
@@ -208,11 +208,11 @@ function CartRow({
   const max = product ? maxQty(product) : 99
   const note = product?.soldOut ? "품절" : price === null ? g.priceDisplay || "가격 공개 전" : !orderable ? "주문 준비 중" : ""
   const thumb = (
-    <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-lg overflow-hidden bg-zinc-800 shrink-0">
+    <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-lg overflow-hidden bg-zinc-100 dark:bg-zinc-800 shrink-0">
       {(product?.imageUrls[0] || g.imageUrl) && <img src={product?.imageUrls[0] || g.imageUrl} alt="" className="w-full h-full object-cover" />}
     </div>
   )
-  const name = <span className="text-sm font-bold text-white leading-snug line-clamp-2">{product?.name || g.name}</span>
+  const name = <span className="text-sm font-bold text-zinc-900 dark:text-white leading-snug line-clamp-2">{product?.name || g.name}</span>
   return (
     <li className="p-4 sm:p-5 flex gap-3 sm:gap-4">
       <input type="checkbox" checked={checked} onChange={onCheck} aria-label={`${g.name} 선택`} className="mt-1 w-5 h-5 accent-red-600 shrink-0" />
@@ -228,10 +228,10 @@ function CartRow({
             ) : (
               name
             )}
-            {price !== null && <div className="text-xs text-zinc-400 tabular-nums">{dp(price)} / 1개</div>}
-            {note && <div className="text-xs font-bold text-amber-400">{note}</div>}
+            {price !== null && <div className="text-xs text-zinc-500 dark:text-zinc-400 tabular-nums">{dp(price)} / 1개</div>}
+            {note && <div className="text-xs font-bold text-amber-600 dark:text-amber-400">{note}</div>}
           </div>
-          <button type="button" onClick={() => removeCartItem(g.id)} className="p-1 text-zinc-500 hover:text-white shrink-0" aria-label="장바구니에서 빼기" title="빼기">
+          <button type="button" onClick={() => removeCartItem(g.id)} className="p-1 text-zinc-500 hover:text-zinc-900 dark:hover:text-white shrink-0" aria-label="장바구니에서 빼기" title="빼기">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -239,13 +239,13 @@ function CartRow({
           <QtyStepper value={item.quantity} max={Math.max(max, 1)} onChange={(n) => updateCartQuantity(g.id, n - item.quantity)} small />
           <div className="text-right">
             {price !== null ? (
-              <div className="text-base font-black text-white tabular-nums">{dp(price * item.quantity)}</div>
+              <div className="text-base font-black text-zinc-900 dark:text-white tabular-nums">{dp(price * item.quantity)}</div>
             ) : (
-              <div className="text-sm text-zinc-400">{g.priceDisplay || "가격 미정"}</div>
+              <div className="text-sm text-zinc-500 dark:text-zinc-400">{g.priceDisplay || "가격 미정"}</div>
             )}
           </div>
         </div>
-        {product && item.quantity > max && <p className="text-xs text-amber-400">한 번에 {max}개까지 주문할 수 있어요. 주문할 때 {max}개로 맞춰져요.</p>}
+        {product && item.quantity > max && <p className="text-xs text-amber-600 dark:text-amber-400">한 번에 {max}개까지 주문할 수 있어요. 주문할 때 {max}개로 맞춰져요.</p>}
       </div>
     </li>
   )

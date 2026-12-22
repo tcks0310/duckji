@@ -31,7 +31,7 @@ export function GoodsShopHeader({ active }: { active: string }) {
           href={href}
           aria-current={on ? "page" : undefined}
           className={`h-12 px-3 sm:px-4 inline-flex items-center gap-1.5 whitespace-nowrap text-sm font-bold border-b-2 -mb-px transition-colors ${
-            on ? "border-red-500 text-white" : "border-transparent text-zinc-400 hover:text-white"
+            on ? "border-red-500 text-zinc-900 dark:text-white" : "border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white"
           }`}
         >
           {label}
@@ -46,7 +46,7 @@ export function GoodsShopHeader({ active }: { active: string }) {
       aria-label={`${label} ${count}개`}
       aria-current={active === key ? "page" : undefined}
       className={`relative h-10 px-2 sm:px-3 inline-flex items-center gap-1.5 rounded-lg text-sm font-bold whitespace-nowrap transition-colors ${
-        active === key ? "text-white bg-white/10" : "text-zinc-300 hover:text-white hover:bg-white/5"
+        active === key ? "text-zinc-900 dark:text-white bg-black/10 dark:bg-white/10" : "text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5"
       }`}
     >
       {icon}
@@ -61,20 +61,20 @@ export function GoodsShopHeader({ active }: { active: string }) {
 
   return (
     <SubPageHeader groupId="store" itemId="goods">
-      <nav aria-label="굿즈샵 메뉴" className="flex items-stretch border-b border-white/[0.08]">
+      <nav aria-label="굿즈샵 메뉴" className="flex items-stretch border-b border-black/[0.08] dark:border-white/[0.08]">
         <ul className="flex-1 min-w-0 flex items-stretch overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {tab(
             "ranking",
             goodsTabHref("ranking"),
             <>
-              <Trophy className="w-4 h-4 text-amber-400" />
+              <Trophy className="w-4 h-4 text-amber-600 dark:text-amber-400" />
               랭킹
             </>
           )}
           {sorted.map((c) => tab(`cat:${c.code}`, goodsTabHref({ cat: c.code }), c.name))}
         </ul>
-        <div className="shrink-0 flex items-center gap-0.5 pl-2 ml-1 border-l border-white/[0.08]">
-          <Link href={GOODS_REQUEST_GALLERY_HREF} className="h-10 px-2 sm:px-3 inline-flex items-center gap-1.5 rounded-lg text-sm font-bold whitespace-nowrap text-zinc-300 hover:text-white hover:bg-white/5">
+        <div className="shrink-0 flex items-center gap-0.5 pl-2 ml-1 border-l border-black/[0.08] dark:border-white/[0.08]">
+          <Link href={GOODS_REQUEST_GALLERY_HREF} className="h-10 px-2 sm:px-3 inline-flex items-center gap-1.5 rounded-lg text-sm font-bold whitespace-nowrap text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5">
             <MessageSquarePlus className="w-[18px] h-[18px]" />
             <span className="hidden sm:inline">굿즈 요청</span>
           </Link>

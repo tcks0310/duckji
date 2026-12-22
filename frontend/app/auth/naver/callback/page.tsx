@@ -99,15 +99,15 @@ export default function NaverCallbackPage() {
   }, [])
 
   return (
-    <div className="min-h-screen bg-zinc-950 text-white flex flex-col items-center justify-center p-4">
-      <div className="bg-zinc-900 border border-zinc-800 p-8 rounded-3xl max-w-sm w-full text-center space-y-4 shadow-2xl">
+    <div className="min-h-screen bg-white dark:bg-zinc-950 text-zinc-900 dark:text-white flex flex-col items-center justify-center p-4">
+      <div className="bg-zinc-50 dark:bg-zinc-900 border border-black/10 dark:border-zinc-800 p-8 rounded-3xl max-w-sm w-full text-center space-y-4 shadow-2xl">
         <div className="w-12 h-12 bg-[#03C75A] rounded-2xl flex items-center justify-center font-black text-white text-2xl mx-auto shadow-lg shadow-[#03C75A]/30 animate-pulse">
           N
         </div>
-        <h2 className="text-base font-bold text-white flex items-center justify-center gap-1.5">
+        <h2 className="text-base font-bold text-zinc-900 dark:text-white flex items-center justify-center gap-1.5">
           <span>{statusText}</span>
         </h2>
-        <p className="text-xs text-zinc-400">
+        <p className="text-xs text-zinc-500 dark:text-zinc-400">
           잠시만 기다려주세요. 로그인이 완료되면 창이 자동으로 닫힙니다.
         </p>
       </div>

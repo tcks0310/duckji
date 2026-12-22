@@ -20,16 +20,16 @@ export default function NotificationsPage() {
   }, [])
 
   return (
-    <div className="min-h-screen bg-transparent text-zinc-100 flex flex-col">
+    <div className="min-h-screen bg-transparent text-zinc-900 dark:text-zinc-100 flex flex-col">
       <Navbar activeTab="" setActiveTab={() => {}} searchQuery="" setSearchQuery={() => {}} />
       <main className="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 pt-28 sm:pt-32 pb-24 app-nav-offset">
         <div className="flex items-start justify-between gap-4 pb-5">
           <div>
-            <h1 className="text-2xl font-black text-white">알림</h1>
-            <p className="mt-1 text-sm text-zinc-400">주문·결제·예약·펀딩 소식과 운영 공지예요.</p>
+            <h1 className="text-2xl font-black text-zinc-900 dark:text-white">알림</h1>
+            <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">주문·결제·예약·펀딩 소식과 운영 공지예요.</p>
           </div>
           {member === "member" && (
-            <Link href="/mypage/?tab=notifications" className="mt-2 inline-flex items-center gap-1.5 text-sm font-bold text-zinc-400 hover:text-white whitespace-nowrap">
+            <Link href="/mypage/?tab=notifications" className="mt-2 inline-flex items-center gap-1.5 text-sm font-bold text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white whitespace-nowrap">
               <Settings className="w-4 h-4" />
               알림 설정
             </Link>
@@ -37,10 +37,10 @@ export default function NotificationsPage() {
         </div>
 
         {member === "loading" ? (
-          <p className="py-24 text-center text-sm text-zinc-400">불러오는 중...</p>
+          <p className="py-24 text-center text-sm text-zinc-500 dark:text-zinc-400">불러오는 중...</p>
         ) : member === "guest" ? (
-          <div className="py-20 text-center border-y border-zinc-800">
-            <p className="text-sm text-zinc-400">로그인하면 받은 알림을 볼 수 있어요.</p>
+          <div className="py-20 text-center border-y border-black/10 dark:border-zinc-800">
+            <p className="text-sm text-zinc-500 dark:text-zinc-400">로그인하면 받은 알림을 볼 수 있어요.</p>
             <button
               type="button"
               onClick={() => goToLogin("/notifications/")}

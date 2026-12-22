@@ -62,7 +62,7 @@ export default function ForgotPasswordPage() {
       {step === "reset" && (
         <form onSubmit={reset} className="space-y-5">
           <Notice tone="info">
-            <b className="text-white">{email}</b> 으로 코드를 보냈어요. 가입된 이메일이 아니면 메일이 가지 않아요. 스팸함도 확인해 주세요.
+            <b className="text-zinc-900 dark:text-white">{email}</b> 으로 코드를 보냈어요. 가입된 이메일이 아니면 메일이 가지 않아요. 스팸함도 확인해 주세요.
           </Notice>
           <Field label="재설정 코드">
             <input inputMode="numeric" maxLength={8} placeholder="숫자 6자리" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} className={fieldClass} />

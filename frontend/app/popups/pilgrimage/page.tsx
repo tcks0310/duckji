@@ -57,9 +57,9 @@ export default function PilgrimagePage() {
   }
 
   return (
-    <div className="min-h-screen bg-transparent text-zinc-100">
+    <div className="min-h-screen bg-transparent text-zinc-900 dark:text-zinc-100">
       {toast && (
-        <div role="status" className="fixed top-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-zinc-900 border border-zinc-700 text-sm text-white shadow-lg">
+        <div role="status" className="fixed top-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-black/10 dark:border-zinc-700 text-sm text-zinc-900 dark:text-white shadow-lg">
           {toast}
         </div>
       )}
@@ -74,7 +74,7 @@ export default function PilgrimagePage() {
               navigator.clipboard?.writeText(window.location.href)
               showToast("링크를 복사했어요.")
             }}
-            className="bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-700 rounded-full h-8 text-xs font-bold"
+            className="bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 border border-black/10 dark:border-zinc-700 rounded-full h-8 text-xs font-bold"
           >
             <Share2 className="w-3.5 h-3.5 mr-1" />
             공유
@@ -85,11 +85,11 @@ export default function PilgrimagePage() {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
         {/* 소개: 박스 없이 제목과 한두 줄 */}
         <section className="space-y-2 max-w-3xl">
-          <h1 className="text-2xl sm:text-3xl font-bold text-white">덕지순례</h1>
-          <p className="text-sm sm:text-base text-zinc-300 leading-relaxed">
+          <h1 className="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-white">덕지순례</h1>
+          <p className="text-sm sm:text-base text-zinc-700 dark:text-zinc-300 leading-relaxed">
             가까운 팝업스토어·굿즈샵·테마 카페를 걷기 좋은 순서로 이어 두었어요. 현장에서 장소마다 스탬프를 찍고, 모두 찍으면 완주 표시와 보상 DP 를 드려요.
           </p>
-          <p className="text-sm text-zinc-400">
+          <p className="text-sm text-zinc-500 dark:text-zinc-400">
             {data ? `${courses.length}개 · 장소 ${spotCount}곳 · ` : ""}장소마다 {data?.spotDp ?? 100} DP · 휴대폰 위치가 장소 근처(보통 300m 안)일 때 찍혀요
           </p>
         </section>
@@ -105,7 +105,7 @@ export default function PilgrimagePage() {
                     key={r}
                     onClick={() => setRegion(r)}
                     className={`px-3 h-9 rounded-full text-sm whitespace-nowrap border ${
-                      region === r ? "bg-white text-zinc-950 border-white font-semibold" : "bg-zinc-900 text-zinc-300 border-zinc-700 hover:bg-zinc-800"
+                      region === r ? "bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 border-white font-semibold" : "bg-zinc-50 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border-black/10 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800"
                     }`}
                   >
                     {r}
@@ -117,11 +117,11 @@ export default function PilgrimagePage() {
           )}
 
           {error ? (
-            <p className="py-6 text-sm text-zinc-300">{error}</p>
+            <p className="py-6 text-sm text-zinc-700 dark:text-zinc-300">{error}</p>
           ) : !data ? (
-            <p className="py-10 text-center text-sm text-zinc-400">불러오는 중...</p>
+            <p className="py-10 text-center text-sm text-zinc-500 dark:text-zinc-400">불러오는 중...</p>
           ) : shown.length === 0 ? (
-            <p className="py-6 text-sm text-zinc-300">
+            <p className="py-6 text-sm text-zinc-700 dark:text-zinc-300">
               아직 공개된 덕지순례가 없어요. 운영팀이 준비하고 있어요.
             </p>
           ) : (

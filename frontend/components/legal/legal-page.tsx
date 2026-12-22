@@ -69,7 +69,7 @@ export function LegalPage({ doc }: { doc: DocType }) {
               className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border transition-colors ${
                 active
                   ? "bg-emerald-500 text-black border-emerald-500"
-                  : "bg-zinc-900/60 text-zinc-400 border-zinc-800 hover:text-white"
+                  : "bg-zinc-50/60 dark:bg-zinc-900/60 text-zinc-500 dark:text-zinc-400 border-black/10 dark:border-zinc-800 hover:text-zinc-900 dark:hover:text-white"
               }`}
             >
               <Icon className="w-3.5 h-3.5" />
@@ -80,8 +80,8 @@ export function LegalPage({ doc }: { doc: DocType }) {
       </nav>
 
       {/* 제목·버전 */}
-      <header className="space-y-2 pb-4 border-b border-zinc-800">
-        <h1 className="text-2xl sm:text-3xl font-black text-white">{current.title}</h1>
+      <header className="space-y-2 pb-4 border-b border-black/10 dark:border-zinc-800">
+        <h1 className="text-2xl sm:text-3xl font-black text-zinc-900 dark:text-white">{current.title}</h1>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-zinc-500">
           <span>주식회사 시야 (DUCKJI)</span>
           <span>버전 · 시행일: {current.version}</span>
@@ -91,15 +91,15 @@ export function LegalPage({ doc }: { doc: DocType }) {
 
       <div className="grid lg:grid-cols-[220px_1fr] gap-6 items-start">
         {/* 목차 */}
-        <aside className="lg:sticky lg:top-28 p-4 rounded-2xl bg-zinc-900/60 border border-zinc-800 text-xs">
-          <div className="flex items-center gap-1.5 font-bold text-white mb-2">
-            <ListOrdered className="w-3.5 h-3.5 text-emerald-400" />
+        <aside className="lg:sticky lg:top-28 p-4 rounded-2xl bg-zinc-50/60 dark:bg-zinc-900/60 border border-black/10 dark:border-zinc-800 text-xs">
+          <div className="flex items-center gap-1.5 font-bold text-zinc-900 dark:text-white mb-2">
+            <ListOrdered className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
             <span>목차</span>
           </div>
           <ol className="space-y-1.5 max-h-[50vh] lg:max-h-[70vh] overflow-y-auto">
             {toc.map((t) => (
               <li key={t.id}>
-                <a href={`#${t.id}`} className="block text-zinc-400 hover:text-emerald-400 leading-snug">
+                <a href={`#${t.id}`} className="block text-zinc-500 dark:text-zinc-400 hover:text-emerald-600 dark:hover:text-emerald-400 leading-snug">
                   {t.label}
                 </a>
               </li>
@@ -110,13 +110,13 @@ export function LegalPage({ doc }: { doc: DocType }) {
         {/* 본문 */}
         <article
           ref={bodyRef}
-          className="p-5 sm:p-8 rounded-3xl bg-zinc-900/60 border border-zinc-800 text-sm text-zinc-300 leading-relaxed [&_h3]:text-base [&_h3]:pt-4 [&_p]:text-[13px] [&_li]:text-[13px] [&_table]:text-xs"
+          className="p-5 sm:p-8 rounded-3xl bg-zinc-50/60 dark:bg-zinc-900/60 border border-black/10 dark:border-zinc-800 text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed [&_h3]:text-base [&_h3]:pt-4 [&_p]:text-[13px] [&_li]:text-[13px] [&_table]:text-xs"
         >
           <Content />
 
-          <div className="mt-8 pt-4 border-t border-zinc-800 flex flex-wrap items-center justify-between gap-3 text-xs text-zinc-500">
+          <div className="mt-8 pt-4 border-t border-black/10 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-3 text-xs text-zinc-500">
             <span>문의: inc.siaa@gmail.com · 010-8894-2349</span>
-            <a href="#" className="inline-flex items-center gap-1 hover:text-white">
+            <a href="#" className="inline-flex items-center gap-1 hover:text-zinc-900 dark:hover:text-white">
               <ArrowUp className="w-3.5 h-3.5" />
               <span>맨 위로</span>
             </a>

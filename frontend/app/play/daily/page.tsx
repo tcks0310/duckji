@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function DailyFortunePage() {
   return (
-    <div className="min-h-screen bg-transparent text-zinc-100 flex flex-col">
+    <div className="min-h-screen bg-transparent text-zinc-900 dark:text-zinc-100 flex flex-col">
       <SubPageHeader groupId="play" itemId="fortune-daily" />
       <main className="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 pt-8 pb-24">
         <DailyFortuneClient />

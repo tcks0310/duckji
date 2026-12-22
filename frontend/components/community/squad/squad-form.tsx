@@ -62,9 +62,9 @@ export function SquadForm({
     }
   }
 
-  const label = "block text-sm font-semibold text-zinc-200 mb-1.5"
+  const label = "block text-sm font-semibold text-zinc-800 dark:text-zinc-200 mb-1.5"
   const input =
-    "w-full rounded-xl bg-zinc-950 border border-zinc-700 px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500"
+    "w-full rounded-xl bg-white dark:bg-zinc-950 border border-black/10 dark:border-zinc-700 px-3.5 py-2.5 text-sm text-zinc-900 dark:text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500"
 
   return (
     <form
@@ -77,8 +77,8 @@ export function SquadForm({
       <div className="flex items-center gap-4">
         <SquadIcon icon={v.icon} color={v.color} imageUrl={v.imageUrl} size="xl" />
         <div className="min-w-0">
-          <div className="text-base font-bold text-white truncate">{v.name.trim() || "스쿼드 이름"}</div>
-          <div className="text-sm text-zinc-400 line-clamp-2">{v.intro.trim() || "한 줄 소개가 여기에 보여요."}</div>
+          <div className="text-base font-bold text-zinc-900 dark:text-white truncate">{v.name.trim() || "스쿼드 이름"}</div>
+          <div className="text-sm text-zinc-500 dark:text-zinc-400 line-clamp-2">{v.intro.trim() || "한 줄 소개가 여기에 보여요."}</div>
         </div>
       </div>
 
@@ -95,7 +95,7 @@ export function SquadForm({
           onChange={(e) => set({ name: e.target.value })}
           required
         />
-        <p className={`mt-1.5 text-xs ${nameState.error ? "text-red-400" : "text-zinc-500"}`}>
+        <p className={`mt-1.5 text-xs ${nameState.error ? "text-red-600 dark:text-red-400" : "text-zinc-500"}`}>
           {nameState.checking ? "확인하는 중..." : nameState.error || "한글·영문·숫자·공백·_ - . 를 쓸 수 있어요. 대소문자만 다른 이름도 같은 이름으로 봐요."}
         </p>
       </div>
@@ -125,7 +125,7 @@ export function SquadForm({
               aria-label={name}
               aria-pressed={v.icon === id && !v.imageUrl}
               onClick={() => set({ icon: id, imageUrl: null })}
-              className={`p-0.5 rounded-xl border ${v.icon === id && !v.imageUrl ? "border-white" : "border-transparent hover:border-zinc-600"}`}
+              className={`p-0.5 rounded-xl border ${v.icon === id && !v.imageUrl ? "border-white" : "border-transparent hover:border-black/15 dark:hover:border-zinc-600"}`}
             >
               <SquadIcon icon={id} color={v.color} size="md" />
             </button>
@@ -144,7 +144,7 @@ export function SquadForm({
               aria-label={c.label}
               aria-pressed={v.color === c.id}
               onClick={() => set({ color: c.id })}
-              className={`w-8 h-8 rounded-full border-2 ${v.color === c.id ? "border-white" : "border-zinc-800"}`}
+              className={`w-8 h-8 rounded-full border-2 ${v.color === c.id ? "border-white" : "border-black/10 dark:border-zinc-800"}`}
             >
               <span className={`block w-full h-full rounded-full ${c.swatch}`} />
             </button>
@@ -161,7 +161,7 @@ export function SquadForm({
               type="button"
               onClick={() => fileRef.current?.click()}
               disabled={uploading}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-zinc-700 bg-zinc-900 text-sm text-zinc-200 hover:bg-zinc-800 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-black/10 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-sm text-zinc-800 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 disabled:opacity-50"
             >
               {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <ImagePlus className="w-4 h-4" />}
               {v.imageUrl ? "다른 이미지로" : "이미지 올리기"}
@@ -170,13 +170,13 @@ export function SquadForm({
               <button
                 type="button"
                 onClick={() => set({ imageUrl: null })}
-                className="inline-flex items-center gap-1 px-3 py-2 rounded-xl border border-zinc-700 text-sm text-zinc-300 hover:bg-zinc-800"
+                className="inline-flex items-center gap-1 px-3 py-2 rounded-xl border border-black/10 dark:border-zinc-700 text-sm text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800"
               >
                 <X className="w-4 h-4" /> 이미지 빼기
               </button>
             )}
           </div>
-          <p className={`mt-1.5 text-xs ${uploadError ? "text-red-400" : "text-zinc-500"}`}>
+          <p className={`mt-1.5 text-xs ${uploadError ? "text-red-600 dark:text-red-400" : "text-zinc-500"}`}>
             {uploadError || "정사각형 이미지가 잘 보여요. 3MB 이하 JPG·PNG·WEBP·GIF. 이미지를 올리면 기본 아이콘 대신 보여요."}
           </p>
         </div>
@@ -196,10 +196,10 @@ export function SquadForm({
               type="button"
               aria-pressed={v.joinPolicy === id}
               onClick={() => set({ joinPolicy: id })}
-              className={`text-left p-3 rounded-xl border ${v.joinPolicy === id ? "border-amber-500 bg-amber-500/10" : "border-zinc-700 bg-zinc-950 hover:border-zinc-600"}`}
+              className={`text-left p-3 rounded-xl border ${v.joinPolicy === id ? "border-amber-500 bg-amber-500/10" : "border-black/10 dark:border-zinc-700 bg-white dark:bg-zinc-950 hover:border-black/15 dark:hover:border-zinc-600"}`}
             >
-              <div className="text-sm font-semibold text-white">{title}</div>
-              <div className="text-xs text-zinc-400 mt-0.5">{desc}</div>
+              <div className="text-sm font-semibold text-zinc-900 dark:text-white">{title}</div>
+              <div className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">{desc}</div>
             </button>
           ))}
         </div>
@@ -217,7 +217,7 @@ export function SquadForm({
           {busy ? "저장하는 중..." : submitLabel}
         </button>
         {onCancel && (
-          <button type="button" onClick={onCancel} className="px-4 py-2.5 rounded-xl border border-zinc-700 text-sm text-zinc-300 hover:bg-zinc-800">
+          <button type="button" onClick={onCancel} className="px-4 py-2.5 rounded-xl border border-black/10 dark:border-zinc-700 text-sm text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800">
             취소
           </button>
         )}

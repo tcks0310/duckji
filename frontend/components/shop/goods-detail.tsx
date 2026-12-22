@@ -61,7 +61,7 @@ export function GoodsDetail() {
   const active = product?.category ? `cat:${product.category}` : ""
 
   return (
-    <div className="min-h-screen bg-transparent text-zinc-100 flex flex-col">
+    <div className="min-h-screen bg-transparent text-zinc-900 dark:text-zinc-100 flex flex-col">
       <GoodsShopHeader active={active} />
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-24">
         {product ? (
@@ -77,7 +77,7 @@ export function GoodsDetail() {
             상품을 찾을 수 없어요. 판매가 끝났거나 주소가 잘못됐을 수 있어요.
           </ShopNotice>
         ) : (
-          <p className="py-24 text-center text-sm text-zinc-400">상품을 불러오는 중...</p>
+          <p className="py-24 text-center text-sm text-zinc-500 dark:text-zinc-400">상품을 불러오는 중...</p>
         )}
       </main>
       <Footer />
@@ -134,14 +134,14 @@ function ProductView({ product: p }: { product: StoreProduct }) {
   return (
     <>
       {/* 위치: 굿즈샵 › 분류 */}
-      <nav className="mb-5 flex items-center gap-1.5 text-sm text-zinc-400" aria-label="상품 위치">
-        <Link href={goodsTabHref("ranking")} className="hover:text-white">
+      <nav className="mb-5 flex items-center gap-1.5 text-sm text-zinc-500 dark:text-zinc-400" aria-label="상품 위치">
+        <Link href={goodsTabHref("ranking")} className="hover:text-zinc-900 dark:hover:text-white">
           굿즈샵
         </Link>
         {p.categoryName && (
           <>
             <ChevronRight className="w-3.5 h-3.5 text-zinc-600" />
-            <Link href={goodsTabHref({ cat: p.category })} className="hover:text-white">
+            <Link href={goodsTabHref({ cat: p.category })} className="hover:text-zinc-900 dark:hover:text-white">
               {p.categoryName}
             </Link>
           </>
@@ -155,14 +155,14 @@ function ProductView({ product: p }: { product: StoreProduct }) {
           <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-2">
               {p.badge && <span className="px-2 py-0.5 rounded text-xs font-bold bg-red-600 text-white">{p.badge}</span>}
-              {p.series && <span className="text-sm text-zinc-400">{p.series}</span>}
+              {p.series && <span className="text-sm text-zinc-500 dark:text-zinc-400">{p.series}</span>}
             </div>
-            <h1 className="text-3xl sm:text-4xl font-bold text-white leading-tight break-keep">{p.name}</h1>
-            <a href="#reviews" className="inline-flex items-center gap-2 text-sm text-zinc-400 hover:text-white">
+            <h1 className="text-3xl sm:text-4xl font-bold text-zinc-900 dark:text-white leading-tight break-keep">{p.name}</h1>
+            <a href="#reviews" className="inline-flex items-center gap-2 text-sm text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white">
               {p.rating !== null && reviewCount > 0 ? (
                 <>
                   <Stars value={p.rating} />
-                  <span className="font-bold text-zinc-200">{p.rating.toFixed(1)}</span>
+                  <span className="font-bold text-zinc-800 dark:text-zinc-200">{p.rating.toFixed(1)}</span>
                   <span className="underline underline-offset-2">후기 {reviewCount.toLocaleString()}개</span>
                 </>
               ) : (
@@ -173,11 +173,11 @@ function ProductView({ product: p }: { product: StoreProduct }) {
 
           <div className={`pb-6 border-b ${LINE}`}>
             {p.priceDp === null ? (
-              <div className="text-2xl font-semibold text-zinc-300">가격 공개 예정</div>
+              <div className="text-2xl font-semibold text-zinc-700 dark:text-zinc-300">가격 공개 예정</div>
             ) : (
               <div className="flex items-baseline gap-2">
-                <span className="text-3xl font-bold text-white tabular-nums">{p.priceDp.toLocaleString()}</span>
-                <span className="text-lg font-bold text-white">DP</span>
+                <span className="text-3xl font-bold text-zinc-900 dark:text-white tabular-nums">{p.priceDp.toLocaleString()}</span>
+                <span className="text-lg font-bold text-zinc-900 dark:text-white">DP</span>
                 <span className="text-sm text-zinc-500">1 DP = 1원</span>
               </div>
             )}
@@ -185,11 +185,11 @@ function ProductView({ product: p }: { product: StoreProduct }) {
 
           <dl className="grid grid-cols-[88px_1fr] gap-y-3 text-sm">
             <dt className="text-zinc-500">결제</dt>
-            <dd className="text-zinc-200">덕지 포인트(DP)</dd>
+            <dd className="text-zinc-800 dark:text-zinc-200">덕지 포인트(DP)</dd>
             <dt className="text-zinc-500">구매 제한</dt>
-            <dd className="text-zinc-200">한 번에 {Math.min(p.maxPerOrder || 99, 99)}개까지</dd>
+            <dd className="text-zinc-800 dark:text-zinc-200">한 번에 {Math.min(p.maxPerOrder || 99, 99)}개까지</dd>
             <dt className="text-zinc-500">재고</dt>
-            <dd className={p.soldOut ? "text-red-400 font-bold" : p.stock !== null && p.stock <= 10 ? "text-amber-400 font-bold" : "text-zinc-200"}>
+            <dd className={p.soldOut ? "text-red-600 dark:text-red-400 font-bold" : p.stock !== null && p.stock <= 10 ? "text-amber-600 dark:text-amber-400 font-bold" : "text-zinc-800 dark:text-zinc-200"}>
               {p.soldOut ? "품절" : p.stock !== null && p.stock <= 10 ? `${p.stock}개 남음` : "구매 가능"}
             </dd>
           </dl>
@@ -197,12 +197,12 @@ function ProductView({ product: p }: { product: StoreProduct }) {
           {buyable && (
             <div className={`${PANEL} p-4 space-y-4`}>
               <div className="flex items-center justify-between gap-3">
-                <span className="text-sm text-zinc-200 line-clamp-1">{p.name}</span>
+                <span className="text-sm text-zinc-800 dark:text-zinc-200 line-clamp-1">{p.name}</span>
                 <QtyStepper value={qty} max={max} onChange={setQty} small />
               </div>
               <div className={`pt-3 border-t ${LINE} flex items-baseline justify-between`}>
-                <span className="text-sm text-zinc-400">총 상품 금액 <span className="text-zinc-500">({qty}개)</span></span>
-                <span className="text-2xl font-bold text-emerald-300 tabular-nums">{dp((p.priceDp ?? 0) * qty)}</span>
+                <span className="text-sm text-zinc-500 dark:text-zinc-400">총 상품 금액 <span className="text-zinc-500">({qty}개)</span></span>
+                <span className="text-2xl font-bold text-emerald-600 dark:text-emerald-300 tabular-nums">{dp((p.priceDp ?? 0) * qty)}</span>
               </div>
             </div>
           )}
@@ -213,9 +213,9 @@ function ProductView({ product: p }: { product: StoreProduct }) {
               onClick={() => wish.toggle(p.id)}
               aria-pressed={liked}
               aria-label={liked ? "찜 해제" : "찜하기"}
-              className={`h-14 ${buyable ? "w-14 shrink-0" : "flex-1 gap-2"} rounded-full border border-zinc-600 hover:border-zinc-400 flex items-center justify-center text-sm font-bold text-white`}
+              className={`h-14 ${buyable ? "w-14 shrink-0" : "flex-1 gap-2"} rounded-full border border-black/15 dark:border-zinc-600 hover:border-black/30 dark:hover:border-zinc-400 flex items-center justify-center text-sm font-bold text-zinc-900 dark:text-white`}
             >
-              <Heart className={`w-5 h-5 ${liked ? "fill-red-500 text-red-500" : "text-zinc-300"}`} />
+              <Heart className={`w-5 h-5 ${liked ? "fill-red-500 text-red-500" : "text-zinc-700 dark:text-zinc-300"}`} />
               {!buyable && (liked ? "찜했어요" : "찜하기")}
             </button>
             {buyable ? (
@@ -224,7 +224,7 @@ function ProductView({ product: p }: { product: StoreProduct }) {
                   type="button"
                   onClick={putInCart}
                   disabled={busy}
-                  className="flex-1 h-14 rounded-full border border-zinc-600 hover:border-zinc-400 text-white text-base font-semibold inline-flex items-center justify-center gap-2 disabled:opacity-60"
+                  className="flex-1 h-14 rounded-full border border-black/15 dark:border-zinc-600 hover:border-black/30 dark:hover:border-zinc-400 text-zinc-900 dark:text-white text-base font-semibold inline-flex items-center justify-center gap-2 disabled:opacity-60"
                 >
                   <ShoppingBag className="w-5 h-5" />
                   장바구니
@@ -234,7 +234,7 @@ function ProductView({ product: p }: { product: StoreProduct }) {
                 </button>
               </>
             ) : (
-              <div className="flex-[2] h-14 rounded-full bg-zinc-800 text-zinc-400 text-base font-bold flex items-center justify-center">
+              <div className="flex-[2] h-14 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 text-base font-bold flex items-center justify-center">
                 {p.soldOut ? "품절" : "가격 공개 예정"}
               </div>
             )}
@@ -242,13 +242,13 @@ function ProductView({ product: p }: { product: StoreProduct }) {
 
           {cartMsg && (
             <div className={`${PANEL} px-4 py-3 flex items-center justify-between gap-3 text-sm`}>
-              <span className="text-zinc-200">{cartMsg}</span>
-              <Link href="/store/goods/cart/" className="font-bold text-white underline underline-offset-2 shrink-0">
+              <span className="text-zinc-800 dark:text-zinc-200">{cartMsg}</span>
+              <Link href="/store/goods/cart/" className="font-bold text-zinc-900 dark:text-white underline underline-offset-2 shrink-0">
                 장바구니 보기
               </Link>
             </div>
           )}
-          {p.priceDp === null && <p className="text-sm text-zinc-400">가격이 정해지면 살 수 있어요. 찜해 두면 찜 목록에서 다시 찾아볼 수 있어요.</p>}
+          {p.priceDp === null && <p className="text-sm text-zinc-500 dark:text-zinc-400">가격이 정해지면 살 수 있어요. 찜해 두면 찜 목록에서 다시 찾아볼 수 있어요.</p>}
         </div>
       </div>
 
@@ -263,7 +263,7 @@ function ProductView({ product: p }: { product: StoreProduct }) {
                 type="button"
                 onClick={() => document.getElementById(s.id)?.scrollIntoView({ behavior: "smooth" })}
                 className={`w-full h-12 text-sm font-bold border-b-2 -mb-px transition-colors ${
-                  section === s.id ? "border-white text-white" : "border-transparent text-zinc-400 hover:text-white"
+                  section === s.id ? "border-white text-zinc-900 dark:text-white" : "border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white"
                 }`}
               >
                 {s.label}
@@ -277,7 +277,7 @@ function ProductView({ product: p }: { product: StoreProduct }) {
       <div className="max-w-4xl mx-auto">
         <section id="info" className="scroll-mt-40 pt-10 pb-12">
           <h2 className="sr-only">상품 정보</h2>
-          {p.description && <p className="text-base text-zinc-200 leading-relaxed whitespace-pre-line break-keep mb-8">{p.description}</p>}
+          {p.description && <p className="text-base text-zinc-800 dark:text-zinc-200 leading-relaxed whitespace-pre-line break-keep mb-8">{p.description}</p>}
           {p.detailImageUrls.length > 0 ? (
             <div className="flex flex-col">
               {p.detailImageUrls.map((src, i) => (
@@ -290,7 +290,7 @@ function ProductView({ product: p }: { product: StoreProduct }) {
         </section>
 
         <section id="specs" className={`scroll-mt-40 py-12 border-t ${LINE}`}>
-          <h2 className="text-lg font-bold text-white mb-4">구성·규격</h2>
+          <h2 className="text-lg font-bold text-zinc-900 dark:text-white mb-4">구성·규격</h2>
           <SpecsTable product={p} />
         </section>
 
@@ -299,15 +299,15 @@ function ProductView({ product: p }: { product: StoreProduct }) {
         </section>
 
         <section id="shipping" className={`scroll-mt-40 py-12 border-t ${LINE}`}>
-          <h2 className="text-lg font-bold text-white mb-4">배송·교환 안내</h2>
-          <ul className="space-y-2 text-sm text-zinc-300 list-disc pl-5 leading-relaxed">
+          <h2 className="text-lg font-bold text-zinc-900 dark:text-white mb-4">배송·교환 안내</h2>
+          <ul className="space-y-2 text-sm text-zinc-700 dark:text-zinc-300 list-disc pl-5 leading-relaxed">
             <li>상품 금액은 덕지 포인트(DP)로 결제해요. 1 DP = 1원이에요.</li>
             <li>발송 전(결제 완료 상태)에는 마이페이지 주문 내역에서 직접 취소할 수 있고, 결제한 DP 가 바로 돌아와요.</li>
             <li>발송되면 주문 내역에서 송장 번호를 볼 수 있어요.</li>
             <li>발송한 뒤의 교환·반품은 고객센터로 문의해 주세요.</li>
             <li>
               자세한 내용은{" "}
-              <Link href="/refund/" className="underline underline-offset-2 hover:text-white">
+              <Link href="/refund/" className="underline underline-offset-2 hover:text-zinc-900 dark:hover:text-white">
                 환불 규정
               </Link>
               을 확인해 주세요.
@@ -325,7 +325,7 @@ function Gallery({ images, name, soldOut }: { images: string[]; name: string; so
   const go = (d: number) => setIdx((i) => (i + d + images.length) % images.length)
   return (
     <div className="space-y-3 lg:sticky lg:top-28">
-      <div className="relative aspect-square rounded-2xl overflow-hidden bg-zinc-900">
+      <div className="relative aspect-square rounded-2xl overflow-hidden bg-zinc-50 dark:bg-zinc-900">
         {current ? (
           <img src={current} alt={name} className="w-full h-full object-cover" />
         ) : (
@@ -333,7 +333,7 @@ function Gallery({ images, name, soldOut }: { images: string[]; name: string; so
         )}
         {soldOut && (
           <div className="absolute inset-0 bg-black/55 flex items-center justify-center">
-            <span className="px-4 py-1.5 rounded-full border border-white/40 text-base font-bold text-white">품절</span>
+            <span className="px-4 py-1.5 rounded-full border border-black/40 dark:border-white/40 text-base font-bold text-zinc-900 dark:text-white">품절</span>
           </div>
         )}
         {images.length > 1 && (
@@ -359,7 +359,7 @@ function Gallery({ images, name, soldOut }: { images: string[]; name: string; so
               onClick={() => setIdx(i)}
               onMouseEnter={() => setIdx(i)}
               aria-label={`사진 ${i + 1}`}
-              className={`aspect-square rounded-lg overflow-hidden bg-zinc-900 border-2 ${i === idx ? "border-white" : "border-transparent opacity-70 hover:opacity-100"}`}
+              className={`aspect-square rounded-lg overflow-hidden bg-zinc-50 dark:bg-zinc-900 border-2 ${i === idx ? "border-white" : "border-transparent opacity-70 hover:opacity-100"}`}
             >
               <img src={src} alt="" className="w-full h-full object-cover" />
             </button>
@@ -387,13 +387,13 @@ function SpecsTable({ product: p }: { product: StoreProduct }) {
           <tr key={i} className={`border-b ${LINE}`}>
             {k ? (
               <>
-                <th scope="row" className="w-32 sm:w-40 py-3 px-4 text-left font-normal text-zinc-400 bg-white/[0.03] align-top">
+                <th scope="row" className="w-32 sm:w-40 py-3 px-4 text-left font-normal text-zinc-500 dark:text-zinc-400 bg-black/[0.03] dark:bg-white/[0.03] align-top">
                   {k}
                 </th>
-                <td className="py-3 px-4 text-zinc-200">{v}</td>
+                <td className="py-3 px-4 text-zinc-800 dark:text-zinc-200">{v}</td>
               </>
             ) : (
-              <td colSpan={2} className="py-3 px-4 text-zinc-200">
+              <td colSpan={2} className="py-3 px-4 text-zinc-800 dark:text-zinc-200">
                 {v}
               </td>
             )}
@@ -449,7 +449,7 @@ function Reviews({ product: p, onCount }: { product: StoreProduct; onCount: (n: 
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-lg font-bold text-white">
+        <h2 className="text-lg font-bold text-zinc-900 dark:text-white">
           후기 <span className="text-zinc-500 tabular-nums">{reviews.length}</span>
         </h2>
         {data?.canWrite && !editing && (
@@ -459,19 +459,19 @@ function Reviews({ product: p, onCount }: { product: StoreProduct; onCount: (n: 
         )}
       </div>
 
-      {error && <p className="text-sm text-red-400">{error}</p>}
+      {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
 
       <div className={`${PANEL} p-5 sm:p-6 grid sm:grid-cols-[180px_1fr] gap-6 items-center`}>
         <div className="text-center space-y-1">
-          <div className="text-4xl font-bold text-white tabular-nums">{reviews.length ? avg.toFixed(1) : "-"}</div>
+          <div className="text-4xl font-bold text-zinc-900 dark:text-white tabular-nums">{reviews.length ? avg.toFixed(1) : "-"}</div>
           <Stars value={avg} size="w-4 h-4" />
           <div className="text-xs text-zinc-500">후기 {reviews.length.toLocaleString()}개</div>
         </div>
         <ul className="space-y-1.5">
           {dist.map(({ n, count }) => (
             <li key={n} className="flex items-center gap-3 text-xs">
-              <span className="w-8 text-zinc-400 tabular-nums">{n}점</span>
-              <span className="flex-1 h-2 rounded-full bg-zinc-800 overflow-hidden">
+              <span className="w-8 text-zinc-500 dark:text-zinc-400 tabular-nums">{n}점</span>
+              <span className="flex-1 h-2 rounded-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
                 <span className="block h-full bg-amber-400 rounded-full" style={{ width: `${reviews.length ? (count / reviews.length) * 100 : 0}%` }} />
               </span>
               <span className="w-8 text-right text-zinc-500 tabular-nums">{count}</span>
@@ -489,7 +489,7 @@ function Reviews({ product: p, onCount }: { product: StoreProduct; onCount: (n: 
           ) : (
             <>
               후기는 이 상품을 주문한 회원만 쓸 수 있어요.{" "}
-              <button type="button" onClick={() => goToLogin(`${window.location.pathname}${window.location.search}#reviews`)} className="underline underline-offset-2 hover:text-white">
+              <button type="button" onClick={() => goToLogin(`${window.location.pathname}${window.location.search}#reviews`)} className="underline underline-offset-2 hover:text-zinc-900 dark:hover:text-white">
                 로그인
               </button>
             </>
@@ -498,7 +498,7 @@ function Reviews({ product: p, onCount }: { product: StoreProduct; onCount: (n: 
       )}
 
       {data === null && !error ? (
-        <p className="py-8 text-center text-sm text-zinc-400">후기를 불러오는 중...</p>
+        <p className="py-8 text-center text-sm text-zinc-500 dark:text-zinc-400">후기를 불러오는 중...</p>
       ) : reviews.length === 0 ? (
         <p className="py-10 text-center text-sm text-zinc-500">아직 후기가 없어요.</p>
       ) : (
@@ -507,21 +507,21 @@ function Reviews({ product: p, onCount }: { product: StoreProduct; onCount: (n: 
             <li key={r.id} className={`py-5 border-b ${LINE} space-y-2`}>
               <div className="flex items-center gap-2 flex-wrap">
                 <Stars value={r.rating} />
-                <span className="text-sm font-bold text-zinc-200">{r.author}</span>
-                {r.mine && <span className="px-1.5 py-0.5 rounded bg-white/10 text-xs text-zinc-200">내 후기</span>}
+                <span className="text-sm font-bold text-zinc-800 dark:text-zinc-200">{r.author}</span>
+                {r.mine && <span className="px-1.5 py-0.5 rounded bg-black/10 dark:bg-white/10 text-xs text-zinc-800 dark:text-zinc-200">내 후기</span>}
                 <span className="text-xs text-zinc-500">{new Date(r.createdAt).toLocaleDateString("ko-KR")}</span>
                 {r.mine && (
                   <span className="ml-auto flex gap-3 text-xs">
-                    <button type="button" onClick={() => setEditing(true)} className="text-zinc-400 hover:text-white">
+                    <button type="button" onClick={() => setEditing(true)} className="text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white">
                       고치기
                     </button>
-                    <button type="button" onClick={remove} className="text-zinc-400 hover:text-white">
+                    <button type="button" onClick={remove} className="text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white">
                       지우기
                     </button>
                   </span>
                 )}
               </div>
-              {r.content && <p className="text-sm text-zinc-200 leading-relaxed whitespace-pre-line break-keep">{r.content}</p>}
+              {r.content && <p className="text-sm text-zinc-800 dark:text-zinc-200 leading-relaxed whitespace-pre-line break-keep">{r.content}</p>}
             </li>
           ))}
         </ul>
@@ -561,7 +561,7 @@ function ReviewForm({ productId, mine, onDone, onCancel }: { productId: number; 
 
   return (
     <form onSubmit={submit} className={`${PANEL} p-5 space-y-4`}>
-      <h3 className="text-base font-bold text-white">{mine ? "내 후기 고치기" : "후기 쓰기"}</h3>
+      <h3 className="text-base font-bold text-zinc-900 dark:text-white">{mine ? "내 후기 고치기" : "후기 쓰기"}</h3>
       <div className="flex items-center gap-3">
         <div className="flex" onMouseLeave={() => setHover(0)} role="radiogroup" aria-label="별점">
           {[1, 2, 3, 4, 5].map((n) => (
@@ -575,11 +575,11 @@ function ReviewForm({ productId, mine, onDone, onCancel }: { productId: number; 
               onMouseEnter={() => setHover(n)}
               className="p-0.5"
             >
-              <Star className={`w-7 h-7 ${n <= shownRating ? "fill-amber-400 text-amber-400" : "text-zinc-600"}`} />
+              <Star className={`w-7 h-7 ${n <= shownRating ? "fill-amber-400 text-amber-600 dark:text-amber-400" : "text-zinc-600"}`} />
             </button>
           ))}
         </div>
-        <span className="text-sm text-zinc-300">{shownRating ? STAR_WORDS[shownRating] : "별점을 골라 주세요"}</span>
+        <span className="text-sm text-zinc-700 dark:text-zinc-300">{shownRating ? STAR_WORDS[shownRating] : "별점을 골라 주세요"}</span>
       </div>
       <textarea
         value={content}
@@ -587,7 +587,7 @@ function ReviewForm({ productId, mine, onDone, onCancel }: { productId: number; 
         maxLength={1000}
         rows={4}
         placeholder="상품을 받아 보니 어땠는지 적어 주세요. (선택)"
-        className="w-full px-3 py-2.5 rounded-lg bg-zinc-950 border border-white/15 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-white/40 resize-y"
+        className="w-full px-3 py-2.5 rounded-lg bg-white dark:bg-zinc-950 border border-black/15 dark:border-white/15 text-sm text-zinc-900 dark:text-white placeholder-zinc-500 focus:outline-none focus:border-black/40 dark:focus:border-white/40 resize-y"
       />
       <div className="flex items-center justify-between gap-3">
         <span className="text-xs text-zinc-500 tabular-nums">{content.length} / 1000</span>
@@ -600,7 +600,7 @@ function ReviewForm({ productId, mine, onDone, onCancel }: { productId: number; 
           </button>
         </div>
       </div>
-      {error && <p className="text-sm text-red-400">{error}</p>}
+      {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
     </form>
   )
 }

@@ -39,7 +39,7 @@ const fromAddress = (a: MyAddress): Recipient => ({
   addressDetail: a.address2 || "",
 })
 
-const sectionTitle = "text-lg font-bold text-white"
+const sectionTitle = "text-lg font-bold text-zinc-900 dark:text-white"
 
 export default function CheckoutPage() {
   return (
@@ -56,7 +56,7 @@ function Steps({ step }: { step: 1 | 2 | 3 }) {
       {steps.map((s, i) => (
         <li key={s} className="flex items-center gap-1.5">
           {i > 0 && <ChevronRight className="w-3.5 h-3.5 text-zinc-600" />}
-          <span className={i + 1 === step ? "font-bold text-white" : "text-zinc-500"}>
+          <span className={i + 1 === step ? "font-bold text-zinc-900 dark:text-white" : "text-zinc-500"}>
             {i + 1}. {s}
           </span>
         </li>
@@ -238,18 +238,18 @@ function Checkout() {
   }, [autoOrder, loading, addrReady, lines.length, short, points.status])
 
   return (
-    <div className="min-h-screen bg-transparent text-zinc-100 flex flex-col">
+    <div className="min-h-screen bg-transparent text-zinc-900 dark:text-zinc-100 flex flex-col">
       <GoodsShopHeader active="" />
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-24">
         <div className={`pb-4 mb-6 border-b ${LINE} flex flex-col sm:flex-row sm:items-end justify-between gap-2`}>
-          <h1 className="text-2xl font-black text-white">{done ? "주문 완료" : "주문·결제"}</h1>
+          <h1 className="text-2xl font-black text-zinc-900 dark:text-white">{done ? "주문 완료" : "주문·결제"}</h1>
           <Steps step={done ? 3 : 2} />
         </div>
 
         {done ? (
           <OrderComplete order={done.order} balance={done.balance} />
         ) : loading ? (
-          <p className="py-24 text-center text-sm text-zinc-400">불러오는 중...</p>
+          <p className="py-24 text-center text-sm text-zinc-500 dark:text-zinc-400">불러오는 중...</p>
         ) : points.status === "guest" ? (
           <ShopNotice
             action={
@@ -277,27 +277,27 @@ function Checkout() {
               <section className={PANEL}>
                 <div className={`px-4 sm:px-5 py-4 border-b ${LINE} flex items-baseline justify-between`}>
                   <h2 className={sectionTitle}>주문 상품</h2>
-                  <span className="text-sm text-zinc-400">
+                  <span className="text-sm text-zinc-500 dark:text-zinc-400">
                     {lines.length}종 · {itemCount}개
                   </span>
                 </div>
                 <ul className={`divide-y ${DIVIDE}`}>
                   {lines.map(({ product: p, quantity }) => (
                     <li key={p.id} className="p-4 sm:p-5 flex gap-4">
-                      <Link href={productHref(p.id)} className="w-20 h-20 rounded-lg overflow-hidden bg-zinc-800 shrink-0">
+                      <Link href={productHref(p.id)} className="w-20 h-20 rounded-lg overflow-hidden bg-zinc-100 dark:bg-zinc-800 shrink-0">
                         {p.imageUrls[0] && <img src={p.imageUrls[0]} alt="" className="w-full h-full object-cover" />}
                       </Link>
                       <div className="min-w-0 flex-1 flex flex-col gap-2">
                         <div className="min-w-0">
                           {p.series && <div className="text-xs text-zinc-500 truncate">{p.series}</div>}
-                          <Link href={productHref(p.id)} className="text-sm font-bold text-white line-clamp-2 hover:underline underline-offset-2">
+                          <Link href={productHref(p.id)} className="text-sm font-bold text-zinc-900 dark:text-white line-clamp-2 hover:underline underline-offset-2">
                             {p.name}
                           </Link>
-                          <div className="text-xs text-zinc-400 tabular-nums">{dp(p.priceDp ?? 0)} / 1개</div>
+                          <div className="text-xs text-zinc-500 dark:text-zinc-400 tabular-nums">{dp(p.priceDp ?? 0)} / 1개</div>
                         </div>
                         <div className="mt-auto flex items-center justify-between gap-3">
                           <QtyStepper value={quantity} max={maxQty(p)} onChange={(n) => setQty(p.id, n)} small />
-                          <span className="text-base font-black text-white tabular-nums">{dp((p.priceDp ?? 0) * quantity)}</span>
+                          <span className="text-base font-black text-zinc-900 dark:text-white tabular-nums">{dp((p.priceDp ?? 0) * quantity)}</span>
                         </div>
                       </div>
                     </li>
@@ -310,30 +310,30 @@ function Checkout() {
                 <div className="flex items-center justify-between gap-3">
                   <h2 className={sectionTitle}>배송지</h2>
                   {addresses.length > 0 && !picking && (
-                    <button type="button" onClick={() => setPicking(true)} className={`h-9 px-3 rounded-lg border ${LINE} text-sm text-zinc-200 hover:bg-white/5`}>
+                    <button type="button" onClick={() => setPicking(true)} className={`h-9 px-3 rounded-lg border ${LINE} text-sm text-zinc-800 dark:text-zinc-200 hover:bg-black/5 dark:hover:bg-white/5`}>
                       배송지 변경
                     </button>
                   )}
                 </div>
 
                 {!addrReady ? (
-                  <p className="text-sm text-zinc-400">배송지를 불러오는 중...</p>
+                  <p className="text-sm text-zinc-500 dark:text-zinc-400">배송지를 불러오는 중...</p>
                 ) : picking ? (
                   <div className="space-y-2" role="radiogroup" aria-label="배송지 선택">
                     {addresses.map((a) => (
                       <AddressOption key={a.id} address={a} checked={choice === a.id} onSelect={() => setChoice(a.id)} />
                     ))}
                     <label
-                      className={`flex items-center gap-3 p-4 rounded-lg border cursor-pointer ${choice === "new" ? "border-white/50 bg-white/[0.04]" : `${LINE} hover:bg-white/[0.03]`}`}
+                      className={`flex items-center gap-3 p-4 rounded-lg border cursor-pointer ${choice === "new" ? "border-black/50 dark:border-white/50 bg-black/[0.04] dark:bg-white/[0.04]" : `${LINE} hover:bg-white/[0.03]`}`}
                     >
                       <input type="radio" name="address" checked={choice === "new"} onChange={() => setChoice("new")} className="w-4 h-4 accent-red-600" />
-                      <span className="text-sm font-bold text-white">새 배송지 입력</span>
+                      <span className="text-sm font-bold text-zinc-900 dark:text-white">새 배송지 입력</span>
                     </label>
                     <div className="flex items-center justify-between pt-1">
-                      <Link href="/mypage/?tab=address" className="text-xs text-zinc-500 underline underline-offset-2 hover:text-white">
+                      <Link href="/mypage/?tab=address" className="text-xs text-zinc-500 underline underline-offset-2 hover:text-zinc-900 dark:hover:text-white">
                         배송지 관리
                       </Link>
-                      <button type="button" onClick={() => setPicking(false)} className="h-9 px-4 rounded-lg bg-white text-black text-sm font-bold hover:bg-zinc-200">
+                      <button type="button" onClick={() => setPicking(false)} className="h-9 px-4 rounded-lg bg-zinc-900 dark:bg-white text-white dark:text-black text-sm font-bold hover:bg-zinc-700 dark:hover:bg-zinc-200">
                         선택 완료
                       </button>
                     </div>
@@ -346,28 +346,28 @@ function Checkout() {
                   <div className={`space-y-3 ${addresses.length ? `pt-4 border-t ${LINE}` : ""}`}>
                     <div className="grid sm:grid-cols-2 gap-3">
                       <label className="space-y-1.5">
-                        <span className="text-xs text-zinc-400">받는 분</span>
+                        <span className="text-xs text-zinc-500 dark:text-zinc-400">받는 분</span>
                         <input className={FIELD} maxLength={50} placeholder="이름" value={form.name} onChange={(e) => set("name", e.target.value)} />
                       </label>
                       <label className="space-y-1.5">
-                        <span className="text-xs text-zinc-400">연락처</span>
+                        <span className="text-xs text-zinc-500 dark:text-zinc-400">연락처</span>
                         <input className={FIELD} maxLength={20} inputMode="tel" placeholder="010-0000-0000" value={form.phone} onChange={(e) => set("phone", e.target.value)} />
                       </label>
                     </div>
                     <div className="space-y-1.5">
-                      <span className="block text-xs text-zinc-400">주소</span>
+                      <span className="block text-xs text-zinc-500 dark:text-zinc-400">주소</span>
                       <div className="flex gap-2">
                         <div className="w-28 shrink-0">
                           <input className={`${FIELD} cursor-pointer`} readOnly placeholder="우편번호" value={form.postcode} onClick={findAddress} aria-label="우편번호" />
                         </div>
-                        <button type="button" onClick={findAddress} className="h-11 px-4 shrink-0 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-white text-sm font-bold">
+                        <button type="button" onClick={findAddress} className="h-11 px-4 shrink-0 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-900 dark:text-white text-sm font-bold">
                           주소 검색
                         </button>
                       </div>
                       <input className={`${FIELD} cursor-pointer`} readOnly placeholder="주소 검색을 눌러 주소를 찾아 주세요" value={form.address} onClick={findAddress} aria-label="주소" />
                       <input className={FIELD} maxLength={200} placeholder="상세 주소 (동·호수)" value={form.addressDetail} onChange={(e) => set("addressDetail", e.target.value)} aria-label="상세 주소" />
                     </div>
-                    <label className="flex items-center gap-2 text-sm text-zinc-300 cursor-pointer">
+                    <label className="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300 cursor-pointer">
                       <input type="checkbox" checked={saveAddress} onChange={(e) => setSaveAddress(e.target.checked)} className="w-4 h-4 accent-red-600" />
                       기본 배송지로 저장
                     </label>
@@ -375,7 +375,7 @@ function Checkout() {
                 )}
 
                 <div className={`pt-4 border-t ${LINE} space-y-2`}>
-                  <label htmlFor="request-note" className="block text-sm font-bold text-zinc-200">
+                  <label htmlFor="request-note" className="block text-sm font-bold text-zinc-800 dark:text-zinc-200">
                     배송 요청사항
                   </label>
                   <select id="request-note" value={noteChoice} onChange={(e) => setNoteChoice(e.target.value)} className={FIELD}>
@@ -399,52 +399,52 @@ function Checkout() {
               <h2 className={sectionTitle}>결제 금액</h2>
               <dl className="space-y-2.5 text-sm">
                 <div className="flex justify-between">
-                  <dt className="text-zinc-400">상품 금액</dt>
-                  <dd className="text-zinc-200 tabular-nums">{dp(total)}</dd>
+                  <dt className="text-zinc-500 dark:text-zinc-400">상품 금액</dt>
+                  <dd className="text-zinc-800 dark:text-zinc-200 tabular-nums">{dp(total)}</dd>
                 </div>
                 <div className="flex justify-between">
-                  <dt className="text-zinc-400">배송비</dt>
-                  <dd className="text-zinc-200 tabular-nums">0 DP</dd>
+                  <dt className="text-zinc-500 dark:text-zinc-400">배송비</dt>
+                  <dd className="text-zinc-800 dark:text-zinc-200 tabular-nums">0 DP</dd>
                 </div>
               </dl>
               <div className={`pt-4 border-t ${LINE} flex justify-between items-baseline`}>
-                <span className="text-sm font-bold text-zinc-200">총 결제 금액</span>
-                <span className="text-2xl font-black text-amber-300 tabular-nums">{dp(total)}</span>
+                <span className="text-sm font-bold text-zinc-800 dark:text-zinc-200">총 결제 금액</span>
+                <span className="text-2xl font-black text-amber-600 dark:text-amber-300 tabular-nums">{dp(total)}</span>
               </div>
 
-              <div className="rounded-lg bg-zinc-950 border border-white/[0.08] p-4 space-y-2.5 text-sm">
+              <div className="rounded-lg bg-white dark:bg-zinc-950 border border-black/[0.08] dark:border-white/[0.08] p-4 space-y-2.5 text-sm">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-zinc-400">보유 DP</span>
+                  <span className="text-zinc-500 dark:text-zinc-400">보유 DP</span>
                   <span className="flex items-center gap-2">
-                    <span className={`font-bold tabular-nums ${short && !isApp ? "text-red-400" : "text-white"}`}>{balance === null ? "-" : dp(balance)}</span>
+                    <span className={`font-bold tabular-nums ${short && !isApp ? "text-red-600 dark:text-red-400" : "text-zinc-900 dark:text-white"}`}>{balance === null ? "-" : dp(balance)}</span>
                     {!isApp && (
-                      <Link href={chargeHref} className="h-7 px-2.5 rounded-md border border-white/20 text-xs font-bold text-zinc-200 hover:bg-white/10 inline-flex items-center">
+                      <Link href={chargeHref} className="h-7 px-2.5 rounded-md border border-black/20 dark:border-white/20 text-xs font-bold text-zinc-800 dark:text-zinc-200 hover:bg-black/10 dark:hover:bg-white/10 inline-flex items-center">
                         DP 충전
                       </Link>
                     )}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-zinc-400">결제 후 남는 DP</span>
-                  <span className={`tabular-nums ${short && !isApp ? "text-red-400" : "text-zinc-200"}`}>{balance === null ? "-" : short ? (isApp ? dp(cardAmountFor(total - balance) - (total - balance)) : "부족") : dp(balance - total)}</span>
+                  <span className="text-zinc-500 dark:text-zinc-400">결제 후 남는 DP</span>
+                  <span className={`tabular-nums ${short && !isApp ? "text-red-600 dark:text-red-400" : "text-zinc-800 dark:text-zinc-200"}`}>{balance === null ? "-" : short ? (isApp ? dp(cardAmountFor(total - balance) - (total - balance)) : "부족") : dp(balance - total)}</span>
                 </div>
               </div>
 
               {short && isApp && (
-                <div className="rounded-lg border border-white/[0.08] bg-zinc-950 p-3 text-sm text-zinc-300">
-                  DP 가 {dp(total - (balance ?? 0))} 모자라요. 결제하면 모자란 금액 <span className="font-bold text-white">{cardAmountFor(total - (balance ?? 0)).toLocaleString()}원</span>을 카드로 내고 바로 주문해요.
+                <div className="rounded-lg border border-black/[0.08] dark:border-white/[0.08] bg-white dark:bg-zinc-950 p-3 text-sm text-zinc-700 dark:text-zinc-300">
+                  DP 가 {dp(total - (balance ?? 0))} 모자라요. 결제하면 모자란 금액 <span className="font-bold text-zinc-900 dark:text-white">{cardAmountFor(total - (balance ?? 0)).toLocaleString()}원</span>을 카드로 내고 바로 주문해요.
                 </div>
               )}
               {short && !isApp && (
                 <div className="rounded-lg border border-red-500/40 bg-red-500/10 p-3 space-y-2">
-                  <p className="text-sm text-red-300">DP 가 {dp(total - (balance ?? 0))} 모자라요. 충전한 뒤 이 페이지로 돌아와 결제할 수 있어요.</p>
-                  <Link href={chargeHref} className="inline-flex h-9 px-4 items-center rounded-lg bg-white text-black text-sm font-bold hover:bg-zinc-200">
+                  <p className="text-sm text-red-600 dark:text-red-300">DP 가 {dp(total - (balance ?? 0))} 모자라요. 충전한 뒤 이 페이지로 돌아와 결제할 수 있어요.</p>
+                  <Link href={chargeHref} className="inline-flex h-9 px-4 items-center rounded-lg bg-zinc-900 dark:bg-white text-white dark:text-black text-sm font-bold hover:bg-zinc-700 dark:hover:bg-zinc-200">
                     DP 충전하러 가기
                   </Link>
                 </div>
               )}
 
-              <label className="flex items-start gap-2 text-xs text-zinc-400 cursor-pointer leading-relaxed">
+              <label className="flex items-start gap-2 text-xs text-zinc-500 dark:text-zinc-400 cursor-pointer leading-relaxed">
                 <input type="checkbox" className="mt-0.5 w-4 h-4 accent-red-600 shrink-0" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
                 <span>
                   주문 상품과 배송지를 확인했고, {isApp ? "결제" : "DP 결제"}에 동의해요. 발송 전에는 직접 취소할 수 있어요.{" "}
@@ -456,11 +456,11 @@ function Checkout() {
               <button
                 type="submit"
                 disabled={busy || (short && !isApp)}
-                className="w-full h-14 rounded-full bg-emerald-400 hover:bg-emerald-300 text-zinc-950 font-semibold text-base disabled:bg-zinc-700 disabled:text-zinc-400"
+                className="w-full h-14 rounded-full bg-emerald-400 hover:bg-emerald-300 text-zinc-950 font-semibold text-base disabled:bg-zinc-200 dark:disabled:bg-zinc-700 disabled:text-zinc-500 dark:disabled:text-zinc-400"
               >
                 {busy ? "결제하는 중..." : short && isApp ? `카드 ${cardAmountFor(total - (balance ?? 0)).toLocaleString()}원 결제하고 주문하기` : `${dp(total)} 결제하기`}
               </button>
-              {error && <p className="text-sm text-red-400">{error}</p>}
+              {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
               <p className="text-xs text-zinc-500 text-center">{isApp ? "보유 DP 를 먼저 쓰고, 모자라면 카드로 내요. 1 DP = 1원" : "덕지 포인트(DP)로 결제해요. 1 DP = 1원"}</p>
             </aside>
           </form>
@@ -474,10 +474,10 @@ function Checkout() {
 function AddressLines({ address: a }: { address: MyAddress }) {
   return (
     <div className="space-y-0.5 text-sm">
-      <div className="text-zinc-200">
+      <div className="text-zinc-800 dark:text-zinc-200">
         {a.recipient || "받는 분 없음"} <span className="text-zinc-500">·</span> {a.phone || "연락처 없음"}
       </div>
-      <div className="text-zinc-400 break-keep">
+      <div className="text-zinc-500 dark:text-zinc-400 break-keep">
         ({a.zipCode}) {a.address1} {a.address2}
       </div>
     </div>
@@ -487,7 +487,7 @@ function AddressLines({ address: a }: { address: MyAddress }) {
 function AddressTitle({ address: a }: { address: MyAddress }) {
   return (
     <div className="flex items-center gap-2">
-      <span className="text-sm font-bold text-white">{a.label || a.recipient || "배송지"}</span>
+      <span className="text-sm font-bold text-zinc-900 dark:text-white">{a.label || a.recipient || "배송지"}</span>
       {a.isDefault && <span className="px-1.5 py-0.5 rounded bg-emerald-400/15 text-emerald-300 text-xs font-bold">기본</span>}
     </div>
   )
@@ -495,7 +495,7 @@ function AddressTitle({ address: a }: { address: MyAddress }) {
 
 function AddressCard({ address }: { address: MyAddress }) {
   return (
-    <div className="rounded-lg bg-zinc-950 border border-white/[0.08] p-4 space-y-1.5">
+    <div className="rounded-lg bg-white dark:bg-zinc-950 border border-black/[0.08] dark:border-white/[0.08] p-4 space-y-1.5">
       <AddressTitle address={address} />
       <AddressLines address={address} />
     </div>
@@ -504,7 +504,7 @@ function AddressCard({ address }: { address: MyAddress }) {
 
 function AddressOption({ address, checked, onSelect }: { address: MyAddress; checked: boolean; onSelect: () => void }) {
   return (
-    <label className={`flex items-start gap-3 p-4 rounded-lg border cursor-pointer ${checked ? "border-white/50 bg-white/[0.04]" : `${LINE} hover:bg-white/[0.03]`}`}>
+    <label className={`flex items-start gap-3 p-4 rounded-lg border cursor-pointer ${checked ? "border-black/50 dark:border-white/50 bg-black/[0.04] dark:bg-white/[0.04]" : `${LINE} hover:bg-white/[0.03]`}`}>
       <input type="radio" name="address" checked={checked} onChange={onSelect} className="mt-0.5 w-4 h-4 accent-red-600 shrink-0" />
       <div className="min-w-0 space-y-1.5">
         <AddressTitle address={address} />
@@ -519,28 +519,28 @@ function OrderComplete({ order, balance }: { order: StoreOrder; balance: number 
   return (
     <div className="max-w-3xl mx-auto space-y-6">
       <div className="text-center py-8 space-y-3">
-        <CheckCircle2 className="w-14 h-14 mx-auto text-emerald-400" />
-        <p className="text-2xl font-black text-white">주문이 완료됐어요</p>
-        <p className="text-sm text-zinc-400">
-          주문 번호 <span className="font-bold text-zinc-100">{order.orderNo}</span>
+        <CheckCircle2 className="w-14 h-14 mx-auto text-emerald-600 dark:text-emerald-400" />
+        <p className="text-2xl font-black text-zinc-900 dark:text-white">주문이 완료됐어요</p>
+        <p className="text-sm text-zinc-500 dark:text-zinc-400">
+          주문 번호 <span className="font-bold text-zinc-900 dark:text-zinc-100">{order.orderNo}</span>
           <span className="text-zinc-600"> · </span>
           {new Date(order.createdAt).toLocaleString("ko-KR", { dateStyle: "medium", timeStyle: "short" })}
         </p>
       </div>
 
       <section className={PANEL}>
-        <h2 className={`px-5 py-4 border-b ${LINE} text-base font-bold text-white`}>주문 상품</h2>
+        <h2 className={`px-5 py-4 border-b ${LINE} text-base font-bold text-zinc-900 dark:text-white`}>주문 상품</h2>
         <ul className={`divide-y ${DIVIDE}`}>
           {order.items.map((i, idx) => (
             <li key={idx} className="px-5 py-4 flex items-center gap-4">
-              <div className="w-14 h-14 rounded-lg overflow-hidden bg-zinc-800 shrink-0">{i.imageUrl && <img src={i.imageUrl} alt="" className="w-full h-full object-cover" />}</div>
+              <div className="w-14 h-14 rounded-lg overflow-hidden bg-zinc-100 dark:bg-zinc-800 shrink-0">{i.imageUrl && <img src={i.imageUrl} alt="" className="w-full h-full object-cover" />}</div>
               <div className="min-w-0 flex-1">
-                <div className="text-sm font-bold text-white line-clamp-2">{i.name}</div>
-                <div className="text-xs text-zinc-400 tabular-nums">
+                <div className="text-sm font-bold text-zinc-900 dark:text-white line-clamp-2">{i.name}</div>
+                <div className="text-xs text-zinc-500 dark:text-zinc-400 tabular-nums">
                   {dp(i.priceDp)} × {i.quantity}개
                 </div>
               </div>
-              <span className="text-sm font-bold text-white tabular-nums shrink-0">{dp(i.priceDp * i.quantity)}</span>
+              <span className="text-sm font-bold text-zinc-900 dark:text-white tabular-nums shrink-0">{dp(i.priceDp * i.quantity)}</span>
             </li>
           ))}
         </ul>
@@ -548,40 +548,40 @@ function OrderComplete({ order, balance }: { order: StoreOrder; balance: number 
 
       <div className="grid sm:grid-cols-2 gap-4">
         <section className={`${PANEL} p-5 space-y-2`}>
-          <h2 className="text-base font-bold text-white">배송지</h2>
-          <div className="text-sm text-zinc-200">
+          <h2 className="text-base font-bold text-zinc-900 dark:text-white">배송지</h2>
+          <div className="text-sm text-zinc-800 dark:text-zinc-200">
             {r.name} <span className="text-zinc-500">·</span> {r.phone}
           </div>
-          <div className="text-sm text-zinc-400 break-keep">
+          <div className="text-sm text-zinc-500 dark:text-zinc-400 break-keep">
             ({r.postcode}) {r.address} {r.addressDetail}
           </div>
-          {order.requestNote && <div className="text-sm text-zinc-400">요청사항: {order.requestNote}</div>}
+          {order.requestNote && <div className="text-sm text-zinc-500 dark:text-zinc-400">요청사항: {order.requestNote}</div>}
         </section>
         <section className={`${PANEL} p-5 space-y-2`}>
-          <h2 className="text-base font-bold text-white">결제 정보</h2>
+          <h2 className="text-base font-bold text-zinc-900 dark:text-white">결제 정보</h2>
           <dl className="space-y-1.5 text-sm">
             <div className="flex justify-between">
-              <dt className="text-zinc-400">결제 수단</dt>
-              <dd className="text-zinc-200">덕지 포인트(DP)</dd>
+              <dt className="text-zinc-500 dark:text-zinc-400">결제 수단</dt>
+              <dd className="text-zinc-800 dark:text-zinc-200">덕지 포인트(DP)</dd>
             </div>
             <div className="flex justify-between">
-              <dt className="text-zinc-400">결제한 DP</dt>
-              <dd className="font-bold text-amber-300 tabular-nums">{dp(order.totalDp)}</dd>
+              <dt className="text-zinc-500 dark:text-zinc-400">결제한 DP</dt>
+              <dd className="font-bold text-amber-600 dark:text-amber-300 tabular-nums">{dp(order.totalDp)}</dd>
             </div>
             <div className="flex justify-between">
-              <dt className="text-zinc-400">남은 DP</dt>
-              <dd className="text-zinc-200 tabular-nums">{dp(balance)}</dd>
+              <dt className="text-zinc-500 dark:text-zinc-400">남은 DP</dt>
+              <dd className="text-zinc-800 dark:text-zinc-200 tabular-nums">{dp(balance)}</dd>
             </div>
           </dl>
         </section>
       </div>
 
-      <p className="text-sm text-zinc-400 text-center">발송 전에는 마이페이지 주문 내역에서 직접 취소할 수 있고, 취소하면 DP 가 바로 돌아와요.</p>
+      <p className="text-sm text-zinc-500 dark:text-zinc-400 text-center">발송 전에는 마이페이지 주문 내역에서 직접 취소할 수 있고, 취소하면 DP 가 바로 돌아와요.</p>
       <div className="flex flex-col sm:flex-row gap-2 justify-center">
         <Link href="/mypage/?tab=orders" className="h-12 px-8 rounded-full bg-emerald-400 hover:bg-emerald-300 text-zinc-950 font-semibold text-sm inline-flex items-center justify-center">
           주문 내역 보기
         </Link>
-        <Link href={goodsTabHref("ranking")} className={`h-12 px-8 rounded-xl border ${LINE} text-sm font-bold text-zinc-200 hover:bg-white/5 inline-flex items-center justify-center`}>
+        <Link href={goodsTabHref("ranking")} className={`h-12 px-8 rounded-xl border ${LINE} text-sm font-bold text-zinc-800 dark:text-zinc-200 hover:bg-black/5 dark:hover:bg-white/5 inline-flex items-center justify-center`}>
           쇼핑 계속하기
         </Link>
       </div>

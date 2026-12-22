@@ -52,7 +52,7 @@ function LikedList() {
     window.history.replaceState(null, "", f === "all" ? "/mypage/liked/" : `/mypage/liked/?kind=${f}`)
   }
 
-  if (saved.status === "unknown" || saved.status === "loading") return <p className="py-10 text-center text-sm text-zinc-400">불러오는 중...</p>
+  if (saved.status === "unknown" || saved.status === "loading") return <p className="py-10 text-center text-sm text-zinc-500 dark:text-zinc-400">불러오는 중...</p>
 
   const popupById = new Map(popups.map((p) => [p.id, p]))
   const goodsById = new Map(storeProducts.map((g) => [String(g.id), g]))
@@ -86,7 +86,7 @@ function LikedList() {
       <div className="flex flex-wrap items-center gap-3" role="tablist">
         {tabs.map((t, i) => (
           <React.Fragment key={t.id}>
-            {i > 0 && <span className="w-px h-3 bg-zinc-700" aria-hidden />}
+            {i > 0 && <span className="w-px h-3 bg-zinc-200 dark:bg-zinc-700" aria-hidden />}
             <button role="tab" aria-selected={filter === t.id} onClick={() => choose(t.id)} className={viewTab(filter === t.id)}>
               {t.label} {t.count}
             </button>
@@ -104,10 +104,10 @@ function LikedList() {
             <section key={k.id}>
               {filter === "all" && (
                 <div className="flex items-center justify-between mb-3">
-                  <h3 className="text-base font-bold text-white">
+                  <h3 className="text-base font-bold text-zinc-900 dark:text-white">
                     {k.label} <span className="text-zinc-500 font-normal">{list.length}</span>
                   </h3>
-                  <Link href={k.browse} className="text-sm text-zinc-400 hover:text-white">
+                  <Link href={k.browse} className="text-sm text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white">
                     {k.browseLabel}
                   </Link>
                 </div>
@@ -138,13 +138,13 @@ function LikedCard({ card, label }: { card: Card; label: string }) {
   }
   const body = (
     <>
-      <div className="aspect-[4/3] bg-zinc-900 rounded-lg overflow-hidden">
+      <div className="aspect-[4/3] bg-zinc-50 dark:bg-zinc-900 rounded-lg overflow-hidden">
         {card.image && <img src={card.image} alt="" className="w-full h-full object-cover" loading="lazy" />}
       </div>
       <div className="pt-2.5 space-y-1">
         <div className="text-xs text-zinc-500">{label}</div>
-        <div className="text-sm font-bold text-white line-clamp-2 leading-snug group-hover:underline">{card.title}</div>
-        {card.sub && <div className="text-xs text-zinc-400 truncate">{card.sub}</div>}
+        <div className="text-sm font-bold text-zinc-900 dark:text-white line-clamp-2 leading-snug group-hover:underline">{card.title}</div>
+        {card.sub && <div className="text-xs text-zinc-500 dark:text-zinc-400 truncate">{card.sub}</div>}
       </div>
     </>
   )
@@ -156,7 +156,7 @@ function LikedCard({ card, label }: { card: Card; label: string }) {
         disabled={busy}
         aria-label="찜 해제"
         title="찜 해제"
-        className="absolute top-2 right-2 w-8 h-8 rounded-full bg-zinc-950/70 flex items-center justify-center text-rose-400 hover:text-rose-300 disabled:opacity-50"
+        className="absolute top-2 right-2 w-8 h-8 rounded-full bg-white/70 dark:bg-zinc-950/70 flex items-center justify-center text-rose-600 dark:text-rose-400 hover:text-rose-600 dark:hover:text-rose-300 disabled:opacity-50"
       >
         <Heart className="w-4 h-4 fill-current" />
       </button>

@@ -85,20 +85,20 @@ function GalleryBoard() {
       {error && <Notice tone="error">{error}</Notice>}
       {gallery && info && (
         <>
-          <header className="rounded-2xl overflow-hidden border border-zinc-800 bg-zinc-900/60">
+          <header className="rounded-2xl overflow-hidden border border-black/10 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/60">
             {gallery.coverImageUrl && <img src={gallery.coverImageUrl} alt="" className="w-full h-32 sm:h-44 object-cover" />}
             <div className="p-4 sm:p-5 flex flex-wrap items-end justify-between gap-3">
               <div className="space-y-1 min-w-0">
-                <h1 className="flex items-center gap-2 text-2xl font-black text-white">
+                <h1 className="flex items-center gap-2 text-2xl font-black text-zinc-900 dark:text-white">
                   {gallery.name}
                   {gallery.writeRole === "admin" && (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-zinc-800 text-zinc-300 text-xs font-semibold">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 text-xs font-semibold">
                       <Lock className="w-3 h-3" />
                       운영팀 글
                     </span>
                   )}
                 </h1>
-                {gallery.description && <p className="text-sm text-zinc-400">{gallery.description}</p>}
+                {gallery.description && <p className="text-sm text-zinc-500 dark:text-zinc-400">{gallery.description}</p>}
                 <p className="text-xs text-zinc-500">
                   글 {(gallery.posts ?? 0).toLocaleString()}개{gallery.status === "dormant" && " · 휴면 중"}
                 </p>
@@ -116,7 +116,7 @@ function GalleryBoard() {
                   <span className="text-sm text-zinc-500">
                     {info.viewer.writeBlockedReason}
                     {info.viewer.writeBlockedReason.startsWith("로그인") && (
-                      <Link href="/login" className="ml-1.5 text-emerald-400 font-semibold">
+                      <Link href="/login" className="ml-1.5 text-emerald-600 dark:text-emerald-400 font-semibold">
                         로그인
                       </Link>
                     )}
@@ -139,7 +139,7 @@ function GalleryBoard() {
                 className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-colors ${
                   selectedHead === ""
                     ? "bg-emerald-500 text-black border-emerald-500"
-                    : "bg-zinc-900/70 text-zinc-300 border-zinc-800 hover:border-zinc-600"
+                    : "bg-zinc-50/70 dark:bg-zinc-900/70 text-zinc-700 dark:text-zinc-300 border-black/10 dark:border-zinc-800 hover:border-black/15 dark:hover:border-zinc-600"
                 }`}
               >
                 전체
@@ -154,7 +154,7 @@ function GalleryBoard() {
                   className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-colors ${
                     selectedHead === h
                       ? "bg-emerald-500 text-black border-emerald-500"
-                      : "bg-zinc-900/70 text-zinc-300 border-zinc-800 hover:border-zinc-600"
+                      : "bg-zinc-50/70 dark:bg-zinc-900/70 text-zinc-700 dark:text-zinc-300 border-black/10 dark:border-zinc-800 hover:border-black/15 dark:hover:border-zinc-600"
                   }`}
                 >
                   {h}

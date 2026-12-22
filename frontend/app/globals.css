@@ -36,23 +36,23 @@
   }
 
   .light {
-    --background: 0 0% 0%;
-    --foreground: 0 0% 96%;
+    --background: 0 0% 100%;
+    --foreground: 240 10% 10%;
 
-    --card: 0 0% 6%;
-    --card-foreground: 0 0% 96%;
+    --card: 0 0% 100%;
+    --card-foreground: 240 10% 10%;
 
-    --popover: 0 0% 5%;
-    --popover-foreground: 0 0% 96%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 10% 10%;
 
     --primary: 354 78% 54%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 0 0% 11%;
-    --secondary-foreground: 0 0% 96%;
+    --secondary: 240 5% 95%;
+    --secondary-foreground: 240 10% 10%;
 
-    --muted: 0 0% 10%;
-    --muted-foreground: 0 0% 64%;
+    --muted: 240 5% 95%;
+    --muted-foreground: 240 4% 46%;
 
     --accent: 158 64% 42%;
     --accent-foreground: 0 0% 100%;
@@ -60,8 +60,8 @@
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
 
-    --border: 0 0% 16%;
-    --input: 0 0% 18%;
+    --border: 240 6% 90%;
+    --input: 240 6% 88%;
     --ring: 354 78% 54%;
   }
 }
@@ -95,6 +95,12 @@
 ::-webkit-scrollbar-thumb:hover {
   background: #3f3f46;
 }
+html.light body {
+  background-color: #ffffff;
+  color: #18181b;
+}
+html.light ::-webkit-scrollbar-track { background: #f4f4f5; }
+html.light ::-webkit-scrollbar-thumb { background: #d4d4d8; border-color: rgba(0, 0, 0, 0.06); }
 
 /* Glassmorphism helpers - Frosted Winter Black */
 .glass-panel {
@@ -246,14 +252,17 @@
 .gallery-wine {
   background: #000000 !important;
 }
-.gallery-wine main [class^="bg-zinc-9"],
-.gallery-wine main [class*=" bg-zinc-9"] {
+html.light .gallery-wine {
+  background: #ffffff !important;
+}
+html.dark .gallery-wine main [class^="bg-zinc-9"]:not([class*="dark:bg-"]),
+html.dark .gallery-wine main [class*=" bg-zinc-9"]:not([class*="dark:bg-"]) {
   background-color: #09090b !important;
 }
-.gallery-wine main [class^="border-zinc-8"],
-.gallery-wine main [class*=" border-zinc-8"],
-.gallery-wine main [class^="border-zinc-9"],
-.gallery-wine main [class*=" border-zinc-9"] {
+html.dark .gallery-wine main [class^="border-zinc-8"],
+html.dark .gallery-wine main [class*=" border-zinc-8"],
+html.dark .gallery-wine main [class^="border-zinc-9"],
+html.dark .gallery-wine main [class*=" border-zinc-9"] {
   border-color: rgba(255, 255, 255, 0.12) !important;
 }
 
@@ -296,4 +305,10 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .winter-bulb { animation: none; opacity: 0.9; }
+}
+
+html.light .glass-panel,
+html.light .glass-card {
+  background: rgba(255, 255, 255, 0.9);
+  border-color: rgba(0, 0, 0, 0.08);
 }

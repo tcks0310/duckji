@@ -10,11 +10,11 @@ import { dp, loadStoreProducts, type StoreProduct } from "@/lib/store"
 // 굿즈샵 화면들이 같이 쓰는 작은 조각: 상품 카드, 별점, 수량 버튼, 찜, 정렬
 // 테두리는 사이트 공통 금색(globals.css 의 border-zinc-*) 대신 차분한 흰색 반투명선을 씀 (쇼핑 화면은 상품 사진이 주인공)
 
-export const LINE = "border-white/[0.08]"
+export const LINE = "border-black/[0.08] dark:border-white/[0.08]"
 export const DIVIDE = "divide-white/[0.08]"
-export const PANEL = "rounded-xl bg-white/[0.03] border border-white/[0.1]"
+export const PANEL = "rounded-xl bg-black/[0.03] dark:bg-white/[0.03] border border-black/[0.1] dark:border-white/[0.1]"
 export const FIELD =
-  "w-full h-11 px-3 rounded-lg bg-zinc-950 border border-white/15 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-white/40"
+  "w-full h-11 px-3 rounded-lg bg-white dark:bg-zinc-950 border border-black/15 dark:border-white/15 text-sm text-zinc-900 dark:text-white placeholder-zinc-500 focus:outline-none focus:border-black/40 dark:focus:border-white/40"
 
 export const productHref = (id: number | string) => `/store/goods/detail/?id=${id}`
 
@@ -51,7 +51,7 @@ export function Stars({ value, size = "w-3.5 h-3.5" }: { value: number; size?: s
             <Star className={`absolute inset-0 ${size} text-zinc-600`} />
             {fill > 0 && (
               <span className="absolute inset-0 overflow-hidden" style={{ width: `${fill * 100}%` }}>
-                <Star className={`${size} fill-amber-400 text-amber-400`} />
+                <Star className={`${size} fill-amber-400 text-amber-600 dark:text-amber-400`} />
               </span>
             )}
           </span>
@@ -65,9 +65,9 @@ export function Stars({ value, size = "w-3.5 h-3.5" }: { value: number; size?: s
 export function RatingLine({ product }: { product: StoreProduct }) {
   if (!product.reviewCount || product.rating === null) return <span className="text-xs text-zinc-500">후기 없음</span>
   return (
-    <span className="inline-flex items-center gap-1 text-xs text-zinc-400">
-      <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-      <span className="font-bold text-zinc-200">{product.rating.toFixed(1)}</span>
+    <span className="inline-flex items-center gap-1 text-xs text-zinc-500 dark:text-zinc-400">
+      <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-600 dark:text-amber-400" />
+      <span className="font-bold text-zinc-800 dark:text-zinc-200">{product.rating.toFixed(1)}</span>
       <span>({product.reviewCount.toLocaleString()})</span>
     </span>
   )
@@ -78,22 +78,22 @@ export function RatingLine({ product }: { product: StoreProduct }) {
 export function QtyStepper({ value, max, onChange, small }: { value: number; max: number; onChange: (n: number) => void; small?: boolean }) {
   const box = small ? "w-8 h-8" : "w-10 h-10"
   return (
-    <div className={`inline-flex items-center rounded-lg border ${LINE} bg-zinc-950`}>
+    <div className={`inline-flex items-center rounded-lg border ${LINE} bg-white dark:bg-zinc-950`}>
       <button
         type="button"
         onClick={() => onChange(Math.max(1, value - 1))}
         disabled={value <= 1}
-        className={`${box} flex items-center justify-center text-zinc-300 hover:text-white disabled:text-zinc-600`}
+        className={`${box} flex items-center justify-center text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white disabled:text-zinc-600`}
         aria-label="하나 빼기"
       >
         <Minus className="w-3.5 h-3.5" />
       </button>
-      <span className={`${small ? "w-8" : "w-10"} text-center text-sm font-bold text-white tabular-nums`}>{value}</span>
+      <span className={`${small ? "w-8" : "w-10"} text-center text-sm font-bold text-zinc-900 dark:text-white tabular-nums`}>{value}</span>
       <button
         type="button"
         onClick={() => onChange(Math.min(max, value + 1))}
         disabled={value >= max}
-        className={`${box} flex items-center justify-center text-zinc-300 hover:text-white disabled:text-zinc-600`}
+        className={`${box} flex items-center justify-center text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white disabled:text-zinc-600`}
         aria-label="하나 더하기"
       >
         <Plus className="w-3.5 h-3.5" />
@@ -150,7 +150,7 @@ export function ProductCard({ product: p, rank }: { product: StoreProduct; rank?
   const liked = wish.liked(p.id)
   return (
     <Link href={productHref(p.id)} className="group block min-w-0">
-      <div className="relative aspect-square rounded-xl overflow-hidden bg-zinc-900">
+      <div className="relative aspect-square rounded-xl overflow-hidden bg-zinc-50 dark:bg-zinc-900">
         {p.imageUrls[0] ? (
           <img src={p.imageUrls[0]} alt={p.name} className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" loading="lazy" />
         ) : (
@@ -188,9 +188,9 @@ export function ProductCard({ product: p, rank }: { product: StoreProduct; rank?
         </button>
       </div>
       <div className="pt-3 space-y-1">
-        {p.series && <div className="text-xs text-zinc-400 truncate">{p.series}</div>}
-        <div className="text-sm text-zinc-100 leading-snug line-clamp-2 group-hover:underline underline-offset-2">{p.name}</div>
-        <div className={`text-base font-semibold ${p.priceDp === null ? "text-zinc-400 text-sm font-bold" : "text-white"}`}>
+        {p.series && <div className="text-xs text-zinc-500 dark:text-zinc-400 truncate">{p.series}</div>}
+        <div className="text-sm text-zinc-900 dark:text-zinc-100 leading-snug line-clamp-2 group-hover:underline underline-offset-2">{p.name}</div>
+        <div className={`text-base font-semibold ${p.priceDp === null ? "text-zinc-500 dark:text-zinc-400 text-sm font-bold" : "text-zinc-900 dark:text-white"}`}>
           {p.priceDp === null ? "가격 공개 예정" : dp(p.priceDp)}
         </div>
         <RatingLine product={p} />
@@ -213,10 +213,10 @@ export function ProductGrid({ products, ranked }: { products: StoreProduct[]; ra
 export function ShopNotice({ children, action }: { children: React.ReactNode; action?: React.ReactNode }) {
   return (
     <div className={`${PANEL} py-20 px-5 text-center space-y-4`}>
-      <p className="text-sm text-zinc-400">{children}</p>
+      <p className="text-sm text-zinc-500 dark:text-zinc-400">{children}</p>
       {action}
     </div>
   )
 }
 
-export const ghostButton = `inline-flex h-10 items-center justify-center px-5 rounded-lg border ${LINE} text-sm text-zinc-200 hover:bg-white/5`
+export const ghostButton = `inline-flex h-10 items-center justify-center px-5 rounded-lg border ${LINE} text-sm text-zinc-800 dark:text-zinc-200 hover:bg-black/5 dark:hover:bg-white/5`

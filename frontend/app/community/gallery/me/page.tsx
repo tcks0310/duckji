@@ -46,7 +46,7 @@ export default function MyGalleryHomePage() {
       <GalleryLayout nav="me">
         <Notice>
           로그인하면 내 갤러리 홈을 볼 수 있어요.{" "}
-          <Link href="/login" className="text-emerald-400 font-semibold">
+          <Link href="/login" className="text-emerald-600 dark:text-emerald-400 font-semibold">
             로그인하기
           </Link>
         </Notice>
@@ -67,12 +67,12 @@ export default function MyGalleryHomePage() {
                 <button
                   type="button"
                   onClick={() => setEditing((v) => !v)}
-                  className="inline-flex items-center gap-1 px-3 py-2 rounded-xl border border-zinc-700 text-sm text-zinc-200 hover:bg-zinc-800"
+                  className="inline-flex items-center gap-1 px-3 py-2 rounded-xl border border-black/10 dark:border-zinc-700 text-sm text-zinc-800 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800"
                 >
                   <Pencil className="w-3.5 h-3.5" />
                   소개 고치기
                 </button>
-                <Link href={memberHref(me.profile.id)} className="inline-flex items-center px-3 py-2 rounded-xl border border-zinc-700 text-sm text-zinc-200 hover:bg-zinc-800">
+                <Link href={memberHref(me.profile.id)} className="inline-flex items-center px-3 py-2 rounded-xl border border-black/10 dark:border-zinc-700 text-sm text-zinc-800 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800">
                   남에게 보이는 홈
                 </Link>
               </>
@@ -96,7 +96,7 @@ export default function MyGalleryHomePage() {
           </section>
           <p className="text-xs text-zinc-500">내 글에 덕업을 받으면 덕력 +1, 덕다운을 받으면 -1이에요. 글이나 댓글을 지우면 그걸로 받은 덕력도 빠져요.</p>
 
-          <div role="tablist" className="flex gap-1 border-b border-zinc-800">
+          <div role="tablist" className="flex gap-1 border-b border-black/10 dark:border-zinc-800">
             {(
               [
                 ["posts", "내 글"],
@@ -109,7 +109,7 @@ export default function MyGalleryHomePage() {
                 role="tab"
                 aria-selected={tab === id}
                 onClick={() => setTab(id)}
-                className={`px-4 py-2.5 text-sm font-semibold border-b-2 -mb-px ${tab === id ? "border-emerald-400 text-white" : "border-transparent text-zinc-500 hover:text-zinc-300"}`}
+                className={`px-4 py-2.5 text-sm font-semibold border-b-2 -mb-px ${tab === id ? "border-emerald-400 text-zinc-900 dark:text-white" : "border-transparent text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300"}`}
               >
                 {label}
               </button>
@@ -126,17 +126,17 @@ export default function MyGalleryHomePage() {
 
 function TodayCard({ label, done, limit, amount, hint }: { label: string; done: number; limit: number; amount: number; hint: string }) {
   return (
-    <div className="p-4 rounded-2xl border border-zinc-800 bg-zinc-900/60">
-      <div className="text-sm text-zinc-400">{label}</div>
+    <div className="p-4 rounded-2xl border border-black/10 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/60">
+      <div className="text-sm text-zinc-500 dark:text-zinc-400">{label}</div>
       <div className="mt-1 flex items-baseline gap-2">
-        <span className="text-2xl font-bold text-white">+{(done * amount).toLocaleString()}</span>
+        <span className="text-2xl font-bold text-zinc-900 dark:text-white">+{(done * amount).toLocaleString()}</span>
         <span className="text-sm text-zinc-500">
           {done}/{limit}번
         </span>
       </div>
       <div className="mt-2 flex gap-1">
         {Array.from({ length: limit }).map((_, i) => (
-          <span key={i} className={`h-1.5 flex-1 rounded-full ${i < done ? "bg-emerald-500" : "bg-zinc-800"}`} />
+          <span key={i} className={`h-1.5 flex-1 rounded-full ${i < done ? "bg-emerald-500" : "bg-zinc-100 dark:bg-zinc-800"}`} />
         ))}
       </div>
       <div className="mt-1.5 text-xs text-zinc-500">{hint}</div>
@@ -149,7 +149,7 @@ function ProfileEditor({ profile, onSaved, onCancel }: { profile: Profile; onSav
   const [links, setLinks] = useState<LinkItem[]>(profile.links)
   const [error, setError] = useState("")
   const [isSaving, setIsSaving] = useState(false)
-  const input = "w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-emerald-500"
+  const input = "w-full bg-white dark:bg-zinc-950 border border-black/10 dark:border-zinc-800 rounded-xl px-3 py-2.5 text-sm text-zinc-900 dark:text-white placeholder-zinc-600 focus:outline-none focus:border-emerald-500"
   const save = async () => {
     setIsSaving(true)
     setError("")
@@ -162,13 +162,13 @@ function ProfileEditor({ profile, onSaved, onCancel }: { profile: Profile; onSav
     }
   }
   return (
-    <section className="p-4 sm:p-5 rounded-2xl border border-zinc-800 bg-zinc-900/60 space-y-3">
+    <section className="p-4 sm:p-5 rounded-2xl border border-black/10 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/60 space-y-3">
       <label className="block">
-        <span className="block text-sm font-semibold text-zinc-300 mb-1.5">소개</span>
+        <span className="block text-sm font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">소개</span>
         <textarea value={bio} onChange={(e) => setBio(e.target.value)} maxLength={300} rows={3} placeholder="좋아하는 작품, 덕질 분야를 소개해 주세요" className={input} />
       </label>
       <div className="space-y-2">
-        <span className="block text-sm font-semibold text-zinc-300">인스타그램·SNS ({links.length}/5)</span>
+        <span className="block text-sm font-semibold text-zinc-700 dark:text-zinc-300">인스타그램·SNS ({links.length}/5)</span>
         {links.map((l, i) => (
           <div key={i} className="flex gap-2">
             <input
@@ -177,21 +177,21 @@ function ProfileEditor({ profile, onSaved, onCancel }: { profile: Profile; onSav
               placeholder="https://instagram.com/내계정"
               className={input}
             />
-            <button type="button" onClick={() => setLinks(links.filter((_, j) => j !== i))} aria-label="빼기" className="px-2 text-zinc-500 hover:text-red-400">
+            <button type="button" onClick={() => setLinks(links.filter((_, j) => j !== i))} aria-label="빼기" className="px-2 text-zinc-500 hover:text-red-600 dark:hover:text-red-400">
               <Trash2 className="w-4 h-4" />
             </button>
           </div>
         ))}
         {links.length < 5 && (
-          <button type="button" onClick={() => setLinks([...links, { url: "", label: "" }])} className="inline-flex items-center gap-1 text-sm text-emerald-400 hover:underline">
+          <button type="button" onClick={() => setLinks([...links, { url: "", label: "" }])} className="inline-flex items-center gap-1 text-sm text-emerald-600 dark:text-emerald-400 hover:underline">
             <Plus className="w-4 h-4" />
             링크 추가
           </button>
         )}
       </div>
-      {error && <div className="text-sm text-red-400">{error}</div>}
+      {error && <div className="text-sm text-red-600 dark:text-red-400">{error}</div>}
       <div className="flex justify-end gap-2">
-        <button type="button" onClick={onCancel} className="px-4 py-2 rounded-xl text-sm text-zinc-400 hover:text-white">
+        <button type="button" onClick={onCancel} className="px-4 py-2 rounded-xl text-sm text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white">
           취소
         </button>
         <button type="button" onClick={save} disabled={isSaving} className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black text-sm font-bold disabled:opacity-40">
@@ -223,7 +223,7 @@ function MyPosts() {
       type="button"
       onClick={() => setView(v)}
       aria-pressed={view === v}
-      className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold ${view === v ? "bg-zinc-100 text-black" : "text-zinc-400 hover:text-white"}`}
+      className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold ${view === v ? "bg-zinc-100 text-black" : "text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white"}`}
     >
       <Icon className="w-3.5 h-3.5" />
       {label}
@@ -234,7 +234,7 @@ function MyPosts() {
       {feed.error && <Notice tone="error">{feed.error}</Notice>}
       {posts.length > 0 && (
         <div className="flex justify-end">
-          <div className="flex gap-1 p-1 rounded-xl border border-zinc-800 bg-zinc-900/60">
+          <div className="flex gap-1 p-1 rounded-xl border border-black/10 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/60">
             {viewButton("grid", "피드", Grid3x3)}
             {viewButton("manage", "관리", List)}
           </div>
@@ -243,14 +243,14 @@ function MyPosts() {
       {!posts.length && <Notice>아직 쓴 글이 없어요. 첫 글을 올리면 덕력 30을 받아요.</Notice>}
       {posts.length > 0 && view === "grid" && <PostGrid posts={posts} showGallery />}
       {posts.length > 0 && view === "manage" && (
-        <ul className="rounded-2xl border border-zinc-800 bg-zinc-900/40 divide-y divide-zinc-800/70">
+        <ul className="rounded-2xl border border-black/10 dark:border-zinc-800 bg-zinc-50/40 dark:bg-zinc-900/40 divide-y divide-black/10 dark:divide-zinc-800/70">
           {posts.map((p) => (
             <li key={p.id} className="flex items-center gap-3 p-3">
-              <Link href={postHref(p.id)} className="shrink-0 w-12 h-16 rounded-lg overflow-hidden bg-zinc-900">
+              <Link href={postHref(p.id)} className="shrink-0 w-12 h-16 rounded-lg overflow-hidden bg-zinc-50 dark:bg-zinc-900">
                 {p.cover && (p.cover.type === "video" ? <video src={`${p.cover.url}#t=0.1`} muted preload="metadata" className="w-full h-full object-cover" /> : <img src={p.cover.url} alt="" className="w-full h-full object-cover" />)}
               </Link>
               <div className="flex-1 min-w-0">
-                <Link href={postHref(p.id)} className="block text-sm font-semibold text-zinc-100 truncate hover:underline">
+                <Link href={postHref(p.id)} className="block text-sm font-semibold text-zinc-900 dark:text-zinc-100 truncate hover:underline">
                   {p.title}
                 </Link>
                 <div className="text-xs text-zinc-500 truncate">
@@ -258,13 +258,13 @@ function MyPosts() {
                 </div>
               </div>
               {p.status === "hidden" ? (
-                <span className="text-xs text-red-400 shrink-0">운영팀이 숨김</span>
+                <span className="text-xs text-red-600 dark:text-red-400 shrink-0">운영팀이 숨김</span>
               ) : (
                 <div className="flex gap-3 shrink-0">
-                  <Link href={`/community/gallery/write/?id=${p.id}`} className="text-xs text-zinc-400 hover:text-white">
+                  <Link href={`/community/gallery/write/?id=${p.id}`} className="text-xs text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white">
                     고치기
                   </Link>
-                  <button type="button" onClick={() => remove(p.id)} className="text-xs text-zinc-400 hover:text-red-400">
+                  <button type="button" onClick={() => remove(p.id)} className="text-xs text-zinc-500 dark:text-zinc-400 hover:text-red-600 dark:hover:text-red-400">
                     지우기
                   </button>
                 </div>
@@ -288,12 +288,12 @@ function MyComments() {
   if (!list) return <Notice>불러오는 중...</Notice>
   if (!list.length) return <Notice>아직 쓴 댓글이 없어요.</Notice>
   return (
-    <ul className="rounded-2xl border border-zinc-800 bg-zinc-900/40 divide-y divide-zinc-800/70">
+    <ul className="rounded-2xl border border-black/10 dark:border-zinc-800 bg-zinc-50/40 dark:bg-zinc-900/40 divide-y divide-black/10 dark:divide-zinc-800/70">
       {list.map((c) => (
         <li key={c.id} className="p-3 sm:p-4 space-y-1">
-          <p className="text-sm text-zinc-200 line-clamp-2">{c.body}</p>
+          <p className="text-sm text-zinc-800 dark:text-zinc-200 line-clamp-2">{c.body}</p>
           <div className="text-xs text-zinc-500">
-            <Link href={postHref(c.postId)} className="hover:text-zinc-300">
+            <Link href={postHref(c.postId)} className="hover:text-zinc-700 dark:hover:text-zinc-300">
               {c.postTitle}
             </Link>{" "}
             · {formatPostDate(c.createdAt)}
@@ -314,10 +314,10 @@ function MyLedger() {
   if (!rows) return <Notice>불러오는 중...</Notice>
   if (!rows.length) return <Notice>아직 덕력 기록이 없어요. 글을 쓰거나 댓글을 달아 보세요.</Notice>
   return (
-    <ul className="rounded-2xl border border-zinc-800 bg-zinc-900/40 divide-y divide-zinc-800/70">
+    <ul className="rounded-2xl border border-black/10 dark:border-zinc-800 bg-zinc-50/40 dark:bg-zinc-900/40 divide-y divide-black/10 dark:divide-zinc-800/70">
       {rows.map((r) => (
         <li key={r.id} className="flex items-center gap-3 px-4 py-2.5 text-sm">
-          <span className="flex-1 min-w-0 text-zinc-300 truncate">
+          <span className="flex-1 min-w-0 text-zinc-700 dark:text-zinc-300 truncate">
             {r.refType === "post" && r.refId ? (
               <Link href={postHref(r.refId)} className="hover:underline">
                 {r.label}
@@ -327,7 +327,7 @@ function MyLedger() {
             )}
           </span>
           <span className="text-xs text-zinc-500 shrink-0">{formatPostDate(r.createdAt)}</span>
-          <span className={`w-14 text-right font-bold shrink-0 ${r.amount >= 0 ? "text-emerald-400" : "text-red-400"}`}>
+          <span className={`w-14 text-right font-bold shrink-0 ${r.amount >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400"}`}>
             {r.amount > 0 ? "+" : ""}
             {r.amount}
           </span>
