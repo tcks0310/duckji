@@ -292,6 +292,13 @@ html.dark .gallery-wine main [class*=" border-zinc-9"] {
   }
 }
 
+/* 넓은 화면: 상단 줄에 매달린 가랜드가 페이지 첫 줄을 가리지 않게 비워 둠 */
+@media (min-width: 768px) {
+  html:not(.is-app) .app-nav-offset {
+    padding-top: calc(var(--site-header-h, 100px) + 72px) !important;
+  }
+}
+
 /* 크리스마스 장식 전구(components/effects/christmas-garland.tsx)·홈 아래 눈 쌓인 땅(components/home/winter-ground.tsx) */
 .winter-snow-shade { stop-color: #dce7f3; }
 .dark .winter-snow-shade { stop-color: #c3d1e3; }
