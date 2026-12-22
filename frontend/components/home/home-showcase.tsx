@@ -284,10 +284,11 @@ function FundingCarousel() {
 
   return (
       <div
-        className={`relative aspect-[16/9] sm:aspect-[2/1] rounded-2xl overflow-hidden ${HOME_SURFACE}`}
+        className={`relative aspect-[16/9] sm:aspect-[2/1] lg:aspect-auto lg:flex-1 rounded-2xl overflow-hidden ${HOME_SURFACE}`}
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
       >
+        <div aria-hidden className="max-lg:hidden pt-[56.25%]" />
         {slides === null ? (
           <div className="absolute inset-0 animate-pulse" />
         ) : cur ? (
@@ -363,7 +364,7 @@ export function HomeFundingHotSection() {
   return (
     <HomeSection id="section-home-funding" label="덕지 펀딩 · 오늘의 인기글">
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)] gap-8 lg:gap-6 xl:gap-10">
-        <div className="min-w-0">
+        <div className="min-w-0 flex flex-col">
           <HomeSectionHeader title="덕지 펀딩" href="/funding/" linkLabel="덕지 펀딩" />
           <FundingCarousel />
         </div>
