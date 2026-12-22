@@ -168,9 +168,17 @@ export function Notice({ tone = "error", children }: { tone?: "error" | "info" |
 }
 
 // 로그인한 회원 정보를 화면용으로 저장하고 다음 페이지로
-export function finishLogin(router: ReturnType<typeof useRouter>, user: UserProfile, next?: string) {
+export function syncMember(user?: UserProfile) {
+  return Promise.race([userService.registerOrUpdateUser(user), new Promise<null>((resolve) => setTimeout(() => resolve(null), 5000))])
+}
+
+export function needsAdmin(target: string) {
+  return target.startsWith("/admin") || (typeof window !== "undefined" && window.location.hostname.startsWith("dev."))
+}
+
+export async function finishLogin(router: ReturnType<typeof useRouter>, user: UserProfile, next?: string) {
   localStorage.setItem("dukji_user", JSON.stringify(user))
-  userService.registerOrUpdateUser(user)
+  await syncMember(user)
   const target = isAllowedNext(next) && next !== "/" ? next : consumeNextPath()
   // 덕지 앱은 화면을 새로 열어 상단·메뉴까지 로그인 상태로 바꿈
   goNext(router, target)

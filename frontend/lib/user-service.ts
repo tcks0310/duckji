@@ -18,6 +18,8 @@ export interface DukjiUser {
   favoriteAnime?: string[]
 }
 
+export type MemberSyncResult = { status: number; json: any }
+
 // 회원 정보는 서버 회원 DB 한 곳에만 있습니다 (예전 브라우저 회원 목록 캐시는 지움).
 const OLD_LOCAL_LIST_KEY = "dukji_real_registered_users_v2"
 
@@ -39,18 +41,22 @@ class UserService {
 
   // 로그인·가입 직후 호출: 서버가 로그인 세션 쿠키의 회원으로 최근 로그인 시간을 기록 (요청 본문은 받지 않음)
   // 관리자 역할 회원이면 서버가 관리자 세션도 발급 → 관리자 버튼 다시 확인
-  public registerOrUpdateUser(_profile?: UserProfile | Partial<DukjiUser>): void {
-    if (typeof window === "undefined") return
+  public registerOrUpdateUser(_profile?: UserProfile | Partial<DukjiUser>): Promise<MemberSyncResult | null> {
+    if (typeof window === "undefined") return Promise.resolve(null)
     try {
       localStorage.removeItem(OLD_LOCAL_LIST_KEY)
     } catch {
       // ignore
     }
-    apiFetch("/api/users/me", { method: "POST" })
-      .then((res) => res.json())
-      .then((json) => json?.success && rememberMemberRole(json.user?.role))
+    return apiFetch("/api/users/me", { method: "POST" })
+      .then(async (res) => {
+        const json = await res.json().catch(() => ({}))
+        if (json?.success) rememberMemberRole(json.user?.role)
+        return { status: res.status, json }
+      })
       .catch((err) => {
         console.warn("Background server user sync:", err)
+        return null
       })
   }
 }

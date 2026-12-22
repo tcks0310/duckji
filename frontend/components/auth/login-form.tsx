@@ -5,8 +5,9 @@ import { useEffect, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { loginWithEmail, logoutMember, needsCode, SIGNUP_PATH } from "@/lib/member-auth"
+import { forgetAdminMember } from "@/lib/admin-access"
 import type { UserProfile } from "@/components/auth/types"
-import { AuthShell, AuthTitle, Field, fieldClass, finishLogin, goNext, nextPath, Notice, PasswordInput, PrimaryButton, SocialButtons } from "@/components/auth/auth-shell"
+import { AuthShell, AuthTitle, Field, fieldClass, finishLogin, goNext, needsAdmin, nextPath, syncMember, Notice, PasswordInput, PrimaryButton, SocialButtons } from "@/components/auth/auth-shell"
 import { EmailCodeStep } from "@/components/auth/email-code-step"
 
 // 로그인 페이지 (/login, 로그인 뒤 ?next= 주소로 돌아감)
@@ -45,6 +46,27 @@ export function LoginForm() {
     setError(r.error)
   }
 
+  const continueLogin = async () => {
+    setError("")
+    setBusy(true)
+    const r = await syncMember(current || undefined)
+    setBusy(false)
+    const target = nextPath()
+    if (r && !r.json?.success) {
+      localStorage.removeItem("dukji_user")
+      forgetAdminMember()
+      if (r.json?.code === "signup_required") return router.push(SIGNUP_PATH)
+      setCurrent(null)
+      setError(r.status === 401 ? "로그인이 만료됐어요. 다시 로그인해 주세요." : r.json?.error || "로그인을 확인하지 못했어요. 다시 로그인해 주세요.")
+      return
+    }
+    if (r && r.json?.user?.role !== "admin" && needsAdmin(target)) {
+      setError("관리자 권한이 있는 계정만 들어갈 수 있어요.")
+      return
+    }
+    goNext(router, target)
+  }
+
   const submit = (e: React.FormEvent) => {
     e.preventDefault()
     doLogin()
@@ -55,12 +77,16 @@ export function LoginForm() {
       <AuthShell>
         <AuthTitle title="이미 로그인되어 있어요" sub={`${current.name} 님${current.email ? ` (${current.email})` : ""}`} />
         <div className="space-y-3">
-          <PrimaryButton onClick={() => goNext(router, nextPath())}>계속하기</PrimaryButton>
+          {error && <Notice>{error}</Notice>}
+          <PrimaryButton onClick={continueLogin} disabled={busy}>
+            {busy ? "확인 중..." : "계속하기"}
+          </PrimaryButton>
           <button
             type="button"
             onClick={async () => {
               await logoutMember()
               localStorage.removeItem("dukji_user")
+              setError("")
               setCurrent(null)
             }}
             className="w-full h-12 rounded-lg border border-black/10 dark:border-zinc-700 text-sm font-bold text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white hover:border-black/30 dark:hover:border-zinc-500"
