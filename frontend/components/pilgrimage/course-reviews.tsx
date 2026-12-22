@@ -83,7 +83,7 @@ function ReviewItem({ review }: { review: PilgrimageReview }) {
             {a.nickname}
           </button>
           {review.mine && <span className="px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 text-xs">내 후기</span>}
-          {review.completedThis && <span className="px-1.5 py-0.5 rounded bg-emerald-900/60 text-emerald-300 text-xs font-semibold">완주함</span>}
+          {review.completedThis && <span className="px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 text-xs font-semibold">완주함</span>}
           {open && <ProfileCard author={a} onClose={() => setOpen(false)} />}
         </div>
         <div className="flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
@@ -197,7 +197,7 @@ export function CourseReviews({
               </div>
               <Stars value={myReview.rating} />
               <p className="text-sm text-zinc-800 dark:text-zinc-200">{myReview.comment}</p>
-              {myReview.hidden && <p className="text-xs text-amber-600 dark:text-amber-300">운영 정책에 따라 다른 사람에게는 보이지 않는 후기예요.</p>}
+              {myReview.hidden && <p className="text-xs text-amber-700 dark:text-amber-300">운영 정책에 따라 다른 사람에게는 보이지 않는 후기예요.</p>}
             </div>
           ) : (
             <form onSubmit={submit} className="space-y-3">
@@ -214,7 +214,7 @@ export function CourseReviews({
                       onClick={() => setRating(n)}
                       className="p-0.5"
                     >
-                      <Star className={`w-7 h-7 ${n <= rating ? "fill-amber-400 text-amber-600 dark:text-amber-400" : "text-zinc-600 hover:text-zinc-500 dark:hover:text-zinc-400"}`} />
+                      <Star className={`w-7 h-7 ${n <= rating ? "fill-amber-400 text-amber-700 dark:text-amber-400" : "text-zinc-600 hover:text-zinc-500 dark:hover:text-zinc-400"}`} />
                     </button>
                   ))}
                 </div>

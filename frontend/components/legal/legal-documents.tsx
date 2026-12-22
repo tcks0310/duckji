@@ -11,7 +11,7 @@ export const LOCATION_VERSION = "초안 (시행일 미정)"
 
 function DraftNotice() {
   return (
-    <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs">
+    <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-xs">
       이 문서는 검토 중인 초안입니다. 확정되면 시행일과 함께 다시 게시합니다.
     </div>
   )
@@ -283,7 +283,7 @@ export function PrivacyContent() {
 export function ConsumerContent() {
   return (
     <div className="space-y-3">
-      <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs">
+      <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs">
         <strong>전자상거래법 준수 서약:</strong> 덕지(DUCKJI) 플랫폼은 공정거래위원회 「전자상거래 등에서의 소비자보호에 관한 법률」 및 「소비자분쟁해결기준」을 철저히 준수하여 소비자의 안전한 거래 권리를 보장합니다.
       </div>
 
@@ -308,7 +308,7 @@ export function ConsumerContent() {
           href="https://www.ftc.go.kr/bizCommPop.do?wrkr_no=8738103909"
           target="_blank"
           rel="noopener noreferrer"
-          className="underline hover:text-emerald-600 dark:hover:text-emerald-400"
+          className="underline hover:text-emerald-700 dark:hover:text-emerald-400"
         >
           공정거래위원회 사업자정보 진위확인
         </a>
@@ -328,7 +328,7 @@ export function ConsumerContent() {
       <H>5. 청약철회(환불) 보장 (전자상거래법 제17조)</H>
       <P>
         상품 수령 후 7일 이내에 청약철회가 가능하며, 공정거래위원회 소비자분쟁해결기준을 준수합니다. (맞춤 주문제작 등 법정 제한 사유 제외) 자세한 기준은{" "}
-        <a href="/refund/" className="underline hover:text-emerald-600 dark:hover:text-emerald-400">
+        <a href="/refund/" className="underline hover:text-emerald-700 dark:hover:text-emerald-400">
           청약철회(환불)·분쟁해결기준
         </a>
         을 확인해 주세요.
@@ -337,7 +337,7 @@ export function ConsumerContent() {
       <H>6. 소비자 피해 구제</H>
       <P>
         분쟁이 생기면 소비자 피해구제 전담 창구(
-        <a href="mailto:inc.siaa@gmail.com" className="underline hover:text-emerald-600 dark:hover:text-emerald-400">
+        <a href="mailto:inc.siaa@gmail.com" className="underline hover:text-emerald-700 dark:hover:text-emerald-400">
           inc.siaa@gmail.com
         </a>{" "}
         / 010-8894-2349) 또는 한국소비자원(1372)을 통해 신속히 해결해 드립니다.

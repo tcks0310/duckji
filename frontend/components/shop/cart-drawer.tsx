@@ -76,7 +76,7 @@ export function CartDrawer({
           {/* Drawer Header */}
           <div className="p-5 border-b border-black/10 dark:border-zinc-800 flex items-center justify-between bg-white/60 dark:bg-zinc-950/60">
             <div className="flex items-center gap-2">
-              <ShoppingBag className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+              <ShoppingBag className="w-5 h-5 text-emerald-700 dark:text-emerald-400" />
               <h2 className="font-extrabold text-base text-zinc-900 dark:text-white">
                 굿즈 장바구니 ({cart.reduce((a, b) => a + b.quantity, 0)})
               </h2>
@@ -111,7 +111,7 @@ export function CartDrawer({
                     className="w-16 h-16 rounded-xl object-cover border border-black/10 dark:border-zinc-800 flex-shrink-0"
                   />
                   <div className="flex-1 min-w-0">
-                    <div className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 truncate">
+                    <div className="text-[10px] font-bold text-emerald-700 dark:text-emerald-400 truncate">
                       {item.goods.series}
                     </div>
                     <h4 className="text-xs font-bold text-zinc-900 dark:text-white truncate">
@@ -173,13 +173,13 @@ export function CartDrawer({
                 </div>
                 <div className="flex justify-between text-sm font-extrabold text-zinc-900 dark:text-white pt-2 border-t border-black/10 dark:border-zinc-800">
                   <span>최종 결제 금액</span>
-                  <span className="text-emerald-600 dark:text-emerald-400 text-base">{totalPrice.toLocaleString()}원</span>
+                  <span className="text-emerald-700 dark:text-emerald-400 text-base">{totalPrice.toLocaleString()}원</span>
                 </div>
               </div>
 
               <Button
                 onClick={handleCheckout}
-                className="w-full bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-amber-600 dark:text-amber-400 border border-amber-500/40 font-extrabold h-12 rounded-xl shadow-lg flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-amber-700 dark:text-amber-400 border border-amber-500/40 font-extrabold h-12 rounded-xl shadow-lg flex items-center justify-center gap-2 cursor-pointer"
               >
                 <span>덕지몰 COMING SOON (결제 준비중)</span>
               </Button>

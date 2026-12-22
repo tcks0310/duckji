@@ -77,8 +77,8 @@ export const SITE_MENU: MenuGroup[] = [
     tone: "red",
     items: [
       // 지금 뜨는 팝업은 대분류 페이지(/popups/) 자체라 소분류로 두지 않음
-      { id: "calendar", label: "팝업 일정·지도", desc: "달력으로 기간을, 지도로 위치를 한 번에", icon: Calendar, href: "/popups/calendar/", homeTab: "calendar", iconBg: "bg-purple-500/10 text-purple-400 border-purple-500/30" },
-      { id: "pilgrimage", label: "덕지순례", desc: "근처 성지·팝업 원데이 루트 & 현장 스탬프", icon: Compass, href: "/popups/pilgrimage", badge: "스탬프", iconBg: "bg-emerald-500/10 text-emerald-400 border-emerald-500/30" },
+      { id: "calendar", label: "팝업 일정·지도", desc: "달력으로 기간을, 지도로 위치를 한 번에", icon: Calendar, href: "/popups/calendar/", homeTab: "calendar", iconBg: "bg-purple-500/10 text-purple-700 dark:text-purple-400 border-purple-500/30" },
+      { id: "pilgrimage", label: "덕지순례", desc: "근처 성지·팝업 원데이 루트 & 현장 스탬프", icon: Compass, href: "/popups/pilgrimage", badge: "스탬프", iconBg: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30" },
     ],
   },
   {
@@ -91,9 +91,9 @@ export const SITE_MENU: MenuGroup[] = [
     tone: "emerald",
     items: [
       // 펀딩 소개·파티 캘린더는 대분류 페이지(/funding) 자체라 소분류로 두지 않음
-      { id: "funding-browse", label: "펀딩 둘러보기", desc: "지금 열린 대관 펀딩과 굿즈 공동구매", icon: Compass, href: "/funding/browse", iconBg: "bg-emerald-500/10 text-emerald-400 border-emerald-500/30" },
-      { id: "funding-new", label: "펀딩 열기", desc: "장소 대관·굿즈 제작 펀딩 개설 신청", icon: PlusCircle, href: "/funding/new", iconBg: "bg-emerald-500/10 text-emerald-400 border-emerald-500/30" },
-      { id: "funding-my", label: "내 펀딩 관리", desc: "내가 연 펀딩과 참여한 펀딩", icon: Heart, href: "/funding/my", iconBg: "bg-emerald-500/10 text-emerald-400 border-emerald-500/30" },
+      { id: "funding-browse", label: "펀딩 둘러보기", desc: "지금 열린 대관 펀딩과 굿즈 공동구매", icon: Compass, href: "/funding/browse", iconBg: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30" },
+      { id: "funding-new", label: "펀딩 열기", desc: "장소 대관·굿즈 제작 펀딩 개설 신청", icon: PlusCircle, href: "/funding/new", iconBg: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30" },
+      { id: "funding-my", label: "내 펀딩 관리", desc: "내가 연 펀딩과 참여한 펀딩", icon: Heart, href: "/funding/my", iconBg: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30" },
     ],
   },
   {
@@ -105,8 +105,8 @@ export const SITE_MENU: MenuGroup[] = [
     icon: Store,
     tone: "amber",
     items: [
-      { id: "goods", label: "굿즈샵", desc: "공식 한정판 굿즈 & 랜덤 럭키박스", icon: ShoppingBag, href: "/store/goods/", homeTab: "shop", badge: "NEW", iconBg: "bg-rose-500/10 text-rose-400 border-rose-500/30" },
-      { id: "mall", label: "덕지몰", desc: "팝업스토어 집기·디스플레이 비품 대행", icon: Store, href: "/store/mall", badge: "B2B", iconBg: "bg-amber-500/10 text-amber-400 border-amber-500/30" },
+      { id: "goods", label: "굿즈샵", desc: "공식 한정판 굿즈 & 랜덤 럭키박스", icon: ShoppingBag, href: "/store/goods/", homeTab: "shop", badge: "NEW", iconBg: "bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/30" },
+      { id: "mall", label: "덕지몰", desc: "팝업스토어 집기·디스플레이 비품 대행", icon: Store, href: "/store/mall", badge: "B2B", iconBg: "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/30" },
     ],
   },
   {
@@ -118,9 +118,9 @@ export const SITE_MENU: MenuGroup[] = [
     icon: ImageIcon,
     tone: "cyan",
     items: [
-      { id: "gallery", label: "덕지 갤러리", desc: "사진 피드 · 이달의 코스어·굿즈 · 스쿼드 · 내 갤러리", icon: ImageIcon, href: "/community/gallery/", badge: "NEW", iconBg: "bg-emerald-500/10 text-emerald-400 border-emerald-500/30" },
-      { id: "exhibition", label: "3D 갤러리", desc: "약 400평 3D 전시장 · 48개 전시 자리 · 대형 미디어 월 · 자동 관람", icon: Palette, href: "/community/exhibition/", badge: "3D", highlighted: true, iconBg: "bg-cyan-500/10 text-cyan-300 border-cyan-500/30" },
-      { id: "duckroom", label: "덕룸", desc: "구매한 스토어 굿즈를 진열하고 조명·진열장·덕캐를 꾸미는 나만의 공간", icon: Sparkles, href: "/community/duckroom/", badge: "TEST", highlighted: true, iconBg: "bg-amber-500/15 text-amber-300 border-amber-400/50" },
+      { id: "gallery", label: "덕지 갤러리", desc: "사진 피드 · 이달의 코스어·굿즈 · 스쿼드 · 내 갤러리", icon: ImageIcon, href: "/community/gallery/", badge: "NEW", iconBg: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30" },
+      { id: "exhibition", label: "3D 갤러리", desc: "약 400평 3D 전시장 · 48개 전시 자리 · 대형 미디어 월 · 자동 관람", icon: Palette, href: "/community/exhibition/", badge: "3D", highlighted: true, iconBg: "bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 border-cyan-500/30" },
+      { id: "duckroom", label: "덕룸", desc: "구매한 스토어 굿즈를 진열하고 조명·진열장·덕캐를 꾸미는 나만의 공간", icon: Sparkles, href: "/community/duckroom/", badge: "TEST", highlighted: true, iconBg: "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-400/50" },
     ],
   },
   {
@@ -133,13 +133,13 @@ export const SITE_MENU: MenuGroup[] = [
     tone: "purple",
     items: [
       // 덕지게임: 운세·놀이 맨 위. 게임은 모두 덕지게임 사이트(games.duckji.com)에 있고 여기엔 링크만
-      { id: "games", label: "덕지게임 ↗", desc: "덕지 로그라이크 · 천명 E-CARD · 미니게임 · 랭킹", icon: Gamepad2, href: "https://games.duckji.com/", badge: "GAME", highlighted: true, iconBg: "bg-rose-500/15 text-rose-300 border-rose-400/50" },
-      { id: "saju-mbti", label: "심층 MBTI", desc: "50문항 무료 심층 분석 + 2인 멀티 궁합(성격·업무·연애·속궁합)", icon: Brain, href: "/play/mbti/", badge: "HOT", highlighted: true, iconBg: "bg-purple-500/15 text-purple-300 border-purple-400/50" },
-      { id: "saju-main", label: "심층 사주풀이", desc: "무료 원국·CH 01~02 + 심층 사주 & 삼합 올인원(사주+관상+손금)", icon: Sparkles, href: "/play/saju-deep/", badge: "BEST", highlighted: true, iconBg: "bg-amber-500/20 text-amber-300 border-amber-400/60" },
-      { id: "saju-ai", label: "덕지 도사 AI 사주", desc: "만세력으로 보는 성격·취향·이성·재물·미래 (회원 전용)", icon: Gamepad2, href: "/play/saju-ai/", badge: "AI", iconBg: "bg-violet-500/10 text-violet-300 border-violet-500/30" },
-      { id: "fortune-daily", label: "오늘의 운세", desc: "매일 무료 오늘의 운세 · 회원 카카오톡 알림 & 심층 추가풀이", icon: Calendar, href: "/play/daily/", badge: "NEW", iconBg: "bg-sky-500/15 text-sky-300 border-sky-400/50" },
-      { id: "fortune-2027", label: "27년 운세", desc: "2027 정미년 무료 총운 · 월별 대운·세운 정밀풀이", icon: Flame, href: "/play/2027/", badge: "2027", iconBg: "bg-rose-500/15 text-rose-300 border-rose-400/50" },
-      { id: "fortune-objet", label: "개운 오브제", desc: "내 사주 부족 기운(용신)을 보완하는 맞춤 개운 오브제 추천·구매", icon: ShoppingBag, href: "/play/objet/", badge: "SHOP", iconBg: "bg-emerald-500/15 text-emerald-300 border-emerald-400/50" },
+      { id: "games", label: "덕지게임 ↗", desc: "덕지 로그라이크 · 천명 E-CARD · 미니게임 · 랭킹", icon: Gamepad2, href: "https://games.duckji.com/", badge: "GAME", highlighted: true, iconBg: "bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-400/50" },
+      { id: "saju-mbti", label: "심층 MBTI", desc: "50문항 무료 심층 분석 + 2인 멀티 궁합(성격·업무·연애·속궁합)", icon: Brain, href: "/play/mbti/", badge: "HOT", highlighted: true, iconBg: "bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-400/50" },
+      { id: "saju-main", label: "심층 사주풀이", desc: "무료 원국·CH 01~02 + 심층 사주 & 삼합 올인원(사주+관상+손금)", icon: Sparkles, href: "/play/saju-deep/", badge: "BEST", highlighted: true, iconBg: "bg-amber-500/20 text-amber-700 dark:text-amber-300 border-amber-400/60" },
+      { id: "saju-ai", label: "덕지 도사 AI 사주", desc: "만세력으로 보는 성격·취향·이성·재물·미래 (회원 전용)", icon: Gamepad2, href: "/play/saju-ai/", badge: "AI", iconBg: "bg-violet-500/10 text-violet-700 dark:text-violet-300 border-violet-500/30" },
+      { id: "fortune-daily", label: "오늘의 운세", desc: "매일 무료 오늘의 운세 · 회원 카카오톡 알림 & 심층 추가풀이", icon: Calendar, href: "/play/daily/", badge: "NEW", iconBg: "bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-400/50" },
+      { id: "fortune-2027", label: "27년 운세", desc: "2027 정미년 무료 총운 · 월별 대운·세운 정밀풀이", icon: Flame, href: "/play/2027/", badge: "2027", iconBg: "bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-400/50" },
+      { id: "fortune-objet", label: "개운 오브제", desc: "내 사주 부족 기운(용신)을 보완하는 맞춤 개운 오브제 추천·구매", icon: ShoppingBag, href: "/play/objet/", badge: "SHOP", iconBg: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-400/50" },
     ],
   },
 ]
@@ -147,17 +147,17 @@ export const SITE_MENU: MenuGroup[] = [
 // 파트너(B2B): 상단 메뉴에는 넣지 않고 사이드탭 아래와 하단에만 둠
 // 회사 소개(/about)·덕지몰은 다른 메뉴에 이미 있어 여기서는 뺌 (2026-10-18, hj)
 export const PARTNER_MENU: MenuItem[] = [
-  { id: "b2b", label: "입점·광고 신청", desc: "팝업 주최사 입점 / 광고 제휴 신청서", icon: Megaphone, href: "/partners/apply/", iconBg: "bg-amber-500/10 text-amber-400 border-amber-500/30" },
-  { id: "contact", label: "제휴 문의", desc: "inc.siaa@gmail.com", icon: Mail, href: "mailto:inc.siaa@gmail.com", iconBg: "bg-amber-500/10 text-amber-400 border-amber-500/30" },
+  { id: "b2b", label: "입점·광고 신청", desc: "팝업 주최사 입점 / 광고 제휴 신청서", icon: Megaphone, href: "/partners/apply/", iconBg: "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/30" },
+  { id: "contact", label: "제휴 문의", desc: "inc.siaa@gmail.com", icon: Mail, href: "mailto:inc.siaa@gmail.com", iconBg: "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/30" },
 ]
 
 // 대분류 색 (기존 상단 메뉴 버튼·드롭다운의 색 조합)
 export const MENU_TONES: Record<MenuGroup["tone"], { icon: string; hover: string; badge: string; border: string; active: string }> = {
   red: { icon: "text-red-600 dark:text-red-400", hover: "group-hover:text-red-600 dark:group-hover:text-red-400", badge: "bg-red-500/20 text-red-600 dark:text-red-400 border-red-500/30", border: "border-black/10 dark:border-zinc-800/90", active: "text-red-600 dark:text-red-400" },
-  emerald: { icon: "text-emerald-600 dark:text-emerald-400", hover: "group-hover:text-emerald-600 dark:group-hover:text-emerald-300", badge: "bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border-emerald-500/30", border: "border-emerald-500/40", active: "text-emerald-600 dark:text-emerald-400" },
-  amber: { icon: "text-amber-600 dark:text-amber-400", hover: "group-hover:text-amber-600 dark:group-hover:text-amber-400", badge: "bg-amber-500/20 text-amber-600 dark:text-amber-300 border-amber-500/30", border: "border-black/10 dark:border-zinc-800/90", active: "text-amber-600 dark:text-amber-400" },
-  cyan: { icon: "text-cyan-600 dark:text-cyan-400", hover: "group-hover:text-cyan-600 dark:group-hover:text-cyan-300", badge: "bg-cyan-500/20 text-cyan-600 dark:text-cyan-300 border-cyan-500/30", border: "border-black/10 dark:border-zinc-800/90", active: "text-cyan-600 dark:text-cyan-400" },
-  purple: { icon: "text-amber-600 dark:text-amber-200", hover: "group-hover:text-amber-600 dark:group-hover:text-amber-300", badge: "bg-amber-500/20 text-amber-600 dark:text-amber-300 border-amber-500/30", border: "border-amber-500/40", active: "text-amber-600 dark:text-amber-300" },
+  emerald: { icon: "text-emerald-700 dark:text-emerald-400", hover: "group-hover:text-emerald-700 dark:group-hover:text-emerald-300", badge: "bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border-emerald-500/30", border: "border-emerald-500/40", active: "text-emerald-700 dark:text-emerald-400" },
+  amber: { icon: "text-amber-700 dark:text-amber-400", hover: "group-hover:text-amber-700 dark:group-hover:text-amber-400", badge: "bg-amber-500/20 text-amber-700 dark:text-amber-300 border-amber-500/30", border: "border-black/10 dark:border-zinc-800/90", active: "text-amber-700 dark:text-amber-400" },
+  cyan: { icon: "text-cyan-700 dark:text-cyan-400", hover: "group-hover:text-cyan-700 dark:group-hover:text-cyan-300", badge: "bg-cyan-500/20 text-cyan-700 dark:text-cyan-300 border-cyan-500/30", border: "border-black/10 dark:border-zinc-800/90", active: "text-cyan-700 dark:text-cyan-400" },
+  purple: { icon: "text-amber-700 dark:text-amber-200", hover: "group-hover:text-amber-700 dark:group-hover:text-amber-300", badge: "bg-amber-500/20 text-amber-700 dark:text-amber-300 border-amber-500/30", border: "border-amber-500/40", active: "text-amber-700 dark:text-amber-300" },
 }
 
 // 소분류 id 로 찾기 (한 단계 더 아래 항목이면 parent 에 그 소분류가 들어감)

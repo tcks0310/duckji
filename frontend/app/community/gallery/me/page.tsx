@@ -46,7 +46,7 @@ export default function MyGalleryHomePage() {
       <GalleryLayout nav="me">
         <Notice>
           로그인하면 내 갤러리 홈을 볼 수 있어요.{" "}
-          <Link href="/login" className="text-emerald-600 dark:text-emerald-400 font-semibold">
+          <Link href="/login" className="text-emerald-700 dark:text-emerald-400 font-semibold">
             로그인하기
           </Link>
         </Notice>
@@ -183,7 +183,7 @@ function ProfileEditor({ profile, onSaved, onCancel }: { profile: Profile; onSav
           </div>
         ))}
         {links.length < 5 && (
-          <button type="button" onClick={() => setLinks([...links, { url: "", label: "" }])} className="inline-flex items-center gap-1 text-sm text-emerald-600 dark:text-emerald-400 hover:underline">
+          <button type="button" onClick={() => setLinks([...links, { url: "", label: "" }])} className="inline-flex items-center gap-1 text-sm text-emerald-700 dark:text-emerald-400 hover:underline">
             <Plus className="w-4 h-4" />
             링크 추가
           </button>
@@ -327,7 +327,7 @@ function MyLedger() {
             )}
           </span>
           <span className="text-xs text-zinc-500 shrink-0">{formatPostDate(r.createdAt)}</span>
-          <span className={`w-14 text-right font-bold shrink-0 ${r.amount >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400"}`}>
+          <span className={`w-14 text-right font-bold shrink-0 ${r.amount >= 0 ? "text-emerald-700 dark:text-emerald-400" : "text-red-600 dark:text-red-400"}`}>
             {r.amount > 0 ? "+" : ""}
             {r.amount}
           </span>

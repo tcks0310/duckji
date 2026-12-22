@@ -291,7 +291,7 @@ export default function FundingNewPage() {
           <div className="space-y-10">
             <header className="space-y-5">
               <h1 className="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-white">펀딩 열기</h1>
-              {eventTitle && <p className="text-sm text-emerald-600 dark:text-emerald-300">파티 캘린더 &apos;{eventTitle}&apos; 에서 시작했어요.</p>}
+              {eventTitle && <p className="text-sm text-emerald-700 dark:text-emerald-300">파티 캘린더 &apos;{eventTitle}&apos; 에서 시작했어요.</p>}
               <ol className="flex gap-1 overflow-x-auto">
                 {steps.map((s, i) => (
                   <li key={s.id} className="flex-1 min-w-[64px]">
@@ -394,7 +394,7 @@ function TypeStep({ value, onChange }: { value: FundingType | ""; onChange: (v: 
               onClick={() => onChange(t.id)}
               className={`w-full flex items-center gap-5 py-5 px-1 text-left transition-colors ${active ? "" : "hover:bg-black/[0.02] dark:hover:bg-white/[0.02]"}`}
             >
-              <span className={`text-sm tabular-nums ${active ? "text-emerald-600 dark:text-emerald-300" : "text-zinc-500"}`}>{String(i + 1).padStart(2, "0")}</span>
+              <span className={`text-sm tabular-nums ${active ? "text-emerald-700 dark:text-emerald-300" : "text-zinc-500"}`}>{String(i + 1).padStart(2, "0")}</span>
               <span className="flex-1 min-w-0">
                 <span className={`block text-lg ${active ? "text-zinc-900 dark:text-white font-semibold" : "text-zinc-800 dark:text-zinc-200"}`}>{t.label}</span>
                 <span className="block text-sm text-zinc-500 dark:text-zinc-400 mt-0.5 break-keep">{t.desc}</span>
@@ -535,7 +535,7 @@ function ScheduleStep({ form, set, setForm }: { form: Form; set: SetFn; setForm:
             ) : venues.length === 0 ? (
               <p className="text-sm text-zinc-500 dark:text-zinc-400">
                 지금 바로 고를 수 있는 대관 장소가 없어요.{" "}
-                <button type="button" onClick={() => setDirect(true)} className="text-emerald-600 dark:text-emerald-300 underline underline-offset-4">
+                <button type="button" onClick={() => setDirect(true)} className="text-emerald-700 dark:text-emerald-300 underline underline-offset-4">
                   원하는 장소를 직접 적어 주세요
                 </button>
               </p>
@@ -562,7 +562,7 @@ function ScheduleStep({ form, set, setForm }: { form: Form; set: SetFn; setForm:
                       <div className="p-3.5 space-y-1">
                         <div className="flex items-center justify-between gap-2">
                           <span className="text-base font-semibold text-zinc-900 dark:text-white truncate">{v.name}</span>
-                          {active && <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-300 shrink-0" />}
+                          {active && <Check className="w-4 h-4 text-emerald-700 dark:text-emerald-300 shrink-0" />}
                         </div>
                         <p className="text-sm text-zinc-500 dark:text-zinc-400 truncate">
                           {[v.location, v.capacity ? `${v.capacity}명` : "", v.area].filter(Boolean).join(" · ")}

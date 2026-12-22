@@ -38,11 +38,11 @@ function Tile({ href, title, desc, icon: Icon, tone, badge, highlighted, onClick
       }`}
     >
       <div className="flex items-center gap-3 min-w-0">
-        <div className={`w-10 h-10 rounded-xl bg-white/60 dark:bg-zinc-950/60 border border-black/10 dark:border-zinc-800 flex items-center justify-center shrink-0 ${highlighted ? "text-amber-600 dark:text-amber-300 border-amber-400/50 shadow-inner" : t.icon}`}>
+        <div className={`w-10 h-10 rounded-xl bg-white/60 dark:bg-zinc-950/60 border border-black/10 dark:border-zinc-800 flex items-center justify-center shrink-0 ${highlighted ? "text-amber-700 dark:text-amber-300 border-amber-400/50 shadow-inner" : t.icon}`}>
           <Icon className="w-5 h-5" />
         </div>
         <div className="min-w-0">
-          <div className={`font-extrabold text-xs sm:text-sm flex items-center gap-1.5 ${highlighted ? "text-amber-600 dark:text-amber-200" : "text-zinc-900 dark:text-white"}`}>
+          <div className={`font-extrabold text-xs sm:text-sm flex items-center gap-1.5 ${highlighted ? "text-amber-700 dark:text-amber-200" : "text-zinc-900 dark:text-white"}`}>
             <span>{title}</span>
             {badge && (
               <span className={`text-[8px] font-extrabold px-1.5 py-0.2 rounded-full border ${
@@ -52,10 +52,10 @@ function Tile({ href, title, desc, icon: Icon, tone, badge, highlighted, onClick
               </span>
             )}
           </div>
-          <div className={`text-[11px] truncate ${highlighted ? "text-amber-200/80 font-medium" : "text-zinc-500 dark:text-zinc-400"}`}>{desc}</div>
+          <div className={`text-[11px] truncate ${highlighted ? "text-amber-700 dark:text-amber-200/80 font-medium" : "text-zinc-500 dark:text-zinc-400"}`}>{desc}</div>
         </div>
       </div>
-      <ChevronRight className={`w-4 h-4 shrink-0 group-hover:translate-x-1 transition-transform ${highlighted ? "text-amber-600 dark:text-amber-300" : t.icon}`} />
+      <ChevronRight className={`w-4 h-4 shrink-0 group-hover:translate-x-1 transition-transform ${highlighted ? "text-amber-700 dark:text-amber-300" : t.icon}`} />
     </a>
   )
 }

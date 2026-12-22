@@ -33,7 +33,7 @@ export function SiteNoticeBar({ notice, onClose, onLinkClick, preview }: SiteNot
         <button
           onClick={onClose}
           aria-label="배너 닫기"
-          className="absolute top-1/2 -translate-y-1/2 right-2 p-1 rounded-full bg-black/60 text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white cursor-pointer"
+          className="absolute top-1/2 -translate-y-1/2 right-2 p-1 rounded-full bg-black/60 text-zinc-300 hover:text-zinc-900 dark:hover:text-white cursor-pointer"
         >
           <X className="w-4 h-4" />
         </button>

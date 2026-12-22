@@ -189,7 +189,7 @@ function ProductView({ product: p }: { product: StoreProduct }) {
             <dt className="text-zinc-500">구매 제한</dt>
             <dd className="text-zinc-800 dark:text-zinc-200">한 번에 {Math.min(p.maxPerOrder || 99, 99)}개까지</dd>
             <dt className="text-zinc-500">재고</dt>
-            <dd className={p.soldOut ? "text-red-600 dark:text-red-400 font-bold" : p.stock !== null && p.stock <= 10 ? "text-amber-600 dark:text-amber-400 font-bold" : "text-zinc-800 dark:text-zinc-200"}>
+            <dd className={p.soldOut ? "text-red-600 dark:text-red-400 font-bold" : p.stock !== null && p.stock <= 10 ? "text-amber-700 dark:text-amber-400 font-bold" : "text-zinc-800 dark:text-zinc-200"}>
               {p.soldOut ? "품절" : p.stock !== null && p.stock <= 10 ? `${p.stock}개 남음` : "구매 가능"}
             </dd>
           </dl>
@@ -202,7 +202,7 @@ function ProductView({ product: p }: { product: StoreProduct }) {
               </div>
               <div className={`pt-3 border-t ${LINE} flex items-baseline justify-between`}>
                 <span className="text-sm text-zinc-500 dark:text-zinc-400">총 상품 금액 <span className="text-zinc-500">({qty}개)</span></span>
-                <span className="text-2xl font-bold text-emerald-600 dark:text-emerald-300 tabular-nums">{dp((p.priceDp ?? 0) * qty)}</span>
+                <span className="text-2xl font-bold text-emerald-700 dark:text-emerald-300 tabular-nums">{dp((p.priceDp ?? 0) * qty)}</span>
               </div>
             </div>
           )}
@@ -575,7 +575,7 @@ function ReviewForm({ productId, mine, onDone, onCancel }: { productId: number; 
               onMouseEnter={() => setHover(n)}
               className="p-0.5"
             >
-              <Star className={`w-7 h-7 ${n <= shownRating ? "fill-amber-400 text-amber-600 dark:text-amber-400" : "text-zinc-600"}`} />
+              <Star className={`w-7 h-7 ${n <= shownRating ? "fill-amber-400 text-amber-700 dark:text-amber-400" : "text-zinc-600"}`} />
             </button>
           ))}
         </div>

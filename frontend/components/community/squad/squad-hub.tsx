@@ -131,7 +131,7 @@ export function SquadHub({ onTabChange }: { onTabChange?: (tab: Tab) => void } =
           )}
         </section>
 
-        {notice && <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-sm text-emerald-300">{notice}</div>}
+        {notice && <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-sm text-emerald-700 dark:text-emerald-300">{notice}</div>}
 
         {squad && invite && invite.id !== squad.id && (
           <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-black/10 dark:border-zinc-700 text-sm text-zinc-700 dark:text-zinc-300">
@@ -146,7 +146,7 @@ export function SquadHub({ onTabChange }: { onTabChange?: (tab: Tab) => void } =
               <div className="flex flex-col sm:flex-row sm:items-center gap-4">
                 <SquadIcon icon={invite.icon} color={invite.color} imageUrl={invite.imageUrl} size="lg" />
                 <div className="flex-1 min-w-0">
-                  <div className="text-xs font-semibold text-amber-600 dark:text-amber-400">스쿼드 초대</div>
+                  <div className="text-xs font-semibold text-amber-700 dark:text-amber-400">스쿼드 초대</div>
                   <div className="text-lg font-bold text-zinc-900 dark:text-white break-all">{invite.name}</div>
                   <div className="text-sm text-zinc-500 dark:text-zinc-400">
                     리더 {invite.leaderName} · {invite.members} / {invite.size}명{invite.intro && ` · ${invite.intro}`}

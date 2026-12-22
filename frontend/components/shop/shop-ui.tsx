@@ -51,7 +51,7 @@ export function Stars({ value, size = "w-3.5 h-3.5" }: { value: number; size?: s
             <Star className={`absolute inset-0 ${size} text-zinc-600`} />
             {fill > 0 && (
               <span className="absolute inset-0 overflow-hidden" style={{ width: `${fill * 100}%` }}>
-                <Star className={`${size} fill-amber-400 text-amber-600 dark:text-amber-400`} />
+                <Star className={`${size} fill-amber-400 text-amber-700 dark:text-amber-400`} />
               </span>
             )}
           </span>
@@ -66,7 +66,7 @@ export function RatingLine({ product }: { product: StoreProduct }) {
   if (!product.reviewCount || product.rating === null) return <span className="text-xs text-zinc-500">후기 없음</span>
   return (
     <span className="inline-flex items-center gap-1 text-xs text-zinc-500 dark:text-zinc-400">
-      <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-600 dark:text-amber-400" />
+      <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-700 dark:text-amber-400" />
       <span className="font-bold text-zinc-800 dark:text-zinc-200">{product.rating.toFixed(1)}</span>
       <span>({product.reviewCount.toLocaleString()})</span>
     </span>

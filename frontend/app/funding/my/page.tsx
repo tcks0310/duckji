@@ -98,7 +98,7 @@ export default function MyFundingPage() {
               ) : projects.length === 0 ? (
                 <div className="py-10 space-y-2">
                   <p className="text-base text-zinc-700 dark:text-zinc-300">아직 연 펀딩이 없어요.</p>
-                  <Link href="/funding/new" className="text-sm text-emerald-600 dark:text-emerald-300 underline underline-offset-4">
+                  <Link href="/funding/new" className="text-sm text-emerald-700 dark:text-emerald-300 underline underline-offset-4">
                     첫 펀딩 열기
                   </Link>
                 </div>
@@ -129,7 +129,7 @@ export default function MyFundingPage() {
               ) : parts.length === 0 ? (
                 <div className="py-10 space-y-2">
                   <p className="text-base text-zinc-700 dark:text-zinc-300">아직 참여한 펀딩이 없어요.</p>
-                  <Link href="/funding/browse" className="text-sm text-emerald-600 dark:text-emerald-300 underline underline-offset-4">
+                  <Link href="/funding/browse" className="text-sm text-emerald-700 dark:text-emerald-300 underline underline-offset-4">
                     펀딩 둘러보기
                   </Link>
                 </div>
@@ -185,7 +185,7 @@ function OpenedRow({ project }: { project: FundingProject }) {
           {publicStage ? (
             <div className="flex items-center gap-3 max-w-sm">
               <ProgressBar percent={percent} />
-              <span className="text-xs text-emerald-600 dark:text-emerald-300 tabular-nums shrink-0">{percent}%</span>
+              <span className="text-xs text-emerald-700 dark:text-emerald-300 tabular-nums shrink-0">{percent}%</span>
             </div>
           ) : (
             <p className="text-xs text-zinc-500 truncate">{scheduleText(project) || "일정 미정"}</p>

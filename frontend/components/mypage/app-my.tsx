@@ -80,7 +80,7 @@ export function AppMyHome({ info, loadError }: { info: MyInfo | null; loadError:
                 {info.identityVerified && (
                   <>
                     <span aria-hidden>·</span>
-                    <BadgeCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                    <BadgeCheck className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
                     본인인증 완료
                   </>
                 )}
@@ -91,7 +91,7 @@ export function AppMyHome({ info, loadError }: { info: MyInfo | null; loadError:
 
           <Link href="/mypage/?tab=points" className="mt-3 flex items-center justify-between rounded-2xl bg-black/[0.05] dark:bg-white/[0.05] px-5 py-4">
             <span className="text-sm text-zinc-700 dark:text-zinc-300">보유 DP</span>
-            <span className="text-2xl font-black text-amber-600 dark:text-amber-300">
+            <span className="text-2xl font-black text-amber-700 dark:text-amber-300">
               {points === null ? "-" : points.toLocaleString()}
               <span className="ml-1 text-sm font-bold">DP</span>
             </span>

@@ -50,9 +50,9 @@ function dDayText(p: PopupEvent) {
 }
 
 function statusClass(status: PopupEvent["status"]) {
-  if (status === "ongoing") return "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"
-  if (status === "upcoming") return "bg-sky-500/15 text-sky-300 border-sky-500/30"
-  if (status === "closing_soon") return "bg-rose-500/15 text-rose-300 border-rose-500/30"
+  if (status === "ongoing") return "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30"
+  if (status === "upcoming") return "bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/30"
+  if (status === "closing_soon") return "bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30"
   return "bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 border-black/10 dark:border-zinc-700"
 }
 
@@ -278,7 +278,7 @@ function PopupDetail({ popup }: { popup: PopupEvent }) {
               aria-pressed={Boolean(myAlert)}
               className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-black/10 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-sm font-semibold text-zinc-900 dark:text-white disabled:opacity-60"
             >
-              <Bell className={`w-4 h-4 ${myAlert ? "fill-amber-300 text-amber-600 dark:text-amber-300" : ""}`} />
+              <Bell className={`w-4 h-4 ${myAlert ? "fill-amber-300 text-amber-700 dark:text-amber-300" : ""}`} />
               {myAlert ? "알림 신청함" : "알림 신청"}
             </button>
             )}
@@ -301,7 +301,7 @@ function PopupDetail({ popup }: { popup: PopupEvent }) {
               </a>
             )}
           </div>
-          {shareNote && <p className="text-sm text-emerald-600 dark:text-emerald-300">{shareNote}</p>}
+          {shareNote && <p className="text-sm text-emerald-700 dark:text-emerald-300">{shareNote}</p>}
           {alertNote && <p className="text-sm text-zinc-700 dark:text-zinc-300">{alertNote}</p>}
         </div>
       </div>
@@ -348,7 +348,7 @@ function PopupDetail({ popup }: { popup: PopupEvent }) {
               href={`https://map.naver.com/p/search/${encodeURIComponent(popup.location)}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-600 dark:text-emerald-300 hover:text-emerald-600 dark:hover:text-emerald-200"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700 dark:text-emerald-300 hover:text-emerald-700 dark:hover:text-emerald-200"
             >
               네이버 지도에서 보기
               <ExternalLink className="w-4 h-4" />

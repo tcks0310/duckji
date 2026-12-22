@@ -54,7 +54,7 @@ export function PlayMain() {
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-24 space-y-16 sm:space-y-20">
         {/* 상단 히어로 + 오늘의 운세 */}
-        <section className="grid lg:grid-cols-[minmax(0,1fr)_420px] gap-10 lg:gap-14 items-start">
+        <section className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_420px] gap-10 lg:gap-14 items-start">
           <div className="space-y-5 lg:pt-4">
             <p className="text-xs font-extrabold tracking-[0.14em] uppercase text-amber-700 dark:text-[#f4d692]">DUCKJI · DUCKSOON FORTUNE</p>
             <h1 className="text-3xl sm:text-5xl font-bold text-zinc-900 dark:text-white leading-[1.2] break-keep">

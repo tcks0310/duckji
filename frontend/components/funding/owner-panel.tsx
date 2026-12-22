@@ -107,7 +107,7 @@ export function OwnerPanel({ project, onChanged }: { project: FundingProject; on
             <li key={s.id} className="space-y-2">
               <span className={`block h-0.5 ${i <= idx ? "bg-emerald-400" : "bg-zinc-200 dark:bg-zinc-700"}`} />
               <span className={`flex items-center gap-1 text-xs sm:text-sm ${i === idx ? "text-zinc-900 dark:text-white font-semibold" : i < idx ? "text-zinc-700 dark:text-zinc-300" : "text-zinc-500"}`}>
-                {i < idx && <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-300" />}
+                {i < idx && <Check className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-300" />}
                 {s.label}
               </span>
             </li>

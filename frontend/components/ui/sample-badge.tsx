@@ -3,7 +3,7 @@
 
 export function SampleBadge() {
   return (
-    <span className="ml-2 align-middle px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-black border border-amber-500/40">
+    <span className="ml-2 align-middle px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-700 dark:text-amber-300 text-[10px] font-black border border-amber-500/40">
       예시
     </span>
   )
@@ -11,7 +11,7 @@ export function SampleBadge() {
 
 export function SampleNotice({ children }: { children?: React.ReactNode }) {
   return (
-    <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-bold">
+    <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-xs font-bold">
       {children || "예시 데이터입니다. 아직 서버 기능이 연결되지 않아 화면의 목록과 숫자는 실제 운영 데이터가 아닙니다."}
     </div>
   )

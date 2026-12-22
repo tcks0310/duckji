@@ -14,7 +14,7 @@ export function HashtagList({ tags, max }: { tags: string[]; max?: number }) {
   return (
     <div className="flex flex-wrap gap-x-2 gap-y-1">
       {shown.map((t) => (
-        <Link key={t} href={tagHref(t)} onClick={(e) => e.stopPropagation()} className="text-sm text-sky-600 dark:text-sky-400 hover:underline underline-offset-2">
+        <Link key={t} href={tagHref(t)} onClick={(e) => e.stopPropagation()} className="text-sm text-sky-700 dark:text-sky-400 hover:underline underline-offset-2">
           #{t}
         </Link>
       ))}
@@ -26,7 +26,7 @@ export function HashtagList({ tags, max }: { tags: string[]; max?: number }) {
 function Cover({ post }: { post: PostSummary }) {
   if (!post.cover) {
     return (
-      <div className="w-full h-full flex items-center justify-center p-4 bg-gradient-to-br from-zinc-800 to-zinc-50 dark:to-zinc-900">
+      <div className="w-full h-full flex items-center justify-center p-4 bg-zinc-100 dark:bg-gradient-to-br dark:from-zinc-800 dark:to-zinc-900">
         <span className="text-sm font-bold text-zinc-800 dark:text-zinc-200 text-center line-clamp-4">{post.title}</span>
       </div>
     )
@@ -69,7 +69,7 @@ export function PostGrid({ posts, showGallery = false, emptyText = "아직 글�
             </div>
           </Link>
           <div className="pt-1.5 px-0.5 space-y-0.5 min-w-0">
-            <Link href={postHref(p.id)} className="block text-sm font-semibold text-zinc-900 dark:text-zinc-100 truncate hover:text-emerald-600 dark:hover:text-emerald-300">
+            <Link href={postHref(p.id)} className="block text-sm font-semibold text-zinc-900 dark:text-zinc-100 truncate hover:text-emerald-700 dark:hover:text-emerald-300">
               {p.head && <span className="text-zinc-500 mr-1">[{p.head}]</span>}
               {p.title}
             </Link>
@@ -101,11 +101,11 @@ export function PostList({ posts, showGallery = false, emptyText = "아직 글�
       {posts.map((p) => (
         <li key={p.id} className={`flex gap-3 p-3 sm:p-4 ${p.isNotice ? "bg-red-500/5" : ""}`}>
           <div className="flex-1 min-w-0 space-y-1">
-            <Link href={postHref(p.id)} className="block text-sm sm:text-base font-semibold text-zinc-900 dark:text-zinc-100 hover:text-emerald-600 dark:hover:text-emerald-300 truncate">
+            <Link href={postHref(p.id)} className="block text-sm sm:text-base font-semibold text-zinc-900 dark:text-zinc-100 hover:text-emerald-700 dark:hover:text-emerald-300 truncate">
               {p.isNotice && <span className="mr-1.5 inline-flex items-center px-1.5 py-0.5 rounded bg-red-500 text-white text-xs font-bold align-middle">공지</span>}
               {p.head && <span className="text-zinc-500 mr-1">[{p.head}]</span>}
               {p.title}
-              {p.commentCount > 0 && <span className="ml-1.5 text-emerald-600 dark:text-emerald-400 text-sm">[{p.commentCount}]</span>}
+              {p.commentCount > 0 && <span className="ml-1.5 text-emerald-700 dark:text-emerald-400 text-sm">[{p.commentCount}]</span>}
             </Link>
             {p.excerpt && <p className="text-sm text-zinc-500 dark:text-zinc-400 line-clamp-1">{p.excerpt}</p>}
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-zinc-500">
@@ -158,7 +158,7 @@ export function HotStrip({ posts }: { posts: PostSummary[] }) {
   return (
     <section className="space-y-2">
       <h2 className="flex items-center gap-1.5 text-base font-bold text-zinc-900 dark:text-white">
-        <Flame className="w-4 h-4 text-orange-600 dark:text-orange-400" />
+        <Flame className="w-4 h-4 text-orange-700 dark:text-orange-400" />
         오늘의 핫 게시글
       </h2>
       <ol className="flex gap-3 overflow-x-auto pb-2 snap-x">
@@ -169,7 +169,7 @@ export function HotStrip({ posts }: { posts: PostSummary[] }) {
                 <Cover post={p} />
                 <span className="absolute top-1.5 left-1.5 w-6 h-6 rounded-full bg-orange-500 text-white text-xs font-bold flex items-center justify-center">{i + 1}</span>
               </div>
-              <div className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 truncate group-hover:text-emerald-300">{p.title}</div>
+              <div className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 truncate group-hover:text-emerald-700 dark:group-hover:text-emerald-300">{p.title}</div>
               <div className="text-xs text-zinc-500 truncate">
                 {p.galleryName} · 덕업 {p.upCount} · 댓글 {p.commentCount}
               </div>

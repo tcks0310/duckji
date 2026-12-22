@@ -168,7 +168,7 @@ export default function CartPage() {
               </dl>
               <div className={`pt-4 border-t ${LINE} flex justify-between items-baseline`}>
                 <span className="text-sm font-bold text-zinc-800 dark:text-zinc-200">결제 예정 금액</span>
-                <span className="text-2xl font-black text-amber-600 dark:text-amber-300 tabular-nums">{dp(total)}</span>
+                <span className="text-2xl font-black text-amber-700 dark:text-amber-300 tabular-nums">{dp(total)}</span>
               </div>
               {skipped > 0 && <p className="text-xs text-zinc-500">선택한 상품 중 품절·가격 공개 전 상품과 사주 맞춤 굿즈 {skipped}개는 아직 주문할 수 없어 빠져요.</p>}
               {toOrder.length > 0 ? (
@@ -229,7 +229,7 @@ function CartRow({
               name
             )}
             {price !== null && <div className="text-xs text-zinc-500 dark:text-zinc-400 tabular-nums">{dp(price)} / 1개</div>}
-            {note && <div className="text-xs font-bold text-amber-600 dark:text-amber-400">{note}</div>}
+            {note && <div className="text-xs font-bold text-amber-700 dark:text-amber-400">{note}</div>}
           </div>
           <button type="button" onClick={() => removeCartItem(g.id)} className="p-1 text-zinc-500 hover:text-zinc-900 dark:hover:text-white shrink-0" aria-label="장바구니에서 빼기" title="빼기">
             <X className="w-4 h-4" />
@@ -245,7 +245,7 @@ function CartRow({
             )}
           </div>
         </div>
-        {product && item.quantity > max && <p className="text-xs text-amber-600 dark:text-amber-400">한 번에 {max}개까지 주문할 수 있어요. 주문할 때 {max}개로 맞춰져요.</p>}
+        {product && item.quantity > max && <p className="text-xs text-amber-700 dark:text-amber-400">한 번에 {max}개까지 주문할 수 있어요. 주문할 때 {max}개로 맞춰져요.</p>}
       </div>
     </li>
   )

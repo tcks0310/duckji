@@ -17,7 +17,7 @@ const buttonVariants = cva(
         secondary:
           "bg-secondary text-secondary-foreground hover:bg-secondary/80",
         ghost: "hover:bg-muted/60 hover:text-foreground",
-        link: "text-emerald-600 dark:text-emerald-400 underline-offset-4 hover:underline",
+        link: "text-emerald-700 dark:text-emerald-400 underline-offset-4 hover:underline",
         neon: "bg-emerald-500 text-black font-bold shadow-lg hover:opacity-95",
         accent: "bg-purple-600 text-white font-medium hover:bg-purple-500 shadow-lg ",
       },

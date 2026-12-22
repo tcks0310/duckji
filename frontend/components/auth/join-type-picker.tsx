@@ -27,7 +27,7 @@ export function JoinTypePicker() {
               <div className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">한국 휴대폰 번호로 본인인증 후 가입</div>
             </div>
           </div>
-          <ChevronRight className="w-5 h-5 text-zinc-500 group-hover:text-red-400" />
+          <ChevronRight className="w-5 h-5 text-zinc-500 group-hover:text-red-700 dark:group-hover:text-red-400" />
         </Link>
         <button
           type="button"
@@ -35,7 +35,7 @@ export function JoinTypePicker() {
           className="w-full flex items-center justify-between gap-4 p-5 rounded-lg border border-black/10 dark:border-zinc-700 hover:border-cyan-500 transition-colors group"
         >
           <div className="flex items-center gap-4 text-left">
-            <Globe className="w-6 h-6 text-cyan-600 dark:text-cyan-400 shrink-0" />
+            <Globe className="w-6 h-6 text-cyan-700 dark:text-cyan-400 shrink-0" />
             <div>
               <div className="text-base font-bold text-zinc-900 dark:text-white">
                 외국인 <span className="text-zinc-500 dark:text-zinc-400 font-normal">Foreigner</span>
@@ -43,7 +43,7 @@ export function JoinTypePicker() {
               <div className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">Sign up without a Korean phone number</div>
             </div>
           </div>
-          <ChevronRight className="w-5 h-5 text-zinc-500 group-hover:text-cyan-400" />
+          <ChevronRight className="w-5 h-5 text-zinc-500 group-hover:text-cyan-700 dark:group-hover:text-cyan-400" />
         </button>
       </div>
       <p className="mt-10 text-center text-sm text-zinc-500 dark:text-zinc-400">
@@ -81,7 +81,7 @@ export function JoinTypePicker() {
               >
                 <X className="w-4 h-4" />
               </button>
-              <div className="w-12 h-12 rounded-2xl bg-cyan-500/15 border border-cyan-500/30 text-cyan-400 flex items-center justify-center mx-auto mb-3">
+              <div className="w-12 h-12 rounded-2xl bg-cyan-500/15 border border-cyan-500/30 text-cyan-700 dark:text-cyan-400 flex items-center justify-center mx-auto mb-3">
                 <Clock className="w-6 h-6" />
               </div>
               <h2 id="foreign-notice-title" className="text-base font-extrabold text-zinc-900 dark:text-white">해외 회원 가입은 오픈 준비 중입니다</h2>

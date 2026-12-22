@@ -54,7 +54,7 @@ export function GalleryLayout({
           className="lg:hidden w-full flex items-center justify-between py-3 border-b border-black/10 dark:border-white/10 text-sm font-bold text-zinc-900 dark:text-white"
         >
           <span className="flex items-center gap-2">
-            <LayoutGrid className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+            <LayoutGrid className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
             갤러리 목록
           </span>
           <ChevronDown className={`w-4 h-4 text-zinc-500 dark:text-zinc-400 transition-transform ${isTreeOpen ? "rotate-180" : ""}`} />
@@ -97,7 +97,7 @@ function GalleryTabs({ nav }: { nav: GalleryNav }) {
             active ? "text-zinc-900 dark:text-white" : "text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200"
           }`}
         >
-          <Icon className={`hidden sm:block w-4 h-4 ${active ? "text-emerald-600 dark:text-emerald-400" : ""}`} />
+          <Icon className={`hidden sm:block w-4 h-4 ${active ? "text-emerald-700 dark:text-emerald-400" : ""}`} />
           {t.label}
           {active && <span className="absolute left-0 right-0 bottom-0 h-0.5 rounded-full bg-emerald-400" />}
         </a>
@@ -182,14 +182,14 @@ function GalleryTree({
                             href={galleryHref(g.slug)}
                             aria-current={active ? "page" : undefined}
                             className={`relative flex items-center gap-1.5 pl-3 py-1.5 text-sm transition-colors ${
-                              active ? "text-emerald-600 dark:text-emerald-300 font-semibold" : "text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white"
+                              active ? "text-emerald-700 dark:text-emerald-300 font-semibold" : "text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white"
                             }`}
                           >
                             {active && <span className="absolute left-0 top-1.5 bottom-1.5 w-0.5 rounded-full bg-emerald-400" />}
                             <Hash className="w-3 h-3 shrink-0 opacity-50" />
                             <span className="truncate">{g.name}</span>
                             {g.writeRole === "admin" && <Lock className="w-3 h-3 shrink-0 text-zinc-600" aria-label="운영팀만 글쓰기" />}
-                            {Boolean(g.today) && <span className="ml-auto text-xs text-emerald-600 dark:text-emerald-400 shrink-0">+{g.today}</span>}
+                            {Boolean(g.today) && <span className="ml-auto text-xs text-emerald-700 dark:text-emerald-400 shrink-0">+{g.today}</span>}
                           </Link>
                         </li>
                       )
@@ -205,7 +205,7 @@ function GalleryTree({
       <Link
         href="/community/gallery/request/"
         className={`flex items-center gap-1.5 pl-3 pt-3 border-t border-black/10 dark:border-white/10 text-sm font-semibold transition-colors ${
-          nav === "request" ? "text-emerald-600 dark:text-emerald-200" : "text-emerald-600 dark:text-emerald-400 hover:text-emerald-600 dark:hover:text-emerald-200"
+          nav === "request" ? "text-emerald-700 dark:text-emerald-200" : "text-emerald-700 dark:text-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-200"
         }`}
       >
         <PlusCircle className="w-3.5 h-3.5" />

@@ -81,7 +81,7 @@ export function AlertModal({ event, isOpen, onClose, onRequireLogin }: AlertModa
           {/* Header */}
           <div className="flex items-start justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400">
+              <div className="w-10 h-10 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-700 dark:text-emerald-400">
                 <Bell className="w-5 h-5" />
               </div>
               <div>
@@ -103,7 +103,7 @@ export function AlertModal({ event, isOpen, onClose, onRequireLogin }: AlertModa
 
           {isSuccess ? (
             <div className="py-8 text-center space-y-3">
-              <div className="w-14 h-14 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto">
+              <div className="w-14 h-14 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 flex items-center justify-center mx-auto">
                 <CheckCircle2 className="w-8 h-8" />
               </div>
               <h4 className="text-base font-bold text-zinc-900 dark:text-white">
@@ -122,7 +122,7 @@ export function AlertModal({ event, isOpen, onClose, onRequireLogin }: AlertModa
                   onClick={() => setChannel("kakao")}
                   className={`flex items-center justify-center gap-2 p-3 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
                     channel === "kakao"
-                      ? "bg-amber-400/10 border-amber-400 text-amber-300 shadow-md"
+                      ? "bg-amber-400/10 border-amber-400 text-amber-700 dark:text-amber-300 shadow-md"
                       : "bg-white dark:bg-zinc-950 border-black/10 dark:border-zinc-800 text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white"
                   }`}
                 >
@@ -134,7 +134,7 @@ export function AlertModal({ event, isOpen, onClose, onRequireLogin }: AlertModa
                   onClick={() => setChannel("email")}
                   className={`flex items-center justify-center gap-2 p-3 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
                     channel === "email"
-                      ? "bg-emerald-500/10 border-emerald-400 text-emerald-300 shadow-md"
+                      ? "bg-emerald-500/10 border-emerald-400 text-emerald-700 dark:text-emerald-300 shadow-md"
                       : "bg-white dark:bg-zinc-950 border-black/10 dark:border-zinc-800 text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white"
                   }`}
                 >
@@ -148,7 +148,7 @@ export function AlertModal({ event, isOpen, onClose, onRequireLogin }: AlertModa
               </div>
 
               {existing && (
-                <div className="text-[11px] text-emerald-600 dark:text-emerald-300">
+                <div className="text-[11px] text-emerald-700 dark:text-emerald-300">
                   이미 {existing.channel === "kakao" ? "카카오톡 알림톡" : "이메일"}으로 신청했습니다.
                 </div>
               )}

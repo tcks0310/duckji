@@ -53,7 +53,7 @@ export function ReportButton({
                 key={r.value}
                 type="button"
                 onClick={() => setReason(r.value)}
-                className={`px-2.5 py-1 rounded-full border text-xs ${reason === r.value ? "border-red-400 bg-red-500/15 text-red-200" : "border-black/10 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:border-black/30 dark:hover:border-zinc-500"}`}
+                className={`px-2.5 py-1 rounded-full border text-xs ${reason === r.value ? "border-red-400 bg-red-500/15 text-red-700 dark:text-red-200" : "border-black/10 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:border-black/30 dark:hover:border-zinc-500"}`}
               >
                 {r.label}
               </button>

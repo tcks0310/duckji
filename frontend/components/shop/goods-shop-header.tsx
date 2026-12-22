@@ -67,7 +67,7 @@ export function GoodsShopHeader({ active }: { active: string }) {
             "ranking",
             goodsTabHref("ranking"),
             <>
-              <Trophy className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+              <Trophy className="w-4 h-4 text-amber-700 dark:text-amber-400" />
               랭킹
             </>
           )}

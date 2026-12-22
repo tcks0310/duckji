@@ -168,7 +168,7 @@ export default function SignupPage() {
         ) : (
           <form onSubmit={handleSubmit} className="space-y-5">
             {notice && (
-              <div className="text-sm text-red-600 dark:text-red-300 bg-red-950/40 border border-red-900/60 rounded-lg px-4 py-3">
+              <div className="text-sm text-red-600 dark:text-red-300 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/60 rounded-lg px-4 py-3">
                 {notice}{" "}
                 <button type="button" onClick={handleCancel} className="underline font-bold">
                   로그인 화면으로
@@ -249,7 +249,7 @@ export default function SignupPage() {
                   {referralChecking ? "확인 중" : "확인"}
                 </button>
               </div>
-              <p className={`mt-1.5 text-xs ${referralCheck ? (referralCheck.valid ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400") : "text-zinc-500"}`}>
+              <p className={`mt-1.5 text-xs ${referralCheck ? (referralCheck.valid ? "text-emerald-700 dark:text-emerald-400" : "text-red-600 dark:text-red-400") : "text-zinc-500"}`}>
                 {referralCheck
                   ? referralCheck.valid
                     ? `${referralCheck.name} 님의 추천 ID 예요. 가입하면 50 DP 를 받아요.`
@@ -331,7 +331,7 @@ export default function SignupPage() {
 
         <div className="mt-8 flex items-center justify-between text-sm text-zinc-500 dark:text-zinc-400">
           <span className="flex items-center gap-1.5">
-            <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+            <ShieldCheck className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
             개인정보는 암호화해 보관해요.
           </span>
           <button type="button" onClick={handleCancel} className="hover:text-zinc-900 dark:hover:text-white underline">

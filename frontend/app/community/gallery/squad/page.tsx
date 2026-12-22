@@ -88,7 +88,7 @@ function SquadHome() {
       {data && s && (
         <>
           <section className="rounded-2xl bg-zinc-50 dark:bg-zinc-900 border border-black/10 dark:border-zinc-800 overflow-hidden">
-            <div className="relative h-32 sm:h-48 bg-gradient-to-br from-zinc-800 to-zinc-50 dark:to-zinc-900">
+            <div className="relative h-32 sm:h-48 bg-zinc-100 dark:bg-gradient-to-br dark:from-zinc-800 dark:to-zinc-900">
               {s.coverUrl && <img src={s.coverUrl} alt="" className="w-full h-full object-cover" />}
               {isLeader && (
                 <button
@@ -107,7 +107,7 @@ function SquadHome() {
                   <h1 className="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-white break-all">{s.name}</h1>
                   <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-zinc-500 dark:text-zinc-400">
                     <span className="inline-flex items-center gap-1">
-                      <Crown className="w-4 h-4 text-amber-600 dark:text-amber-400" /> 리더 {s.leaderName}
+                      <Crown className="w-4 h-4 text-amber-700 dark:text-amber-400" /> 리더 {s.leaderName}
                     </span>
                     <span className="inline-flex items-center gap-1">
                       <Users className="w-4 h-4" /> {s.memberCount} / {s.maxMembers}명
@@ -136,8 +136,8 @@ function SquadHome() {
 
               {/* 가입 */}
               <div className="mt-5 pt-5 border-t border-black/10 dark:border-zinc-800">
-                {notice && <div className="mb-3 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-sm text-emerald-300">{notice}</div>}
-                {actionError && <div className="mb-3 p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-sm text-red-300">{actionError}</div>}
+                {notice && <div className="mb-3 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-sm text-emerald-700 dark:text-emerald-300">{notice}</div>}
+                {actionError && <div className="mb-3 p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-sm text-red-700 dark:text-red-300">{actionError}</div>}
                 {data.viewer.isMember ? (
                   <div className="flex flex-wrap items-center gap-2">
                     <Link
@@ -195,7 +195,7 @@ function SquadHome() {
 
           {s.notice && (
             <section className="rounded-2xl border border-amber-500/30 bg-amber-500/5 p-4 sm:p-5">
-              <h2 className="flex items-center gap-1.5 text-sm font-bold text-amber-600 dark:text-amber-300">
+              <h2 className="flex items-center gap-1.5 text-sm font-bold text-amber-700 dark:text-amber-300">
                 <Megaphone className="w-4 h-4" />
                 스쿼드 공지
               </h2>
@@ -225,7 +225,7 @@ function SquadHome() {
                           {m.isMe && <span className="ml-1 text-xs font-normal text-zinc-500">(나)</span>}
                         </div>
                         <div className="text-xs text-zinc-500">
-                          <span className={m.isLeader ? "text-amber-600 dark:text-amber-400 font-semibold" : ""}>{m.isLeader ? "리더" : "팀원"}</span> · {fmtDate(m.joinedAt)}
+                          <span className={m.isLeader ? "text-amber-700 dark:text-amber-400 font-semibold" : ""}>{m.isLeader ? "리더" : "팀원"}</span> · {fmtDate(m.joinedAt)}
                         </div>
                       </div>
                     </li>
@@ -328,7 +328,7 @@ function Decorator({ initial, onSaved }: { initial: { coverUrl: string | null; n
           </div>
         ))}
         {links.length < 5 && (
-          <button type="button" onClick={() => setLinks([...links, { url: "", label: "" }])} className="inline-flex items-center gap-1 text-sm text-emerald-600 dark:text-emerald-400 hover:underline">
+          <button type="button" onClick={() => setLinks([...links, { url: "", label: "" }])} className="inline-flex items-center gap-1 text-sm text-emerald-700 dark:text-emerald-400 hover:underline">
             <Plus className="w-4 h-4" />
             링크 추가
           </button>

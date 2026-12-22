@@ -85,7 +85,7 @@ export function StepBar({ steps, current }: { steps: string[]; current: number }
         <li key={s} className="flex items-center gap-2 min-w-0">
           <span
             className={`w-6 h-6 shrink-0 rounded-full flex items-center justify-center font-bold ${
-              i < current ? "bg-red-600/30 text-red-300" : i === current ? "bg-red-600 text-white" : "bg-zinc-100 dark:bg-zinc-800 text-zinc-500"
+              i < current ? "bg-red-600/30 text-red-700 dark:text-red-300" : i === current ? "bg-red-600 text-white" : "bg-zinc-100 dark:bg-zinc-800 text-zinc-500"
             }`}
           >
             {i < current ? <Check className="w-3.5 h-3.5" /> : i + 1}
@@ -121,7 +121,7 @@ export function Field({
       {error ? (
         <p className="mt-1.5 text-xs text-red-600 dark:text-red-400">{error}</p>
       ) : ok ? (
-        <p className="mt-1.5 text-xs text-emerald-600 dark:text-emerald-400">{ok}</p>
+        <p className="mt-1.5 text-xs text-emerald-700 dark:text-emerald-400">{ok}</p>
       ) : hint ? (
         <p className="mt-1.5 text-xs text-zinc-500">{hint}</p>
       ) : null}
@@ -160,9 +160,9 @@ export function PrimaryButton({ children, ...props }: React.ButtonHTMLAttributes
 export function Notice({ tone = "error", children }: { tone?: "error" | "info" | "ok"; children: React.ReactNode }) {
   const color =
     tone === "error"
-      ? "border-red-900/70 bg-red-950/40 text-red-600 dark:text-red-300"
+      ? "border-red-200 dark:border-red-900/70 bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-300"
       : tone === "ok"
-        ? "border-emerald-900/70 bg-emerald-950/30 text-emerald-600 dark:text-emerald-300"
+        ? "border-emerald-200 dark:border-emerald-900/70 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300"
         : "border-black/10 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300"
   return <div className={`rounded-lg border px-4 py-3 text-sm ${color}`}>{children}</div>
 }

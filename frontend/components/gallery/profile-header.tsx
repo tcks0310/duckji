@@ -21,7 +21,7 @@ export function ProfileHeader({ profile, actions }: { profile: Profile; actions?
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-xl sm:text-2xl font-bold text-zinc-900 dark:text-white truncate">{profile.name}</h1>
             <LevelBadge level={level} />
-            <span className="text-sm text-emerald-600 dark:text-emerald-300">{level.title}</span>
+            <span className="text-sm text-emerald-700 dark:text-emerald-300">{level.title}</span>
           </div>
           <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-zinc-500 dark:text-zinc-400">
             <span>

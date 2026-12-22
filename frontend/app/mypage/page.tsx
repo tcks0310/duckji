@@ -299,7 +299,7 @@ function InfoTab({ info, onSaved, isLoading, setIsLoading }: TabProps & { onSave
           <div className="space-y-3">
             <div className="flex flex-wrap items-center gap-3 sm:pt-1">
               <span className="text-sm text-zinc-700 dark:text-zinc-300 flex items-center gap-2">
-                {info.identityVerified ? <BadgeCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" /> : <ShieldCheck className="w-4 h-4 text-zinc-500" />}
+                {info.identityVerified ? <BadgeCheck className="w-4 h-4 text-emerald-700 dark:text-emerald-400" /> : <ShieldCheck className="w-4 h-4 text-zinc-500" />}
                 {info.profile.phone || "등록된 번호 없음"}
               </span>
               {(info.identityVerified || info.phoneVerified) && (

@@ -42,9 +42,9 @@ export function StoreMain() {
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-24 space-y-20 sm:space-y-24">
         {/* 소개 + 많이 팔린 굿즈 (상단 오른쪽) */}
-        <section className="grid lg:grid-cols-[minmax(0,1fr)_420px] gap-12 lg:gap-16 items-start">
+        <section className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_420px] gap-12 lg:gap-16 items-start">
           <div className="space-y-5 lg:pt-6">
-            <p className="text-sm text-emerald-600 dark:text-emerald-300">덕지 스토어</p>
+            <p className="text-sm text-emerald-700 dark:text-emerald-300">덕지 스토어</p>
             <h1 className="text-3xl sm:text-5xl font-bold text-zinc-900 dark:text-white leading-[1.2] break-keep">
               갖고 싶은 굿즈는 바로 사고,
               <br />
@@ -188,7 +188,7 @@ function RankRow({ product: p, rank }: { product: StoreProduct; rank: number }) 
   return (
     <li>
       <Link href={productHref(p.id)} className="flex items-center gap-3 py-3 group">
-        <span className={`w-5 text-sm tabular-nums shrink-0 ${rank <= 3 ? "text-emerald-600 dark:text-emerald-300 font-semibold" : "text-zinc-500"}`}>{rank}</span>
+        <span className={`w-5 text-sm tabular-nums shrink-0 ${rank <= 3 ? "text-emerald-700 dark:text-emerald-300 font-semibold" : "text-zinc-500"}`}>{rank}</span>
         <div className="w-12 h-12 rounded-md overflow-hidden bg-zinc-50 dark:bg-zinc-900 shrink-0">{p.imageUrls[0] ? <img src={p.imageUrls[0]} alt="" className="w-full h-full object-cover" /> : null}</div>
         <div className="flex-1 min-w-0">
           <p className="text-sm font-semibold text-zinc-900 dark:text-white truncate group-hover:underline underline-offset-4">{p.name}</p>
@@ -205,10 +205,10 @@ function KindLink({ href, title, desc, note }: { href: string; title: string; de
     <Link href={href} className="group block bg-[hsl(var(--background))] p-6 sm:p-8 space-y-3 hover:bg-black/[0.03] dark:hover:bg-white/[0.03] transition-colors">
       <div className="flex items-center justify-between gap-4">
         <h3 className="text-xl font-semibold text-zinc-900 dark:text-white">{title}</h3>
-        <ArrowRight className="w-5 h-5 text-zinc-500 group-hover:text-emerald-300 group-hover:translate-x-1 transition-all" />
+        <ArrowRight className="w-5 h-5 text-zinc-500 group-hover:text-emerald-700 dark:group-hover:text-emerald-300 group-hover:translate-x-1 transition-all" />
       </div>
       <p className="text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed break-keep max-w-md">{desc}</p>
-      {note && <p className="text-sm text-emerald-600 dark:text-emerald-300">{note}</p>}
+      {note && <p className="text-sm text-emerald-700 dark:text-emerald-300">{note}</p>}
     </Link>
   )
 }
@@ -219,7 +219,7 @@ function Connect({ title, body, href, label }: { title: string; body: string; hr
       <h3 className="text-base font-semibold text-zinc-900 dark:text-white">{title}</h3>
       <p className="text-zinc-500 dark:text-zinc-400 leading-relaxed break-keep">{body}</p>
       {/* 앱에서는 DP 충전 링크를 숨김 (결제 화면에서 모자란 금액만 카드로) */}
-      <Link href={href} className={`inline-block text-emerald-600 dark:text-emerald-300 hover:text-emerald-600 dark:hover:text-emerald-200 underline underline-offset-4 ${href.startsWith("/mypage/charge") ? "app-hide" : ""}`}>
+      <Link href={href} className={`inline-block text-emerald-700 dark:text-emerald-300 hover:text-emerald-700 dark:hover:text-emerald-200 underline underline-offset-4 ${href.startsWith("/mypage/charge") ? "app-hide" : ""}`}>
         {label}
       </Link>
     </div>

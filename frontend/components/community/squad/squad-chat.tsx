@@ -135,7 +135,7 @@ export function SquadChat({ squadName }: { squadName: string }) {
               {!m.isMe && (
                 <div className="text-xs text-zinc-500 dark:text-zinc-400 mb-0.5">
                   {m.name}
-                  {m.isLeader && <span className="ml-1 text-amber-600 dark:text-amber-400 font-semibold">리더</span>}
+                  {m.isLeader && <span className="ml-1 text-amber-700 dark:text-amber-400 font-semibold">리더</span>}
                 </div>
               )}
               <div className={`flex items-end gap-1.5 ${m.isMe ? "flex-row-reverse" : ""}`}>

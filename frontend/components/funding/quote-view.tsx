@@ -22,7 +22,7 @@ export function QuoteView({
     <div className={`space-y-3 ${quote.status === "replaced" ? "opacity-60" : ""}`}>
       <div className="flex items-baseline justify-between gap-3 text-sm">
         <span className="text-zinc-700 dark:text-zinc-300">견적서 · {date}</span>
-        <span className={quote.status === "accepted" ? "text-emerald-600 dark:text-emerald-300" : quote.status === "sent" ? "text-amber-600 dark:text-amber-300" : "text-zinc-500"}>{status}</span>
+        <span className={quote.status === "accepted" ? "text-emerald-700 dark:text-emerald-300" : quote.status === "sent" ? "text-amber-700 dark:text-amber-300" : "text-zinc-500"}>{status}</span>
       </div>
       <table className="w-full text-sm">
         <tbody className="divide-y divide-black/10 dark:divide-zinc-800 border-y border-black/10 dark:border-zinc-800">

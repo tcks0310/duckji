@@ -206,7 +206,7 @@ export function SquadForm({
         <p className="mt-1.5 text-xs text-zinc-500">초대 링크로 온 친구는 어느 방식이든 바로 들어와요.</p>
       </div>
 
-      {error && <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-sm text-red-300">{error}</div>}
+      {error && <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-sm text-red-700 dark:text-red-300">{error}</div>}
 
       <div className="flex gap-2">
         <button

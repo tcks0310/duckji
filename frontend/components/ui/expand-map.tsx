@@ -216,7 +216,7 @@ export function LocationMap({
               >
                 <div className="relative">
                   <div className="absolute -inset-2 bg-emerald-500/40 rounded-full blur-md animate-pulse" />
-                  <MapPin className="w-8 h-8 text-emerald-600 dark:text-emerald-400 fill-emerald-500/30 relative z-10" />
+                  <MapPin className="w-8 h-8 text-emerald-700 dark:text-emerald-400 fill-emerald-500/30 relative z-10" />
                 </div>
                 <span className="mt-1 text-[10px] font-bold text-zinc-900 dark:text-white bg-zinc-50/90 dark:bg-zinc-900/90 px-2 py-0.5 rounded-full border border-emerald-500/40 whitespace-nowrap shadow-lg">
                   {venueName}
@@ -250,7 +250,7 @@ export function LocationMap({
           <div className="flex items-start justify-between">
             <div className="relative flex items-center gap-2">
               <motion.div
-                className="relative p-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-400"
+                className="relative p-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400"
                 animate={{
                   scale: isHovered ? 1.1 : 1,
                   boxShadow: isHovered
@@ -275,7 +275,7 @@ export function LocationMap({
               transition={{ duration: 0.2 }}
             >
               <div className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-              <span className="text-[9px] font-bold text-emerald-600 dark:text-emerald-400 tracking-wider uppercase">MAP</span>
+              <span className="text-[9px] font-bold text-emerald-700 dark:text-emerald-400 tracking-wider uppercase">MAP</span>
             </motion.div>
           </div>
 
@@ -305,7 +305,7 @@ export function LocationMap({
                   </p>
                   <button
                     onClick={openMapExternal}
-                    className="flex items-center gap-1.5 text-[11px] font-medium text-emerald-400 hover:text-emerald-300 bg-emerald-500/10 hover:bg-emerald-500/20 px-2.5 py-1 rounded-md border border-emerald-500/30 transition-colors w-full justify-center"
+                    className="flex items-center gap-1.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300 bg-emerald-500/10 hover:bg-emerald-500/20 px-2.5 py-1 rounded-md border border-emerald-500/30 transition-colors w-full justify-center"
                   >
                     <span>네이버 지도 길찾기</span>
                     <ExternalLink className="w-3 h-3" />

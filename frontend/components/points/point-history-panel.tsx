@@ -111,7 +111,7 @@ export function PointHistoryPanel({ onRequireLogin }: { onRequireLogin?: () => v
             {codeBusy ? "확인 중..." : "적립하기"}
           </button>
         </div>
-        {codeMsg && <p className={`text-sm ${codeMsg.ok ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400"}`}>{codeMsg.text}</p>}
+        {codeMsg && <p className={`text-sm ${codeMsg.ok ? "text-emerald-700 dark:text-emerald-400" : "text-red-600 dark:text-red-400"}`}>{codeMsg.text}</p>}
       </form>
 
       {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
@@ -125,15 +125,15 @@ export function PointHistoryPanel({ onRequireLogin }: { onRequireLogin?: () => v
           <div key={item.id} className={`py-3.5 flex items-center justify-between gap-3 ${item.id === highlightId ? "bg-emerald-500/5" : ""}`}>
             <div className="flex items-center gap-2.5 min-w-0">
               {item.amount > 0 ? (
-                <ArrowDownCircle className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                <ArrowDownCircle className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
               ) : (
                 <ArrowUpCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
               )}
               <div className="min-w-0">
                 <div className="text-sm font-bold text-zinc-900 dark:text-white truncate">
                   {item.label}
-                  {item.isTest && <span className="ml-1.5 text-[10px] text-amber-600 dark:text-amber-400">테스트</span>}
-                  {item.id === highlightId && <span className="ml-1.5 text-xs text-emerald-600 dark:text-emerald-400">방금 적립</span>}
+                  {item.isTest && <span className="ml-1.5 text-[10px] text-amber-700 dark:text-amber-400">테스트</span>}
+                  {item.id === highlightId && <span className="ml-1.5 text-xs text-emerald-700 dark:text-emerald-400">방금 적립</span>}
                 </div>
                 <div className="text-[11px] text-zinc-500 truncate">
                   {new Date(item.createdAt).toLocaleString("ko-KR", { dateStyle: "short", timeStyle: "short" })}
@@ -142,7 +142,7 @@ export function PointHistoryPanel({ onRequireLogin }: { onRequireLogin?: () => v
               </div>
             </div>
             <div className="text-right shrink-0">
-              <div className={`text-sm font-black ${item.amount > 0 ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"}`}>
+              <div className={`text-sm font-black ${item.amount > 0 ? "text-emerald-700 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"}`}>
                 {item.amount > 0 ? "+" : ""}
                 {item.amount.toLocaleString()} DP
               </div>

@@ -16,8 +16,8 @@ const ELEMENT_META: Record<
 > = {
   목: {
     name: "목(木) · 성장과 시작의 기운",
-    color: "text-emerald-600 dark:text-emerald-300",
-    pill: "border-emerald-400/40 bg-emerald-500/15 text-emerald-300",
+    color: "text-emerald-700 dark:text-emerald-300",
+    pill: "border-emerald-400/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
     need: "추진력과 새로운 기회·창의력이 필요할 때 보완하는 기운입니다.",
     objets: ["원목·우드 공예 오브제", "그린 톤 아트워크·액자", "식물·성장 모티브 데스크 소품"],
     keywords: ["목", "우드", "나무", "그린", "이인수", "명장"],
@@ -25,15 +25,15 @@ const ELEMENT_META: Record<
   화: {
     name: "화(火) · 열정과 인기·표현의 기운",
     color: "text-rose-600 dark:text-rose-300",
-    pill: "border-rose-400/40 bg-rose-500/15 text-rose-300",
+    pill: "border-rose-400/40 bg-rose-500/15 text-rose-700 dark:text-rose-300",
     need: "인기운·매력·활력과 막힌 흐름을 확 뚫어주는 따뜻한 기운입니다.",
     objets: ["골드·레드 포인트 조명 오브제", "따뜻한 톤의 한정판 아트 굿즈", "태양·불꽃 상징 피규어"],
     keywords: ["화", "레드", "골드", "로봇", "태권브이", "헐크"],
   },
   토: {
     name: "토(土) · 안정과 재물 축적의 기운",
-    color: "text-amber-600 dark:text-amber-300",
-    pill: "border-amber-400/40 bg-amber-500/15 text-amber-300",
+    color: "text-amber-700 dark:text-amber-300",
+    pill: "border-amber-400/40 bg-amber-500/15 text-amber-700 dark:text-amber-300",
     need: "새는 돈을 막고 중심을 잡아 재물과 신뢰를 쌓아주는 기운입니다.",
     objets: ["세라믹·스톤 재물 트레이", "베이지·황금빛 오브제", "안정감 있는 컬렉션 피규어"],
     keywords: ["토", "황금", "골드", "레진", "스톤"],
@@ -48,8 +48,8 @@ const ELEMENT_META: Record<
   },
   수: {
     name: "수(水) · 지혜와 유연함·인연의 기운",
-    color: "text-sky-600 dark:text-sky-300",
-    pill: "border-sky-400/40 bg-sky-500/15 text-sky-300",
+    color: "text-sky-700 dark:text-sky-300",
+    pill: "border-sky-400/40 bg-sky-500/15 text-sky-700 dark:text-sky-300",
     need: "과열된 스트레스를 식혀주고 지혜·재치·귀인 인연을 부르는 기운입니다.",
     objets: ["딥블루·블랙 유리 오브제", "고요한 수묵·블루 아트워크", "감성 무드 데스크 오브제"],
     keywords: ["블루", "블랙", "수", "유리", "아트"],
@@ -102,7 +102,7 @@ export default function LuckyObjetPage() {
       <SubPageHeader groupId="play" itemId="fortune-objet" />
       <main className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 pt-8 pb-24 space-y-7">
         <header className="space-y-2">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-500/15 text-emerald-300 border border-emerald-400/35">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-400/35">
             <Sparkles className="w-3.5 h-3.5" />
             LUCKY OBJET · 오행 개운 큐레이션
           </div>
@@ -114,7 +114,7 @@ export default function LuckyObjetPage() {
 
         {/* 결제/사주 완료 회원용: 부족한 기운(용신) 자동 매칭 상단 고정 처방 */}
         {detected && (
-          <section className="rounded-2xl border-2 border-amber-400 bg-gradient-to-br from-amber-950/40 via-white dark:via-zinc-950 to-white dark:to-zinc-950 p-5 sm:p-6 space-y-2 shadow-[0_0_24px_rgba(245,195,106,0.18)]">
+          <section className="rounded-2xl border-2 border-amber-400 bg-gradient-to-br from-amber-50 dark:from-amber-950/40 via-white dark:via-zinc-950 to-white dark:to-zinc-950 p-5 sm:p-6 space-y-2 shadow-[0_0_24px_rgba(245,195,106,0.18)]">
             <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-400 text-zinc-950 text-[11px] font-black">
               👑 내 사주 용신 자동 매칭 완료
             </div>
@@ -131,7 +131,7 @@ export default function LuckyObjetPage() {
         <section className="rounded-2xl border border-amber-400/35 bg-white/85 dark:bg-zinc-950/85 p-5 sm:p-6 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className={`text-lg font-black ${meta.color}`}>{meta.name}</h2>
-            <Link href="/play/saju-deep/" className="text-xs font-bold text-amber-600 dark:text-amber-300 hover:underline">
+            <Link href="/play/saju-deep/" className="text-xs font-bold text-amber-700 dark:text-amber-300 hover:underline">
               {detected ? "다른 생년월일로 다시 찾기 →" : "내 부족한 기운(용신) 무료로 찾기 →"}
             </Link>
           </div>
@@ -171,10 +171,10 @@ export default function LuckyObjetPage() {
         <section className="space-y-4">
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-lg font-black text-zinc-900 dark:text-white flex items-center gap-2">
-              <ShoppingBag className="w-5 h-5 text-amber-600 dark:text-amber-300" />
+              <ShoppingBag className="w-5 h-5 text-amber-700 dark:text-amber-300" />
               {selected} 기운 보완 추천 스토어 오브제
             </h2>
-            <Link href="/store/goods/" className="text-xs font-bold text-amber-600 dark:text-amber-300 inline-flex items-center gap-1 hover:underline">
+            <Link href="/store/goods/" className="text-xs font-bold text-amber-700 dark:text-amber-300 inline-flex items-center gap-1 hover:underline">
               전체 굿즈샵 보기 <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
@@ -182,7 +182,7 @@ export default function LuckyObjetPage() {
           {shownProducts.length === 0 ? (
             <div className="rounded-2xl border border-black/10 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/50 p-8 text-center text-sm text-zinc-500 dark:text-zinc-400">
               추천 오브제를 불러오는 중입니다…{" "}
-              <Link href="/store/goods/" className="text-amber-600 dark:text-amber-300 underline font-bold">
+              <Link href="/store/goods/" className="text-amber-700 dark:text-amber-300 underline font-bold">
                 덕지 굿즈샵 바로가기
               </Link>
             </div>
@@ -202,10 +202,10 @@ export default function LuckyObjetPage() {
                     )}
                   </div>
                   <div className="p-4 space-y-1.5">
-                    <div className="text-[11px] font-bold text-amber-600 dark:text-amber-300">{selected} 기운 추천 · {p.series || "DUCKJI"}</div>
+                    <div className="text-[11px] font-bold text-amber-700 dark:text-amber-300">{selected} 기운 추천 · {p.series || "DUCKJI"}</div>
                     <h3 className="text-sm font-extrabold text-zinc-900 dark:text-white truncate">{p.name}</h3>
                     <div className="flex items-center justify-between gap-2 pt-1">
-                      <span className="text-sm font-black text-emerald-600 dark:text-emerald-300">
+                      <span className="text-sm font-black text-emerald-700 dark:text-emerald-300">
                         {p.priceDp !== null ? `${p.priceDp.toLocaleString()} DP` : "가격 공개 예정"}
                       </span>
                       <span className="text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-amber-400 text-zinc-950">

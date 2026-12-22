@@ -78,9 +78,9 @@ function PartyEventDetail() {
               )}
               <div className="space-y-5">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-                  <span className="text-emerald-600 dark:text-emerald-300">{PARTY_EVENT_KIND_LABELS[event.kind]}</span>
+                  <span className="text-emerald-700 dark:text-emerald-300">{PARTY_EVENT_KIND_LABELS[event.kind]}</span>
                   <span className="text-zinc-500 dark:text-zinc-400">{formatEventDate(event)}</span>
-                  <span className="text-emerald-600 dark:text-emerald-300 tabular-nums">{formatDDay(event)}</span>
+                  <span className="text-emerald-700 dark:text-emerald-300 tabular-nums">{formatDDay(event)}</span>
                 </div>
                 <h1 className="text-3xl sm:text-4xl font-bold text-zinc-900 dark:text-white leading-tight break-keep">{event.title}</h1>
                 <p className="text-base text-zinc-700 dark:text-zinc-300">
@@ -115,7 +115,7 @@ function PartyEventDetail() {
                       <Link href={`/community/gallery/post?id=${post.id}`} className="flex items-center justify-between gap-4 py-4 group">
                         <div className="min-w-0 space-y-1">
                           <p className="text-sm font-semibold text-zinc-900 dark:text-white truncate group-hover:underline underline-offset-4">
-                            <span className="text-emerald-600 dark:text-emerald-300 mr-1.5">[{post.head}]</span>
+                            <span className="text-emerald-700 dark:text-emerald-300 mr-1.5">[{post.head}]</span>
                             {post.title}
                           </p>
                           <p className="text-xs text-zinc-500 dark:text-zinc-400">
@@ -152,7 +152,7 @@ function PartyEventDetail() {
                       <Link href={`/funding/detail?id=${encodeURIComponent(p.id)}`} className="flex items-center justify-between gap-4 py-4 group">
                         <p className="text-sm font-semibold text-zinc-900 dark:text-white truncate group-hover:underline underline-offset-4">{p.title}</p>
                         <p className="text-xs text-zinc-500 dark:text-zinc-400 shrink-0 tabular-nums">
-                          <span className="text-emerald-600 dark:text-emerald-300">{`${progressOf(p)}% 달성`}</span>
+                          <span className="text-emerald-700 dark:text-emerald-300">{`${progressOf(p)}% 달성`}</span>
                           {p.eventDate && ` · ${p.eventDate}`}
                         </p>
                       </Link>
