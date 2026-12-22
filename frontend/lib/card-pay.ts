@@ -11,7 +11,7 @@ type Saved<T> = { path: string; draft: T }
 // 카드 최소 결제 1,000원, 100원 단위 (users 충전 규칙). 남는 몇백 원은 DP 로 남음
 export const cardAmountFor = (short: number) => Math.max(1000, Math.ceil(short / 100) * 100)
 
-export async function payShortByCard<T>(short: number, purpose: "goods" | "funding", draft: T): Promise<ChargeResult> {
+export async function payShortByCard<T>(short: number, purpose: "goods" | "funding" | "exhibition", draft: T): Promise<ChargeResult> {
   try {
     sessionStorage.setItem(KEY, JSON.stringify({ path: window.location.pathname, draft } satisfies Saved<T>))
   } catch {

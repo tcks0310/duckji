@@ -28,6 +28,7 @@ import { AlertsPanel, FundingPanel } from "@/components/mypage/saved-panels"
 import { ReservationsPanel } from "@/components/mypage/reservations-panel"
 import { InvitePanel } from "@/components/mypage/invite-panel"
 import { OrdersPanel } from "@/components/mypage/orders-panel"
+import { GalleryOrdersPanel } from "@/components/mypage/gallery-orders-panel"
 import { AddressesPanel } from "@/components/mypage/addresses-panel"
 import { NotificationsPanel } from "@/components/mypage/notifications-panel"
 import { FortuneLockerPanel } from "@/components/mypage/fortune-locker-panel"
@@ -139,7 +140,12 @@ function SectionBody({ tab }: { tab: MyPageSection }) {
     case "funding":
       return <FundingPanel />
     case "orders":
-      return <OrdersPanel />
+      return (
+        <>
+          <OrdersPanel />
+          <GalleryOrdersPanel />
+        </>
+      )
     case "points":
       return <PointHistoryPanel onRequireLogin={() => router.push("/login/")} />
     case "invite":
