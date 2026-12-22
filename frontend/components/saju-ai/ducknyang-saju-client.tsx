@@ -1038,12 +1038,6 @@ export function DucknyangSajuClient() {
               >
                 📋 결과 요약 카드 보기 · 공유
               </button>
-              <Link
-                href="/play/saju-ai/"
-                className="flex-1 min-w-[140px] py-3 px-3.5 rounded-xl border border-white/15 bg-[#161423]/90 hover:bg-[#1f1c32] text-white text-[13px] font-bold text-center"
-              >
-                💬 덕지 도사 AI 사주와 이어서 대화하기
-              </Link>
             </div>
           </div>
         </div>
