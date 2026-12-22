@@ -4,9 +4,9 @@ import { Footer } from "@/components/footer"
 import { DailyFortuneClient } from "@/components/fortune/daily-fortune-client"
 
 export const metadata: Metadata = {
-  title: "오늘의 운세 — 무료 일일 운세 & 카카오톡 알림",
+  title: "오늘의 운세 — 무료 일일 운세 & 매일 알림",
   description:
-    "매일 아침 내 사주 원국 기반 무료 오늘의 운세를 확인하고, 회원가입 시 카카오톡 알림으로 무료 운세를 받아보세요.",
+    "매일 아침 내 사주 원국 기반 무료 오늘의 운세를 확인하고, 회원가입 시 덕지 알림으로 무료 운세를 받아보세요.",
   alternates: { canonical: "https://www.duckji.com/play/daily/" },
 }
 

@@ -6,6 +6,7 @@ import Link from "next/link"
 import { ArrowRight, Bell, CheckCircle2, Crown, Flame, Lock, Sparkles } from "lucide-react"
 import { apiFetch } from "@/lib/api"
 import { fetchMyUnlocks } from "@/lib/fortune-pay"
+import { fetchFortuneAlert, stopFortuneAlert } from "@/lib/fortune-alerts"
 import { FortunePaySheet, useFortuneKpnReturn } from "@/components/fortune/fortune-pay-sheet"
 
 // 이 화면을 여는 운세 상품
@@ -68,6 +69,7 @@ export function Fortune2027Client() {
     } else setPayNotice(r.error)
   })
   const [alimSaved, setAlimSaved] = useState(false)
+  const [alimBusy, setAlimBusy] = useState(false)
 
   useEffect(() => {
     try {
@@ -76,6 +78,13 @@ export function Fortune2027Client() {
       const loggedIn = Boolean(localStorage.getItem("dukji_user"))
       setIsMember(loggedIn)
       if (localStorage.getItem("duckji_2027_alimtalk") === "1") setAlimSaved(true)
+      if (loggedIn)
+        fetchFortuneAlert("2027").then((on) => {
+          if (on === null) return
+          setAlimSaved(on)
+          if (on) localStorage.setItem("duckji_2027_alimtalk", "1")
+          else localStorage.removeItem("duckji_2027_alimtalk")
+        })
 
       // 회원 열람권 + 이 브라우저의 비회원 열람권 (서버가 결제를 확인한 것만)
       fetchMyUnlocks().then((list) => setUnlocked(list.some((u) => OPENS_PAGE.includes(u.product))))
@@ -105,8 +114,9 @@ export function Fortune2027Client() {
       window.location.href = "/login/?next=%2Fplay%2F2027%2F"
       return
     }
+    setAlimBusy(true)
     try {
-      await apiFetch("/api/fortune/records", {
+      const res = await apiFetch("/api/fortune/records", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -117,9 +127,27 @@ export function Fortune2027Client() {
           payload: { birth, myEl },
         }),
       })
-    } catch {}
-    try { localStorage.setItem("duckji_2027_alimtalk", "1") } catch {}
-    setAlimSaved(true)
+      if (res.ok) {
+        localStorage.setItem("duckji_2027_alimtalk", "1")
+        setAlimSaved(true)
+      }
+    } catch {
+    } finally {
+      setAlimBusy(false)
+    }
+  }
+
+  const handleAlimStop = async () => {
+    setAlimBusy(true)
+    try {
+      if (await stopFortuneAlert("2027")) {
+        localStorage.removeItem("duckji_2027_alimtalk")
+        setAlimSaved(false)
+      }
+    } catch {
+    } finally {
+      setAlimBusy(false)
+    }
   }
 
   return (
@@ -162,20 +190,33 @@ export function Fortune2027Client() {
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-          <p className="text-xs text-zinc-500 dark:text-zinc-400">매월 1일 카카오톡으로 2027년 이달의 무료 핵심 포인트를 받아보실 수 있어요.</p>
+          <p className="text-xs text-zinc-500 dark:text-zinc-400">2027년 매월 1일 덕지 알림함과 앱 푸시로 이달의 운세 알림을 받아보실 수 있어요.</p>
           {alimSaved ? (
-            <span className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500/15 border border-emerald-400/35 text-emerald-700 dark:text-emerald-300 text-xs font-extrabold">
-              <CheckCircle2 className="w-4 h-4" />
-              2027 월별 카톡 알림 신청 완료
+            <span className="inline-flex items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500/15 border border-emerald-400/35 text-emerald-700 dark:text-emerald-300 text-xs font-extrabold">
+                <CheckCircle2 className="w-4 h-4" />
+                2027 월별 알림 신청 완료
+              </span>
+              {isMember && (
+                <button
+                  type="button"
+                  disabled={alimBusy}
+                  onClick={handleAlimStop}
+                  className="text-xs text-zinc-500 dark:text-zinc-400 underline underline-offset-2 hover:text-zinc-700 dark:hover:text-zinc-200 cursor-pointer"
+                >
+                  그만 받기
+                </button>
+              )}
             </span>
           ) : (
             <button
               type="button"
+              disabled={alimBusy}
               onClick={handleAlimOptIn}
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#FEE500] hover:bg-[#f5dc00] text-[#191919] font-black text-xs cursor-pointer"
             >
               <Bell className="w-3.5 h-3.5" />
-              {isMember ? "2027 무료 카톡 알림 신청" : "가입하고 2027 무료 알림 받기"}
+              {isMember ? "2027 무료 알림 신청" : "가입하고 2027 무료 알림 받기"}
             </button>
           )}
         </div>

@@ -6,6 +6,7 @@ import Link from "next/link"
 import { ArrowRight, Bell, Calendar, CheckCircle2, Crown, Lock, Sparkles } from "lucide-react"
 import { apiFetch } from "@/lib/api"
 import { fetchMyUnlocks } from "@/lib/fortune-pay"
+import { fetchFortuneAlert, stopFortuneAlert } from "@/lib/fortune-alerts"
 import { FortunePaySheet, useFortuneKpnReturn } from "@/components/fortune/fortune-pay-sheet"
 
 // 이 화면을 여는 운세 상품
@@ -114,6 +115,13 @@ export function DailyFortuneClient() {
       const loggedIn = Boolean(localStorage.getItem("dukji_user"))
       setIsMember(loggedIn)
       if (localStorage.getItem("duckji_daily_alimtalk") === "1") setAlimSaved(true)
+      if (loggedIn)
+        fetchFortuneAlert("daily").then((on) => {
+          if (on === null) return
+          setAlimSaved(on)
+          if (on) localStorage.setItem("duckji_daily_alimtalk", "1")
+          else localStorage.removeItem("duckji_daily_alimtalk")
+        })
 
       // 회원 열람권 + 이 브라우저의 비회원 열람권 (서버가 결제를 확인한 것만)
       fetchMyUnlocks().then((list) => setUnlocked(list.some((u) => OPENS_PAGE.includes(u.product))))
@@ -145,22 +153,35 @@ export function DailyFortuneClient() {
     }
     setAlimBusy(true)
     try {
-      await apiFetch("/api/fortune/records", {
+      const res = await apiFetch("/api/fortune/records", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           kind: "daily_alimtalk",
-          title: `오늘의 운세 카톡 알림 신청 (${birth || "생년월일 미입력"})`,
+          title: `오늘의 운세 알림 신청 (${birth || "생년월일 미입력"})`,
           summary: "매일 오전 8시 무료 오늘의 운세 알림 수신 신청",
           yongsin: fortune.element,
           payload: { birth, subscribedAt: todayIso },
         }),
       })
-      localStorage.setItem("duckji_daily_alimtalk", "1")
-      setAlimSaved(true)
+      if (res.ok) {
+        localStorage.setItem("duckji_daily_alimtalk", "1")
+        setAlimSaved(true)
+      }
     } catch {
-      localStorage.setItem("duckji_daily_alimtalk", "1")
-      setAlimSaved(true)
+    } finally {
+      setAlimBusy(false)
+    }
+  }
+
+  const handleAlimStop = async () => {
+    setAlimBusy(true)
+    try {
+      if (await stopFortuneAlert("daily")) {
+        localStorage.removeItem("duckji_daily_alimtalk")
+        setAlimSaved(false)
+      }
+    } catch {
     } finally {
       setAlimBusy(false)
     }
@@ -176,7 +197,7 @@ export function DailyFortuneClient() {
         <h1 className="text-2xl sm:text-3xl font-black text-zinc-900 dark:text-white">오늘의 운세</h1>
         <p className="text-sm text-zinc-700 dark:text-zinc-300 break-keep">
           생년월일을 입력하면 <b>오늘의 무료 총운</b>이 즉시 계산됩니다. 회원가입 시 매일 아침{" "}
-          <b>카카오톡 무료 알림</b>으로 보내드리며, 링크로 들어와 시간대별 심층 추가풀이까지 이어볼 수 있어요.
+          <b>덕지 무료 알림</b>으로 보내드리며, 링크로 들어와 시간대별 심층 추가풀이까지 이어볼 수 있어요.
         </p>
       </header>
 
@@ -230,24 +251,36 @@ export function DailyFortuneClient() {
         </div>
       </section>
 
-      {/* 카카오톡 무료 알림 신청 카드 */}
+      {/* 무료 알림 신청 카드 */}
       <section className="rounded-2xl border border-yellow-400/35 bg-gradient-to-r from-yellow-500/10 via-white dark:via-zinc-900/80 to-white dark:to-zinc-950 p-5 flex flex-wrap items-center justify-between gap-4">
         <div className="space-y-1 max-w-xl">
           <div className="inline-flex items-center gap-1.5 text-xs font-black text-yellow-700 dark:text-yellow-300">
             <Bell className="w-4 h-4" />
-            회원 전용 · 매일 아침 무료 카카오톡 알림
+            회원 전용 · 매일 아침 무료 덕지 알림
           </div>
           <p className="text-sm font-bold text-zinc-900 dark:text-white break-keep">
-            회원가입해 두시면 매일 아침 내 사주 기준 무료 오늘의 운세를 카카오톡으로 보내드려요.
+            회원가입해 두시면 매일 아침 8시에 오늘의 운세 알림을 덕지 알림함과 앱 푸시로 보내드려요.
           </p>
           <p className="text-xs text-zinc-500 dark:text-zinc-400">
             알림 링크를 눌러 들어오면 시간대별 재물·연애 심층 추가풀이까지 원클릭으로 이어볼 수 있습니다.
           </p>
         </div>
         {alimSaved ? (
-          <div className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-400/40 text-emerald-700 dark:text-emerald-300 font-extrabold text-xs">
-            <CheckCircle2 className="w-4 h-4" />
-            매일 무료 알림 신청 완료
+          <div className="flex flex-col items-end gap-1">
+            <div className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-400/40 text-emerald-700 dark:text-emerald-300 font-extrabold text-xs">
+              <CheckCircle2 className="w-4 h-4" />
+              매일 무료 알림 신청 완료
+            </div>
+            {isMember && (
+              <button
+                type="button"
+                disabled={alimBusy}
+                onClick={handleAlimStop}
+                className="text-xs text-zinc-500 dark:text-zinc-400 underline underline-offset-2 hover:text-zinc-700 dark:hover:text-zinc-200 cursor-pointer"
+              >
+                알림 그만 받기
+              </button>
+            )}
           </div>
         ) : (
           <button
@@ -257,7 +290,7 @@ export function DailyFortuneClient() {
             className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#FEE500] hover:bg-[#f5dc00] text-[#191919] font-black text-sm transition-colors cursor-pointer"
           >
             <Bell className="w-4 h-4" />
-            {isMember ? (alimBusy ? "신청 중..." : "무료 카톡 알림 신청하기") : "10초 가입하고 카톡 알림 받기"}
+            {isMember ? (alimBusy ? "신청 중..." : "무료 알림 신청하기") : "10초 가입하고 알림 받기"}
           </button>
         )}
       </section>

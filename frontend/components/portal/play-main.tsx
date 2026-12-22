@@ -31,8 +31,8 @@ const PRICING_BADGES: Record<string, { label: string; meta: string; detail: stri
   },
   "fortune-daily": {
     label: "오늘의 운세 무료 · 심층 유료",
-    meta: "30초 · 로그인 없이 가능 (카톡 알림은 회원)",
-    detail: "기본 무료 + 카톡 알림 · 심층 미니 패스 회원 2,900원",
+    meta: "30초 · 로그인 없이 가능 (알림은 회원)",
+    detail: "기본 무료 + 매일 알림 · 심층 미니 패스 회원 2,900원",
   },
   "fortune-2027": {
     label: "2027 총운 무료 · 월별 유료",
