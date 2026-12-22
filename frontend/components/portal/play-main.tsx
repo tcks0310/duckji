@@ -6,9 +6,16 @@ import { ArrowRight } from "lucide-react"
 import { SubPageHeader } from "@/components/portal/sub-page-header"
 import { Footer } from "@/components/footer"
 import { SITE_MENU } from "@/lib/site-menu"
-import { SAJU_DAILY } from "@/lib/saju-ai"
 
 // 운세·놀이 대분류 메인 (/play/) — 덕지 통일 브랜드 토큰(#0d0a14 + #D4AF37) 및 무료/유료 경계 명확화
+const DAILY_TOPICS = [
+  { id: "chemi", label: "최애와 케미", icon: "💞", tag: "오늘 궁합", ask: "오늘 최애랑 케미 어때요?" },
+  { id: "bias", label: "최애 떡밥 운", icon: "📸", tag: "셀카·라이브", ask: "오늘 최애 떡밥 올까요?" },
+  { id: "charm", label: "오늘 내 매력", icon: "💘", tag: "도화살 지수", ask: "오늘 제 매력 어때요?" },
+  { id: "wallet", label: "지갑 방어력", icon: "💸", tag: "굿즈 결제", ask: "오늘 결제해도 괜찮을까요?" },
+  { id: "ticket", label: "금손 기운", icon: "🎫", tag: "티켓팅·응모", ask: "오늘 티켓팅 운 어때요?" },
+]
+
 const PRICING_BADGES: Record<string, { label: string; meta: string; detail: string; isPaid?: boolean }> = {
   "saju-mbti": {
     label: "기본 무료 · 궁합 유료",
@@ -20,12 +27,6 @@ const PRICING_BADGES: Record<string, { label: string; meta: string; detail: stri
     label: "원국·CH 01~02 무료 · 심층 유료",
     meta: "약 2분 · 비회원 체험 가능",
     detail: "심층 사주 회원 19,800원 / 삼합 올인원 회원 34,800원",
-    isPaid: true,
-  },
-  "saju-ai": {
-    label: "회원 전용 · 질문 1회 100 DP",
-    meta: "로그인 후 이용",
-    detail: "만세력 기반 AI 대화로 성격·취향·이성·재물·미래 풀이",
     isPaid: true,
   },
   "fortune-daily": {
@@ -89,7 +90,7 @@ export function PlayMain() {
             </div>
             <dl className="grid grid-cols-2 sm:grid-cols-3 gap-6 pt-6 mt-2 border-t border-black/10 dark:border-white/10 max-w-xl">
               <Stat label="핵심 운세 메뉴" value={`${items.length}종`} />
-              <Stat label="오늘의 운세" value={`${SAJU_DAILY.length}가지`} />
+              <Stat label="오늘의 운세" value={`${DAILY_TOPICS.length}가지`} />
             </dl>
           </div>
 
@@ -99,7 +100,7 @@ export function PlayMain() {
               <span className="text-xs text-amber-700 dark:text-[#f4d692]">매일 무료 업데이트</span>
             </div>
             <ol className="divide-y divide-black/10 dark:divide-white/10 border-y border-black/10 dark:border-white/10">
-              {SAJU_DAILY.map((t) => (
+              {DAILY_TOPICS.map((t) => (
                 <li key={t.id}>
                   <Link href="/play/daily/" className="flex items-center gap-3 py-3 group">
                     <span className="w-9 h-9 rounded-lg bg-[#D4AF37]/10 border border-[#D4AF37]/25 flex items-center justify-center text-lg shrink-0">{t.icon}</span>
