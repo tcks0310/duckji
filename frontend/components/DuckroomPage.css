@@ -1759,3 +1759,5 @@
 .duckroom-root .dk-room-bgm .have{font-size:12.5px;font-weight:700;color:#1f8a4c;}
 @media (prefers-reduced-motion:reduce){ .duckroom-root .dk-room-bgm.playing .lp i{animation:none;} }
 .duckroom-root .dk-mini-btn.gold{background:var(--gold);border-color:var(--gold-deep);color:var(--gold-ink);font-weight:800;}
+.duckroom-root .dk-comments .del{margin-left:6px;font-size:12px;color:var(--ink-3);}
+.duckroom-root .dk-comments .del:hover{color:var(--danger);}

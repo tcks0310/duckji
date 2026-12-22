@@ -15,10 +15,11 @@ interface GuestbookPaneProps {
   assetBasePath: string;
   onPost: (text: string, secret: boolean) => void;
   onDelete: (id: string) => void;
+  onReport?: (id: string) => void;
   onReply: (id: string, text: string) => void;
 }
 
-export function GuestbookPane({ viewer, viewerName, viewerLook, entries, assetBasePath, onPost, onDelete, onReply }: GuestbookPaneProps) {
+export function GuestbookPane({ viewer, viewerName, viewerLook, entries, assetBasePath, onPost, onDelete, onReply, onReport }: GuestbookPaneProps) {
   const [text, setText] = useState('');
   const [secret, setSecret] = useState(false);
   const [replyFor, setReplyFor] = useState<string | null>(null);
@@ -80,6 +81,11 @@ export function GuestbookPane({ viewer, viewerName, viewerLook, entries, assetBa
                 {viewer === 'owner' || entry.mine ? (
                   <button type="button" className="del" onClick={() => onDelete(entry.id)} aria-label="방명록 지우기">
                     삭제
+                  </button>
+                ) : null}
+                {onReport && !entry.mine ? (
+                  <button type="button" className="del" onClick={() => onReport(entry.id)} aria-label="방명록 신고">
+                    신고
                   </button>
                 ) : null}
               </header>
