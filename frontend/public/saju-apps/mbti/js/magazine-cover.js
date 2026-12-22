@@ -9,7 +9,7 @@
     try { return new URLSearchParams(window.location.search).get("mode") === "tiktok"; } catch (_) { return false; }
   })();
   var QR_TARGET_URL = isTiktokMode ? "https://www.duckji.com/play/tiktok-mbti/" : "https://www.duckji.com/play/mbti/";
-  var QR_DISPLAY_HOST = isTiktokMode ? "duckji.com/tiktok/mbti" : "duckji.com/saju-mbti";
+  var QR_DISPLAY_HOST = isTiktokMode ? "duckji.com/play/tiktok-mbti" : "duckji.com/play/mbti";
   var QR_URL =
     "https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=6&data=" +
     encodeURIComponent(QR_TARGET_URL);

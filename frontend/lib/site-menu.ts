@@ -134,8 +134,9 @@ export const SITE_MENU: MenuGroup[] = [
     items: [
       // 덕지게임: 운세·놀이 맨 위. 게임은 모두 덕지게임 사이트(games.duckji.com)에 있고 여기엔 링크만
       { id: "games", label: "덕지게임 ↗", desc: "덕지 로그라이크 · 천명 E-CARD · 미니게임 · 랭킹", icon: Gamepad2, href: "https://games.duckji.com/", badge: "GAME", highlighted: true, iconBg: "bg-rose-500/15 text-rose-300 border-rose-400/50" },
-      { id: "saju-mbti", label: "심층 MBTI", desc: "50문항 무료 심층 분석 + 2인 멀티 궁합(성격·업무·연애·속궁합)", icon: Brain, href: "/play/tarot/", badge: "HOT", highlighted: true, iconBg: "bg-purple-500/15 text-purple-300 border-purple-400/50" },
+      { id: "saju-mbti", label: "심층 MBTI", desc: "50문항 무료 심층 분석 + 2인 멀티 궁합(성격·업무·연애·속궁합)", icon: Brain, href: "/play/mbti/", badge: "HOT", highlighted: true, iconBg: "bg-purple-500/15 text-purple-300 border-purple-400/50" },
       { id: "saju-main", label: "심층 사주풀이", desc: "무료 원국·CH 01~02 + 심층 사주 & 삼합 올인원(사주+관상+손금)", icon: Sparkles, href: "/play/saju-deep/", badge: "BEST", highlighted: true, iconBg: "bg-amber-500/20 text-amber-300 border-amber-400/60" },
+      { id: "saju-ai", label: "덕지 도사 AI 사주", desc: "만세력으로 보는 성격·취향·이성·재물·미래 (회원 전용)", icon: Gamepad2, href: "/play/saju-ai/", badge: "AI", iconBg: "bg-violet-500/10 text-violet-300 border-violet-500/30" },
       { id: "fortune-daily", label: "오늘의 운세", desc: "매일 무료 오늘의 운세 · 회원 카카오톡 알림 & 심층 추가풀이", icon: Calendar, href: "/play/daily/", badge: "NEW", iconBg: "bg-sky-500/15 text-sky-300 border-sky-400/50" },
       { id: "fortune-2027", label: "27년 운세", desc: "2027 정미년 무료 총운 · 월별 대운·세운 정밀풀이", icon: Flame, href: "/play/2027/", badge: "2027", iconBg: "bg-rose-500/15 text-rose-300 border-rose-400/50" },
       { id: "fortune-objet", label: "개운 오브제", desc: "내 사주 부족 기운(용신)을 보완하는 맞춤 개운 오브제 추천·구매", icon: ShoppingBag, href: "/play/objet/", badge: "SHOP", iconBg: "bg-emerald-500/15 text-emerald-300 border-emerald-400/50" },

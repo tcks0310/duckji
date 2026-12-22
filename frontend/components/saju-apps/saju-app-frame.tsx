@@ -6,7 +6,7 @@ import Link from "next/link"
 import { Home, LogIn, UserCheck, UserPlus } from "lucide-react"
 import { FortunePaySheet, useFortuneKpnReturn } from "@/components/fortune/fortune-pay-sheet"
 
-export type SajuAppId = "saju" | "saju-mbti" | "fortune-daily" | "fortune-2027" | "fortune-objet" | "gwansang" | "saju-dice"
+export type SajuAppId = "saju" | "saju-mbti" | "fortune-daily" | "fortune-2027" | "fortune-objet" | "gwansang"
 
 const TABS: { id: SajuAppId; label: string; shortLabel: string; href: string }[] = [
   { id: "saju-mbti", label: "🧬 심층 MBTI", shortLabel: "🧬 MBTI", href: "/play/mbti/" },

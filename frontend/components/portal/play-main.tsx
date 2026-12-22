@@ -22,6 +22,12 @@ const PRICING_BADGES: Record<string, { label: string; meta: string; detail: stri
     detail: "심층 사주 회원 19,800원 / 삼합 올인원 회원 34,800원",
     isPaid: true,
   },
+  "saju-ai": {
+    label: "회원 전용 · 질문 1회 100 DP",
+    meta: "로그인 후 이용",
+    detail: "만세력 기반 AI 대화로 성격·취향·이성·재물·미래 풀이",
+    isPaid: true,
+  },
   "fortune-daily": {
     label: "오늘의 운세 무료 · 심층 유료",
     meta: "30초 · 로그인 없이 가능 (카톡 알림은 회원)",
