@@ -286,7 +286,8 @@ export interface DuckroomPageProps {
   /** 공유 카드에 넣을 주소 (기본 duckji.com/{handle}/duckroom) */
   shareUrl?: string;
   /** 자랑 게시글 등록 — 덕지 갤러리 공개 API 호출 */
-  onGoodsPostCreate?: (post: GoodsPost) => void | Promise<{ galleryPostId?: string; url?: string }>;
+  /** sourceImage: 미니어처 원본 그림(data URL) — 갤러리에 올릴 때 씀 */
+  onGoodsPostCreate?: (post: GoodsPost, sourceImage?: string) => void | Promise<{ galleryPostId?: string; url?: string }>;
   onBadgeEquip?: (badgeId: string) => void;
   onBadgePlace?: (badgeId: string) => void;
   onBgmSourceChange?: (source: BgmSource) => void;
@@ -1149,28 +1150,33 @@ function DuckroomPageInner({
         ...post,
         miniId,
         image: miniatures.find((mini) => mini.id === miniId)?.image ?? post.image,
-        shareToGallery: demo ? post.shareToGallery : false,
       };
       setGoodsPosts((prev) => [record, ...prev]);
+      let pending = false;
       try {
-        const result = onGoodsPostCreate?.(record);
+        const result = onGoodsPostCreate?.(record, post.image);
         if (result && typeof (result as Promise<unknown>).then === 'function') {
+          pending = record.shareToGallery;
           void (result as Promise<{ galleryPostId?: string; url?: string }>)
             .then((value) => {
               if (value?.galleryPostId) {
                 setGoodsPosts((prev) => prev.map((item) => (item.id === record.id ? { ...item, galleryPostId: value.galleryPostId } : item)));
+                showToast('덕지 갤러리에도 올라갔어요 ✨');
               }
             })
-            .catch(() => showToast('덕지 갤러리 공유는 잠시 후 다시 시도할게요'));
+            .catch((error: unknown) => {
+              setGoodsPosts((prev) => prev.map((item) => (item.id === record.id ? { ...item, shareToGallery: false } : item)));
+              showToast(error instanceof Error && error.message ? `덕지 갤러리에는 올리지 못했어요: ${error.message}` : '덕지 갤러리에는 올리지 못했어요');
+            });
         }
       } catch {
-        showToast('덕지 갤러리 공유는 잠시 후 다시 시도할게요');
+        showToast('덕지 갤러리에는 올리지 못했어요');
       }
       sfx.play('badge');
-      showToast(record.shareToGallery ? '자랑 글 등록! 덕지 갤러리에도 올라갔어요 ✨' : '자랑 글을 등록했어요 ✨');
+      showToast(pending ? '자랑 글 등록! 덕지 갤러리에 올리는 중이에요' : record.shareToGallery ? '자랑 글 등록! 덕지 갤러리에도 올라갔어요 ✨' : '자랑 글을 등록했어요 ✨');
       placeLastMini();
     },
-    [setGoodsPosts, onGoodsPostCreate, sfx, showToast, placeLastMini, miniatures, demo],
+    [setGoodsPosts, onGoodsPostCreate, sfx, showToast, placeLastMini, miniatures],
   );
 
   /* ---------- 사진 ---------- */
