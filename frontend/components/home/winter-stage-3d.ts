@@ -2,7 +2,7 @@
 // three.js 만 씀(React 밖). components/home/winter-stage.tsx 가 화면에 보일 때만 불러서 붙임
 // 캐릭터 파일: public/models/winter/*.glb (Meshy 리깅 결과를 512px 텍스처·메시 압축으로 줄인 것, 개당 약 0.25~0.37MB)
 // 걷기·달리기 동작: anim-walk.glb / anim-run.glb (믹사모 뼈 이름이 같아 모든 캐릭터에 같이 씀)
-// 눈 던지기·손 흔들기·폴짝 뛰기는 따로 동작 파일 없이 뼈를 코드로 움직임(크레딧 안 듦)
+// 걷다 멈추기·뛰기는 이 두 동작을 섞어서, 눈 던지기·손 흔들기·폴짝 뛰기는 따로 동작 파일 없이 뼈를 코드로 움직임(크레딧 안 듦)
 import * as THREE from "three"
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js"
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js"
@@ -12,9 +12,7 @@ const MODEL_BASE = "/models/winter/"
 
 type Role =
   | { kind: "thrower"; team: -1 | 1 } // 눈싸움: -1 = 왼쪽 편(오른쪽을 봄), 1 = 오른쪽 편
-  | { kind: "walker"; speed: number; range: number; run?: boolean } // 뒤쪽에서 x±range(화면 폭 비율) 사이를 왔다 갔다
-  | { kind: "waver" } // 눈사람 옆에서 손 흔들기
-  | { kind: "hopper" } // 제자리 폴짝폴짝
+  | { kind: "roamer"; x: [number, number]; z: [number, number] } // 정한 구역 안을 걷다·뛰다·멈춰서 놀기
 
 type Cast = { model: string; x: number; z: number; role: Role }
 
@@ -26,18 +24,17 @@ const CAST_WIDE: Cast[] = [
   { model: "dog", x: 0.2, z: 0.45, role: { kind: "thrower", team: 1 } },
   { model: "panda", x: 0.29, z: -0.35, role: { kind: "thrower", team: 1 } },
   { model: "ox", x: 0.37, z: 0.3, role: { kind: "thrower", team: 1 } },
-  // 눈사람 뒤를 왔다 갔다 산책
-  { model: "monkey", x: 0, z: -0.95, role: { kind: "walker", speed: 0.35, range: 0.09 } },
-  // 눈사람 옆에서 손 흔들기
-  { model: "sheep", x: 0.115, z: -0.2, role: { kind: "waver" } },
-  { model: "rat", x: -0.455, z: -0.45, role: { kind: "waver" } },
-  { model: "rooster", x: 0.465, z: -0.4, role: { kind: "hopper" } },
+  { model: "monkey", x: 0, z: -0.95, role: { kind: "roamer", x: [-0.42, 0.42], z: [-1.05, -0.8] } },
+  { model: "sheep", x: 0.1, z: -0.2, role: { kind: "roamer", x: [-0.12, 0.14], z: [-0.25, 0.25] } },
+  { model: "rat", x: -0.455, z: -0.45, role: { kind: "roamer", x: [-0.48, -0.4], z: [-0.7, 0.4] } },
+  { model: "rooster", x: 0.465, z: -0.4, role: { kind: "roamer", x: [0.4, 0.48], z: [-0.7, 0.4] } },
 ]
 const CAST_NARROW: Cast[] = [
   { model: "tiger", x: -0.3, z: 0.2, role: { kind: "thrower", team: -1 } },
   { model: "rabbit", x: -0.16, z: -0.3, role: { kind: "thrower", team: -1 } },
   { model: "dog", x: 0.17, z: 0.3, role: { kind: "thrower", team: 1 } },
   { model: "panda", x: 0.31, z: -0.2, role: { kind: "thrower", team: 1 } },
+  { model: "monkey", x: 0, z: -0.95, role: { kind: "roamer", x: [-0.4, 0.4], z: [-1.05, -0.85] } },
 ]
 
 const tmpA = new THREE.Vector3()
@@ -66,6 +63,8 @@ function aimBone(bone: THREE.Object3D, child: THREE.Object3D, dir: THREE.Vector3
 
 const ease = (t: number) => t * t * (3 - 2 * t)
 const clamp01 = (t: number) => Math.max(0, Math.min(1, t))
+const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v))
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t
 
 type Actor = {
   cast: Cast
@@ -81,6 +80,14 @@ type Actor = {
   thrown: boolean
   hitUntil: number
   hop: number
+  // 걷기·뛰기·멈춤
+  acts: { idle?: THREE.AnimationAction; walk?: THREE.AnimationAction; run?: THREE.AnimationAction }
+  w: { idle: number; walk: number; run: number }
+  mode: "idle" | "walk" | "run"
+  until: number
+  play: "look" | "wave" | "hop"
+  target: THREE.Vector3 | null
+  yaw: number
 }
 
 type Snowball = { mesh: THREE.Mesh; from: THREE.Vector3; to: THREE.Vector3; t: number; dur: number; target?: Actor }
@@ -132,10 +139,9 @@ export class WinterStage3D {
     const loader = new GLTFLoader()
     loader.setMeshoptDecoder(MeshoptDecoder)
     const cast = narrow ? CAST_NARROW : CAST_WIDE
-    const needsRun = cast.some((c) => c.role.kind === "walker" && c.role.run)
     const [walk, run] = await Promise.all([
       loader.loadAsync(MODEL_BASE + "anim-walk.glb"),
-      needsRun ? loader.loadAsync(MODEL_BASE + "anim-run.glb") : Promise.resolve(null),
+      loader.loadAsync(MODEL_BASE + "anim-run.glb").catch(() => null),
     ])
     if (this.disposed) return
     this.walkClip = inPlace(walk.animations[0])
@@ -193,22 +199,22 @@ export class WinterStage3D {
       lHand: name("LeftHand"),
     }
     const role = cast.role
-    let baseYaw = 0
-    if (role.kind === "walker") {
-      const clip = role.run ? this.runClip : this.walkClip
-      if (clip) mixer.clipAction(clipFor(clip, body)).play()
-      baseYaw = Math.PI / 2 - 0.35
-    } else {
-      // 서 있는 캐릭터는 걷기 동작 첫 장면(팔 내린 자세)을 바탕으로 둠
-      if (this.walkClip) {
-        const a = mixer.clipAction(clipFor(this.walkClip, body))
-        a.play()
-        a.paused = true
-        a.time = 0.02
-      }
-      if (role.kind === "thrower") baseYaw = role.team === -1 ? 0.95 : -0.95
-      else baseYaw = role.kind === "waver" ? 0.35 : -0.35
+    // 서 있는 자세는 걷기 동작 첫 장면(팔 내린 자세). 걷기·뛰기와 무게를 섞어 자연스럽게 넘어감
+    const acts: Actor["acts"] = {}
+    if (this.walkClip) {
+      acts.idle = mixer.clipAction(clipFor(this.walkClip, body))
+      acts.idle.play()
+      acts.idle.paused = true
+      acts.idle.time = 0.02
+      acts.walk = mixer.clipAction(clipFor(this.walkClip, body))
+      acts.walk.play().setEffectiveWeight(0)
+      acts.walk.time = Math.random() * this.walkClip.duration
     }
+    if (this.runClip) {
+      acts.run = mixer.clipAction(clipFor(this.runClip, body))
+      acts.run.play().setEffectiveWeight(0)
+    }
+    const baseYaw = role.kind === "thrower" ? (role.team === -1 ? 0.95 : -0.95) : 0.3 * (index % 2 ? 1 : -1)
     mixer.update(0)
     // 키 맞추기: 뼈 위치(머리 끝 ~ 발끝)로 실제 키를 재서 모든 캐릭터를 키 1 로, 발바닥은 y=0 에
     body.updateMatrixWorld(true)
@@ -235,7 +241,14 @@ export class WinterStage3D {
       throwStart: -10,
       thrown: false,
       hitUntil: 0,
-      hop: role.kind === "walker" ? 1 : 0,
+      hop: 0,
+      acts,
+      w: { idle: 1, walk: 0, run: 0 },
+      mode: "idle",
+      until: 0.5 + Math.random() * 2.5,
+      play: "look",
+      target: null,
+      yaw: baseYaw,
     }
     this.actors.push(actor)
     this.place(actor)
@@ -342,39 +355,93 @@ export class WinterStage3D {
     this.time += dt
     const t = this.time
     for (const a of this.actors) {
-      a.mixer.update(dt)
       const role = a.cast.role
-      if (role.kind === "walker") {
-        // 끝에 닿으면 돌아서 반대로 (돌 때는 천천히 몸을 돌림)
-        const cx = a.cast.x * this.worldW
-        const half = role.range * this.worldW
-        const dir = a.hop >= 0 ? 1 : -1 // hop 칸을 걷는 방향으로 씀(+1/-1)
-        const speed = Math.abs(role.speed)
-        a.root.position.x += dir * speed * dt
-        if (a.root.position.x > cx + half) a.hop = -1
-        if (a.root.position.x < cx - half) a.hop = 1
-        const want = (a.hop >= 0 ? 1 : -1) * (Math.PI / 2 - 0.35)
-        a.root.rotation.y += (want - a.root.rotation.y) * Math.min(1, dt * 6)
-        continue
-      }
-      // 숨쉬기·살짝 흔들기
-      const breathe = Math.sin(t * 2.2 + a.phase) * 0.012
-      a.root.position.y = Math.max(0, a.hop) + breathe * 0.2
-      a.root.rotation.y = a.baseYaw + Math.sin(t * 0.7 + a.phase) * 0.08
+      if (role.kind === "roamer") this.thinkRoamer(a, t)
+      const moving = this.move(a, dt)
+      this.blend(a, dt)
+      a.mixer.update(dt)
       a.root.rotation.z = 0
-
-      if (role.kind === "thrower") this.stepThrower(a, t)
-      else if (role.kind === "waver") this.stepWaver(a, t)
-      else this.stepHopper(a, t)
-
-      // 맞았을 때: 뒤로 살짝 휘청
+      if (moving) {
+        a.root.position.y = 0
+      } else {
+        // 멈춰 있을 때: 숨쉬기·살짝 두리번
+        const breathe = Math.sin(t * 2.2 + a.phase) * 0.012
+        a.root.position.y = Math.max(0, a.hop) + breathe * 0.2
+        const look = a.play === "look" && role.kind === "roamer" ? Math.sin(t * 0.9 + a.phase) * 0.35 : Math.sin(t * 0.7 + a.phase) * 0.08
+        this.turn(a, a.yaw + look, dt, 4)
+        if (role.kind === "thrower") this.stepThrower(a, t)
+        else if (a.play === "wave") this.stepWaver(a, t)
+        else if (a.play === "hop") this.stepHopper(a, t)
+      }
       if (t < a.hitUntil) {
         const k = Math.sin(((a.hitUntil - t) / 0.6) * Math.PI)
-        a.root.rotation.z = -0.25 * k * (a.cast.role.kind === "thrower" ? a.cast.role.team : 1)
+        a.root.rotation.z = -0.25 * k * (role.kind === "thrower" ? role.team : 1)
       }
     }
     this.stepSnowballs(dt)
     this.stepPuffs(dt)
+  }
+
+  // 돌아다니는 캐릭터: 멈춰서 놀다가 → 구역 안 아무 곳으로 걷거나 뛰어감 → 다시 멈춤
+  private thinkRoamer(a: Actor, t: number) {
+    const role = a.cast.role
+    if (role.kind !== "roamer" || a.mode !== "idle" || t < a.until) return
+    const W = this.worldW
+    const cur = a.root.position
+    let tx = cur.x
+    let tz = cur.z
+    for (let i = 0; i < 6; i++) {
+      tx = lerp(role.x[0], role.x[1], Math.random()) * W
+      tz = lerp(role.z[0], role.z[1], Math.random())
+      if (Math.hypot(tx - cur.x, tz - cur.z) > 0.6) break
+    }
+    const far = Math.hypot(tx - cur.x, tz - cur.z) > 2.2
+    a.target = new THREE.Vector3(tx, 0, tz)
+    a.mode = a.acts.run && (far ? Math.random() < 0.7 : Math.random() < 0.3) ? "run" : "walk"
+  }
+
+  // 목표 쪽으로 이동. 도착하면 멈추고 다음 놀이를 고름
+  private move(a: Actor, dt: number) {
+    if (!a.target || a.mode === "idle") return false
+    const p = a.root.position
+    const dx = a.target.x - p.x
+    const dz = a.target.z - p.z
+    const d = Math.hypot(dx, dz)
+    if (d < 0.05) {
+      a.target = null
+      a.mode = "idle"
+      if (a.cast.role.kind === "thrower") {
+        a.nextThrow = this.time + 0.4 + Math.random()
+      } else {
+        a.until = this.time + 1.8 + Math.random() * 3
+        const r = Math.random()
+        a.play = r < 0.4 ? "look" : r < 0.7 ? "wave" : "hop"
+        a.yaw = (Math.random() - 0.5) * 1.2
+      }
+      return false
+    }
+    const speed = a.mode === "run" ? 1.35 : 0.5
+    const k = Math.min(1, (speed * dt) / d)
+    p.x += dx * k
+    p.z += dz * k
+    this.turn(a, Math.atan2(dx, dz), dt, 8)
+    return true
+  }
+
+  private turn(a: Actor, want: number, dt: number, rate: number) {
+    let diff = want - a.root.rotation.y
+    diff = Math.atan2(Math.sin(diff), Math.cos(diff))
+    a.root.rotation.y += diff * Math.min(1, dt * rate)
+  }
+
+  private blend(a: Actor, dt: number) {
+    const k = Math.min(1, dt * 7)
+    const goal = { idle: a.mode === "idle" ? 1 : 0, walk: a.mode === "walk" ? 1 : 0, run: a.mode === "run" ? 1 : 0 }
+    if (!a.acts.run && goal.run) goal.walk = 1
+    for (const key of ["idle", "walk", "run"] as const) {
+      a.w[key] += (goal[key] - a.w[key]) * (dt === 0 ? 1 : k)
+      a.acts[key]?.setEffectiveWeight(a.w[key])
+    }
   }
 
   private stepThrower(a: Actor, t: number) {
@@ -410,7 +477,20 @@ export class WinterStage3D {
       }
     } else {
       // 다음 던지기 시간: 2.5~5초 뒤
-      if (T >= 1.1 && a.nextThrow <= a.throwStart) a.nextThrow = t + 2.5 + Math.random() * 2.5
+      if (T >= 1.1 && a.nextThrow <= a.throwStart) {
+        a.nextThrow = t + 2.5 + Math.random() * 2.5
+        // 던진 뒤 가끔 자리를 옮김(피하듯 뛰거나 걸어서)
+        if (Math.random() < 0.45 && a.cast.role.kind === "thrower") {
+          const W = this.worldW
+          const team = a.cast.role.team
+          const hx = a.cast.x * W
+          const x = hx + (Math.random() - 0.5) * 0.14 * W
+          const lim = 0.12 * W
+          a.target = new THREE.Vector3(team < 0 ? Math.min(x, -lim) : Math.max(x, lim), 0, clamp(a.cast.z + (Math.random() - 0.5) * 0.8, -0.6, 0.6))
+          a.mode = Math.random() < 0.6 ? "run" : "walk"
+          a.nextThrow = Infinity
+        }
+      }
     }
     // 맞은 뒤 폴짝
     if (a.hop > 0 || t < a.hitUntil) a.hop = Math.max(0, Math.sin(clamp01(1 - (a.hitUntil - t) / 0.6) * Math.PI) * 0.12)

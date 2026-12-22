@@ -6,12 +6,14 @@ import { Globe, Moon, Sun } from "lucide-react"
 import { LanguageSelector } from "@/components/ui/language-selector"
 import { EffectsToggle } from "@/components/effects/effects-toggle"
 import { setSiteTheme, useSiteTheme } from "@/lib/site-theme"
+import { useTopPanel } from "@/lib/top-panel"
 
 // 상단 오른쪽 '설정' 버튼 하나 (hj 12-21): 누르면 작은 창에서 언어·라이트/다크·노래(마우스 효과 포함)를 한곳에서 고름
 export function SiteSettings() {
   const [open, setOpen] = useState(false)
   const [theme] = useSiteTheme()
   const boxRef = useRef<HTMLDivElement>(null)
+  useTopPanel("settings", open, () => setOpen(false))
 
   // 바깥을 누르거나 Esc 로 닫기
   useEffect(() => {

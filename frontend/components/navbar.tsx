@@ -1,5 +1,6 @@
 "use client"
 
+import { useTopPanel } from "@/lib/top-panel"
 import * as React from "react"
 import { useState, useEffect, useRef } from "react"
 import { createPortal } from "react-dom"
@@ -79,6 +80,7 @@ export function Navbar({
   const likedCount = saved.likes.popup.length + saved.likes.goods.length + saved.likes.course.length
   const [isScrolled, setIsScrolled] = useState(false)
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
+  useTopPanel("drawer", isMobileMenuOpen, () => setIsMobileMenuOpen(false))
   const [isMounted, setIsMounted] = useState(false)
   // 관리자 메뉴는 서버가 관리자 세션을 확인한 경우에만 표시
   // 홈이 아닌 화면은 currentUser 를 넘기지 않으므로 저장된 로그인 정보를 직접 읽음 (사이드탭 맨 아래 카드용)
@@ -112,6 +114,7 @@ export function Navbar({
   
   // Desktop Dropdown State
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null)
+  useTopPanel("mega", Boolean(activeDropdown), () => setActiveDropdown(null))
 
   // Mobile Accordion State
   const [mobileExpanded, setMobileExpanded] = useState<{ [key: string]: boolean }>({})
@@ -360,7 +363,7 @@ export function Navbar({
         </nav>
 
         {/* Right Actions (Language, Search, Wishlist, Cart & Mobile Toggle) */}
-        <div className="flex items-center gap-1 sm:gap-1.5 flex-shrink-0 z-20">
+        <div onMouseEnter={() => setActiveDropdown(null)} className="flex items-center gap-1 sm:gap-1.5 flex-shrink-0 z-20">
           {/* 설정 버튼 하나: 언어·라이트/다크·노래(마우스 효과) (hj 12-21) */}
           {/* 세계관: 대분류 줄이 아니라 오른쪽 작은 링크 (hj 12-22, 사이드 탭은 머리줄 오른쪽) */}
           <a

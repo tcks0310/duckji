@@ -1,5 +1,6 @@
 "use client"
 
+import { useTopPanel } from "@/lib/top-panel"
 import * as React from "react"
 import { useState, useEffect, useRef } from "react"
 import { motion, AnimatePresence } from "framer-motion"
@@ -30,6 +31,7 @@ export function HeaderAuth({
   const [storedUser, setStoredUser] = useState<UserProfile | null>(null)
   const [isPerksOpen, setIsPerksOpen] = useState(false)
   const [isMenuOpen, setIsMenuOpen] = useState(false)
+  useTopPanel("profile", isMenuOpen, () => setIsMenuOpen(false))
   const rootRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
