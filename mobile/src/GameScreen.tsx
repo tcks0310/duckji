@@ -11,7 +11,7 @@ import { COLORS, GAMES_URL } from "./config"
 import { isSiteUrl, openExternal } from "./links"
 
 // 게임 전용 전체 화면: 사이트 화면 위에 새로 뜨고, 주소창·하단 탭·상태 표시줄 없이 게임만 보여 줌
-// 게임은 https://games.duckji.com/<게임>/ (덕지 사이트와 따로인 게임 전용 주소, 빌드 결과물만 S3 에 있음, 소스는 게임 비공개 레포)
+// 게임은 https://games.duckji.com/<게임>/
 // 로그인은 사이트 웹뷰와 같은 쿠키 저장소를 써서 그대로 이어짐. 이 화면에서만 가로로 돌릴 수 있음
 // 닫기: 왼쪽 위 X, 안드로이드 뒤로 가기, 또는 게임이 postMessage({type:"close"})
 
