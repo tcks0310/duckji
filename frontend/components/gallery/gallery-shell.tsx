@@ -25,7 +25,7 @@ export function GalleryShell({
 }) {
   const shortcuts = useMyPageShortcuts()
   return (
-    <div className="gallery-wine min-h-screen bg-zinc-950 text-zinc-100 flex flex-col selection:bg-emerald-500 selection:text-black">
+    <div className="gallery-wine min-h-screen bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 flex flex-col selection:bg-emerald-500 selection:text-black">
       <Navbar activeTab={activeTab} setActiveTab={() => {}} {...shortcuts} searchQuery="" setSearchQuery={() => {}} />
       <main className="flex-1 pt-28 sm:pt-32 pb-20 app-nav-offset">
         <div className={`${wide ? "max-w-7xl" : "max-w-5xl"} mx-auto px-4 sm:px-6 lg:px-8 space-y-6`}>
@@ -64,7 +64,7 @@ export function StaffBadge() {
 export function Avatar({ name, src, size = 32 }: { name: string; src?: string | null; size?: number }) {
   return (
     <span
-      className="inline-flex shrink-0 items-center justify-center rounded-full overflow-hidden bg-zinc-800 border border-zinc-700 text-zinc-300 font-bold"
+      className="inline-flex shrink-0 items-center justify-center rounded-full overflow-hidden bg-zinc-100 dark:bg-zinc-800 border border-black/10 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 font-bold"
       style={{ width: size, height: size, fontSize: Math.max(11, size * 0.4) }}
     >
       {src ? <img src={src} alt="" className="w-full h-full object-cover" /> : (name || "?").slice(0, 1)}
@@ -77,7 +77,7 @@ export function Avatar({ name, src, size = 32 }: { name: string; src?: string | 
 export function AuthorName({ author, avatar = false, link = true, compact = false }: { author: AuthorInfo; avatar?: boolean; link?: boolean; compact?: boolean }) {
   const isAdminAccount = author.authorId === "admin"
   const name = (
-    <span className="font-semibold text-zinc-200 truncate">{author.authorName}</span>
+    <span className="font-semibold text-zinc-800 dark:text-zinc-200 truncate">{author.authorName}</span>
   )
   if (compact) {
     return (
@@ -92,7 +92,7 @@ export function AuthorName({ author, avatar = false, link = true, compact = fals
         )}
         {author.isStaff && (
           <span title="덕지 운영진" className="inline-flex shrink-0">
-            <BadgeCheck className="w-3.5 h-3.5 text-red-400" aria-label="운영진" />
+            <BadgeCheck className="w-3.5 h-3.5 text-red-600 dark:text-red-400" aria-label="운영진" />
           </span>
         )}
       </span>
@@ -118,7 +118,7 @@ export function Notice({ children, tone = "muted" }: { children: React.ReactNode
   return (
     <div
       className={`p-6 rounded-2xl border text-center text-sm ${
-        tone === "error" ? "bg-red-500/5 border-red-500/30 text-red-400" : "bg-zinc-900/60 border-zinc-800 text-zinc-500"
+        tone === "error" ? "bg-red-500/5 border-red-500/30 text-red-400" : "bg-zinc-50/60 dark:bg-zinc-900/60 border-black/10 dark:border-zinc-800 text-zinc-500"
       }`}
     >
       {children}

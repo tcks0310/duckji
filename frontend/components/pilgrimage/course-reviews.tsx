@@ -11,9 +11,9 @@ const dateText = (v: string | null) => (v ? new Date(v).toLocaleDateString("ko-K
 
 function Avatar({ author, size = "w-10 h-10" }: { author: ReviewAuthor; size?: string }) {
   return author.avatarUrl ? (
-    <img src={author.avatarUrl} alt="" className={`${size} rounded-full object-cover bg-zinc-800 shrink-0`} />
+    <img src={author.avatarUrl} alt="" className={`${size} rounded-full object-cover bg-zinc-100 dark:bg-zinc-800 shrink-0`} />
   ) : (
-    <span className={`${size} rounded-full bg-zinc-800 text-zinc-400 flex items-center justify-center shrink-0`}>
+    <span className={`${size} rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 flex items-center justify-center shrink-0`}>
       <User className="w-1/2 h-1/2" />
     </span>
   )
@@ -34,32 +34,32 @@ function ProfileCard({ author, onClose }: { author: ReviewAuthor; onClose: () =>
     }
   }, [onClose])
   return (
-    <div ref={ref} role="dialog" aria-label={`${author.nickname} 프로필`} className="absolute z-30 left-0 top-full mt-2 w-72 rounded-2xl bg-zinc-950 border border-zinc-700 shadow-xl p-4 space-y-3">
+    <div ref={ref} role="dialog" aria-label={`${author.nickname} 프로필`} className="absolute z-30 left-0 top-full mt-2 w-72 rounded-2xl bg-white dark:bg-zinc-950 border border-black/10 dark:border-zinc-700 shadow-xl p-4 space-y-3">
       <div className="flex items-center gap-3">
         <Avatar author={author} size="w-12 h-12" />
         <div className="min-w-0 flex-1">
-          <div className="text-base font-bold text-white truncate">{author.nickname}</div>
-          {author.joinedAt && <div className="text-sm text-zinc-400">{dateText(author.joinedAt)} 가입</div>}
+          <div className="text-base font-bold text-zinc-900 dark:text-white truncate">{author.nickname}</div>
+          {author.joinedAt && <div className="text-sm text-zinc-500 dark:text-zinc-400">{dateText(author.joinedAt)} 가입</div>}
         </div>
-        <button type="button" onClick={onClose} className="p-1 text-zinc-400 hover:text-white" aria-label="닫기">
+        <button type="button" onClick={onClose} className="p-1 text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white" aria-label="닫기">
           <X className="w-4 h-4" />
         </button>
       </div>
       {!author.withdrawn && (
         <dl className="space-y-2 text-sm">
           <div className="flex items-center justify-between gap-2">
-            <dt className="flex items-center gap-1.5 text-zinc-400">
+            <dt className="flex items-center gap-1.5 text-zinc-500 dark:text-zinc-400">
               <RouteIcon className="w-4 h-4" />
               덕지순례 완주
             </dt>
-            <dd className="font-semibold text-white">{author.completions}곳 완주</dd>
+            <dd className="font-semibold text-zinc-900 dark:text-white">{author.completions}곳 완주</dd>
           </div>
           <div className="flex items-center justify-between gap-2">
-            <dt className="flex items-center gap-1.5 text-zinc-400">
+            <dt className="flex items-center gap-1.5 text-zinc-500 dark:text-zinc-400">
               <Users className="w-4 h-4" />
               스쿼드
             </dt>
-            <dd className="font-semibold text-white text-right">{author.squad ? `${author.squad.name} (${author.squad.size}명)` : "없음"}</dd>
+            <dd className="font-semibold text-zinc-900 dark:text-white text-right">{author.squad ? `${author.squad.name} (${author.squad.size}명)` : "없음"}</dd>
           </div>
         </dl>
       )}
@@ -79,18 +79,18 @@ function ReviewItem({ review }: { review: PilgrimageReview }) {
       </div>
       <div className="min-w-0 flex-1 space-y-1">
         <div className="relative flex items-center gap-2 flex-wrap">
-          <button type="button" onClick={() => setOpen((v) => !v)} className="text-sm font-bold text-white hover:underline underline-offset-2">
+          <button type="button" onClick={() => setOpen((v) => !v)} className="text-sm font-bold text-zinc-900 dark:text-white hover:underline underline-offset-2">
             {a.nickname}
           </button>
-          {review.mine && <span className="px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300 text-xs">내 후기</span>}
+          {review.mine && <span className="px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 text-xs">내 후기</span>}
           {review.completedThis && <span className="px-1.5 py-0.5 rounded bg-emerald-900/60 text-emerald-300 text-xs font-semibold">완주함</span>}
           {open && <ProfileCard author={a} onClose={() => setOpen(false)} />}
         </div>
-        <div className="flex items-center gap-2 text-xs text-zinc-400">
+        <div className="flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
           <Stars value={review.rating} size="w-3.5 h-3.5" />
           <span>{dateText(review.updatedAt)}</span>
         </div>
-        <p className="text-sm text-zinc-200 leading-relaxed break-words">{review.comment}</p>
+        <p className="text-sm text-zinc-800 dark:text-zinc-200 leading-relaxed break-words">{review.comment}</p>
       </div>
     </li>
   )
@@ -146,7 +146,7 @@ export function CourseReviews({
 
   return (
     <section className="space-y-5" aria-labelledby="reviews-title">
-      <h2 id="reviews-title" className="text-lg font-bold text-white">
+      <h2 id="reviews-title" className="text-lg font-bold text-zinc-900 dark:text-white">
         후기 <span className="text-zinc-500 font-normal">{course.reviewCount}</span>
       </h2>
 
@@ -154,16 +154,16 @@ export function CourseReviews({
         {/* 평균 */}
         <div className="py-2 flex md:flex-col items-center md:items-start gap-4 md:gap-2">
           <div>
-            <div className="text-4xl font-bold text-white">{course.avgRating !== null ? course.avgRating.toFixed(1) : "-"}</div>
+            <div className="text-4xl font-bold text-zinc-900 dark:text-white">{course.avgRating !== null ? course.avgRating.toFixed(1) : "-"}</div>
             <Stars value={course.avgRating ?? 0} />
-            <div className="text-sm text-zinc-400 mt-1">{course.reviewCount ? `${course.reviewCount}명이 평가했어요` : "첫 후기를 남겨 주세요"}</div>
+            <div className="text-sm text-zinc-500 dark:text-zinc-400 mt-1">{course.reviewCount ? `${course.reviewCount}명이 평가했어요` : "첫 후기를 남겨 주세요"}</div>
           </div>
           {course.reviewCount > 0 && (
             <ul className="flex-1 w-full space-y-1 md:mt-2">
               {counts.map(({ n, c }) => (
-                <li key={n} className="flex items-center gap-2 text-xs text-zinc-400">
+                <li key={n} className="flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
                   <span className="w-3">{n}</span>
-                  <span className="flex-1 h-1.5 rounded-full bg-zinc-800 overflow-hidden">
+                  <span className="flex-1 h-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
                     <span className="block h-full bg-amber-400" style={{ width: `${reviews.length ? (c / reviews.length) * 100 : 0}%` }} />
                   </span>
                   <span className="w-5 text-right">{c}</span>
@@ -174,10 +174,10 @@ export function CourseReviews({
         </div>
 
         {/* 내 후기 */}
-        <div className="rounded-2xl bg-white/5 p-4 sm:p-5">
+        <div className="rounded-2xl bg-black/5 dark:bg-white/5 p-4 sm:p-5">
           {!isMember ? (
             <div className="h-full flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <p className="text-sm text-zinc-300">로그인하면 별점과 한줄평을 남길 수 있어요.</p>
+              <p className="text-sm text-zinc-700 dark:text-zinc-300">로그인하면 별점과 한줄평을 남길 수 있어요.</p>
               <a href="/login" className="inline-flex justify-center items-center h-10 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold shrink-0">
                 로그인하고 후기 남기기
               </a>
@@ -185,24 +185,24 @@ export function CourseReviews({
           ) : myReview && !editing ? (
             <div className="space-y-2">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-sm font-semibold text-white">내 후기</span>
+                <span className="text-sm font-semibold text-zinc-900 dark:text-white">내 후기</span>
                 <div className="flex gap-2 text-sm">
-                  <button type="button" onClick={() => setEditing(true)} className="text-zinc-300 hover:text-white underline underline-offset-2">
+                  <button type="button" onClick={() => setEditing(true)} className="text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white underline underline-offset-2">
                     고치기
                   </button>
-                  <button type="button" onClick={remove} disabled={busy} className="text-zinc-400 hover:text-red-300 underline underline-offset-2">
+                  <button type="button" onClick={remove} disabled={busy} className="text-zinc-500 dark:text-zinc-400 hover:text-red-600 dark:hover:text-red-300 underline underline-offset-2">
                     지우기
                   </button>
                 </div>
               </div>
               <Stars value={myReview.rating} />
-              <p className="text-sm text-zinc-200">{myReview.comment}</p>
-              {myReview.hidden && <p className="text-xs text-amber-300">운영 정책에 따라 다른 사람에게는 보이지 않는 후기예요.</p>}
+              <p className="text-sm text-zinc-800 dark:text-zinc-200">{myReview.comment}</p>
+              {myReview.hidden && <p className="text-xs text-amber-600 dark:text-amber-300">운영 정책에 따라 다른 사람에게는 보이지 않는 후기예요.</p>}
             </div>
           ) : (
             <form onSubmit={submit} className="space-y-3">
               <div className="flex items-center gap-3 flex-wrap">
-                <span className="text-sm font-semibold text-white">{myReview ? "후기 고치기" : "어땠나요?"}</span>
+                <span className="text-sm font-semibold text-zinc-900 dark:text-white">{myReview ? "후기 고치기" : "어땠나요?"}</span>
                 <div className="flex gap-1" role="radiogroup" aria-label="별점">
                   {[1, 2, 3, 4, 5].map((n) => (
                     <button
@@ -214,11 +214,11 @@ export function CourseReviews({
                       onClick={() => setRating(n)}
                       className="p-0.5"
                     >
-                      <Star className={`w-7 h-7 ${n <= rating ? "fill-amber-400 text-amber-400" : "text-zinc-600 hover:text-zinc-400"}`} />
+                      <Star className={`w-7 h-7 ${n <= rating ? "fill-amber-400 text-amber-600 dark:text-amber-400" : "text-zinc-600 hover:text-zinc-500 dark:hover:text-zinc-400"}`} />
                     </button>
                   ))}
                 </div>
-                {rating > 0 && <span className="text-sm text-zinc-400">{rating}점</span>}
+                {rating > 0 && <span className="text-sm text-zinc-500 dark:text-zinc-400">{rating}점</span>}
               </div>
               <div className="relative">
                 <input
@@ -226,16 +226,16 @@ export function CourseReviews({
                   onChange={(e) => setComment(e.target.value.slice(0, REVIEW_MAX))}
                   maxLength={REVIEW_MAX}
                   placeholder="한줄평 (예: 동선이 짧아서 반나절 나들이로 딱 좋아요)"
-                  className="w-full h-11 bg-zinc-950 border border-zinc-700 rounded-xl pl-3 pr-16 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500"
+                  className="w-full h-11 bg-white dark:bg-zinc-950 border border-black/10 dark:border-zinc-700 rounded-xl pl-3 pr-16 text-sm text-zinc-900 dark:text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500"
                 />
                 <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-zinc-500">
                   {comment.length}/{REVIEW_MAX}
                 </span>
               </div>
-              {error && <p className="text-sm text-red-300">{error}</p>}
+              {error && <p className="text-sm text-red-600 dark:text-red-300">{error}</p>}
               <div className="flex gap-2 justify-end">
                 {myReview && (
-                  <button type="button" onClick={() => setEditing(false)} className="h-10 px-4 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-sm text-zinc-200">
+                  <button type="button" onClick={() => setEditing(false)} className="h-10 px-4 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-sm text-zinc-800 dark:text-zinc-200">
                     취소
                   </button>
                 )}
@@ -249,13 +249,13 @@ export function CourseReviews({
       </div>
 
       {reviews.length > 0 ? (
-        <ul className="divide-y divide-zinc-800 border-y border-zinc-800">
+        <ul className="divide-y divide-black/10 dark:divide-zinc-800 border-y border-black/10 dark:border-zinc-800">
           {reviews.map((r) => (
             <ReviewItem key={r.key} review={r} />
           ))}
         </ul>
       ) : (
-        <p className="text-sm text-zinc-400 py-4">아직 후기가 없어요.</p>
+        <p className="text-sm text-zinc-500 dark:text-zinc-400 py-4">아직 후기가 없어요.</p>
       )}
     </section>
   )

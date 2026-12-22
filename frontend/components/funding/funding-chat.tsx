@@ -68,7 +68,7 @@ export function FundingChat({
   }
 
   const mine = tone === "admin" ? "bg-sky-700 text-white" : "bg-emerald-400 text-zinc-950"
-  const theirs = tone === "admin" ? "bg-zinc-800 text-zinc-100" : "bg-white/[0.06] text-zinc-100"
+  const theirs = tone === "admin" ? "bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100" : "bg-black/[0.06] dark:bg-white/[0.06] text-zinc-900 dark:text-zinc-100"
 
   return (
     <div className="flex flex-col">
@@ -76,13 +76,13 @@ export function FundingChat({
         {messages === null ? (
           <p className="text-sm text-zinc-500">불러오는 중...</p>
         ) : messages.length === 0 ? (
-          <p className="text-sm text-zinc-400 leading-relaxed">{emptyText}</p>
+          <p className="text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed">{emptyText}</p>
         ) : (
           messages.map((m) => {
             const isMine = m.sender === me
             return (
               <div key={m.id} className={`flex flex-col ${isMine ? "items-end" : "items-start"}`}>
-                {!isMine && <span className="text-xs text-zinc-400 mb-1">{m.senderName || (m.sender === "admin" ? "덕지 담당자" : "개설자")}</span>}
+                {!isMine && <span className="text-xs text-zinc-500 dark:text-zinc-400 mb-1">{m.senderName || (m.sender === "admin" ? "덕지 담당자" : "개설자")}</span>}
                 <div className={`max-w-[85%] rounded-2xl px-3.5 py-2 text-sm leading-relaxed whitespace-pre-wrap break-words ${isMine ? mine : theirs}`}>{m.content}</div>
                 <span className="text-[11px] text-zinc-500 mt-1 tabular-nums">{time(m.createdAt)}</span>
               </div>
@@ -90,8 +90,8 @@ export function FundingChat({
           })
         )}
       </div>
-      {error && <p className="text-sm text-red-300 py-1">{error}</p>}
-      <form onSubmit={submit} className="flex items-end gap-2 border-t border-zinc-800 pt-3">
+      {error && <p className="text-sm text-red-600 dark:text-red-300 py-1">{error}</p>}
+      <form onSubmit={submit} className="flex items-end gap-2 border-t border-black/10 dark:border-zinc-800 pt-3">
         <textarea
           value={text}
           onChange={(e) => setText(e.target.value)}
@@ -104,7 +104,7 @@ export function FundingChat({
           rows={2}
           maxLength={2000}
           placeholder={placeholder}
-          className="flex-1 bg-transparent resize-none text-sm text-white placeholder-zinc-500 focus:outline-none py-1.5"
+          className="flex-1 bg-transparent resize-none text-sm text-zinc-900 dark:text-white placeholder-zinc-500 focus:outline-none py-1.5"
         />
         <button
           type="submit"

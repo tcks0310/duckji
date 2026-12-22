@@ -168,7 +168,7 @@ export function DatePicker({
     minutes.sort()
   }
 
-  const sel = "bg-zinc-900 border border-zinc-700 rounded-md px-1.5 py-1 text-sm text-zinc-100 focus:outline-none focus:border-zinc-500"
+  const sel = "bg-zinc-50 dark:bg-zinc-900 border border-black/10 dark:border-zinc-700 rounded-md px-1.5 py-1 text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-black/30 dark:focus:border-zinc-500"
   const text = label(value, withTime)
 
   return (
@@ -214,7 +214,7 @@ export function DatePicker({
                 onChange("")
               }
             }}
-            className="hidden shrink-0 rounded p-0.5 text-zinc-500 hover:text-zinc-200 sm:inline-flex"
+            className="hidden shrink-0 rounded p-0.5 text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 sm:inline-flex"
           >
             <X className="h-3.5 w-3.5" />
           </span>
@@ -241,10 +241,10 @@ export function DatePicker({
             role="dialog"
             aria-label={ariaLabel || "날짜 선택"}
             style={{ position: "fixed", top: pos.top, left: pos.left, width: 288 }}
-            className="z-[20000] rounded-xl border border-zinc-700 bg-zinc-950 p-3 text-zinc-100 shadow-2xl shadow-black/60"
+            className="z-[20000] rounded-xl border border-black/10 dark:border-zinc-700 bg-white dark:bg-zinc-950 p-3 text-zinc-900 dark:text-zinc-100 shadow-2xl shadow-black/60"
           >
             <div className="mb-2 flex items-center gap-1">
-              <button type="button" onClick={() => shift(-1)} aria-label="이전 달" className="rounded-md p-1.5 text-zinc-400 hover:bg-zinc-800 hover:text-white">
+              <button type="button" onClick={() => shift(-1)} aria-label="이전 달" className="rounded-md p-1.5 text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-white">
                 <ChevronLeft className="h-4 w-4" />
               </button>
               <div className="flex flex-1 items-center justify-center gap-1">
@@ -263,7 +263,7 @@ export function DatePicker({
                   ))}
                 </select>
               </div>
-              <button type="button" onClick={() => shift(1)} aria-label="다음 달" className="rounded-md p-1.5 text-zinc-400 hover:bg-zinc-800 hover:text-white">
+              <button type="button" onClick={() => shift(1)} aria-label="다음 달" className="rounded-md p-1.5 text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-white">
                 <ChevronRight className="h-4 w-4" />
               </button>
             </div>
@@ -294,7 +294,7 @@ export function DatePicker({
                         ? "bg-zinc-100 font-bold text-zinc-900"
                         : off
                           ? "cursor-not-allowed text-zinc-700"
-                          : `hover:bg-zinc-800 ${ds === today ? "font-bold text-amber-400 ring-1 ring-inset ring-zinc-700" : i % 7 === 0 ? "text-rose-300" : i % 7 === 6 ? "text-sky-300" : "text-zinc-200"}`
+                          : `hover:bg-zinc-800 ${ds === today ? "font-bold text-amber-600 dark:text-amber-400 ring-1 ring-inset ring-zinc-700" : i % 7 === 0 ? "text-rose-600 dark:text-rose-300" : i % 7 === 6 ? "text-sky-600 dark:text-sky-300" : "text-zinc-800 dark:text-zinc-200"}`
                     }`}
                   >
                     {d}
@@ -304,7 +304,7 @@ export function DatePicker({
             </div>
 
             {withTime && (
-              <div className="mt-3 flex items-center gap-2 border-t border-zinc-800 pt-3 text-sm text-zinc-400">
+              <div className="mt-3 flex items-center gap-2 border-t border-black/10 dark:border-zinc-800 pt-3 text-sm text-zinc-500 dark:text-zinc-400">
                 <span>시간</span>
                 <select aria-label="시" value={hh} disabled={!parsed} onChange={(e) => parsed && emit(parsed.date, `${e.target.value}:${mm}`)} className={`${sel} disabled:opacity-40`}>
                   {hours.map((h) => (
@@ -323,7 +323,7 @@ export function DatePicker({
               </div>
             )}
 
-            <div className="mt-3 flex items-center justify-between border-t border-zinc-800 pt-2 text-xs">
+            <div className="mt-3 flex items-center justify-between border-t border-black/10 dark:border-zinc-800 pt-2 text-xs">
               <button
                 type="button"
                 disabled={outOfRange(today)}
@@ -332,13 +332,13 @@ export function DatePicker({
                   setView({ y: t.y, m: t.m })
                   pick(today)
                 }}
-                className="rounded-md px-2 py-1 text-zinc-300 hover:bg-zinc-800 disabled:opacity-40"
+                className="rounded-md px-2 py-1 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 disabled:opacity-40"
               >
                 오늘
               </button>
               <div className="flex gap-1">
                 {clearable && !required && value && (
-                  <button type="button" onClick={() => onChange("")} className="rounded-md px-2 py-1 text-zinc-500 hover:bg-zinc-800 hover:text-zinc-200">
+                  <button type="button" onClick={() => onChange("")} className="rounded-md px-2 py-1 text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-800 dark:hover:text-zinc-200">
                     지우기
                   </button>
                 )}
@@ -348,7 +348,7 @@ export function DatePicker({
                     setOpen(false)
                     triggerRef.current?.focus()
                   }}
-                  className="rounded-md px-2 py-1 text-zinc-300 hover:bg-zinc-800"
+                  className="rounded-md px-2 py-1 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800"
                 >
                   {withTime ? "확인" : "닫기"}
                 </button>

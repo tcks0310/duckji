@@ -10,13 +10,13 @@ import { dropHighlight, useImageDrop } from "@/lib/use-image-drop"
 // 스토어 문의 폼 공통 칸 (덕지몰 견적 신청)
 
 export const fieldClass =
-  "w-full bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-zinc-400 [color-scheme:dark]"
+  "w-full bg-white dark:bg-zinc-950 border border-black/10 dark:border-zinc-700 rounded-lg px-3 py-2.5 text-sm text-zinc-900 dark:text-white placeholder-zinc-500 focus:outline-none focus:border-black/30 dark:focus:border-zinc-400 [color-scheme:light] dark:[color-scheme:dark]"
 
 export function FieldLabel({ children, required, htmlFor }: { children: React.ReactNode; required?: boolean; htmlFor?: string }) {
   return (
-    <label htmlFor={htmlFor} className="block text-sm font-semibold text-zinc-200 mb-1.5">
+    <label htmlFor={htmlFor} className="block text-sm font-semibold text-zinc-800 dark:text-zinc-200 mb-1.5">
       {children}
-      {required && <span className="text-amber-400 ml-0.5">*</span>}
+      {required && <span className="text-amber-600 dark:text-amber-400 ml-0.5">*</span>}
     </label>
   )
 }
@@ -66,7 +66,7 @@ export function EmailField({ value, onChange, id }: { value: string; onChange: (
           }}
           className={`${fieldClass} min-w-0 flex-1`}
         />
-        <span className="text-zinc-400 shrink-0">@</span>
+        <span className="text-zinc-500 dark:text-zinc-400 shrink-0">@</span>
         <select
           aria-label="이메일 도메인"
           value={domain}
@@ -146,11 +146,11 @@ export function AttachmentField({
       <label
         {...dropProps}
         className={`flex flex-col items-center justify-center gap-1 px-4 py-6 rounded-lg border border-dashed text-center transition-colors ${
-          room > 0 ? "border-zinc-600 bg-zinc-950 hover:border-zinc-400 cursor-pointer" : "border-zinc-800 bg-zinc-950/50 cursor-not-allowed"
+          room > 0 ? "border-black/15 dark:border-zinc-600 bg-white dark:bg-zinc-950 hover:border-black/30 dark:hover:border-zinc-400 cursor-pointer" : "border-black/10 dark:border-zinc-800 bg-white/50 dark:bg-zinc-950/50 cursor-not-allowed"
         } ${dragging ? dropHighlight : ""}`}
       >
-        {uploading > 0 ? <Loader2 className="w-5 h-5 text-zinc-400 animate-spin" /> : <ImagePlus className="w-5 h-5 text-zinc-400" />}
-        <span className="text-sm text-zinc-200">
+        {uploading > 0 ? <Loader2 className="w-5 h-5 text-zinc-500 dark:text-zinc-400 animate-spin" /> : <ImagePlus className="w-5 h-5 text-zinc-500 dark:text-zinc-400" />}
+        <span className="text-sm text-zinc-800 dark:text-zinc-200">
           {uploading > 0 ? "올리는 중..." : room > 0 ? "사진을 고르거나 여기로 끌어다 놓으세요" : `최대 ${max}장까지 올릴 수 있습니다`}
         </span>
         <span className="text-xs text-zinc-500">JPG, PNG, WEBP · 한 장 10MB 이하 · 최대 {max}장</span>
@@ -166,12 +166,12 @@ export function AttachmentField({
           }}
         />
       </label>
-      {error && <p className="text-sm text-red-400">{error}</p>}
+      {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
       {value.length > 0 && (
         <ul className="grid grid-cols-3 sm:grid-cols-5 gap-2">
           {value.map((a, i) => (
             <li key={a.url} className="relative">
-              <img src={a.preview} alt={a.name} className="w-full aspect-square rounded-lg object-cover bg-zinc-900 border border-zinc-800" />
+              <img src={a.preview} alt={a.name} className="w-full aspect-square rounded-lg object-cover bg-zinc-50 dark:bg-zinc-900 border border-black/10 dark:border-zinc-800" />
               <button
                 type="button"
                 onClick={() => onChange(value.filter((_, j) => j !== i))}

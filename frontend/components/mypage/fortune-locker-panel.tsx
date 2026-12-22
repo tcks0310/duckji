@@ -115,56 +115,56 @@ export function FortuneLockerPanel() {
       <section className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <Link
           href="/play/saju-deep/"
-          className="rounded-xl border border-amber-400/30 bg-zinc-900/70 hover:border-amber-400 p-4 space-y-1.5 transition-all"
+          className="rounded-xl border border-amber-400/30 bg-zinc-50/70 dark:bg-zinc-900/70 hover:border-amber-400 p-4 space-y-1.5 transition-all"
         >
-          <Sparkles className="w-5 h-5 text-amber-300" />
-          <div className="text-sm font-black text-white">운세·MBTI</div>
-          <div className="text-[11px] text-zinc-400">결과 DB 평생 보관</div>
+          <Sparkles className="w-5 h-5 text-amber-600 dark:text-amber-300" />
+          <div className="text-sm font-black text-zinc-900 dark:text-white">운세·MBTI</div>
+          <div className="text-[11px] text-zinc-500 dark:text-zinc-400">결과 DB 평생 보관</div>
         </Link>
         <Link
           href="/play/"
-          className="rounded-xl border border-zinc-800 bg-zinc-900/70 hover:border-sky-400/60 p-4 space-y-1.5 transition-all"
+          className="rounded-xl border border-black/10 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/70 hover:border-sky-400/60 p-4 space-y-1.5 transition-all"
         >
-          <Gamepad2 className="w-5 h-5 text-sky-300" />
-          <div className="text-sm font-black text-white">게임 기록</div>
-          <div className="text-[11px] text-zinc-400">리더보드 & 랭킹</div>
+          <Gamepad2 className="w-5 h-5 text-sky-600 dark:text-sky-300" />
+          <div className="text-sm font-black text-zinc-900 dark:text-white">게임 기록</div>
+          <div className="text-[11px] text-zinc-500 dark:text-zinc-400">리더보드 & 랭킹</div>
         </Link>
         <Link
           href="/mypage/liked/"
-          className="rounded-xl border border-zinc-800 bg-zinc-900/70 hover:border-rose-400/60 p-4 space-y-1.5 transition-all"
+          className="rounded-xl border border-black/10 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/70 hover:border-rose-400/60 p-4 space-y-1.5 transition-all"
         >
-          <Bookmark className="w-5 h-5 text-rose-300" />
-          <div className="text-sm font-black text-white">일정 북마크</div>
-          <div className="text-[11px] text-zinc-400">찜한 팝업·일정</div>
+          <Bookmark className="w-5 h-5 text-rose-600 dark:text-rose-300" />
+          <div className="text-sm font-black text-zinc-900 dark:text-white">일정 북마크</div>
+          <div className="text-[11px] text-zinc-500 dark:text-zinc-400">찜한 팝업·일정</div>
         </Link>
         <Link
           href="/community/duckroom/"
-          className="rounded-xl border border-zinc-800 bg-zinc-900/70 hover:border-emerald-400/60 p-4 space-y-1.5 transition-all"
+          className="rounded-xl border border-black/10 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/70 hover:border-emerald-400/60 p-4 space-y-1.5 transition-all"
         >
-          <Home className="w-5 h-5 text-emerald-300" />
-          <div className="text-sm font-black text-white">내 덕룸</div>
-          <div className="text-[11px] text-zinc-400">나만의 공간 꾸미기</div>
+          <Home className="w-5 h-5 text-emerald-600 dark:text-emerald-300" />
+          <div className="text-sm font-black text-zinc-900 dark:text-white">내 덕룸</div>
+          <div className="text-[11px] text-zinc-500 dark:text-zinc-400">나만의 공간 꾸미기</div>
         </Link>
       </section>
 
       {/* 결제 완료 해금 상품 (평생 열람) */}
       <section className="space-y-3">
         <div className="flex items-center justify-between gap-2">
-          <h3 className="text-base font-black text-white flex items-center gap-2">
-            <Crown className="w-4 h-4 text-amber-300" />
+          <h3 className="text-base font-black text-zinc-900 dark:text-white flex items-center gap-2">
+            <Crown className="w-4 h-4 text-amber-600 dark:text-amber-300" />
             해금된 유료 리포트 (평생 보관)
           </h3>
-          <Link href="/mypage/charge/" className="text-xs font-bold text-amber-300 hover:underline">
+          <Link href="/mypage/charge/" className="text-xs font-bold text-amber-600 dark:text-amber-300 hover:underline">
             상품 보기 →
           </Link>
         </div>
 
         {loading ? (
-          <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-6 text-sm text-zinc-400">
+          <div className="rounded-xl border border-black/10 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/50 p-6 text-sm text-zinc-500 dark:text-zinc-400">
             보관함을 불러오는 중입니다...
           </div>
         ) : unlocks.length === 0 ? (
-          <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-6 text-sm text-zinc-400 space-y-3">
+          <div className="rounded-xl border border-black/10 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/50 p-6 text-sm text-zinc-500 dark:text-zinc-400 space-y-3">
             <p>아직 결제해 해금한 유료 운세·MBTI 리포트가 없어요.</p>
             <div className="flex flex-wrap gap-2">
               <Link
@@ -175,7 +175,7 @@ export function FortuneLockerPanel() {
               </Link>
               <Link
                 href="/play/saju-deep/"
-                className="inline-flex items-center gap-1 px-3.5 py-2 rounded-lg border border-zinc-700 text-zinc-200 font-bold text-xs"
+                className="inline-flex items-center gap-1 px-3.5 py-2 rounded-lg border border-black/10 dark:border-zinc-700 text-zinc-800 dark:text-zinc-200 font-bold text-xs"
               >
                 심층 사주 무료 맛보기 →
               </Link>
@@ -191,16 +191,16 @@ export function FortuneLockerPanel() {
               return (
                 <div
                   key={u.orderId}
-                  className="rounded-xl border border-amber-400/45 bg-gradient-to-r from-amber-500/10 to-zinc-950 p-4 flex flex-wrap items-center justify-between gap-3"
+                  className="rounded-xl border border-amber-400/45 bg-gradient-to-r from-amber-500/10 to-white dark:to-zinc-950 p-4 flex flex-wrap items-center justify-between gap-3"
                 >
                   <div className="space-y-0.5">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="text-xs font-black px-2 py-0.5 rounded-full bg-amber-400 text-zinc-950">
                         PREMIUM
                       </span>
-                      <span className="text-sm font-black text-white">{meta.label}</span>
+                      <span className="text-sm font-black text-zinc-900 dark:text-white">{meta.label}</span>
                     </div>
-                    <div className="text-xs text-zinc-400">
+                    <div className="text-xs text-zinc-500 dark:text-zinc-400">
                       결제일 {fmtDate(u.paidAt)} · {u.amount.toLocaleString()}원 · 주문번호 {u.orderId}
                     </div>
                   </div>
@@ -220,15 +220,15 @@ export function FortuneLockerPanel() {
 
       {/* DB 저장된 운세·MBTI 분석 기록 */}
       <section className="space-y-3">
-        <h3 className="text-base font-black text-white">내 운세·MBTI 저장 기록</h3>
+        <h3 className="text-base font-black text-zinc-900 dark:text-white">내 운세·MBTI 저장 기록</h3>
         {loading ? (
-          <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-6 text-sm text-zinc-400">불러오는 중...</div>
+          <div className="rounded-xl border border-black/10 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/50 p-6 text-sm text-zinc-500 dark:text-zinc-400">불러오는 중...</div>
         ) : records.length === 0 ? (
-          <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-6 text-sm text-zinc-400">
+          <div className="rounded-xl border border-black/10 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/50 p-6 text-sm text-zinc-500 dark:text-zinc-400">
             로그인 상태로 심층 MBTI나 심층 사주풀이를 완료하면 결과가 이곳에 자동으로 영구 저장됩니다.
           </div>
         ) : (
-          <div className="divide-y divide-zinc-800 border-y border-zinc-800">
+          <div className="divide-y divide-black/10 dark:divide-zinc-800 border-y border-black/10 dark:border-zinc-800">
             {records.map((rec) => {
               const mbtiCode = rec.payload_json?.code || rec.payload_json?.mbti || ""
               const href =
@@ -242,8 +242,8 @@ export function FortuneLockerPanel() {
               return (
                 <div key={rec.id} className="py-3.5 flex flex-wrap items-center justify-between gap-2">
                   <div className="space-y-0.5">
-                    <div className="text-sm font-bold text-white">{rec.title}</div>
-                    <div className="text-xs text-zinc-400">
+                    <div className="text-sm font-bold text-zinc-900 dark:text-white">{rec.title}</div>
+                    <div className="text-xs text-zinc-500 dark:text-zinc-400">
                       {rec.summary} {rec.yongsin ? `· 살리는 기운(${rec.yongsin})` : ""} · {fmtDate(rec.created_at)}
                     </div>
                   </div>

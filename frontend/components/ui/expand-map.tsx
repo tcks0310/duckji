@@ -77,7 +77,7 @@ export function LocationMap({
       onClick={handleClick}
     >
       <motion.div
-        className="relative overflow-hidden rounded-2xl bg-zinc-900/90 border border-zinc-700/60 shadow-2xl backdrop-blur-md"
+        className="relative overflow-hidden rounded-2xl bg-zinc-50/90 dark:bg-zinc-900/90 border border-black/10 dark:border-zinc-700/60 shadow-2xl backdrop-blur-md"
         style={{
           rotateX: springRotateX,
           rotateY: springRotateY,
@@ -105,7 +105,7 @@ export function LocationMap({
               exit={{ opacity: 0 }}
               transition={{ duration: 0.4, delay: 0.1 }}
             >
-              <div className="absolute inset-0 bg-zinc-950/80" />
+              <div className="absolute inset-0 bg-white/80 dark:bg-zinc-950/80" />
 
               <svg className="absolute inset-0 w-full h-full" preserveAspectRatio="none">
                 {/* Main roads */}
@@ -216,14 +216,14 @@ export function LocationMap({
               >
                 <div className="relative">
                   <div className="absolute -inset-2 bg-emerald-500/40 rounded-full blur-md animate-pulse" />
-                  <MapPin className="w-8 h-8 text-emerald-400 fill-emerald-500/30 relative z-10" />
+                  <MapPin className="w-8 h-8 text-emerald-600 dark:text-emerald-400 fill-emerald-500/30 relative z-10" />
                 </div>
-                <span className="mt-1 text-[10px] font-bold text-white bg-zinc-900/90 px-2 py-0.5 rounded-full border border-emerald-500/40 whitespace-nowrap shadow-lg">
+                <span className="mt-1 text-[10px] font-bold text-zinc-900 dark:text-white bg-zinc-50/90 dark:bg-zinc-900/90 px-2 py-0.5 rounded-full border border-emerald-500/40 whitespace-nowrap shadow-lg">
                   {venueName}
                 </span>
               </motion.div>
 
-              <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-transparent to-transparent opacity-70" />
+              <div className="absolute inset-0 bg-gradient-to-t from-white dark:from-zinc-950 via-transparent to-transparent opacity-70" />
             </motion.div>
           )}
         </AnimatePresence>
@@ -261,7 +261,7 @@ export function LocationMap({
               >
                 <Navigation className="w-3.5 h-3.5" />
               </motion.div>
-              <span className="text-[11px] font-bold tracking-wide text-zinc-300">
+              <span className="text-[11px] font-bold tracking-wide text-zinc-700 dark:text-zinc-300">
                 {venueName}
               </span>
             </div>
@@ -275,14 +275,14 @@ export function LocationMap({
               transition={{ duration: 0.2 }}
             >
               <div className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-              <span className="text-[9px] font-bold text-emerald-400 tracking-wider uppercase">MAP</span>
+              <span className="text-[9px] font-bold text-emerald-600 dark:text-emerald-400 tracking-wider uppercase">MAP</span>
             </motion.div>
           </div>
 
           {/* Bottom section */}
           <div className="space-y-1 mt-auto">
             <motion.h4
-              className="text-white font-medium text-xs tracking-tight line-clamp-1"
+              className="text-zinc-900 dark:text-white font-medium text-xs tracking-tight line-clamp-1"
               animate={{
                 x: isHovered ? 2 : 0,
               }}
@@ -300,7 +300,7 @@ export function LocationMap({
                   exit={{ opacity: 0, y: -6, height: 0 }}
                   transition={{ duration: 0.25 }}
                 >
-                  <p className="text-zinc-400 text-[10px] font-mono">
+                  <p className="text-zinc-500 dark:text-zinc-400 text-[10px] font-mono">
                     {coordinates}
                   </p>
                   <button
@@ -329,7 +329,7 @@ export function LocationMap({
 
       {/* Click hint */}
       <motion.p
-        className="absolute -bottom-5 left-1/2 text-[10px] font-medium text-zinc-400 whitespace-nowrap bg-zinc-900/90 px-2 py-0.5 rounded-full border border-zinc-800"
+        className="absolute -bottom-5 left-1/2 text-[10px] font-medium text-zinc-500 dark:text-zinc-400 whitespace-nowrap bg-zinc-50/90 dark:bg-zinc-900/90 px-2 py-0.5 rounded-full border border-black/10 dark:border-zinc-800"
         style={{ x: "-50%" }}
         initial={{ opacity: 0 }}
         animate={{

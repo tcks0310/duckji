@@ -11,7 +11,7 @@ import { SearchResultsView } from "@/components/search/search-results-view"
 export default function SearchPage() {
   const shortcuts = useMyPageShortcuts()
   return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-100 flex flex-col">
+    <div className="min-h-screen bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 flex flex-col">
       <Navbar activeTab="" setActiveTab={() => {}} {...shortcuts} searchQuery="" setSearchQuery={() => {}} />
       <main className="flex-1 pt-24 sm:pt-28 pb-20 app-nav-offset">
         <Suspense fallback={null}>

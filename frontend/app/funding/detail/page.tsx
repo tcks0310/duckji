@@ -100,8 +100,8 @@ function FundingDetail() {
     return (
       <Frame>
         <div className="py-24 text-center space-y-3">
-          <p className="text-base text-zinc-300">{error || "펀딩을 찾을 수 없어요. 공개 전이거나 삭제된 펀딩일 수 있어요."}</p>
-          <Link href="/funding/browse" className="text-sm text-emerald-300 underline underline-offset-4">
+          <p className="text-base text-zinc-700 dark:text-zinc-300">{error || "펀딩을 찾을 수 없어요. 공개 전이거나 삭제된 펀딩일 수 있어요."}</p>
+          <Link href="/funding/browse" className="text-sm text-emerald-600 dark:text-emerald-300 underline underline-offset-4">
             펀딩 둘러보기
           </Link>
         </div>
@@ -138,15 +138,15 @@ function FundingDetail() {
   return (
     <Frame>
       {toast && (
-        <div role="status" className="fixed top-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-zinc-900 border border-zinc-700 text-sm text-white shadow-lg">
+        <div role="status" className="fixed top-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-black/10 dark:border-zinc-700 text-sm text-zinc-900 dark:text-white shadow-lg">
           {toast}
         </div>
       )}
 
       {isOwner && !["live", "success", "failed", "canceled"].includes(project.status) && (
-        <div className="border-l-2 border-amber-300 pl-4 py-1 text-sm text-zinc-200 break-keep">
+        <div className="border-l-2 border-amber-300 pl-4 py-1 text-sm text-zinc-800 dark:text-zinc-200 break-keep">
           아직 공개 전이라 나와 담당자에게만 보여요.{" "}
-          <button type="button" onClick={() => setTab("manage")} className="text-amber-200 underline underline-offset-4">
+          <button type="button" onClick={() => setTab("manage")} className="text-amber-600 dark:text-amber-200 underline underline-offset-4">
             진행 상황 보기
           </button>
         </div>
@@ -155,16 +155,16 @@ function FundingDetail() {
       {/* 머리: 사진 + 요약 */}
       <section className="grid lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] gap-8 lg:gap-12">
         <div className="space-y-3">
-          <div className="aspect-[4/3] rounded-lg overflow-hidden bg-zinc-900">
+          <div className="aspect-[4/3] rounded-lg overflow-hidden bg-zinc-50 dark:bg-zinc-900">
             {current ? (
               isVideo(current) ? (
-                <video src={current} controls className="w-full h-full object-contain bg-black" />
+                <video src={current} controls className="w-full h-full object-contain bg-white dark:bg-black" />
               ) : (
                 <img src={current} alt="" className="w-full h-full object-cover" />
               )
             ) : (
-              <div className="w-full h-full flex items-end p-6 bg-gradient-to-br from-emerald-900/40 to-zinc-900">
-                <span className="text-3xl font-bold text-white/80">{project.title}</span>
+              <div className="w-full h-full flex items-end p-6 bg-gradient-to-br from-emerald-900/40 to-zinc-50 dark:to-zinc-900">
+                <span className="text-3xl font-bold text-zinc-900/80 dark:text-white/80">{project.title}</span>
               </div>
             )}
           </div>
@@ -186,24 +186,24 @@ function FundingDetail() {
 
         <div className="space-y-6">
           <div className="space-y-3">
-            <p className="text-sm text-zinc-400">
-              <span className="text-emerald-300">{fundingTypeLabel(project.type)}</span>
+            <p className="text-sm text-zinc-500 dark:text-zinc-400">
+              <span className="text-emerald-600 dark:text-emerald-300">{fundingTypeLabel(project.type)}</span>
               {project.topicName && <> · {project.topicName}</>}
               {project.workTag && <> · {project.workTag}</>}
               {project.ageRestriction === "adult_only" && <> · 성인 전용</>}
             </p>
-            <h1 className="text-2xl sm:text-3xl font-bold text-white leading-snug break-keep">{project.title}</h1>
-            {project.summary && <p className="text-base text-zinc-300 leading-relaxed break-keep">{project.summary}</p>}
+            <h1 className="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-white leading-snug break-keep">{project.title}</h1>
+            {project.summary && <p className="text-base text-zinc-700 dark:text-zinc-300 leading-relaxed break-keep">{project.summary}</p>}
             <div className="flex items-center gap-2 text-sm">
               <ProfileLink id={project.creatorId} name={project.creatorName} avatarUrl={project.creatorAvatar} />
               <span className="text-zinc-500">개설</span>
             </div>
           </div>
 
-          <div className="space-y-3 border-t border-zinc-800 pt-5">
+          <div className="space-y-3 border-t border-black/10 dark:border-zinc-800 pt-5">
             <div className="flex items-baseline gap-3">
-              <span className="text-3xl font-semibold text-emerald-300 tabular-nums">{percent}%</span>
-              <span className="text-base text-zinc-200 tabular-nums">
+              <span className="text-3xl font-semibold text-emerald-600 dark:text-emerald-300 tabular-nums">{percent}%</span>
+              <span className="text-base text-zinc-800 dark:text-zinc-200 tabular-nums">
                 {project.targetAmount > 0 ? won(project.currentAmount) : `${project.currentCount.toLocaleString()}명`}
               </span>
               <span className="ml-auto">
@@ -218,7 +218,7 @@ function FundingDetail() {
             </dl>
           </div>
 
-          <dl className="divide-y divide-zinc-800 border-y border-zinc-800 text-sm">
+          <dl className="divide-y divide-black/10 dark:divide-zinc-800 border-y border-black/10 dark:border-zinc-800 text-sm">
             {scheduleText(project) && <Row label={project.type === "group_buy" ? "수령" : "일정"} value={scheduleText(project)} />}
             {hasVenue(project.type) && place && <Row label="장소" value={place} sub={project.venueAddress} />}
             {project.type === "group_buy" && (
@@ -239,7 +239,7 @@ function FundingDetail() {
             </button>
           )}
           {!open && project.status !== "pending" && project.status !== "preparing" && (
-            <p className="text-sm text-zinc-400">지금은 참여를 받지 않아요.</p>
+            <p className="text-sm text-zinc-500 dark:text-zinc-400">지금은 참여를 받지 않아요.</p>
           )}
           {joining && (
             <JoinPanel
@@ -253,8 +253,8 @@ function FundingDetail() {
             />
           )}
 
-          <div className="flex items-center gap-5 text-sm text-zinc-300">
-            <button type="button" onClick={toggleLike} className="inline-flex items-center gap-1.5 hover:text-white">
+          <div className="flex items-center gap-5 text-sm text-zinc-700 dark:text-zinc-300">
+            <button type="button" onClick={toggleLike} className="inline-flex items-center gap-1.5 hover:text-zinc-900 dark:hover:text-white">
               <Heart className={`w-4 h-4 ${liked ? "fill-rose-500 text-rose-500" : ""}`} />
               찜
             </button>
@@ -264,7 +264,7 @@ function FundingDetail() {
                 navigator.clipboard?.writeText(window.location.href)
                 showToast("링크를 복사했어요.")
               }}
-              className="inline-flex items-center gap-1.5 hover:text-white"
+              className="inline-flex items-center gap-1.5 hover:text-zinc-900 dark:hover:text-white"
             >
               <Share2 className="w-4 h-4" />
               공유
@@ -275,14 +275,14 @@ function FundingDetail() {
       </section>
 
       {/* 탭 */}
-      <div className="sticky top-16 z-10 bg-[hsl(var(--background))]/95 backdrop-blur border-b border-zinc-800 flex gap-6 overflow-x-auto">
+      <div className="sticky top-16 z-10 bg-[hsl(var(--background))]/95 backdrop-blur border-b border-black/10 dark:border-zinc-800 flex gap-6 overflow-x-auto">
         {tabs.map((t) => (
           <button
             key={t.id}
             type="button"
             onClick={() => setTab(t.id)}
             className={`py-3.5 -mb-px text-base whitespace-nowrap border-b-2 ${
-              tab === t.id ? "border-emerald-400 text-white font-semibold" : "border-transparent text-zinc-400 hover:text-white"
+              tab === t.id ? "border-emerald-400 text-zinc-900 dark:text-white font-semibold" : "border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white"
             }`}
           >
             {t.label}
@@ -303,7 +303,7 @@ function FundingDetail() {
 
 function Frame({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen bg-transparent text-zinc-100">
+    <div className="min-h-screen bg-transparent text-zinc-900 dark:text-zinc-100">
       <SubPageHeader groupId="funding" itemId="funding-browse" />
       <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-24 space-y-10">{children}</main>
       <Footer />
@@ -315,7 +315,7 @@ function Info({ label, value }: { label: string; value: string }) {
   return (
     <div>
       <dt className="text-zinc-500">{label}</dt>
-      <dd className="text-zinc-100 tabular-nums mt-0.5">{value}</dd>
+      <dd className="text-zinc-900 dark:text-zinc-100 tabular-nums mt-0.5">{value}</dd>
     </div>
   )
 }
@@ -324,9 +324,9 @@ function Row({ label, value, sub }: { label: string; value: string; sub?: string
   return (
     <div className="grid grid-cols-[72px_1fr] gap-3 py-3">
       <dt className="text-zinc-500">{label}</dt>
-      <dd className="text-zinc-100 break-keep">
+      <dd className="text-zinc-900 dark:text-zinc-100 break-keep">
         {value}
-        {sub && <span className="block text-zinc-400 text-xs mt-0.5">{sub}</span>}
+        {sub && <span className="block text-zinc-500 dark:text-zinc-400 text-xs mt-0.5">{sub}</span>}
       </dd>
     </div>
   )
@@ -335,18 +335,18 @@ function Row({ label, value, sub }: { label: string; value: string; sub?: string
 function Intro({ project }: { project: FundingProject }) {
   return (
     <div className="grid lg:grid-cols-[minmax(0,1fr)_280px] gap-10 pt-8">
-      <div className="text-base text-zinc-200 leading-[1.85] whitespace-pre-wrap break-keep max-w-3xl">{project.description || "소개가 아직 없어요."}</div>
+      <div className="text-base text-zinc-800 dark:text-zinc-200 leading-[1.85] whitespace-pre-wrap break-keep max-w-3xl">{project.description || "소개가 아직 없어요."}</div>
       {(project.rewards || []).length > 0 && (
         <aside className="space-y-3">
-          <h3 className="text-sm text-zinc-400">참여 옵션 · 예상 가격</h3>
-          <ul className="divide-y divide-zinc-800 border-y border-zinc-800">
+          <h3 className="text-sm text-zinc-500 dark:text-zinc-400">참여 옵션 · 예상 가격</h3>
+          <ul className="divide-y divide-black/10 dark:divide-zinc-800 border-y border-black/10 dark:border-zinc-800">
             {(project.rewards || []).map((r) => (
               <li key={r.id} className="py-3 space-y-1">
                 <div className="flex items-baseline justify-between gap-3">
-                  <span className="text-sm font-semibold text-white">{r.title}</span>
-                  <span className="text-sm text-emerald-300 tabular-nums shrink-0">{r.price.toLocaleString()} DP</span>
+                  <span className="text-sm font-semibold text-zinc-900 dark:text-white">{r.title}</span>
+                  <span className="text-sm text-emerald-600 dark:text-emerald-300 tabular-nums shrink-0">{r.price.toLocaleString()} DP</span>
                 </div>
-                {r.description && <p className="text-xs text-zinc-400 leading-relaxed">{r.description}</p>}
+                {r.description && <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">{r.description}</p>}
                 {r.maxQuantity ? <p className="text-xs text-zinc-500">남은 수량 {Math.max(0, r.maxQuantity - r.currentQuantity)}개</p> : null}
               </li>
             ))}
@@ -359,19 +359,19 @@ function Intro({ project }: { project: FundingProject }) {
 
 function Notices({ notices, canDelete, projectId, onChanged }: { notices: FundingNotice[]; canDelete: boolean; projectId: string; onChanged: () => void }) {
   const [openId, setOpenId] = useState<string | null>(notices[0]?.id || null)
-  if (!notices.length) return <p className="pt-8 text-sm text-zinc-400">아직 공지가 없어요.</p>
+  if (!notices.length) return <p className="pt-8 text-sm text-zinc-500 dark:text-zinc-400">아직 공지가 없어요.</p>
   return (
-    <ul className="divide-y divide-zinc-800 border-b border-zinc-800 max-w-3xl">
+    <ul className="divide-y divide-black/10 dark:divide-zinc-800 border-b border-black/10 dark:border-zinc-800 max-w-3xl">
       {notices.map((n) => (
         <li key={n.id} className="py-4">
           <button type="button" onClick={() => setOpenId(openId === n.id ? null : n.id)} className="w-full text-left flex items-baseline gap-3">
-            <span className={`text-xs shrink-0 ${n.authorType === "admin" ? "text-sky-300" : "text-emerald-300"}`}>{n.authorType === "admin" ? "덕지" : "개설자"}</span>
-            <span className="flex-1 text-base text-white">{n.title}</span>
+            <span className={`text-xs shrink-0 ${n.authorType === "admin" ? "text-sky-600 dark:text-sky-300" : "text-emerald-600 dark:text-emerald-300"}`}>{n.authorType === "admin" ? "덕지" : "개설자"}</span>
+            <span className="flex-1 text-base text-zinc-900 dark:text-white">{n.title}</span>
             <span className="text-xs text-zinc-500 tabular-nums shrink-0">{new Date(n.createdAt).toLocaleDateString("ko-KR")}</span>
           </button>
           {openId === n.id && (
             <div className="pt-3 pl-12 space-y-2">
-              <p className="text-sm text-zinc-300 leading-relaxed whitespace-pre-wrap">{n.content}</p>
+              <p className="text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed whitespace-pre-wrap">{n.content}</p>
               {canDelete && n.authorType === "creator" && (
                 <button
                   type="button"
@@ -380,7 +380,7 @@ function Notices({ notices, canDelete, projectId, onChanged }: { notices: Fundin
                     await fundingService.deleteNotice(projectId, n.id).catch((e) => alert(e?.message))
                     onChanged()
                   }}
-                  className="text-xs text-zinc-500 hover:text-red-300"
+                  className="text-xs text-zinc-500 hover:text-red-600 dark:hover:text-red-300"
                 >
                   지우기
                 </button>
@@ -413,21 +413,21 @@ function Comments({ project, comments, viewerId, onChanged }: { project: Funding
   }
   return (
     <div className="pt-6 space-y-6 max-w-3xl">
-      <form onSubmit={submit} className="flex items-end gap-3 border-b border-zinc-700 focus-within:border-emerald-400 pb-2">
+      <form onSubmit={submit} className="flex items-end gap-3 border-b border-black/10 dark:border-zinc-700 focus-within:border-emerald-400 pb-2">
         <textarea
           value={text}
           onChange={(e) => setText(e.target.value)}
           rows={2}
           maxLength={1000}
           placeholder={viewerId ? "응원이나 궁금한 점을 남겨 주세요" : "로그인하면 댓글을 남길 수 있어요"}
-          className="flex-1 bg-transparent resize-none text-base text-white placeholder-zinc-500 focus:outline-none"
+          className="flex-1 bg-transparent resize-none text-base text-zinc-900 dark:text-white placeholder-zinc-500 focus:outline-none"
         />
-        <button type="submit" disabled={sending || !text.trim()} className="h-9 px-4 rounded-full bg-white text-zinc-950 text-sm font-semibold disabled:opacity-40">
+        <button type="submit" disabled={sending || !text.trim()} className="h-9 px-4 rounded-full bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 text-sm font-semibold disabled:opacity-40">
           등록
         </button>
       </form>
       {comments.length === 0 ? (
-        <p className="text-sm text-zinc-400">첫 댓글을 남겨 보세요.</p>
+        <p className="text-sm text-zinc-500 dark:text-zinc-400">첫 댓글을 남겨 보세요.</p>
       ) : (
         <ul className="space-y-5">
           {comments.map((c) => (
@@ -438,7 +438,7 @@ function Comments({ project, comments, viewerId, onChanged }: { project: Funding
                     id={c.userId}
                     name={c.userName}
                     avatarUrl={c.userAvatar}
-                    suffix={c.userId === project.creatorId ? <span className="text-xs text-emerald-300">개설자</span> : undefined}
+                    suffix={c.userId === project.creatorId ? <span className="text-xs text-emerald-600 dark:text-emerald-300">개설자</span> : undefined}
                   />
                   <span className="text-xs text-zinc-500">{formatPostDate(c.createdAt)}</span>
                   {viewerId === c.userId && (
@@ -450,13 +450,13 @@ function Comments({ project, comments, viewerId, onChanged }: { project: Funding
                         await fundingService.deleteComment(project.id, c.id).catch((e) => alert(e?.message))
                         onChanged()
                       }}
-                      className="ml-auto text-zinc-500 hover:text-red-300"
+                      className="ml-auto text-zinc-500 hover:text-red-600 dark:hover:text-red-300"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
                   )}
                 </div>
-                <p className="text-sm text-zinc-200 leading-relaxed whitespace-pre-wrap break-words pl-8">{c.content}</p>
+                <p className="text-sm text-zinc-800 dark:text-zinc-200 leading-relaxed whitespace-pre-wrap break-words pl-8">{c.content}</p>
               </div>
             </li>
           ))}
@@ -468,10 +468,10 @@ function Comments({ project, comments, viewerId, onChanged }: { project: Funding
 
 function Supporters({ supporters }: { supporters: FundingSupporter[] }) {
   const [openId, setOpenId] = useState<string | null>(null)
-  if (!supporters.length) return <p className="pt-8 text-sm text-zinc-400">아직 참여한 사람이 없어요.</p>
+  if (!supporters.length) return <p className="pt-8 text-sm text-zinc-500 dark:text-zinc-400">아직 참여한 사람이 없어요.</p>
   return (
     <div className="pt-6 space-y-3">
-      <p className="text-sm text-zinc-400">신청자 이름을 누르면 기존 닉네임과 덕지 갤러리 피드 링크를 볼 수 있어요.</p>
+      <p className="text-sm text-zinc-500 dark:text-zinc-400">신청자 이름을 누르면 기존 닉네임과 덕지 갤러리 피드 링크를 볼 수 있어요.</p>
       <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-4">
         {supporters.map((s) => {
           const isOpen = openId === s.id
@@ -485,25 +485,25 @@ function Supporters({ supporters }: { supporters: FundingSupporter[] }) {
                 className="inline-flex items-center gap-2.5 min-w-0 max-w-full text-left group"
               >
                 {s.avatarUrl ? (
-                  <img src={s.avatarUrl} alt="" className="w-10 h-10 rounded-full object-cover bg-zinc-800 shrink-0" />
+                  <img src={s.avatarUrl} alt="" className="w-10 h-10 rounded-full object-cover bg-zinc-100 dark:bg-zinc-800 shrink-0" />
                 ) : (
-                  <span className="w-10 h-10 rounded-full bg-zinc-800 text-zinc-300 flex items-center justify-center text-sm font-semibold shrink-0">
+                  <span className="w-10 h-10 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 flex items-center justify-center text-sm font-semibold shrink-0">
                     {s.name.slice(0, 1)}
                   </span>
                 )}
-                <span className="truncate text-sm font-medium text-zinc-200 group-hover:text-white group-hover:underline underline-offset-4">
+                <span className="truncate text-sm font-medium text-zinc-800 dark:text-zinc-200 group-hover:text-zinc-900 dark:group-hover:text-white group-hover:underline underline-offset-4">
                   {s.name}
                 </span>
               </button>
               {isOpen && (
-                <div className="rounded-xl border border-white/15 bg-black/45 px-3 py-2.5 text-xs space-y-1.5">
-                  <div className="text-zinc-300">
-                    <span className="text-zinc-400">기존 닉네임: </span>
-                    <span className="font-semibold text-white">{nickname}</span>
+                <div className="rounded-xl border border-black/15 dark:border-white/15 bg-black/45 px-3 py-2.5 text-xs space-y-1.5">
+                  <div className="text-zinc-700 dark:text-zinc-300">
+                    <span className="text-zinc-500 dark:text-zinc-400">기존 닉네임: </span>
+                    <span className="font-semibold text-zinc-900 dark:text-white">{nickname}</span>
                   </div>
                   <Link
                     href={memberHref(s.id)}
-                    className="inline-block text-emerald-300 hover:text-emerald-200 hover:underline underline-offset-2 font-medium"
+                    className="inline-block text-emerald-600 dark:text-emerald-300 hover:text-emerald-600 dark:hover:text-emerald-200 hover:underline underline-offset-2 font-medium"
                   >
                     덕지 갤러리 피드 보기 →
                   </Link>
@@ -577,15 +577,15 @@ function JoinPanel({ project, onClose, onDone }: { project: FundingProject; onCl
 
   if (points.status === "guest")
     return (
-      <div className="border-t border-zinc-800 pt-5 space-y-3">
-        <p className="text-sm text-zinc-300">참여하려면 로그인해 주세요.</p>
+      <div className="border-t border-black/10 dark:border-zinc-800 pt-5 space-y-3">
+        <p className="text-sm text-zinc-700 dark:text-zinc-300">참여하려면 로그인해 주세요.</p>
         <Link href={`/login/?next=${encodeURIComponent(`/funding/detail/?id=${project.id}`)}`} className="inline-flex h-10 px-5 items-center rounded-full bg-emerald-400 text-zinc-950 text-sm font-semibold">
           로그인
         </Link>
       </div>
     )
 
-  if (!rewards.length) return <p className="text-sm text-zinc-400">참여 옵션을 준비하고 있어요.</p>
+  if (!rewards.length) return <p className="text-sm text-zinc-500 dark:text-zinc-400">참여 옵션을 준비하고 있어요.</p>
 
   const total = (reward?.price || 0) * quantity
   const balance = points.balance ?? 0
@@ -634,12 +634,12 @@ function JoinPanel({ project, onClose, onDone }: { project: FundingProject; onCl
     setError(r.status === "canceled" ? r.message : r.error)
   }
 
-  const input = "w-full bg-transparent border-b border-zinc-700 py-2 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-400"
+  const input = "w-full bg-transparent border-b border-black/10 dark:border-zinc-700 py-2 text-sm text-zinc-900 dark:text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-400"
 
   return (
-    <div className="border-t border-zinc-800 pt-5 space-y-5">
+    <div className="border-t border-black/10 dark:border-zinc-800 pt-5 space-y-5">
       <div className="space-y-2">
-        <p className="text-sm text-zinc-400">참여 옵션 · 예상 가격</p>
+        <p className="text-sm text-zinc-500 dark:text-zinc-400">참여 옵션 · 예상 가격</p>
         <ul className="space-y-2">
           {rewards.map((r) => {
             const soldOut = Boolean(r.maxQuantity && r.currentQuantity >= r.maxQuantity)
@@ -649,11 +649,11 @@ function JoinPanel({ project, onClose, onDone }: { project: FundingProject; onCl
                   <input type="radio" name="reward" disabled={soldOut} checked={reward?.id === r.id} onChange={() => setReward(r)} className="mt-1 accent-emerald-400" />
                   <span className="flex-1 min-w-0">
                     <span className="flex items-baseline justify-between gap-3">
-                      <span className="text-sm text-white">{r.title}</span>
-                      <span className="text-sm text-emerald-300 tabular-nums">{r.price.toLocaleString()} DP</span>
+                      <span className="text-sm text-zinc-900 dark:text-white">{r.title}</span>
+                      <span className="text-sm text-emerald-600 dark:text-emerald-300 tabular-nums">{r.price.toLocaleString()} DP</span>
                     </span>
-                    {r.description && <span className="block text-xs text-zinc-400">{r.description}</span>}
-                    {soldOut && <span className="block text-xs text-zinc-400">모두 팔렸어요</span>}
+                    {r.description && <span className="block text-xs text-zinc-500 dark:text-zinc-400">{r.description}</span>}
+                    {soldOut && <span className="block text-xs text-zinc-500 dark:text-zinc-400">모두 팔렸어요</span>}
                   </span>
                 </label>
               </li>
@@ -662,13 +662,13 @@ function JoinPanel({ project, onClose, onDone }: { project: FundingProject; onCl
         </ul>
       </div>
       <div className="flex items-center justify-between">
-        <span className="text-sm text-zinc-400">수량</span>
+        <span className="text-sm text-zinc-500 dark:text-zinc-400">수량</span>
         <div className="flex items-center gap-3">
-          <button type="button" onClick={() => setQuantity((q) => Math.max(1, q - 1))} className="w-8 h-8 rounded-full border border-zinc-700 text-zinc-300">
+          <button type="button" onClick={() => setQuantity((q) => Math.max(1, q - 1))} className="w-8 h-8 rounded-full border border-black/10 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300">
             −
           </button>
           <span className="w-6 text-center tabular-nums">{quantity}</span>
-          <button type="button" onClick={() => setQuantity((q) => Math.min(100, q + 1))} className="w-8 h-8 rounded-full border border-zinc-700 text-zinc-300">
+          <button type="button" onClick={() => setQuantity((q) => Math.min(100, q + 1))} className="w-8 h-8 rounded-full border border-black/10 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300">
             +
           </button>
         </div>
@@ -680,11 +680,11 @@ function JoinPanel({ project, onClose, onDone }: { project: FundingProject; onCl
       </div>
       {needAddress && (
         <div className="space-y-2">
-          <p className="text-sm text-zinc-400">배송지</p>
+          <p className="text-sm text-zinc-500 dark:text-zinc-400">배송지</p>
           {addresses.length === 0 ? (
-            <p className="text-sm text-zinc-300">
+            <p className="text-sm text-zinc-700 dark:text-zinc-300">
               등록한 배송지가 없어요.{" "}
-              <Link href="/mypage/?tab=address" className="text-emerald-300 underline underline-offset-4">
+              <Link href="/mypage/?tab=address" className="text-emerald-600 dark:text-emerald-300 underline underline-offset-4">
                 마이페이지에서 배송지 추가
               </Link>
             </p>
@@ -692,7 +692,7 @@ function JoinPanel({ project, onClose, onDone }: { project: FundingProject; onCl
             <select
               value={addressId ?? ""}
               onChange={(e) => setAddressId(Number(e.target.value))}
-              className="w-full bg-transparent border-b border-zinc-700 py-2 text-sm text-white [color-scheme:dark]"
+              className="w-full bg-transparent border-b border-black/10 dark:border-zinc-700 py-2 text-sm text-zinc-900 dark:text-white [color-scheme:light] dark:[color-scheme:dark]"
             >
               {addresses.map((a) => (
                 <option key={a.id} value={a.id}>
@@ -706,31 +706,31 @@ function JoinPanel({ project, onClose, onDone }: { project: FundingProject; onCl
       )}
       <input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="남길 말 (선택)" maxLength={1000} className={input} />
       {project.ageRestriction === "adult_only" && (
-        <label className="flex items-center gap-2 text-sm text-zinc-200">
+        <label className="flex items-center gap-2 text-sm text-zinc-800 dark:text-zinc-200">
           <input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} className="accent-emerald-400" />
           만 19세 이상이에요
         </label>
       )}
-      <div className="space-y-1 border-t border-zinc-800 pt-4">
+      <div className="space-y-1 border-t border-black/10 dark:border-zinc-800 pt-4">
         <div className="flex items-baseline justify-between">
-          <span className="text-sm text-zinc-400">지금 결제할 DP</span>
-          <span className="text-xl font-semibold text-white tabular-nums">{total.toLocaleString()} DP</span>
+          <span className="text-sm text-zinc-500 dark:text-zinc-400">지금 결제할 DP</span>
+          <span className="text-xl font-semibold text-zinc-900 dark:text-white tabular-nums">{total.toLocaleString()} DP</span>
         </div>
         <div className="flex items-baseline justify-between text-sm">
           <span className="text-zinc-500">보유 {balance.toLocaleString()} DP</span>
           {short && !isApp && (
-            <Link href="/mypage/charge" className="text-emerald-300 underline underline-offset-4">
+            <Link href="/mypage/charge" className="text-emerald-600 dark:text-emerald-300 underline underline-offset-4">
               {(total - balance).toLocaleString()} DP 충전하기
             </Link>
           )}
-          {short && isApp && <span className="text-zinc-300">모자란 {cardAmountFor(total - balance).toLocaleString()}원은 카드로</span>}
+          {short && isApp && <span className="text-zinc-700 dark:text-zinc-300">모자란 {cardAmountFor(total - balance).toLocaleString()}원은 카드로</span>}
         </div>
         <p className="text-xs text-zinc-500">가격은 예상 가격이에요. 최종 가격은 모집이 끝난 뒤 확정돼요.</p>
         <p className="text-xs text-zinc-500">목표를 못 채우고 마감되거나 마감 전에 취소하면 DP 를 그대로 돌려드려요.</p>
       </div>
-      {error && <p className="text-sm text-red-300">{error}</p>}
+      {error && <p className="text-sm text-red-600 dark:text-red-300">{error}</p>}
       <div className="flex gap-2">
-        <button type="button" onClick={onClose} className="h-12 px-5 rounded-full border border-zinc-700 text-zinc-300">
+        <button type="button" onClick={onClose} className="h-12 px-5 rounded-full border border-black/10 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300">
           닫기
         </button>
         <button
@@ -752,23 +752,23 @@ function ReportLink({ projectId, onDone }: { projectId: string; onDone: (m: stri
   const [reason, setReason] = useState<"copyright" | "false_info" | "inappropriate" | "other">("other")
   if (!open)
     return (
-      <button type="button" onClick={() => setOpen(true)} className="ml-auto text-zinc-500 hover:text-zinc-300">
+      <button type="button" onClick={() => setOpen(true)} className="ml-auto text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300">
         신고
       </button>
     )
   return (
     <div className="fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center p-4" onClick={() => setOpen(false)}>
-      <div className="w-full max-w-md bg-zinc-950 border border-zinc-800 rounded-xl p-5 space-y-4" onClick={(e) => e.stopPropagation()}>
-        <h3 className="text-lg font-semibold text-white">펀딩 신고</h3>
-        <select value={reason} onChange={(e) => setReason(e.target.value as typeof reason)} className="w-full bg-transparent border-b border-zinc-700 py-2 text-sm text-white [color-scheme:dark]">
+      <div className="w-full max-w-md bg-white dark:bg-zinc-950 border border-black/10 dark:border-zinc-800 rounded-xl p-5 space-y-4" onClick={(e) => e.stopPropagation()}>
+        <h3 className="text-lg font-semibold text-zinc-900 dark:text-white">펀딩 신고</h3>
+        <select value={reason} onChange={(e) => setReason(e.target.value as typeof reason)} className="w-full bg-transparent border-b border-black/10 dark:border-zinc-700 py-2 text-sm text-zinc-900 dark:text-white [color-scheme:light] dark:[color-scheme:dark]">
           <option value="copyright">저작권·상표권 침해</option>
           <option value="false_info">사실과 다른 내용</option>
           <option value="inappropriate">부적절한 내용</option>
           <option value="other">기타</option>
         </select>
-        <textarea value={details} onChange={(e) => setDetails(e.target.value)} rows={4} maxLength={2000} placeholder="신고 내용" className="w-full bg-white/[0.03] border border-zinc-800 rounded-lg p-3 text-sm text-white" />
+        <textarea value={details} onChange={(e) => setDetails(e.target.value)} rows={4} maxLength={2000} placeholder="신고 내용" className="w-full bg-black/[0.03] dark:bg-white/[0.03] border border-black/10 dark:border-zinc-800 rounded-lg p-3 text-sm text-zinc-900 dark:text-white" />
         <div className="flex justify-end gap-2">
-          <button type="button" onClick={() => setOpen(false)} className="h-10 px-4 text-sm text-zinc-300">
+          <button type="button" onClick={() => setOpen(false)} className="h-10 px-4 text-sm text-zinc-700 dark:text-zinc-300">
             취소
           </button>
           <button
@@ -783,7 +783,7 @@ function ReportLink({ projectId, onDone }: { projectId: string; onDone: (m: stri
                 alert(e?.message || "신고하지 못했습니다.")
               }
             }}
-            className="h-10 px-5 rounded-full bg-white text-zinc-950 text-sm font-semibold disabled:opacity-40"
+            className="h-10 px-5 rounded-full bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 text-sm font-semibold disabled:opacity-40"
           >
             신고하기
           </button>

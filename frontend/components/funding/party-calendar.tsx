@@ -81,7 +81,7 @@ export function PartyCalendar({ compact = false }: { compact?: boolean }) {
             <button
               key={k}
               onClick={() => setKind(k)}
-              className={`px-3 h-8 rounded-full whitespace-nowrap ${kind === k ? "bg-white text-zinc-950 font-semibold" : "text-zinc-300 hover:text-white"}`}
+              className={`px-3 h-8 rounded-full whitespace-nowrap ${kind === k ? "bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 font-semibold" : "text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white"}`}
             >
               {k === "all" ? "전체" : PARTY_EVENT_KIND_LABELS[k]}
             </button>
@@ -93,31 +93,31 @@ export function PartyCalendar({ compact = false }: { compact?: boolean }) {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="작품·캐릭터 이름으로 찾기"
-            className="w-full bg-transparent border-b border-zinc-700 pl-6 pr-1 py-2 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-400"
+            className="w-full bg-transparent border-b border-black/10 dark:border-zinc-700 pl-6 pr-1 py-2 text-sm text-zinc-900 dark:text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-400"
           />
         </label>
       </div>
       )}
 
-      {error && <p className="text-sm text-zinc-300">{error}</p>}
+      {error && <p className="text-sm text-zinc-700 dark:text-zinc-300">{error}</p>}
 
       <div className={compact ? "space-y-4" : "grid lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] gap-8 lg:gap-12"}>
         {/* 달력 */}
         <div>
           <div className="flex items-center justify-between pb-3">
-            <button onClick={() => move(-1)} aria-label="이전 달" className="p-2 -ml-2 text-zinc-400 hover:text-white">
+            <button onClick={() => move(-1)} aria-label="이전 달" className="p-2 -ml-2 text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white">
               <ChevronLeft className="w-5 h-5" />
             </button>
-            <p className="text-lg font-semibold text-white tabular-nums">
+            <p className="text-lg font-semibold text-zinc-900 dark:text-white tabular-nums">
               {year}년 {month}월
             </p>
-            <button onClick={() => move(1)} aria-label="다음 달" className="p-2 -mr-2 text-zinc-400 hover:text-white">
+            <button onClick={() => move(1)} aria-label="다음 달" className="p-2 -mr-2 text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white">
               <ChevronRight className="w-5 h-5" />
             </button>
           </div>
-          <div className="grid grid-cols-7 border-t border-zinc-800 text-center">
+          <div className="grid grid-cols-7 border-t border-black/10 dark:border-zinc-800 text-center">
             {WEEK.map((w, i) => (
-              <div key={w} className={`py-2 text-xs ${i === 0 ? "text-rose-300" : "text-zinc-500"}`}>
+              <div key={w} className={`py-2 text-xs ${i === 0 ? "text-rose-600 dark:text-rose-300" : "text-zinc-500"}`}>
                 {w}
               </div>
             ))}
@@ -131,16 +131,16 @@ export function PartyCalendar({ compact = false }: { compact?: boolean }) {
                   onClick={() => setDay(active ? null : d)}
                   disabled={!list.length}
                   className={`relative ${compact ? "aspect-[6/5]" : "aspect-square sm:aspect-[5/4]"} flex flex-col items-center justify-start pt-1.5 text-sm transition-colors ${
-                    active ? "bg-emerald-400 text-zinc-950 font-semibold" : list.length ? "text-white hover:bg-white/5" : "text-zinc-600"
+                    active ? "bg-emerald-400 text-zinc-950 font-semibold" : list.length ? "text-zinc-900 dark:text-white hover:bg-black/5 dark:hover:bg-white/5" : "text-zinc-600"
                   }`}
                 >
                   <span className={isToday(d) && !active ? "underline decoration-emerald-400 decoration-2 underline-offset-4" : ""}>{d}</span>
                   {list.length > 0 && (
-                    <span className={`mt-1 hidden ${compact ? "" : "sm:block"} max-w-full px-1 truncate text-[11px] leading-tight ${active ? "text-zinc-900" : "text-emerald-300"}`}>
+                    <span className={`mt-1 hidden ${compact ? "" : "sm:block"} max-w-full px-1 truncate text-[11px] leading-tight ${active ? "text-zinc-900" : "text-emerald-600 dark:text-emerald-300"}`}>
                       {list[0].characterName || list[0].title}
                     </span>
                   )}
-                  {list.length > 0 && <span className={`${compact ? "" : "sm:hidden"} mt-1 w-1 h-1 rounded-full ${active ? "bg-zinc-950" : "bg-emerald-400"}`} />}
+                  {list.length > 0 && <span className={`${compact ? "" : "sm:hidden"} mt-1 w-1 h-1 rounded-full ${active ? "bg-white dark:bg-zinc-950" : "bg-emerald-400"}`} />}
                   {!compact && list.length > 1 && <span className={`hidden sm:block text-[11px] ${active ? "text-zinc-800" : "text-zinc-500"}`}>+{list.length - 1}</span>}
                 </button>
               )
@@ -151,11 +151,11 @@ export function PartyCalendar({ compact = false }: { compact?: boolean }) {
         {/* 선택한 달(날)의 이벤트 */}
         <div className="space-y-3">
           <div className="flex items-baseline justify-between">
-            <p className="text-sm text-zinc-400">
+            <p className="text-sm text-zinc-500 dark:text-zinc-400">
               {day ? `${month}월 ${day}일` : `${month}월`} 이벤트 {events ? `${shown.length}개` : ""}
             </p>
             {day && (
-              <button onClick={() => setDay(null)} className="text-sm text-zinc-400 hover:text-white">
+              <button onClick={() => setDay(null)} className="text-sm text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white">
                 {month}월 전체 보기
               </button>
             )}
@@ -163,28 +163,28 @@ export function PartyCalendar({ compact = false }: { compact?: boolean }) {
           {!events && !error ? (
             <p className="py-8 text-sm text-zinc-500">불러오는 중...</p>
           ) : shown.length === 0 ? (
-            <p className="py-8 text-sm text-zinc-400">이 달에 등록된 이벤트가 없어요. 빠진 이벤트가 있으면 알려 주세요.</p>
+            <p className="py-8 text-sm text-zinc-500 dark:text-zinc-400">이 달에 등록된 이벤트가 없어요. 빠진 이벤트가 있으면 알려 주세요.</p>
           ) : (
-            <ul className={`divide-y divide-zinc-800 border-y border-zinc-800 ${compact ? "max-h-[260px]" : "max-h-[460px]"} overflow-y-auto`}>
+            <ul className={`divide-y divide-black/10 dark:divide-zinc-800 border-y border-black/10 dark:border-zinc-800 ${compact ? "max-h-[260px]" : "max-h-[460px]"} overflow-y-auto`}>
               {shown.map((e) => {
                 const next = nextOccurrence(e)
                 return (
                   <li key={e.id} className="flex items-center gap-4 py-3">
                     <div className="w-12 text-center shrink-0">
-                      <p className="text-xl font-semibold text-white tabular-nums leading-none">{e.day}</p>
+                      <p className="text-xl font-semibold text-zinc-900 dark:text-white tabular-nums leading-none">{e.day}</p>
                       <p className="text-[11px] text-zinc-500 mt-1">{PARTY_EVENT_KIND_LABELS[e.kind]}</p>
                     </div>
                     <Link href={eventHref(e)} className="flex-1 min-w-0 group">
-                      <p className="text-sm font-semibold text-white truncate group-hover:underline underline-offset-4">{e.title}</p>
-                      <p className="text-xs text-zinc-400 truncate">
+                      <p className="text-sm font-semibold text-zinc-900 dark:text-white truncate group-hover:underline underline-offset-4">{e.title}</p>
+                      <p className="text-xs text-zinc-500 dark:text-zinc-400 truncate">
                         {e.workTitle}
                         {e.postCount > 0 && ` · 파티 글 ${e.postCount}`}
                       </p>
                     </Link>
                     <div className="text-right shrink-0 space-y-1">
-                      <p className="text-xs text-zinc-400 tabular-nums">{formatDDay(e)}</p>
+                      <p className="text-xs text-zinc-500 dark:text-zinc-400 tabular-nums">{formatDDay(e)}</p>
                       {next && (
-                        <Link href={partyFundingHref(e)} className="text-xs text-emerald-300 hover:text-emerald-200">
+                        <Link href={partyFundingHref(e)} className="text-xs text-emerald-600 dark:text-emerald-300 hover:text-emerald-600 dark:hover:text-emerald-200">
                           펀딩 열기
                         </Link>
                       )}
@@ -231,17 +231,17 @@ function SuggestForm({ compact = false }: { compact?: boolean }) {
     }
   }
 
-  const input = "w-full bg-transparent border-b border-zinc-700 py-2 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-400 [color-scheme:dark]"
+  const input = "w-full bg-transparent border-b border-black/10 dark:border-zinc-700 py-2 text-sm text-zinc-900 dark:text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-400 [color-scheme:light] dark:[color-scheme:dark]"
 
   return (
-    <div className="border-t border-zinc-800 pt-4 space-y-4">
-      <button onClick={() => setOpen((v) => !v)} className="text-sm text-zinc-300 hover:text-white underline underline-offset-4">
+    <div className="border-t border-black/10 dark:border-zinc-800 pt-4 space-y-4">
+      <button onClick={() => setOpen((v) => !v)} className="text-sm text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white underline underline-offset-4">
         {open ? "제보 닫기" : "빠진 생일·기념일이 있나요? 이벤트 제보하기"}
       </button>
       {open && isMember === false && (
-        <p className="text-sm text-zinc-400">
+        <p className="text-sm text-zinc-500 dark:text-zinc-400">
           로그인 후 제보할 수 있어요.{" "}
-          <Link href="/login" className="text-emerald-300 underline underline-offset-4">
+          <Link href="/login" className="text-emerald-600 dark:text-emerald-300 underline underline-offset-4">
             로그인
           </Link>
         </p>
@@ -279,7 +279,7 @@ function SuggestForm({ compact = false }: { compact?: boolean }) {
             <button type="submit" disabled={isSending} className="px-5 h-10 rounded-full bg-emerald-400 hover:bg-emerald-300 text-zinc-950 text-sm font-semibold disabled:opacity-50">
               {isSending ? "보내는 중..." : "제보하기"}
             </button>
-            {message && <span className="text-sm text-zinc-300">{message}</span>}
+            {message && <span className="text-sm text-zinc-700 dark:text-zinc-300">{message}</span>}
           </div>
         </form>
       )}

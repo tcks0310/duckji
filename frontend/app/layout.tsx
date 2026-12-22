@@ -302,7 +302,7 @@ export default function RootLayout({
           strategy="afterInteractive"
         />
       </head>
-      <body className={`${inter.className} bg-black text-zinc-100 min-h-screen w-full max-w-full overflow-x-clip antialiased selection:bg-red-500 selection:text-white`}>
+      <body className={`${inter.className} bg-white dark:bg-black text-zinc-900 dark:text-zinc-100 min-h-screen w-full max-w-full overflow-x-clip antialiased selection:bg-red-500 selection:text-white`}>
         <HideOnAdmin>
           <ChristmasSnowEffect />
         </HideOnAdmin>

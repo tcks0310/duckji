@@ -129,17 +129,17 @@ export function Fortune2027Client() {
           <Flame className="w-3.5 h-3.5" />
           2027 丁未年 · 붉은 양의 해
         </div>
-        <h1 className="text-2xl sm:text-3xl font-black text-white">2027년 정미년 운세</h1>
-        <p className="text-sm text-zinc-300 break-keep">
+        <h1 className="text-2xl sm:text-3xl font-black text-zinc-900 dark:text-white">2027년 정미년 운세</h1>
+        <p className="text-sm text-zinc-700 dark:text-zinc-300 break-keep">
           불(丁火)과 토(未土)가 만나는 2027 정미년, 내 생년월일을 기준으로 무료 총운과 <b>1월~12월 월별 정밀 타이밍</b>을 미리 확인하세요.
         </p>
       </header>
 
       {/* 생년월일 입력 & 맞춤 2027 무료 총운 */}
-      <section className="rounded-2xl border border-rose-400/35 bg-zinc-950/90 p-5 sm:p-6 space-y-4 shadow-xl">
+      <section className="rounded-2xl border border-rose-400/35 bg-white/90 dark:bg-zinc-950/90 p-5 sm:p-6 space-y-4 shadow-xl">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="space-y-1.5 flex-1 min-w-[220px]">
-            <label htmlFor="f2027Birth" className="text-xs font-bold text-zinc-300">
+            <label htmlFor="f2027Birth" className="text-xs font-bold text-zinc-700 dark:text-zinc-300">
               내 생년월일 (양력 · 2027 맞춤 총운 자동 반영)
             </label>
             <input
@@ -147,22 +147,22 @@ export function Fortune2027Client() {
               type="date"
               value={birth}
               onChange={(e) => handleSaveBirth(e.target.value)}
-              className="w-full max-w-xs px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-700 text-sm text-white focus:outline-none focus:border-rose-400"
+              className="w-full max-w-xs px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-black/10 dark:border-zinc-700 text-sm text-zinc-900 dark:text-white focus:outline-none focus:border-rose-400"
             />
           </div>
           <div className="px-3.5 py-2 rounded-xl bg-rose-500/15 border border-rose-400/30 text-right">
-            <div className="text-[11px] text-rose-200">2027 나의 황금 월</div>
-            <div className="text-sm font-black text-amber-300">{advice.bestMonth}</div>
+            <div className="text-[11px] text-rose-600 dark:text-rose-200">2027 나의 황금 월</div>
+            <div className="text-sm font-black text-amber-600 dark:text-amber-300">{advice.bestMonth}</div>
           </div>
         </div>
 
-        <div className="rounded-xl border border-zinc-800 bg-zinc-900/70 p-4 space-y-1.5">
-          <div className="text-xs font-black text-rose-300">🔥 {advice.title} (무료 총운)</div>
-          <p className="text-sm sm:text-base font-bold text-white leading-relaxed break-keep">{advice.summary}</p>
+        <div className="rounded-xl border border-black/10 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/70 p-4 space-y-1.5">
+          <div className="text-xs font-black text-rose-600 dark:text-rose-300">🔥 {advice.title} (무료 총운)</div>
+          <p className="text-sm sm:text-base font-bold text-zinc-900 dark:text-white leading-relaxed break-keep">{advice.summary}</p>
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-          <p className="text-xs text-zinc-400">매월 1일 카카오톡으로 2027년 이달의 무료 핵심 포인트를 받아보실 수 있어요.</p>
+          <p className="text-xs text-zinc-500 dark:text-zinc-400">매월 1일 카카오톡으로 2027년 이달의 무료 핵심 포인트를 받아보실 수 있어요.</p>
           {alimSaved ? (
             <span className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-xs font-extrabold">
               <CheckCircle2 className="w-4 h-4" />
@@ -182,13 +182,13 @@ export function Fortune2027Client() {
       </section>
 
       {/* 1월~12월 월별 정밀 세운 */}
-      <section className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-5 sm:p-6 space-y-4">
+      <section className="rounded-2xl border border-black/10 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/70 p-5 sm:p-6 space-y-4">
         <div className="flex items-center justify-between gap-2 flex-wrap">
-          <div className="flex items-center gap-2 text-amber-300 font-extrabold text-sm">
+          <div className="flex items-center gap-2 text-amber-600 dark:text-amber-300 font-extrabold text-sm">
             {unlocked ? <Crown className="w-4 h-4" /> : <Lock className="w-4 h-4" />}
             2027 정미년 1월 ~ 12월 월별 정밀 타이밍
           </div>
-          <span className="text-xs text-zinc-400">
+          <span className="text-xs text-zinc-500 dark:text-zinc-400">
             {unlocked ? "✓ 심층 사주 해금 회원 · 12개월 전체 열람" : "1~2월 무료 공개 · 3~12월 심층 해금"}
           </span>
         </div>
@@ -201,21 +201,21 @@ export function Fortune2027Client() {
                 key={item.m}
                 className={`rounded-xl border p-4 relative overflow-hidden ${
                   open
-                    ? "border-amber-400/30 bg-zinc-950/90"
-                    : "border-zinc-800 bg-zinc-950/60"
+                    ? "border-amber-400/30 bg-white/90 dark:bg-zinc-950/90"
+                    : "border-black/10 dark:border-zinc-800 bg-white/60 dark:bg-zinc-950/60"
                 }`}
               >
                 <div className="flex items-center justify-between gap-2 mb-1.5">
-                  <span className="text-sm font-black text-white">2027년 {item.m}월</span>
+                  <span className="text-sm font-black text-zinc-900 dark:text-white">2027년 {item.m}월</span>
                   <span
                     className={`text-[11px] font-extrabold px-2 py-0.5 rounded-full ${
-                      open ? "bg-amber-400/15 text-amber-300" : "bg-zinc-800 text-zinc-400"
+                      open ? "bg-amber-400/15 text-amber-300" : "bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400"
                     }`}
                   >
                     {open ? item.tag : "🔒 잠금"}
                   </span>
                 </div>
-                <p className={`text-xs leading-relaxed ${open ? "text-zinc-200" : "text-zinc-400 blur-[4.5px] select-none"}`}>
+                <p className={`text-xs leading-relaxed ${open ? "text-zinc-800 dark:text-zinc-200" : "text-zinc-500 dark:text-zinc-400 blur-[4.5px] select-none"}`}>
                   {item.text}
                 </p>
               </div>
@@ -224,11 +224,11 @@ export function Fortune2027Client() {
         </div>
 
         {!unlocked && (
-          <div className="rounded-xl border border-amber-400/40 bg-gradient-to-r from-amber-500/15 via-zinc-950 to-zinc-950 p-5 flex flex-wrap items-center justify-between gap-4">
+          <div className="rounded-xl border border-amber-400/40 bg-gradient-to-r from-amber-500/15 via-white dark:via-zinc-950 to-white dark:to-zinc-950 p-5 flex flex-wrap items-center justify-between gap-4">
             <div className="space-y-1">
-              <div className="text-sm font-black text-white">3월~12월 전체 월별 세운 + 심층 사주 8챕터 한 번에 해금</div>
-              <div className="text-xs text-zinc-300">
-                회원가 <b className="text-amber-300">19,800원</b> (비회원 24,800원) · 삼합 올인원(사주+관상+손금) 회원가 34,800원
+              <div className="text-sm font-black text-zinc-900 dark:text-white">3월~12월 전체 월별 세운 + 심층 사주 8챕터 한 번에 해금</div>
+              <div className="text-xs text-zinc-700 dark:text-zinc-300">
+                회원가 <b className="text-amber-600 dark:text-amber-300">19,800원</b> (비회원 24,800원) · 삼합 올인원(사주+관상+손금) 회원가 34,800원
               </div>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -244,7 +244,7 @@ export function Fortune2027Client() {
               <button
                 type="button"
                 onClick={() => setPayProduct("saju_deep")}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-amber-400/50 bg-zinc-900 hover:bg-zinc-800 text-amber-300 font-bold text-xs sm:text-sm"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-amber-400/50 bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-amber-600 dark:text-amber-300 font-bold text-xs sm:text-sm"
               >
                 심층 사주 전체 해금 (19,800원)
               </button>
@@ -261,7 +261,7 @@ export function Fortune2027Client() {
           if (OPENS_PAGE.includes(u.product)) setUnlocked(true)
         }}
       />
-      {payNotice && <p className="text-center text-xs font-bold text-rose-300">{payNotice}</p>}
+      {payNotice && <p className="text-center text-xs font-bold text-rose-600 dark:text-rose-300">{payNotice}</p>}
     </div>
   )
 }

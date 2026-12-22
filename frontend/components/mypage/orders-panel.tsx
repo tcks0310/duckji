@@ -16,7 +16,7 @@ const STATUS_STYLE: Record<OrderStatus, string> = {
   paid: "bg-sky-500/15 text-sky-300",
   shipped: "bg-amber-500/15 text-amber-300",
   delivered: "bg-emerald-500/15 text-emerald-300",
-  canceled: "bg-zinc-700/50 text-zinc-400",
+  canceled: "bg-zinc-200/50 dark:bg-zinc-700/50 text-zinc-500 dark:text-zinc-400",
 }
 const FILTERS: ("all" | OrderStatus)[] = ["all", "paid", "shipped", "delivered", "canceled"]
 
@@ -53,14 +53,14 @@ export function OrdersPanel() {
     load()
   }
 
-  if (orders === null) return <p className="py-10 text-center text-sm text-zinc-400">불러오는 중...</p>
+  if (orders === null) return <p className="py-10 text-center text-sm text-zinc-500 dark:text-zinc-400">불러오는 중...</p>
 
   const count = (f: "all" | OrderStatus) => (f === "all" ? orders.length : orders.filter((o) => o.status === f).length)
   const shown = filter === "all" ? orders : orders.filter((o) => o.status === filter)
 
   return (
     <div className="space-y-4">
-      {error && <p className="text-sm text-red-400">{error}</p>}
+      {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
       {orders.length === 0 ? (
         <EmptyState text="아직 주문한 굿즈가 없어요." href="/store/goods/" linkLabel="굿즈샵 둘러보기" />
       ) : (
@@ -72,7 +72,7 @@ export function OrdersPanel() {
                 type="button"
                 onClick={() => setFilter(f)}
                 className={`h-9 px-4 rounded-full text-sm font-bold whitespace-nowrap ${
-                  filter === f ? "bg-white text-black" : "bg-zinc-900 text-zinc-300 hover:text-white border border-white/[0.08]"
+                  filter === f ? "bg-zinc-900 dark:bg-white text-white dark:text-black" : "bg-zinc-50 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white border border-black/[0.08] dark:border-white/[0.08]"
                 }`}
               >
                 {f === "all" ? "전체" : ORDER_STATUS_LABEL[f]} {count(f)}
@@ -99,10 +99,10 @@ export function OrdersPanel() {
 function OrderCard({ order: o, busy, onCancel }: { order: StoreOrder; busy: boolean; onCancel: () => void }) {
   const canceled = o.status === "canceled"
   return (
-    <article className={`rounded-xl bg-zinc-900/60 border ${LINE} overflow-hidden`}>
-      <header className={`px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-2 border-b ${LINE} bg-white/[0.02]`}>
+    <article className={`rounded-xl bg-zinc-50/60 dark:bg-zinc-900/60 border ${LINE} overflow-hidden`}>
+      <header className={`px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-2 border-b ${LINE} bg-black/[0.02] dark:bg-white/[0.02]`}>
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <span className="text-base font-bold text-white">{fmtDate(o.createdAt)}</span>
+          <span className="text-base font-bold text-zinc-900 dark:text-white">{fmtDate(o.createdAt)}</span>
           <span className="text-xs text-zinc-500">주문 번호 {o.orderNo}</span>
         </div>
         <span className={`px-2.5 py-1 rounded-md text-xs font-bold ${STATUS_STYLE[o.status]}`}>{ORDER_STATUS_LABEL[o.status]}</span>
@@ -112,7 +112,7 @@ function OrderCard({ order: o, busy, onCancel }: { order: StoreOrder; busy: bool
         {o.items.map((i, idx) => {
           const href = i.productId ? productHref(i.productId) : undefined
           const thumb = (
-            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-lg overflow-hidden bg-zinc-800 shrink-0">
+            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-lg overflow-hidden bg-zinc-100 dark:bg-zinc-800 shrink-0">
               {i.imageUrl && <img src={i.imageUrl} alt="" className={`w-full h-full object-cover ${canceled ? "opacity-50" : ""}`} />}
             </div>
           )
@@ -122,20 +122,20 @@ function OrderCard({ order: o, busy, onCancel }: { order: StoreOrder; busy: bool
               <div className="min-w-0 flex-1 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
                 <div className="min-w-0 flex-1">
                   {href ? (
-                    <Link href={href} className={`text-sm font-bold line-clamp-2 hover:underline underline-offset-2 ${canceled ? "text-zinc-400" : "text-white"}`}>
+                    <Link href={href} className={`text-sm font-bold line-clamp-2 hover:underline underline-offset-2 ${canceled ? "text-zinc-500 dark:text-zinc-400" : "text-zinc-900 dark:text-white"}`}>
                       {i.name}
                     </Link>
                   ) : (
-                    <span className={`text-sm font-bold line-clamp-2 ${canceled ? "text-zinc-400" : "text-white"}`}>{i.name}</span>
+                    <span className={`text-sm font-bold line-clamp-2 ${canceled ? "text-zinc-500 dark:text-zinc-400" : "text-zinc-900 dark:text-white"}`}>{i.name}</span>
                   )}
-                  <div className="mt-1 text-sm text-zinc-400 tabular-nums">
+                  <div className="mt-1 text-sm text-zinc-500 dark:text-zinc-400 tabular-nums">
                     {dp(i.priceDp * i.quantity)} <span className="text-zinc-600">·</span> {i.quantity}개
                   </div>
                 </div>
                 {!canceled && href && (
                   <Link
                     href={`${href}#reviews`}
-                    className={`self-start sm:self-center h-9 px-3 inline-flex items-center rounded-lg border ${LINE} text-sm text-zinc-200 hover:bg-white/5 shrink-0`}
+                    className={`self-start sm:self-center h-9 px-3 inline-flex items-center rounded-lg border ${LINE} text-sm text-zinc-800 dark:text-zinc-200 hover:bg-black/5 dark:hover:bg-white/5 shrink-0`}
                   >
                     후기 쓰기
                   </Link>
@@ -148,13 +148,13 @@ function OrderCard({ order: o, busy, onCancel }: { order: StoreOrder; busy: bool
 
       <footer className={`px-4 sm:px-5 py-3 border-t ${LINE} flex flex-col sm:flex-row sm:items-center justify-between gap-3`}>
         <div className="min-w-0 space-y-0.5 text-sm">
-          <div className="text-zinc-300 truncate">
+          <div className="text-zinc-700 dark:text-zinc-300 truncate">
             <span className="text-zinc-500">받는 분</span> {o.recipient.name}
             <span className="text-zinc-600"> · </span>
-            <span className="text-zinc-400">{o.recipient.address}</span>
+            <span className="text-zinc-500 dark:text-zinc-400">{o.recipient.address}</span>
           </div>
           {o.trackingNo && (
-            <div className="text-zinc-300">
+            <div className="text-zinc-700 dark:text-zinc-300">
               <span className="text-zinc-500">송장 번호</span> <span className="font-bold tabular-nums">{o.trackingNo}</span>
             </div>
           )}
@@ -163,14 +163,14 @@ function OrderCard({ order: o, busy, onCancel }: { order: StoreOrder; busy: bool
         <div className="flex items-center justify-between sm:justify-end gap-4 shrink-0">
           <div className="text-right">
             <span className="text-xs text-zinc-500 mr-2">결제</span>
-            <span className={`text-base font-black tabular-nums ${canceled ? "text-zinc-500 line-through" : "text-white"}`}>{dp(o.totalDp)}</span>
+            <span className={`text-base font-black tabular-nums ${canceled ? "text-zinc-500 line-through" : "text-zinc-900 dark:text-white"}`}>{dp(o.totalDp)}</span>
           </div>
           {o.status === "paid" && (
             <button
               type="button"
               onClick={onCancel}
               disabled={busy}
-              className={`h-9 px-3 rounded-lg border ${LINE} text-sm text-zinc-300 hover:text-white hover:bg-white/5 disabled:opacity-50`}
+              className={`h-9 px-3 rounded-lg border ${LINE} text-sm text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 disabled:opacity-50`}
             >
               {busy ? "취소 중..." : "주문 취소"}
             </button>

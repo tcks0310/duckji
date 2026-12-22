@@ -74,11 +74,11 @@ export function HeaderSearch({ value, onChange, variant = "inline", autoFocus = 
         }}
         className={`flex items-center gap-2 rounded-full border transition-all duration-200 ${isPanel ? "h-10 px-3.5" : "h-8 px-3"} ${
           isFocused
-            ? "bg-zinc-950 border-emerald-400 shadow-[0_0_0_3px_rgba(16,185,129,0.25),0_0_18px_rgba(16,185,129,0.35)]"
-            : "bg-zinc-900/90 border-zinc-800 hover:border-zinc-700"
+            ? "bg-white border-black/20 dark:bg-black dark:border-white/30"
+            : "bg-black/[0.04] border-transparent hover:bg-black/[0.07] dark:bg-white/[0.07] dark:hover:bg-white/10"
         }`}
       >
-        <Search className={`w-3.5 h-3.5 shrink-0 transition-colors ${isFocused ? "text-emerald-400" : "text-zinc-400"}`} />
+        <Search className={`w-3.5 h-3.5 shrink-0 transition-colors ${"text-zinc-500 dark:text-zinc-400"}`} />
         <input
           ref={inputRef}
           type="search"
@@ -91,7 +91,7 @@ export function HeaderSearch({ value, onChange, variant = "inline", autoFocus = 
           }}
           placeholder="메뉴, 팝업, 게임, 굿즈 검색"
           aria-label="검색"
-          className={`w-full min-w-0 bg-transparent text-white placeholder-zinc-500 focus:outline-none [&::-webkit-search-cancel-button]:hidden ${isPanel ? "text-sm" : "text-xs"}`}
+          className={`w-full min-w-0 bg-transparent text-zinc-900 dark:text-white placeholder-zinc-500 focus:outline-none [&::-webkit-search-cancel-button]:hidden ${isPanel ? "text-sm" : "text-xs"}`}
         />
         {text && (
           <button
@@ -102,7 +102,7 @@ export function HeaderSearch({ value, onChange, variant = "inline", autoFocus = 
               inputRef.current?.focus()
             }}
             aria-label="검색어 지우기"
-            className="text-zinc-500 hover:text-white shrink-0"
+            className="text-zinc-500 hover:text-zinc-900 dark:hover:text-white shrink-0"
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -118,7 +118,7 @@ export function HeaderSearch({ value, onChange, variant = "inline", autoFocus = 
             transition={{ duration: 0.16, ease: "easeOut" }}
             className={isPanel ? "pt-2" : "absolute top-full right-0 w-64 pt-2 z-50"}
           >
-            <div className="bg-zinc-950/95 backdrop-blur-2xl border border-zinc-800/90 rounded-2xl p-2 shadow-2xl shadow-black/90 ring-1 ring-white/10">
+            <div className="bg-white dark:bg-zinc-950 border border-black/10 dark:border-white/10 rounded-2xl p-2 shadow-xl shadow-black/10 dark:shadow-black/70">
               {text.trim() ? (
                 (() => {
                   const quickPages = searchSitePages(text, 6)
@@ -126,7 +126,7 @@ export function HeaderSearch({ value, onChange, variant = "inline", autoFocus = 
                     <div className="space-y-1">
                       {quickPages.length > 0 && (
                         <>
-                          <div className="px-2.5 py-1 text-[10px] font-bold text-amber-300 uppercase tracking-wider border-b border-zinc-900 pb-1.5 mb-1">
+                          <div className="px-2.5 py-1 text-[10px] font-bold text-amber-600 dark:text-amber-300 uppercase tracking-wider border-b border-black/10 dark:border-zinc-900 pb-1.5 mb-1">
                             덕지 바로가기
                           </div>
                           <ul className="space-y-0.5">
@@ -138,10 +138,10 @@ export function HeaderSearch({ value, onChange, variant = "inline", autoFocus = 
                                     setIsFocused(false)
                                     onDone?.()
                                   }}
-                                  className="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl text-left text-xs text-zinc-200 hover:text-white hover:bg-zinc-900 transition-colors"
+                                  className="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl text-left text-xs text-zinc-800 dark:text-zinc-200 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-50 dark:hover:bg-zinc-900 transition-colors"
                                 >
                                   <span className="min-w-0 truncate">
-                                    <span className="text-[10px] font-bold text-amber-300 mr-1.5">{p.category}</span>
+                                    <span className="text-[10px] font-bold text-amber-600 dark:text-amber-300 mr-1.5">{p.category}</span>
                                     <span className="font-semibold">{p.title}</span>
                                   </span>
                                   <ArrowRight className="w-3 h-3 text-zinc-500 shrink-0" />
@@ -154,7 +154,7 @@ export function HeaderSearch({ value, onChange, variant = "inline", autoFocus = 
                       <button
                         type="button"
                         onClick={() => runSearch(text)}
-                        className="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl text-left text-xs font-bold text-emerald-300 hover:bg-zinc-900 transition-colors border-t border-zinc-900 mt-1"
+                        className="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl text-left text-xs font-bold text-emerald-600 dark:text-emerald-300 hover:bg-zinc-50 dark:hover:bg-zinc-900 transition-colors border-t border-black/10 dark:border-zinc-900 mt-1"
                       >
                         <span className="truncate">&lsquo;{text.trim()}&rsquo; 전체 검색 결과 보기</span>
                         <Search className="w-3.5 h-3.5 shrink-0" />
@@ -164,12 +164,12 @@ export function HeaderSearch({ value, onChange, variant = "inline", autoFocus = 
                 })()
               ) : (
                 <>
-                  <div className="px-2.5 py-1 text-[10px] font-bold text-zinc-500 uppercase tracking-wider flex items-center justify-between border-b border-zinc-900 pb-1.5 mb-1">
+                  <div className="px-2.5 py-1 text-[10px] font-bold text-zinc-500 uppercase tracking-wider flex items-center justify-between border-b border-black/10 dark:border-zinc-900 pb-1.5 mb-1">
                     <span className="flex items-center gap-1">
-                      <TrendingUp className="w-3 h-3 text-emerald-400" />
+                      <TrendingUp className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
                       실시간 인기 검색어
                     </span>
-                    <span className="text-emerald-400 text-[9px] font-extrabold">TOP 10</span>
+                    <span className="text-emerald-600 dark:text-emerald-400 text-[9px] font-extrabold">TOP 10</span>
                   </div>
                   {keywords === null ? (
                     <div className="px-2.5 py-3 text-[11px] text-zinc-500">불러오는 중…</div>
@@ -184,9 +184,9 @@ export function HeaderSearch({ value, onChange, variant = "inline", autoFocus = 
                           <button
                             type="button"
                             onClick={() => runSearch(item.target)}
-                            className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl text-left text-xs text-zinc-200 hover:text-white hover:bg-zinc-900 transition-colors"
+                            className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl text-left text-xs text-zinc-800 dark:text-zinc-200 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-50 dark:hover:bg-zinc-900 transition-colors"
                           >
-                            <span className={`w-4 text-center font-black ${item.rank <= 3 ? "text-red-400" : "text-zinc-500"}`}>{item.rank}</span>
+                            <span className={`w-4 text-center font-black ${item.rank <= 3 ? "text-red-600 dark:text-red-400" : "text-zinc-500"}`}>{item.rank}</span>
                             <span className="truncate font-semibold">{item.target}</span>
                           </button>
                         </li>

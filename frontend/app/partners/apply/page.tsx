@@ -87,10 +87,10 @@ const EMPTY: Form = {
 
 function Section({ title, desc, children }: { title: string; desc?: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-xl border border-zinc-700 bg-white/[0.03] p-5 sm:p-6 space-y-4">
+    <section className="rounded-xl border border-black/10 dark:border-zinc-700 bg-black/[0.03] dark:bg-white/[0.03] p-5 sm:p-6 space-y-4">
       <div className="space-y-1">
-        <h2 className="text-lg font-bold text-white">{title}</h2>
-        {desc && <p className="text-sm text-zinc-400">{desc}</p>}
+        <h2 className="text-lg font-bold text-zinc-900 dark:text-white">{title}</h2>
+        {desc && <p className="text-sm text-zinc-500 dark:text-zinc-400">{desc}</p>}
       </div>
       {children}
     </section>
@@ -186,29 +186,29 @@ export default function PartnerApplyPage() {
   }
 
   return (
-    <div className="min-h-screen bg-transparent text-zinc-100 flex flex-col">
+    <div className="min-h-screen bg-transparent text-zinc-900 dark:text-zinc-100 flex flex-col">
       <Navbar activeTab="" setActiveTab={() => {}} {...shortcuts} searchQuery="" setSearchQuery={() => {}} />
 
       <main className="flex-1 w-full max-w-3xl mx-auto px-4 sm:px-6 pt-28 pb-20 space-y-6 app-nav-offset">
         <nav aria-label="현재 위치" className="text-sm text-zinc-500">
           <span>파트너</span>
           <span className="mx-1.5">›</span>
-          <span className="text-zinc-300">입점·광고 신청</span>
+          <span className="text-zinc-700 dark:text-zinc-300">입점·광고 신청</span>
         </nav>
 
         {done ? (
-          <div className="rounded-xl border border-zinc-700 bg-white/[0.03] px-6 py-12 text-center space-y-5">
-            <CheckCircle2 className="w-12 h-12 text-emerald-400 mx-auto" />
+          <div className="rounded-xl border border-black/10 dark:border-zinc-700 bg-black/[0.03] dark:bg-white/[0.03] px-6 py-12 text-center space-y-5">
+            <CheckCircle2 className="w-12 h-12 text-emerald-600 dark:text-emerald-400 mx-auto" />
             <div className="space-y-2">
-              <h1 className="text-2xl font-bold text-white">신청서를 받았어요</h1>
-              <p className="text-base text-zinc-300 leading-relaxed break-keep">
-                담당자가 확인한 뒤 <strong className="text-white">{done.email}</strong> 또는 남겨 주신 연락처로 진행 방법과 견적을 안내해 드립니다.
+              <h1 className="text-2xl font-bold text-zinc-900 dark:text-white">신청서를 받았어요</h1>
+              <p className="text-base text-zinc-700 dark:text-zinc-300 leading-relaxed break-keep">
+                담당자가 확인한 뒤 <strong className="text-zinc-900 dark:text-white">{done.email}</strong> 또는 남겨 주신 연락처로 진행 방법과 견적을 안내해 드립니다.
               </p>
             </div>
             {done.code && (
-              <div className="inline-block rounded-xl border border-zinc-700 px-6 py-4">
-                <p className="text-sm text-zinc-400">접수 번호</p>
-                <p className="text-2xl font-bold text-white tracking-wide tabular-nums">{done.code}</p>
+              <div className="inline-block rounded-xl border border-black/10 dark:border-zinc-700 px-6 py-4">
+                <p className="text-sm text-zinc-500 dark:text-zinc-400">접수 번호</p>
+                <p className="text-2xl font-bold text-zinc-900 dark:text-white tracking-wide tabular-nums">{done.code}</p>
                 <p className="text-xs text-zinc-500 mt-1">문의할 때 이 번호를 알려 주세요.</p>
               </div>
             )}
@@ -222,7 +222,7 @@ export default function PartnerApplyPage() {
                   setForm(EMPTY)
                   setAttachments([])
                 }}
-                className="px-5 py-3 rounded-full border border-zinc-600 hover:border-zinc-400 text-zinc-100 text-sm font-semibold"
+                className="px-5 py-3 rounded-full border border-black/15 dark:border-zinc-600 hover:border-black/30 dark:hover:border-zinc-400 text-zinc-900 dark:text-zinc-100 text-sm font-semibold"
               >
                 새 신청서 쓰기
               </button>
@@ -231,8 +231,8 @@ export default function PartnerApplyPage() {
         ) : (
           <>
             <header className="space-y-2">
-              <h1 className="text-3xl sm:text-4xl font-bold text-white">팝업 주최사 제휴 입점·광고 신청</h1>
-              <p className="text-base text-zinc-400 leading-relaxed break-keep">
+              <h1 className="text-3xl sm:text-4xl font-bold text-zinc-900 dark:text-white">팝업 주최사 제휴 입점·광고 신청</h1>
+              <p className="text-base text-zinc-500 dark:text-zinc-400 leading-relaxed break-keep">
                 행사와 광고 정보, 담당자 연락처를 남겨 주시면 담당자가 확인해 연락드립니다. 사이트에서 결제하지 않아요.
               </p>
             </header>
@@ -255,7 +255,7 @@ export default function PartnerApplyPage() {
                     <label
                       key={k}
                       className={`flex items-start gap-2.5 rounded-xl border px-4 py-3 cursor-pointer transition-colors ${
-                        form.applyKind === k ? "border-emerald-400 bg-emerald-400/5" : "border-zinc-700 hover:border-zinc-500"
+                        form.applyKind === k ? "border-emerald-400 bg-emerald-400/5" : "border-black/10 dark:border-zinc-700 hover:border-black/30 dark:hover:border-zinc-500"
                       }`}
                     >
                       <input
@@ -266,8 +266,8 @@ export default function PartnerApplyPage() {
                         className="mt-1 accent-emerald-400"
                       />
                       <span>
-                        <span className="block text-sm font-semibold text-zinc-100">{APPLY_KIND_LABELS[k]}</span>
-                        <span className="block text-xs text-zinc-400 break-keep">{KIND_DESC[k]}</span>
+                        <span className="block text-sm font-semibold text-zinc-900 dark:text-zinc-100">{APPLY_KIND_LABELS[k]}</span>
+                        <span className="block text-xs text-zinc-500 dark:text-zinc-400 break-keep">{KIND_DESC[k]}</span>
                       </span>
                     </label>
                   ))}
@@ -371,7 +371,7 @@ export default function PartnerApplyPage() {
                   />
                 </div>
                 {form.applyKind !== "ad" && (
-                  <label className="flex items-start gap-3 rounded-xl border border-zinc-700 px-4 py-3 cursor-pointer">
+                  <label className="flex items-start gap-3 rounded-xl border border-black/10 dark:border-zinc-700 px-4 py-3 cursor-pointer">
                     <input
                       type="checkbox"
                       checked={form.nativeBooking}
@@ -379,8 +379,8 @@ export default function PartnerApplyPage() {
                       className="mt-0.5 w-4 h-4 accent-emerald-400"
                     />
                     <span>
-                      <span className="block text-sm font-semibold text-zinc-100">덕지 사전 예약·현장 웨이팅 사용 희망</span>
-                      <span className="block text-sm text-zinc-400">덕지 안에서 예약과 웨이팅 번호표를 받을 수 있게 연결해 드립니다.</span>
+                      <span className="block text-sm font-semibold text-zinc-900 dark:text-zinc-100">덕지 사전 예약·현장 웨이팅 사용 희망</span>
+                      <span className="block text-sm text-zinc-500 dark:text-zinc-400">덕지 안에서 예약과 웨이팅 번호표를 받을 수 있게 연결해 드립니다.</span>
                     </span>
                   </label>
                 )}
@@ -395,7 +395,7 @@ export default function PartnerApplyPage() {
                         <label
                           key={slot}
                           className={`flex items-start gap-2.5 rounded-xl border px-4 py-3 cursor-pointer transition-colors ${
-                            form.adSlots.includes(slot) ? "border-emerald-400 bg-emerald-400/5" : "border-zinc-700 hover:border-zinc-500"
+                            form.adSlots.includes(slot) ? "border-emerald-400 bg-emerald-400/5" : "border-black/10 dark:border-zinc-700 hover:border-black/30 dark:hover:border-zinc-500"
                           }`}
                         >
                           <input
@@ -405,8 +405,8 @@ export default function PartnerApplyPage() {
                             className="mt-1 w-4 h-4 accent-emerald-400"
                           />
                           <span>
-                            <span className="block text-sm font-semibold text-zinc-100">{SLOT_LABELS[slot]}</span>
-                            <span className="block text-xs text-zinc-400">{SLOT_DESC[slot]}</span>
+                            <span className="block text-sm font-semibold text-zinc-900 dark:text-zinc-100">{SLOT_LABELS[slot]}</span>
+                            <span className="block text-xs text-zinc-500 dark:text-zinc-400">{SLOT_DESC[slot]}</span>
                           </span>
                         </label>
                       ))}
@@ -491,7 +491,7 @@ export default function PartnerApplyPage() {
               </Section>
 
               <div className="space-y-3">
-                <label className="flex items-start gap-2.5 text-sm text-zinc-300 cursor-pointer">
+                <label className="flex items-start gap-2.5 text-sm text-zinc-700 dark:text-zinc-300 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={form.privacyAgreed}
@@ -510,7 +510,7 @@ export default function PartnerApplyPage() {
                 </button>
                 <p className="text-center text-sm text-zinc-500">
                   궁금한 점은{" "}
-                  <a href="mailto:inc.siaa@gmail.com" className="text-zinc-300 underline underline-offset-4">
+                  <a href="mailto:inc.siaa@gmail.com" className="text-zinc-700 dark:text-zinc-300 underline underline-offset-4">
                     inc.siaa@gmail.com
                   </a>
                   으로 보내 주세요.

@@ -18,16 +18,16 @@ function DraftNotice() {
 }
 
 function H({ children }: { children: React.ReactNode }) {
-  return <h3 className="text-sm font-bold text-white pt-2">{children}</h3>
+  return <h3 className="text-sm font-bold text-zinc-900 dark:text-white pt-2">{children}</h3>
 }
 
 function P({ children }: { children: React.ReactNode }) {
-  return <p className="text-zinc-400">{children}</p>
+  return <p className="text-zinc-500 dark:text-zinc-400">{children}</p>
 }
 
 function UL({ items }: { items: React.ReactNode[] }) {
   return (
-    <ul className="pl-4 list-disc list-outside space-y-1 text-zinc-400">
+    <ul className="pl-4 list-disc list-outside space-y-1 text-zinc-500 dark:text-zinc-400">
       {items.map((item, i) => (
         <li key={i}>{item}</li>
       ))}
@@ -38,11 +38,11 @@ function UL({ items }: { items: React.ReactNode[] }) {
 function Table({ head, rows }: { head: string[]; rows: React.ReactNode[][] }) {
   return (
     <div className="overflow-x-auto">
-      <table className="w-full text-left text-zinc-400 border border-zinc-800">
-        <thead className="bg-zinc-900 text-zinc-300">
+      <table className="w-full text-left text-zinc-500 dark:text-zinc-400 border border-black/10 dark:border-zinc-800">
+        <thead className="bg-zinc-50 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300">
           <tr>
             {head.map((h) => (
-              <th key={h} className="px-2 py-1.5 border border-zinc-800 font-bold">
+              <th key={h} className="px-2 py-1.5 border border-black/10 dark:border-zinc-800 font-bold">
                 {h}
               </th>
             ))}
@@ -52,7 +52,7 @@ function Table({ head, rows }: { head: string[]; rows: React.ReactNode[][] }) {
           {rows.map((row, i) => (
             <tr key={i}>
               {row.map((cell, j) => (
-                <td key={j} className="px-2 py-1.5 border border-zinc-800 align-top">
+                <td key={j} className="px-2 py-1.5 border border-black/10 dark:border-zinc-800 align-top">
                   {cell}
                 </td>
               ))}
@@ -308,7 +308,7 @@ export function ConsumerContent() {
           href="https://www.ftc.go.kr/bizCommPop.do?wrkr_no=8738103909"
           target="_blank"
           rel="noopener noreferrer"
-          className="underline hover:text-emerald-400"
+          className="underline hover:text-emerald-600 dark:hover:text-emerald-400"
         >
           공정거래위원회 사업자정보 진위확인
         </a>
@@ -328,7 +328,7 @@ export function ConsumerContent() {
       <H>5. 청약철회(환불) 보장 (전자상거래법 제17조)</H>
       <P>
         상품 수령 후 7일 이내에 청약철회가 가능하며, 공정거래위원회 소비자분쟁해결기준을 준수합니다. (맞춤 주문제작 등 법정 제한 사유 제외) 자세한 기준은{" "}
-        <a href="/refund/" className="underline hover:text-emerald-400">
+        <a href="/refund/" className="underline hover:text-emerald-600 dark:hover:text-emerald-400">
           청약철회(환불)·분쟁해결기준
         </a>
         을 확인해 주세요.
@@ -337,7 +337,7 @@ export function ConsumerContent() {
       <H>6. 소비자 피해 구제</H>
       <P>
         분쟁이 생기면 소비자 피해구제 전담 창구(
-        <a href="mailto:inc.siaa@gmail.com" className="underline hover:text-emerald-400">
+        <a href="mailto:inc.siaa@gmail.com" className="underline hover:text-emerald-600 dark:hover:text-emerald-400">
           inc.siaa@gmail.com
         </a>{" "}
         / 010-8894-2349) 또는 한국소비자원(1372)을 통해 신속히 해결해 드립니다.

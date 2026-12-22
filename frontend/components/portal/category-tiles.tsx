@@ -5,7 +5,7 @@ import { ChevronRight } from "lucide-react"
 import { SITE_MENU, MENU_TONES, findMenuEntry, type MenuAction, type MenuGroup, type MenuItem } from "@/lib/site-menu"
 
 // 바로가기 카드: 기존 홈의 "스쿼드·스탬프·코스어·퀴즈" 카드 모양을 그대로 씀
-const CARD = "p-4 rounded-2xl bg-gradient-to-r via-zinc-900 to-zinc-900 border transition-all cursor-pointer shadow-lg group flex items-center justify-between"
+const CARD = "p-4 rounded-2xl bg-gradient-to-r via-zinc-50 dark:via-zinc-900 to-zinc-50 dark:to-zinc-900 border transition-all cursor-pointer shadow-lg group flex items-center justify-between"
 const TONE_CARD: Record<MenuGroup["tone"], string> = {
   red: "from-red-500/15 border-red-500/30 hover:border-red-500",
   emerald: "from-emerald-500/15 border-emerald-500/30 hover:border-emerald-500",
@@ -33,16 +33,16 @@ function Tile({ href, title, desc, icon: Icon, tone, badge, highlighted, onClick
       onClick={onClick}
       className={`${CARD} ${
         highlighted
-          ? "from-amber-500/25 via-zinc-900 to-zinc-900 border-2 border-amber-400/80 shadow-[0_0_20px_rgba(251,191,36,0.3)] hover:border-amber-300 ring-1 ring-amber-400/50"
+          ? "from-amber-500/25 via-zinc-50 dark:via-zinc-900 to-zinc-50 dark:to-zinc-900 border-2 border-amber-400/80 shadow-[0_0_20px_rgba(251,191,36,0.3)] hover:border-amber-300 ring-1 ring-amber-400/50"
           : TONE_CARD[tone]
       }`}
     >
       <div className="flex items-center gap-3 min-w-0">
-        <div className={`w-10 h-10 rounded-xl bg-zinc-950/60 border border-zinc-800 flex items-center justify-center shrink-0 ${highlighted ? "text-amber-300 border-amber-400/50 shadow-inner" : t.icon}`}>
+        <div className={`w-10 h-10 rounded-xl bg-white/60 dark:bg-zinc-950/60 border border-black/10 dark:border-zinc-800 flex items-center justify-center shrink-0 ${highlighted ? "text-amber-600 dark:text-amber-300 border-amber-400/50 shadow-inner" : t.icon}`}>
           <Icon className="w-5 h-5" />
         </div>
         <div className="min-w-0">
-          <div className={`font-extrabold text-xs sm:text-sm flex items-center gap-1.5 ${highlighted ? "text-amber-200" : "text-white"}`}>
+          <div className={`font-extrabold text-xs sm:text-sm flex items-center gap-1.5 ${highlighted ? "text-amber-600 dark:text-amber-200" : "text-zinc-900 dark:text-white"}`}>
             <span>{title}</span>
             {badge && (
               <span className={`text-[8px] font-extrabold px-1.5 py-0.2 rounded-full border ${
@@ -52,10 +52,10 @@ function Tile({ href, title, desc, icon: Icon, tone, badge, highlighted, onClick
               </span>
             )}
           </div>
-          <div className={`text-[11px] truncate ${highlighted ? "text-amber-200/80 font-medium" : "text-zinc-400"}`}>{desc}</div>
+          <div className={`text-[11px] truncate ${highlighted ? "text-amber-200/80 font-medium" : "text-zinc-500 dark:text-zinc-400"}`}>{desc}</div>
         </div>
       </div>
-      <ChevronRight className={`w-4 h-4 shrink-0 group-hover:translate-x-1 transition-transform ${highlighted ? "text-amber-300" : t.icon}`} />
+      <ChevronRight className={`w-4 h-4 shrink-0 group-hover:translate-x-1 transition-transform ${highlighted ? "text-amber-600 dark:text-amber-300" : t.icon}`} />
     </a>
   )
 }
@@ -107,8 +107,8 @@ export function CategoryHeader({ groupId, onAction }: { groupId: string; onActio
           <GroupIcon className="w-4 h-4" />
           <span>{group.label}</span>
         </div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-white">{group.title}</h1>
-        <p className="text-xs sm:text-sm text-zinc-400 mt-1">{group.desc}</p>
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-zinc-900 dark:text-white">{group.title}</h1>
+        <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-1">{group.desc}</p>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {group.items.map((item) => (
@@ -153,7 +153,7 @@ function SubItemChips({ item, activeId }: { item: MenuItem; activeId?: string })
             href={c.href}
             aria-current={active ? "page" : undefined}
             className={`shrink-0 px-2.5 py-1 rounded-full border text-[10px] font-bold whitespace-nowrap transition-colors ${
-              active ? "bg-zinc-200 text-black border-zinc-200" : "bg-zinc-950 text-zinc-400 border-zinc-800 hover:border-zinc-600 hover:text-white"
+              active ? "bg-zinc-200 text-black border-zinc-200" : "bg-white dark:bg-zinc-950 text-zinc-500 dark:text-zinc-400 border-black/10 dark:border-zinc-800 hover:border-black/15 dark:hover:border-zinc-600 hover:text-zinc-900 dark:hover:text-white"
             }`}
           >
             {c.label}
@@ -175,7 +175,7 @@ export function CategoryBreadcrumb({ groupId, itemId, onAction }: { groupId: str
   return (
     <nav aria-label="현재 위치" className="space-y-3">
       <div className="flex items-center gap-1.5 text-xs font-bold flex-wrap">
-        <a href={group.href} className={`flex items-center gap-1.5 ${t.icon} hover:text-white transition-colors`}>
+        <a href={group.href} className={`flex items-center gap-1.5 ${t.icon} hover:text-zinc-900 dark:hover:text-white transition-colors`}>
           <GroupIcon className="w-4 h-4" />
           <span>{group.label}</span>
         </a>
@@ -183,16 +183,16 @@ export function CategoryBreadcrumb({ groupId, itemId, onAction }: { groupId: str
           <>
             <ChevronRight className="w-3.5 h-3.5 text-zinc-600" />
             {sub ? (
-              <a href={current.href} className="text-zinc-400 hover:text-white transition-colors">{current.label}</a>
+              <a href={current.href} className="text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors">{current.label}</a>
             ) : (
-              <span className="text-zinc-300">{current.label}</span>
+              <span className="text-zinc-700 dark:text-zinc-300">{current.label}</span>
             )}
           </>
         )}
         {sub && (
           <>
             <ChevronRight className="w-3.5 h-3.5 text-zinc-600" />
-            <span className="text-zinc-300">{sub.label}</span>
+            <span className="text-zinc-700 dark:text-zinc-300">{sub.label}</span>
           </>
         )}
       </div>
@@ -212,7 +212,7 @@ export function CategoryBreadcrumb({ groupId, itemId, onAction }: { groupId: str
                 }
               }}
               className={`shrink-0 px-3 py-1.5 rounded-full border text-[11px] font-bold whitespace-nowrap transition-colors ${
-                active ? "bg-white text-black border-white" : "bg-zinc-900 text-zinc-300 border-zinc-800 hover:border-zinc-600 hover:text-white"
+                active ? "bg-zinc-900 dark:bg-white text-white dark:text-black border-white" : "bg-zinc-50 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border-black/10 dark:border-zinc-800 hover:border-black/15 dark:hover:border-zinc-600 hover:text-zinc-900 dark:hover:text-white"
               }`}
             >
               {item.label}

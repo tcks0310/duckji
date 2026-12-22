@@ -74,9 +74,9 @@ const AVATAR_PRESETS = [
 const PROVIDERS = [
   { id: "kakao", label: "카카오", className: "bg-[#FEE500] hover:bg-[#FADA0A] text-[#191919]" },
   { id: "naver", label: "네이버", className: "bg-[#03C75A] hover:bg-[#02B350] text-white" },
-  { id: "google", label: "Google", className: "bg-zinc-950 hover:bg-zinc-800 text-white border border-zinc-700" },
+  { id: "google", label: "Google", className: "bg-white dark:bg-zinc-950 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-900 dark:text-white border border-black/10 dark:border-zinc-700" },
   // 애플: Services ID 가 설정됐을 때만
-  ...(isAppleLoginEnabled() ? [{ id: "apple", label: "Apple", className: "bg-white hover:bg-zinc-200 text-black" } as const] : []),
+  ...(isAppleLoginEnabled() ? [{ id: "apple", label: "Apple", className: "bg-zinc-900 dark:bg-white hover:bg-zinc-700 dark:hover:bg-zinc-200 text-white dark:text-black" } as const] : []),
   { id: "cognito", label: "이메일", className: "" },
 ] as const
 
@@ -86,16 +86,16 @@ const fmtDate = (v: string) => new Date(v).toLocaleDateString("ko-KR")
 const inputClass = baseInputClass.replace("text-xs", "text-sm").replace("rounded-xl", "rounded-lg")
 const plainInput = inputClass.replace("pl-9", "pl-3")
 // 계정 설정 화면 공통: 큰 박스 없이 '이름 | 내용' 줄을 얇은 선으로 나눔 (친구 초대 화면과 같은 모양)
-const rows = "border-y border-zinc-800 divide-y divide-zinc-800"
+const rows = "border-y border-black/10 dark:border-zinc-800 divide-y divide-black/10 dark:divide-zinc-800"
 const row = "py-5 grid gap-2 sm:grid-cols-[140px_1fr] sm:gap-6"
-const rowLabel = "text-sm font-bold text-zinc-300 sm:pt-2.5"
-const sectionTitle = "text-base font-bold text-white mb-3"
+const rowLabel = "text-sm font-bold text-zinc-700 dark:text-zinc-300 sm:pt-2.5"
+const sectionTitle = "text-base font-bold text-zinc-900 dark:text-white mb-3"
 const primaryBtn = "h-11 px-10 bg-red-600 hover:bg-red-500 text-white font-bold rounded-lg text-sm transition-colors"
-const lineBtn = "h-10 px-4 rounded-lg border border-zinc-700 bg-transparent text-sm text-zinc-300 hover:text-white hover:border-zinc-500 hover:bg-transparent"
+const lineBtn = "h-10 px-4 rounded-lg border border-black/10 dark:border-zinc-700 bg-transparent text-sm text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white hover:border-black/30 dark:hover:border-zinc-500 hover:bg-transparent"
 
 export default function MyPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-zinc-950" />}>
+    <Suspense fallback={<div className="min-h-screen bg-white dark:bg-zinc-950" />}>
       <MyPageContent />
     </Suspense>
   )
@@ -270,7 +270,7 @@ function InfoTab({ info, onSaved, isLoading, setIsLoading }: TabProps & { onSave
                   </button>
                 ))}
               </div>
-              <label className="inline-block text-sm text-zinc-400 hover:text-white cursor-pointer underline">
+              <label className="inline-block text-sm text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white cursor-pointer underline">
                 {avatarUploading ? "올리는 중..." : "직접 올리기 (끌어다 놓아도 됨)"}
                 <input type="file" accept="image/*" className="hidden" disabled={avatarUploading} onChange={(e) => handleAvatarFile(e.target.files?.[0])} />
               </label>
@@ -288,7 +288,7 @@ function InfoTab({ info, onSaved, isLoading, setIsLoading }: TabProps & { onSave
 
         <div className={row}>
           <div className={rowLabel}>이메일</div>
-          <div className="text-sm text-zinc-300 sm:pt-2.5 flex items-center gap-2">
+          <div className="text-sm text-zinc-700 dark:text-zinc-300 sm:pt-2.5 flex items-center gap-2">
             <Mail className="w-4 h-4 text-zinc-500" />
             {info.user.email}
           </div>
@@ -298,8 +298,8 @@ function InfoTab({ info, onSaved, isLoading, setIsLoading }: TabProps & { onSave
           <div className={rowLabel}>휴대폰 번호</div>
           <div className="space-y-3">
             <div className="flex flex-wrap items-center gap-3 sm:pt-1">
-              <span className="text-sm text-zinc-300 flex items-center gap-2">
-                {info.identityVerified ? <BadgeCheck className="w-4 h-4 text-emerald-400" /> : <ShieldCheck className="w-4 h-4 text-zinc-500" />}
+              <span className="text-sm text-zinc-700 dark:text-zinc-300 flex items-center gap-2">
+                {info.identityVerified ? <BadgeCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" /> : <ShieldCheck className="w-4 h-4 text-zinc-500" />}
                 {info.profile.phone || "등록된 번호 없음"}
               </span>
               {(info.identityVerified || info.phoneVerified) && (
@@ -421,7 +421,7 @@ function LinksTab({ info, onChanged, reload, isLoading, setIsLoading }: TabProps
         return (
           <div key={p.id} className="flex items-center gap-3 py-4">
             <div className="flex-1 min-w-0">
-              <div className="text-sm font-bold text-white">{p.label}</div>
+              <div className="text-sm font-bold text-zinc-900 dark:text-white">{p.label}</div>
               <div className="mt-0.5 text-sm text-zinc-500 truncate">
                 {m ? `${m.email || "연결됨"} · ${fmtDate(m.linkedAt)} 연결` : "연결 안 됨"}
               </div>
@@ -432,7 +432,7 @@ function LinksTab({ info, onChanged, reload, isLoading, setIsLoading }: TabProps
                 size="sm"
                 disabled={isLoading}
                 onClick={() => handleUnlink(m.provider, p.label)}
-                className="text-sm text-zinc-400 hover:text-red-400 hover:bg-transparent h-9 px-3"
+                className="text-sm text-zinc-500 dark:text-zinc-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-transparent h-9 px-3"
               >
                 해제
               </Button>
@@ -495,17 +495,17 @@ function SettingsTab({ info, reload, isLoading, setIsLoading }: TabProps & { rel
           ].map(({ k, label, desc }) => (
             <label key={k} className="py-4 flex items-center justify-between gap-4 cursor-pointer">
               <span className="min-w-0">
-                <span className="block text-sm font-bold text-white">{label}</span>
-                <span className="block mt-0.5 text-sm text-zinc-400">{desc}</span>
+                <span className="block text-sm font-bold text-zinc-900 dark:text-white">{label}</span>
+                <span className="block mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">{desc}</span>
               </span>
-              <span className="flex items-center gap-2 shrink-0 text-sm text-zinc-400">
+              <span className="flex items-center gap-2 shrink-0 text-sm text-zinc-500 dark:text-zinc-400">
                 {agreed(k) ? "받음" : "받지 않음"}
                 <input
                   type="checkbox"
                   disabled={isLoading}
                   checked={agreed(k)}
                   onChange={(e) => toggle(k, e.target.checked)}
-                  className="w-4 h-4 rounded border-zinc-700 text-red-500 focus:ring-red-500"
+                  className="w-4 h-4 rounded border-black/10 dark:border-zinc-700 text-red-500 focus:ring-red-500"
                 />
               </span>
             </label>
@@ -515,8 +515,8 @@ function SettingsTab({ info, reload, isLoading, setIsLoading }: TabProps & { rel
 
       <section>
         <h3 className={sectionTitle}>회원 탈퇴</h3>
-        <div className="border-t border-zinc-800 pt-4 space-y-3">
-          <p className="text-sm text-zinc-400 leading-relaxed">탈퇴하면 회원 정보는 바로 지워지고, 법으로 보관해야 하는 기록만 정해진 기간 동안 따로 보관합니다. 탈퇴 후 30일 동안은 같은 이메일·휴대폰 번호·본인인증으로 다시 가입할 수 없습니다.</p>
+        <div className="border-t border-black/10 dark:border-zinc-800 pt-4 space-y-3">
+          <p className="text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed">탈퇴하면 회원 정보는 바로 지워지고, 법으로 보관해야 하는 기록만 정해진 기간 동안 따로 보관합니다. 탈퇴 후 30일 동안은 같은 이메일·휴대폰 번호·본인인증으로 다시 가입할 수 없습니다.</p>
           <div className="max-w-md space-y-2">
             <input type="text" maxLength={300} placeholder="탈퇴 사유 (선택)" value={reason} onChange={(e) => setReason(e.target.value)} className={plainInput} />
             {usesEmail && (
@@ -529,7 +529,7 @@ function SettingsTab({ info, reload, isLoading, setIsLoading }: TabProps & { rel
               />
             )}
           </div>
-          <Button variant="outline" disabled={isLoading} onClick={handleWithdraw} className={`${lineBtn} text-red-400 hover:text-red-300`}>
+          <Button variant="outline" disabled={isLoading} onClick={handleWithdraw} className={`${lineBtn} text-red-600 dark:text-red-400 hover:text-red-600 dark:hover:text-red-300`}>
             탈퇴하기
           </Button>
         </div>

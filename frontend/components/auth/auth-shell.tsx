@@ -58,7 +58,7 @@ export function AuthShell({ children, wide = false }: { children: React.ReactNod
   }, [])
 
   return (
-    <div className="min-h-screen bg-zinc-950 text-white flex flex-col">
+    <div className="min-h-screen bg-white dark:bg-zinc-950 text-zinc-900 dark:text-white flex flex-col">
       <Navbar activeTab="" setActiveTab={() => {}} {...shortcuts} searchQuery="" setSearchQuery={() => {}} />
       <main className={`flex-1 w-full mx-auto px-4 pt-28 sm:pt-36 pb-20 app-nav-offset ${wide ? "max-w-[480px]" : "max-w-[400px]"}`}>
         {children}
@@ -71,8 +71,8 @@ export function AuthShell({ children, wide = false }: { children: React.ReactNod
 export function AuthTitle({ title, sub }: { title: string; sub?: React.ReactNode }) {
   return (
     <div className="mb-8">
-      <h1 className="text-2xl font-bold text-white">{title}</h1>
-      {sub && <p className="mt-2 text-sm text-zinc-400">{sub}</p>}
+      <h1 className="text-2xl font-bold text-zinc-900 dark:text-white">{title}</h1>
+      {sub && <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">{sub}</p>}
     </div>
   )
 }
@@ -85,13 +85,13 @@ export function StepBar({ steps, current }: { steps: string[]; current: number }
         <li key={s} className="flex items-center gap-2 min-w-0">
           <span
             className={`w-6 h-6 shrink-0 rounded-full flex items-center justify-center font-bold ${
-              i < current ? "bg-red-600/30 text-red-300" : i === current ? "bg-red-600 text-white" : "bg-zinc-800 text-zinc-500"
+              i < current ? "bg-red-600/30 text-red-300" : i === current ? "bg-red-600 text-white" : "bg-zinc-100 dark:bg-zinc-800 text-zinc-500"
             }`}
           >
             {i < current ? <Check className="w-3.5 h-3.5" /> : i + 1}
           </span>
-          <span className={i === current ? "text-white font-bold whitespace-nowrap" : "hidden sm:inline text-zinc-500 whitespace-nowrap"}>{s}</span>
-          {i < steps.length - 1 && <span className="w-3 h-px bg-zinc-700 shrink-0" />}
+          <span className={i === current ? "text-zinc-900 dark:text-white font-bold whitespace-nowrap" : "hidden sm:inline text-zinc-500 whitespace-nowrap"}>{s}</span>
+          {i < steps.length - 1 && <span className="w-3 h-px bg-zinc-200 dark:bg-zinc-700 shrink-0" />}
         </li>
       ))}
     </ol>
@@ -99,7 +99,7 @@ export function StepBar({ steps, current }: { steps: string[]; current: number }
 }
 
 export const fieldClass =
-  "w-full h-12 rounded-lg bg-zinc-900 border border-zinc-700 px-4 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-red-500 disabled:opacity-60"
+  "w-full h-12 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-black/10 dark:border-zinc-700 px-4 text-sm text-zinc-900 dark:text-white placeholder-zinc-500 focus:outline-none focus:border-red-500 disabled:opacity-60"
 
 export function Field({
   label,
@@ -116,12 +116,12 @@ export function Field({
 }) {
   return (
     <div>
-      <label className="block text-sm font-bold text-zinc-200 mb-2">{label}</label>
+      <label className="block text-sm font-bold text-zinc-800 dark:text-zinc-200 mb-2">{label}</label>
       {children}
       {error ? (
-        <p className="mt-1.5 text-xs text-red-400">{error}</p>
+        <p className="mt-1.5 text-xs text-red-600 dark:text-red-400">{error}</p>
       ) : ok ? (
-        <p className="mt-1.5 text-xs text-emerald-400">{ok}</p>
+        <p className="mt-1.5 text-xs text-emerald-600 dark:text-emerald-400">{ok}</p>
       ) : hint ? (
         <p className="mt-1.5 text-xs text-zinc-500">{hint}</p>
       ) : null}
@@ -138,7 +138,7 @@ export function PasswordInput(props: React.InputHTMLAttributes<HTMLInputElement>
         type="button"
         onClick={() => setShow(!show)}
         aria-label={show ? "비밀번호 숨기기" : "비밀번호 보기"}
-        className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-zinc-500 hover:text-zinc-200"
+        className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200"
       >
         {show ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
       </button>
@@ -160,10 +160,10 @@ export function PrimaryButton({ children, ...props }: React.ButtonHTMLAttributes
 export function Notice({ tone = "error", children }: { tone?: "error" | "info" | "ok"; children: React.ReactNode }) {
   const color =
     tone === "error"
-      ? "border-red-900/70 bg-red-950/40 text-red-300"
+      ? "border-red-900/70 bg-red-950/40 text-red-600 dark:text-red-300"
       : tone === "ok"
-        ? "border-emerald-900/70 bg-emerald-950/30 text-emerald-300"
-        : "border-zinc-700 bg-zinc-900 text-zinc-300"
+        ? "border-emerald-900/70 bg-emerald-950/30 text-emerald-600 dark:text-emerald-300"
+        : "border-black/10 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300"
   return <div className={`rounded-lg border px-4 py-3 text-sm ${color}`}>{children}</div>
 }
 
@@ -254,7 +254,7 @@ const SOCIALS: { id: Provider; label: string; className: string; icon: React.Rea
         {
           id: "apple" as const,
           label: "애플",
-          className: "bg-white text-black",
+          className: "bg-zinc-900 dark:bg-white text-white dark:text-black",
           icon: (
             <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24" aria-hidden>
               <path d="M16.37 12.6c-.02-2.3 1.88-3.4 1.96-3.46-1.07-1.56-2.73-1.78-3.32-1.8-1.41-.14-2.76.83-3.48.83-.72 0-1.82-.81-3-.79-1.54.02-2.96.9-3.76 2.28-1.6 2.78-.41 6.9 1.15 9.16.76 1.1 1.67 2.34 2.86 2.3 1.15-.05 1.58-.74 2.97-.74 1.38 0 1.77.74 2.98.72 1.23-.02 2.01-1.12 2.76-2.23.87-1.28 1.23-2.52 1.25-2.58-.03-.01-2.4-.92-2.42-3.65zM14.1 5.84c.63-.77 1.06-1.83.94-2.89-.91.04-2.01.6-2.66 1.37-.58.67-1.09 1.76-.95 2.8 1.01.08 2.04-.51 2.67-1.28z" />
@@ -270,15 +270,15 @@ export function SocialButtons({ title, onError }: { title: string; onError: (mes
   return (
     <div>
       <div className="flex items-center gap-3 text-xs text-zinc-500">
-        <span className="flex-1 h-px bg-zinc-800" />
+        <span className="flex-1 h-px bg-zinc-100 dark:bg-zinc-800" />
         <span>{title}</span>
-        <span className="flex-1 h-px bg-zinc-800" />
+        <span className="flex-1 h-px bg-zinc-100 dark:bg-zinc-800" />
       </div>
       <div className="mt-5 flex justify-center gap-8">
         {SOCIALS.map((s) => (
           <button key={s.id} type="button" onClick={() => login(s.id)} disabled={busy !== null} className="flex flex-col items-center gap-2 group disabled:opacity-50">
             <span className={`w-12 h-12 rounded-full flex items-center justify-center group-hover:opacity-90 ${s.className}`}>{s.icon}</span>
-            <span className="text-xs text-zinc-400 group-hover:text-white">{busy === s.id ? "연결 중..." : s.label}</span>
+            <span className="text-xs text-zinc-500 dark:text-zinc-400 group-hover:text-zinc-900 dark:group-hover:text-white">{busy === s.id ? "연결 중..." : s.label}</span>
           </button>
         ))}
       </div>
@@ -302,12 +302,12 @@ export function CheckRow({
 }) {
   return (
     <div className="flex items-center gap-3">
-      <label className={`flex flex-1 items-center gap-3 cursor-pointer ${strong ? "text-base font-bold text-white" : "text-sm text-zinc-300"}`}>
+      <label className={`flex flex-1 items-center gap-3 cursor-pointer ${strong ? "text-base font-bold text-zinc-900 dark:text-white" : "text-sm text-zinc-700 dark:text-zinc-300"}`}>
         <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="w-5 h-5 accent-red-600 shrink-0" />
         <span>{label}</span>
       </label>
       {href && (
-        <a href={href} target="_blank" rel="noopener noreferrer" className="text-xs text-zinc-500 underline hover:text-white shrink-0">
+        <a href={href} target="_blank" rel="noopener noreferrer" className="text-xs text-zinc-500 underline hover:text-zinc-900 dark:hover:text-white shrink-0">
           보기
         </a>
       )}

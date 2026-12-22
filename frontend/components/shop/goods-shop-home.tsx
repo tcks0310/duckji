@@ -46,7 +46,7 @@ export function GoodsShopHome() {
   const active = cat ? `cat:${cat}` : "ranking"
 
   let body: React.ReactNode
-  if (status === "idle" || status === "loading") body = <p className="py-24 text-center text-sm text-zinc-400">상품을 불러오는 중...</p>
+  if (status === "idle" || status === "loading") body = <p className="py-24 text-center text-sm text-zinc-500 dark:text-zinc-400">상품을 불러오는 중...</p>
   else if (status === "error")
     body = (
       <ShopNotice
@@ -86,7 +86,7 @@ export function GoodsShopHome() {
   }
 
   return (
-    <div className="min-h-screen bg-transparent text-zinc-100 flex flex-col">
+    <div className="min-h-screen bg-transparent text-zinc-900 dark:text-zinc-100 flex flex-col">
       <GoodsShopHeader active={active} />
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-24">{body}</main>
       <Footer />
@@ -96,7 +96,7 @@ export function GoodsShopHome() {
 
 const chip = (on: boolean) =>
   `h-9 px-4 rounded-full text-sm font-bold whitespace-nowrap transition-colors ${
-    on ? "bg-white text-black" : "bg-zinc-900 text-zinc-300 hover:text-white border border-white/[0.08]"
+    on ? "bg-zinc-900 dark:bg-white text-white dark:text-black" : "bg-zinc-50 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white border border-black/[0.08] dark:border-white/[0.08]"
   }`
 
 function RankingView({
@@ -115,11 +115,11 @@ function RankingView({
     <section className="space-y-6">
       <div className="space-y-4">
         <div>
-          <h1 className="text-2xl font-bold text-white">굿즈 랭킹</h1>
-          <p className="mt-1 text-sm text-zinc-400">{RANK_DESC[sort === "sales" ? period : sort]}</p>
+          <h1 className="text-2xl font-bold text-zinc-900 dark:text-white">굿즈 랭킹</h1>
+          <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">{RANK_DESC[sort === "sales" ? period : sort]}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-lg bg-zinc-900 p-1 border border-white/[0.08]" role="tablist" aria-label="랭킹 기준">
+          <div className="inline-flex rounded-lg bg-zinc-50 dark:bg-zinc-900 p-1 border border-black/[0.08] dark:border-white/[0.08]" role="tablist" aria-label="랭킹 기준">
             {RANK_SORTS.map((s) => (
               <button
                 key={s.id}
@@ -127,7 +127,7 @@ function RankingView({
                 role="tab"
                 aria-selected={sort === s.id}
                 onClick={() => onChange({ sort: s.id })}
-                className={`h-8 px-4 rounded-md text-sm font-bold transition-colors ${sort === s.id ? "bg-emerald-400 text-zinc-950" : "text-zinc-400 hover:text-white"}`}
+                className={`h-8 px-4 rounded-md text-sm font-bold transition-colors ${sort === s.id ? "bg-emerald-400 text-zinc-950" : "text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white"}`}
               >
                 {s.label}
               </button>
@@ -153,18 +153,18 @@ function CategoryView({ name, products, sort, onSort }: { name: string; products
   const list = sortProducts(products, sort)
   return (
     <section className="space-y-5">
-      <div className="flex items-end justify-between gap-3 pb-3 border-b border-white/[0.08]">
+      <div className="flex items-end justify-between gap-3 pb-3 border-b border-black/[0.08] dark:border-white/[0.08]">
         <div className="min-w-0">
-          <h1 className="text-2xl font-bold text-white truncate">{name}</h1>
-          <p className="mt-1 text-sm text-zinc-400">
-            총 <span className="font-bold text-zinc-200">{products.length.toLocaleString()}</span>개
+          <h1 className="text-2xl font-bold text-zinc-900 dark:text-white truncate">{name}</h1>
+          <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+            총 <span className="font-bold text-zinc-800 dark:text-zinc-200">{products.length.toLocaleString()}</span>개
           </p>
         </div>
         <select
           value={sort}
           onChange={(e) => onSort(e.target.value as ListSort)}
           aria-label="정렬"
-          className="h-9 pl-3 pr-8 rounded-lg bg-zinc-900 border border-white/15 text-sm text-zinc-200 focus:outline-none focus:border-white/40 shrink-0"
+          className="h-9 pl-3 pr-8 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-black/15 dark:border-white/15 text-sm text-zinc-800 dark:text-zinc-200 focus:outline-none focus:border-black/40 dark:focus:border-white/40 shrink-0"
         >
           {LIST_SORTS.map((s) => (
             <option key={s.id} value={s.id}>

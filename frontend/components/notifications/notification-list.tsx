@@ -66,41 +66,41 @@ export function NotificationList({
 
   return (
     <div>
-      <div className={`flex items-center justify-between gap-3 ${compact ? "px-4 py-3 border-b border-zinc-800" : "pb-3"}`}>
-        <span className="text-sm font-bold text-white">{compact ? "알림" : "받은 알림"}</span>
+      <div className={`flex items-center justify-between gap-3 ${compact ? "px-4 py-3 border-b border-black/10 dark:border-zinc-800" : "pb-3"}`}>
+        <span className="text-sm font-bold text-zinc-900 dark:text-white">{compact ? "알림" : "받은 알림"}</span>
         <button
           type="button"
           onClick={readAll}
           disabled={!unreadInList}
-          className="text-xs font-bold text-zinc-400 hover:text-white disabled:opacity-40 disabled:hover:text-zinc-400"
+          className="text-xs font-bold text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white disabled:opacity-40 disabled:hover:text-zinc-500 dark:disabled:hover:text-zinc-400"
         >
           모두 읽음
         </button>
       </div>
 
       {items === null ? (
-        <p className="py-10 text-center text-sm text-zinc-400">불러오는 중...</p>
+        <p className="py-10 text-center text-sm text-zinc-500 dark:text-zinc-400">불러오는 중...</p>
       ) : error ? (
-        <p className="py-10 text-center text-sm text-red-400">{error}</p>
+        <p className="py-10 text-center text-sm text-red-600 dark:text-red-400">{error}</p>
       ) : items.length === 0 ? (
         <p className="py-12 text-center text-sm text-zinc-500">아직 알림이 없어요.</p>
       ) : (
-        <ul className={`divide-y divide-zinc-800/80 ${compact ? "max-h-[min(60vh,440px)] overflow-y-auto" : "border-y border-zinc-800"}`}>
+        <ul className={`divide-y divide-black/10 dark:divide-zinc-800/80 ${compact ? "max-h-[min(60vh,440px)] overflow-y-auto" : "border-y border-black/10 dark:border-zinc-800"}`}>
           {items.map((n) => (
             <li key={n.id}>
               <button
                 type="button"
                 onClick={() => open(n)}
-                className={`w-full text-left ${pad} py-3.5 flex gap-3 hover:bg-white/[0.03] transition-colors`}
+                className={`w-full text-left ${pad} py-3.5 flex gap-3 hover:bg-black/[0.03] dark:hover:bg-white/[0.03] transition-colors`}
               >
                 <span className={`mt-1.5 w-1.5 h-1.5 rounded-full shrink-0 ${n.read ? "bg-transparent" : "bg-red-500"}`} />
                 <span className="min-w-0 flex-1">
                   <span className="flex items-baseline justify-between gap-3">
-                    <span className={`text-sm font-bold truncate ${n.read ? "text-zinc-400" : "text-white"}`}>{n.title}</span>
+                    <span className={`text-sm font-bold truncate ${n.read ? "text-zinc-500 dark:text-zinc-400" : "text-zinc-900 dark:text-white"}`}>{n.title}</span>
                     <span className="text-[11px] text-zinc-500 whitespace-nowrap">{timeAgo(n.createdAt)}</span>
                   </span>
                   {n.body && (
-                    <span className={`mt-0.5 block text-[13px] leading-snug ${n.read ? "text-zinc-500" : "text-zinc-300"} ${compact ? "line-clamp-2" : ""}`}>
+                    <span className={`mt-0.5 block text-[13px] leading-snug ${n.read ? "text-zinc-500" : "text-zinc-700 dark:text-zinc-300"} ${compact ? "line-clamp-2" : ""}`}>
                       {n.body}
                     </span>
                   )}
@@ -118,7 +118,7 @@ export function NotificationList({
             type="button"
             onClick={more}
             disabled={loadingMore}
-            className="h-10 px-5 rounded-lg border border-zinc-700 text-sm text-zinc-300 hover:text-white hover:border-zinc-500 disabled:opacity-50"
+            className="h-10 px-5 rounded-lg border border-black/10 dark:border-zinc-700 text-sm text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white hover:border-black/30 dark:hover:border-zinc-500 disabled:opacity-50"
           >
             {loadingMore ? "불러오는 중..." : "더 보기"}
           </button>

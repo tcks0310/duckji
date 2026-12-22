@@ -35,8 +35,8 @@ const OPERATION_LABELS: Record<string, string> = {
   listing: "팝업 소개",
 }
 
-const section = "rounded-2xl border border-zinc-800 bg-zinc-900/70 p-5 sm:p-6"
-const sectionTitle = "text-lg font-bold text-white"
+const section = "rounded-2xl border border-black/10 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/70 p-5 sm:p-6"
+const sectionTitle = "text-lg font-bold text-zinc-900 dark:text-white"
 
 // 비로그인으로 회원 기능을 누르면 로그인 페이지로
 function askLogin(message: string) {
@@ -53,7 +53,7 @@ function statusClass(status: PopupEvent["status"]) {
   if (status === "ongoing") return "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"
   if (status === "upcoming") return "bg-sky-500/15 text-sky-300 border-sky-500/30"
   if (status === "closing_soon") return "bg-rose-500/15 text-rose-300 border-rose-500/30"
-  return "bg-zinc-800 text-zinc-400 border-zinc-700"
+  return "bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 border-black/10 dark:border-zinc-700"
 }
 
 export function PopupDetailPage() {
@@ -87,21 +87,21 @@ export function PopupDetailPage() {
   }, [state])
 
   return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-100 flex flex-col">
+    <div className="min-h-screen bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 flex flex-col">
       <SubPageHeader groupId="popup" />
       <main className="relative z-20 max-w-6xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-6 pb-16 flex-1">
-        <a href="/popups/" className="inline-flex items-center gap-1.5 text-sm text-zinc-400 hover:text-white">
+        <a href="/popups/" className="inline-flex items-center gap-1.5 text-sm text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white">
           <ArrowLeft className="w-4 h-4" />
           팝업 목록으로
         </a>
 
-        {state.status === "loading" && <div className="py-24 text-center text-zinc-400">팝업 정보를 불러오는 중입니다.</div>}
+        {state.status === "loading" && <div className="py-24 text-center text-zinc-500 dark:text-zinc-400">팝업 정보를 불러오는 중입니다.</div>}
 
         {state.status === "missing" && (
           <div className={`${section} mt-6 py-16 text-center space-y-3`}>
-            <p className="text-lg font-bold text-white">팝업을 찾을 수 없습니다.</p>
-            <p className="text-sm text-zinc-400">주소가 잘못되었거나 게시가 끝난 팝업입니다.</p>
-            <a href="/popups/" className="inline-block mt-2 px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-sm font-semibold text-white">
+            <p className="text-lg font-bold text-zinc-900 dark:text-white">팝업을 찾을 수 없습니다.</p>
+            <p className="text-sm text-zinc-500 dark:text-zinc-400">주소가 잘못되었거나 게시가 끝난 팝업입니다.</p>
+            <a href="/popups/" className="inline-block mt-2 px-4 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-sm font-semibold text-zinc-900 dark:text-white">
               다른 팝업 보기
             </a>
           </div>
@@ -109,9 +109,9 @@ export function PopupDetailPage() {
 
         {state.status === "error" && (
           <div className={`${section} mt-6 py-16 text-center space-y-3`}>
-            <p className="text-lg font-bold text-white">팝업 정보를 불러오지 못했습니다.</p>
-            <p className="text-sm text-zinc-400">잠시 후 다시 시도해주세요.</p>
-            <button onClick={load} className="mt-2 px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-sm font-semibold text-white">
+            <p className="text-lg font-bold text-zinc-900 dark:text-white">팝업 정보를 불러오지 못했습니다.</p>
+            <p className="text-sm text-zinc-500 dark:text-zinc-400">잠시 후 다시 시도해주세요.</p>
+            <button onClick={load} className="mt-2 px-4 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-sm font-semibold text-zinc-900 dark:text-white">
               다시 불러오기
             </button>
           </div>
@@ -181,7 +181,7 @@ function PopupDetail({ popup }: { popup: PopupEvent }) {
       value: (
         <>
           {popup.startDate} ~ {popup.endDate}
-          <span className="ml-2 text-zinc-400">({dDayText(popup)})</span>
+          <span className="ml-2 text-zinc-500 dark:text-zinc-400">({dDayText(popup)})</span>
         </>
       ),
     },
@@ -192,7 +192,7 @@ function PopupDetail({ popup }: { popup: PopupEvent }) {
       value: (
         <>
           {popup.venueName && <div>{popup.venueName}</div>}
-          {popup.location && <div className="text-zinc-400">{popup.location}</div>}
+          {popup.location && <div className="text-zinc-500 dark:text-zinc-400">{popup.location}</div>}
         </>
       ),
     },
@@ -205,7 +205,7 @@ function PopupDetail({ popup }: { popup: PopupEvent }) {
       {/* 사진 + 기본 정보 */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div className="lg:col-span-6 space-y-3">
-          <div className="aspect-[4/3] rounded-2xl overflow-hidden bg-zinc-900 border border-zinc-800">
+          <div className="aspect-[4/3] rounded-2xl overflow-hidden bg-zinc-50 dark:bg-zinc-900 border border-black/10 dark:border-zinc-800">
             {images.length > 0 ? (
               <img src={images[imageIndex] || images[0]} alt={popup.title} className="w-full h-full object-cover" />
             ) : (
@@ -219,7 +219,7 @@ function PopupDetail({ popup }: { popup: PopupEvent }) {
                   key={src}
                   onClick={() => setImageIndex(i)}
                   aria-label={`사진 ${i + 1}`}
-                  className={`w-20 h-16 shrink-0 rounded-lg overflow-hidden border-2 ${i === imageIndex ? "border-white" : "border-zinc-800 opacity-70 hover:opacity-100"}`}
+                  className={`w-20 h-16 shrink-0 rounded-lg overflow-hidden border-2 ${i === imageIndex ? "border-white" : "border-black/10 dark:border-zinc-800 opacity-70 hover:opacity-100"}`}
                 >
                   <img src={src} alt="" className="w-full h-full object-cover" />
                 </button>
@@ -232,26 +232,26 @@ function PopupDetail({ popup }: { popup: PopupEvent }) {
           <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
               <span className={`px-2.5 py-1 rounded-md border ${statusClass(popup.status)}`}>{popup.statusLabel}</span>
-              <span className="px-2.5 py-1 rounded-md border border-zinc-700 bg-zinc-900 text-zinc-300">{popup.categoryLabel}</span>
+              <span className="px-2.5 py-1 rounded-md border border-black/10 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300">{popup.categoryLabel}</span>
               {popup.operationType && (
-                <span className="px-2.5 py-1 rounded-md border border-zinc-700 bg-zinc-900 text-zinc-300">{OPERATION_LABELS[popup.operationType]}</span>
+                <span className="px-2.5 py-1 rounded-md border border-black/10 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300">{OPERATION_LABELS[popup.operationType]}</span>
               )}
             </div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-white leading-snug break-keep">{popup.title}</h1>
-            {popup.subTitle && <p className="text-base text-zinc-300 leading-relaxed">{popup.subTitle}</p>}
+            <h1 className="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-white leading-snug break-keep">{popup.title}</h1>
+            {popup.subTitle && <p className="text-base text-zinc-700 dark:text-zinc-300 leading-relaxed">{popup.subTitle}</p>}
             {ended && (
-              <p className="text-sm text-zinc-400">종료된 팝업이에요.</p>
+              <p className="text-sm text-zinc-500 dark:text-zinc-400">종료된 팝업이에요.</p>
             )}
           </div>
 
-          <dl className="divide-y divide-zinc-800 border-y border-zinc-800">
+          <dl className="divide-y divide-black/10 dark:divide-zinc-800 border-y border-black/10 dark:border-zinc-800">
             {infoRows.map(({ icon: Icon, label, value }) => (
               <div key={label} className="flex gap-3 py-3 text-sm">
-                <dt className="w-24 shrink-0 flex items-center gap-1.5 text-zinc-400 whitespace-nowrap">
+                <dt className="w-24 shrink-0 flex items-center gap-1.5 text-zinc-500 dark:text-zinc-400 whitespace-nowrap">
                   <Icon className="w-4 h-4" />
                   {label}
                 </dt>
-                <dd className="flex-1 min-w-0 text-zinc-100 break-keep">{value}</dd>
+                <dd className="flex-1 min-w-0 text-zinc-900 dark:text-zinc-100 break-keep">{value}</dd>
               </div>
             ))}
           </dl>
@@ -266,7 +266,7 @@ function PopupDetail({ popup }: { popup: PopupEvent }) {
             <button
               onClick={handleLike}
               aria-pressed={liked}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-zinc-700 bg-zinc-900 hover:bg-zinc-800 text-sm font-semibold text-white"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-black/10 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-sm font-semibold text-zinc-900 dark:text-white"
             >
               <Heart className={`w-4 h-4 ${liked ? "fill-rose-500 text-rose-500" : ""}`} />
               {liked ? "찜함" : "찜하기"}
@@ -276,15 +276,15 @@ function PopupDetail({ popup }: { popup: PopupEvent }) {
               onClick={handleAlert}
               disabled={alertBusy}
               aria-pressed={Boolean(myAlert)}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-zinc-700 bg-zinc-900 hover:bg-zinc-800 text-sm font-semibold text-white disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-black/10 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-sm font-semibold text-zinc-900 dark:text-white disabled:opacity-60"
             >
-              <Bell className={`w-4 h-4 ${myAlert ? "fill-amber-300 text-amber-300" : ""}`} />
+              <Bell className={`w-4 h-4 ${myAlert ? "fill-amber-300 text-amber-600 dark:text-amber-300" : ""}`} />
               {myAlert ? "알림 신청함" : "알림 신청"}
             </button>
             )}
             <button
               onClick={handleShare}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-zinc-700 bg-zinc-900 hover:bg-zinc-800 text-sm font-semibold text-white"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-black/10 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-sm font-semibold text-zinc-900 dark:text-white"
             >
               <Share2 className="w-4 h-4" />
               공유
@@ -294,15 +294,15 @@ function PopupDetail({ popup }: { popup: PopupEvent }) {
                 href={popup.officialUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-zinc-700 bg-zinc-900 hover:bg-zinc-800 text-sm font-semibold text-white"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-black/10 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-sm font-semibold text-zinc-900 dark:text-white"
               >
                 <ExternalLink className="w-4 h-4" />
                 공식 페이지
               </a>
             )}
           </div>
-          {shareNote && <p className="text-sm text-emerald-300">{shareNote}</p>}
-          {alertNote && <p className="text-sm text-zinc-300">{alertNote}</p>}
+          {shareNote && <p className="text-sm text-emerald-600 dark:text-emerald-300">{shareNote}</p>}
+          {alertNote && <p className="text-sm text-zinc-700 dark:text-zinc-300">{alertNote}</p>}
         </div>
       </div>
 
@@ -313,12 +313,12 @@ function PopupDetail({ popup }: { popup: PopupEvent }) {
       {(popup.description || popup.highlights?.length > 0 || popup.perks?.length > 0) && (
         <section className={`${section} space-y-5`}>
           <h2 className={sectionTitle}>팝업 소개</h2>
-          {popup.description && <p className="text-base text-zinc-300 leading-relaxed whitespace-pre-line">{popup.description}</p>}
+          {popup.description && <p className="text-base text-zinc-700 dark:text-zinc-300 leading-relaxed whitespace-pre-line">{popup.description}</p>}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {popup.highlights?.length > 0 && (
               <div className="space-y-2">
-                <h3 className="text-sm font-bold text-zinc-200">볼거리</h3>
-                <ul className="space-y-1.5 text-sm text-zinc-300 list-disc pl-5">
+                <h3 className="text-sm font-bold text-zinc-800 dark:text-zinc-200">볼거리</h3>
+                <ul className="space-y-1.5 text-sm text-zinc-700 dark:text-zinc-300 list-disc pl-5">
                   {popup.highlights.map((h, i) => (
                     <li key={i}>{h}</li>
                   ))}
@@ -327,8 +327,8 @@ function PopupDetail({ popup }: { popup: PopupEvent }) {
             )}
             {popup.perks?.length > 0 && (
               <div className="space-y-2">
-                <h3 className="text-sm font-bold text-zinc-200">방문·구매 혜택</h3>
-                <ul className="space-y-1.5 text-sm text-zinc-300 list-disc pl-5">
+                <h3 className="text-sm font-bold text-zinc-800 dark:text-zinc-200">방문·구매 혜택</h3>
+                <ul className="space-y-1.5 text-sm text-zinc-700 dark:text-zinc-300 list-disc pl-5">
                   {popup.perks.map((p, i) => (
                     <li key={i}>{p}</li>
                   ))}
@@ -348,30 +348,30 @@ function PopupDetail({ popup }: { popup: PopupEvent }) {
               href={`https://map.naver.com/p/search/${encodeURIComponent(popup.location)}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-300 hover:text-emerald-200"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-600 dark:text-emerald-300 hover:text-emerald-600 dark:hover:text-emerald-200"
             >
               네이버 지도에서 보기
               <ExternalLink className="w-4 h-4" />
             </a>
           )}
         </div>
-        <p className="text-sm text-zinc-300">
+        <p className="text-sm text-zinc-700 dark:text-zinc-300">
           {popup.venueName}
-          {popup.location && <span className="block text-zinc-400">{popup.location}</span>}
+          {popup.location && <span className="block text-zinc-500 dark:text-zinc-400">{popup.location}</span>}
         </p>
         {/* 지도 키나 좌표가 없으면 지도는 그리지 않음 */}
-        <PopupMap events={[popup]} className="w-full h-72 rounded-xl border border-zinc-800 overflow-hidden" />
+        <PopupMap events={[popup]} className="w-full h-72 rounded-xl border border-black/10 dark:border-zinc-800 overflow-hidden" />
       </section>
 
       {/* 출처 */}
       {(popup.sourceName || popup.sourceUrl) && (
-        <section className="flex flex-wrap items-center justify-between gap-3 px-1 text-sm text-zinc-400">
+        <section className="flex flex-wrap items-center justify-between gap-3 px-1 text-sm text-zinc-500 dark:text-zinc-400">
           <span>
             정보 출처: {popup.sourceName || "-"}
             {popup.verifiedDate && ` (확인일 ${popup.verifiedDate})`}
           </span>
           {popup.sourceUrl && (
-            <a href={popup.sourceUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 hover:text-white">
+            <a href={popup.sourceUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 hover:text-zinc-900 dark:hover:text-white">
               출처 원문
               <ExternalLink className="w-3.5 h-3.5" />
             </a>
@@ -393,7 +393,7 @@ function BookingSection({ popup }: { popup: PopupEvent }) {
     <section id="booking" className={`${section} space-y-4 scroll-mt-28`}>
       <div className="space-y-1">
         <h2 className={sectionTitle}>예약·웨이팅</h2>
-        <p className="text-sm text-zinc-400">덕지 회원이면 무료로 사전 예약하거나, 현장에서 웨이팅 번호를 받을 수 있습니다.</p>
+        <p className="text-sm text-zinc-500 dark:text-zinc-400">덕지 회원이면 무료로 사전 예약하거나, 현장에서 웨이팅 번호를 받을 수 있습니다.</p>
       </div>
       <div role="tablist" className="grid grid-cols-2 gap-2 max-w-sm">
         {tabs.map((t) => (
@@ -403,7 +403,7 @@ function BookingSection({ popup }: { popup: PopupEvent }) {
             aria-selected={mode === t.id}
             onClick={() => setMode(t.id)}
             className={`py-2.5 rounded-xl border text-sm font-bold ${
-              mode === t.id ? "bg-zinc-100 border-zinc-100 text-zinc-900" : "bg-zinc-950 border-zinc-800 text-zinc-300 hover:text-white"
+              mode === t.id ? "bg-zinc-100 border-zinc-100 text-zinc-900" : "bg-white dark:bg-zinc-950 border-black/10 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white"
             }`}
           >
             {t.label}

@@ -92,13 +92,13 @@ export default function PopupMallPage() {
   const cartCount = cart.reduce((a, c) => a + c.quantity, 0)
 
   return (
-    <div className="min-h-screen bg-transparent text-zinc-100 flex flex-col">
+    <div className="min-h-screen bg-transparent text-zinc-900 dark:text-zinc-100 flex flex-col">
       <SubPageHeader
         groupId="store"
         itemId="mall"
         actions={
           <div className="flex items-center gap-2">
-          <Link href={GOODS_REQUEST_GALLERY_HREF} className="inline-flex items-center px-4 py-2 rounded-full border border-zinc-600 hover:border-zinc-400 text-zinc-100 text-sm font-semibold">
+          <Link href={GOODS_REQUEST_GALLERY_HREF} className="inline-flex items-center px-4 py-2 rounded-full border border-black/15 dark:border-zinc-600 hover:border-black/30 dark:hover:border-zinc-400 text-zinc-900 dark:text-zinc-100 text-sm font-semibold">
             굿즈 요청
           </Link>
           <Link
@@ -116,18 +116,18 @@ export default function PopupMallPage() {
         {/* 소개 */}
         <header className="space-y-8 pb-2">
           <div className="space-y-2 max-w-3xl">
-            <p className="text-sm text-emerald-300">팝업스토어 집기·비품 B2B</p>
-            <h1 className="text-3xl sm:text-4xl font-bold text-white">덕지몰</h1>
-            <p className="text-base text-zinc-300 leading-relaxed break-keep">
+            <p className="text-sm text-emerald-600 dark:text-emerald-300">팝업스토어 집기·비품 B2B</p>
+            <h1 className="text-3xl sm:text-4xl font-bold text-zinc-900 dark:text-white">덕지몰</h1>
+            <p className="text-base text-zinc-700 dark:text-zinc-300 leading-relaxed break-keep">
               진열대, 포토존, 차단봉, 포장재까지 팝업 운영에 필요한 집기를 렌탈·구매·맞춤제작으로 준비해 드립니다. 가격은 일정과 수량에
               따라 달라서, 견적을 신청하면 담당자가 확인한 뒤 견적서를 보내 드려요.
             </p>
           </div>
           <ol className="grid sm:grid-cols-3 gap-x-8 gap-y-4 text-sm">
             {STEPS.map((s, i) => (
-              <li key={s} className="flex items-baseline gap-3 border-t border-zinc-700 pt-4">
-                <span className="text-sm text-emerald-300 tabular-nums shrink-0">{String(i + 1).padStart(2, "0")}</span>
-                <span className="text-zinc-200">{s}</span>
+              <li key={s} className="flex items-baseline gap-3 border-t border-black/10 dark:border-zinc-700 pt-4">
+                <span className="text-sm text-emerald-600 dark:text-emerald-300 tabular-nums shrink-0">{String(i + 1).padStart(2, "0")}</span>
+                <span className="text-zinc-800 dark:text-zinc-200">{s}</span>
               </li>
             ))}
           </ol>
@@ -146,7 +146,7 @@ export default function PopupMallPage() {
                       className={`px-3.5 py-2 rounded-lg text-sm whitespace-nowrap border ${
                         category === c.id
                           ? "bg-zinc-100 text-zinc-900 border-zinc-100 font-semibold"
-                          : "text-zinc-300 border-zinc-700 hover:border-zinc-500"
+                          : "text-zinc-700 dark:text-zinc-300 border-black/10 dark:border-zinc-700 hover:border-black/30 dark:hover:border-zinc-500"
                       }`}
                     >
                       {c.label}
@@ -164,16 +164,16 @@ export default function PopupMallPage() {
                       value={query}
                       onChange={(e) => setQuery(e.target.value)}
                       placeholder="품목 이름, 규격으로 찾기"
-                      className="w-full bg-transparent border border-zinc-700 rounded-lg pl-9 pr-3 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-zinc-500"
+                      className="w-full bg-transparent border border-black/10 dark:border-zinc-700 rounded-lg pl-9 pr-3 py-2.5 text-sm text-zinc-900 dark:text-white placeholder-zinc-500 focus:outline-none focus:border-black/30 dark:focus:border-zinc-500"
                     />
                   </div>
-                  <div className="flex rounded-lg border border-zinc-700 p-1 text-sm">
+                  <div className="flex rounded-lg border border-black/10 dark:border-zinc-700 p-1 text-sm">
                     {(["all", ...SUPPLY_TYPES] as const).map((t) => (
                       <button
                         key={t}
                         onClick={() => setSupply(t)}
                         className={`flex-1 sm:flex-none px-3 py-1.5 rounded-md whitespace-nowrap ${
-                          supply === t ? "bg-zinc-700 text-white font-semibold" : "text-zinc-400 hover:text-zinc-200"
+                          supply === t ? "bg-zinc-200 dark:bg-zinc-700 text-zinc-900 dark:text-white font-semibold" : "text-zinc-500 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200"
                         }`}
                       >
                         {t === "all" ? "전체" : t}
@@ -189,8 +189,8 @@ export default function PopupMallPage() {
             ) : list.length === 0 ? (
               <EmptyState error={loadError} />
             ) : filtered.length === 0 ? (
-              <div className="py-16 text-center border-y border-zinc-800 space-y-1">
-                <p className="text-base text-zinc-200">조건에 맞는 품목이 없어요.</p>
+              <div className="py-16 text-center border-y border-black/10 dark:border-zinc-800 space-y-1">
+                <p className="text-base text-zinc-800 dark:text-zinc-200">조건에 맞는 품목이 없어요.</p>
                 <p className="text-sm text-zinc-500">분류나 검색어를 바꿔 보세요.</p>
               </div>
             ) : (
@@ -204,18 +204,18 @@ export default function PopupMallPage() {
                       </button>
                       <div className="flex-1 flex flex-col gap-3 pt-3">
                         <div className="space-y-1">
-                          <p className="text-xs text-zinc-400">{item.categoryName}</p>
-                          <h3 className="text-base font-bold text-white leading-snug">
+                          <p className="text-xs text-zinc-500 dark:text-zinc-400">{item.categoryName}</p>
+                          <h3 className="text-base font-bold text-zinc-900 dark:text-white leading-snug">
                             <button onClick={() => setDetail(item)} className="text-left hover:underline underline-offset-4">
                               {item.name}
                             </button>
                           </h3>
-                          {item.spec && <p className="text-sm text-zinc-400">{item.spec}</p>}
-                          {item.description && <p className="text-sm text-zinc-300 line-clamp-2 leading-relaxed">{item.description}</p>}
+                          {item.spec && <p className="text-sm text-zinc-500 dark:text-zinc-400">{item.spec}</p>}
+                          {item.description && <p className="text-sm text-zinc-700 dark:text-zinc-300 line-clamp-2 leading-relaxed">{item.description}</p>}
                         </div>
                         <div className="flex flex-wrap gap-1.5 mt-auto">
                           {item.supplyTypes.map((t) => (
-                            <span key={t} className="px-2 py-0.5 rounded-md border border-zinc-700 text-xs text-zinc-300">
+                            <span key={t} className="px-2 py-0.5 rounded-md border border-black/10 dark:border-zinc-700 text-xs text-zinc-700 dark:text-zinc-300">
                               {t}
                             </span>
                           ))}
@@ -223,7 +223,7 @@ export default function PopupMallPage() {
                         <div className="grid grid-cols-2 gap-2">
                           <button
                             onClick={() => setDetail(item)}
-                            className="py-2.5 rounded-full text-sm font-semibold border border-zinc-600 hover:border-zinc-400 text-zinc-100"
+                            className="py-2.5 rounded-full text-sm font-semibold border border-black/15 dark:border-zinc-600 hover:border-black/30 dark:hover:border-zinc-400 text-zinc-900 dark:text-zinc-100"
                           >
                             자세히
                           </button>
@@ -247,35 +247,35 @@ export default function PopupMallPage() {
 
           {/* 견적함: 데스크톱은 오른쪽 고정, 모바일은 담은 게 있을 때만 품목 위에 */}
           <aside className={`order-first lg:order-none lg:sticky lg:top-28 ${cart.length ? "" : "hidden lg:block"}`}>
-            <div className="rounded-xl border border-zinc-700 bg-white/[0.03]">
-              <div className="flex items-center justify-between px-4 py-3 border-b border-zinc-800">
-                <h2 className="text-base font-bold text-white">견적함</h2>
-                <span className="text-sm text-zinc-400">{cart.length}종 · {cartCount}개</span>
+            <div className="rounded-xl border border-black/10 dark:border-zinc-700 bg-black/[0.03] dark:bg-white/[0.03]">
+              <div className="flex items-center justify-between px-4 py-3 border-b border-black/10 dark:border-zinc-800">
+                <h2 className="text-base font-bold text-zinc-900 dark:text-white">견적함</h2>
+                <span className="text-sm text-zinc-500 dark:text-zinc-400">{cart.length}종 · {cartCount}개</span>
               </div>
               {cart.length === 0 ? (
-                <p className="px-4 py-8 text-sm text-zinc-400 text-center leading-relaxed">
+                <p className="px-4 py-8 text-sm text-zinc-500 dark:text-zinc-400 text-center leading-relaxed">
                   담은 품목이 없어요.
                   <br />
                   품목 없이 바로 문의해도 됩니다.
                 </p>
               ) : (
-                <ul className="divide-y divide-zinc-800 max-h-[50vh] overflow-y-auto">
+                <ul className="divide-y divide-black/10 dark:divide-zinc-800 max-h-[50vh] overflow-y-auto">
                   {cart.map((c) => (
                     <li key={c.id} className="flex gap-3 px-4 py-3">
                       <ItemImage src={c.imageUrl} alt={c.name} className="w-12 h-12 rounded-md shrink-0" small />
                       <div className="flex-1 min-w-0 space-y-1.5">
-                        <p className="text-sm font-semibold text-white truncate">{c.name}</p>
+                        <p className="text-sm font-semibold text-zinc-900 dark:text-white truncate">{c.name}</p>
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-xs text-zinc-400">{c.serviceType}</span>
+                          <span className="text-xs text-zinc-500 dark:text-zinc-400">{c.serviceType}</span>
                           <div className="flex items-center gap-1">
-                            <button onClick={() => changeQty(c.id, -1)} className="p-1 rounded bg-zinc-800 text-zinc-300 hover:text-white" aria-label="수량 빼기">
+                            <button onClick={() => changeQty(c.id, -1)} className="p-1 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white" aria-label="수량 빼기">
                               <Minus className="w-3.5 h-3.5" />
                             </button>
                             <span className="w-8 text-center text-sm tabular-nums">{c.quantity}</span>
-                            <button onClick={() => changeQty(c.id, 1)} className="p-1 rounded bg-zinc-800 text-zinc-300 hover:text-white" aria-label="수량 더하기">
+                            <button onClick={() => changeQty(c.id, 1)} className="p-1 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white" aria-label="수량 더하기">
                               <Plus className="w-3.5 h-3.5" />
                             </button>
-                            <button onClick={() => removeFromCart(c.id)} className="p-1 ml-1 text-zinc-500 hover:text-red-400" aria-label="견적함에서 빼기">
+                            <button onClick={() => removeFromCart(c.id)} className="p-1 ml-1 text-zinc-500 hover:text-red-600 dark:hover:text-red-400" aria-label="견적함에서 빼기">
                               <Trash2 className="w-4 h-4" />
                             </button>
                           </div>
@@ -285,7 +285,7 @@ export default function PopupMallPage() {
                   ))}
                 </ul>
               )}
-              <div className="p-4 border-t border-zinc-800">
+              <div className="p-4 border-t border-black/10 dark:border-zinc-800">
                 <Link
                   href="/store/mall/quote"
                   className="block w-full py-3 rounded-full bg-emerald-400 hover:bg-emerald-300 text-zinc-950 text-sm font-bold text-center"
@@ -298,17 +298,17 @@ export default function PopupMallPage() {
         </div>
 
         {/* 자주 묻는 질문 */}
-        <section className="space-y-3 border-t border-zinc-800 pt-10 max-w-4xl">
-          <h2 className="text-base font-bold text-white">자주 묻는 질문</h2>
-          <div className="border-t border-white/10">
+        <section className="space-y-3 border-t border-black/10 dark:border-zinc-800 pt-10 max-w-4xl">
+          <h2 className="text-base font-bold text-zinc-900 dark:text-white">자주 묻는 질문</h2>
+          <div className="border-t border-black/10 dark:border-white/10">
             {FAQ.map((f) => (
-              <details key={f.q} className="group border-b border-white/10">
-                <summary className="flex cursor-pointer list-none items-center gap-3 py-3.5 text-sm text-zinc-200 hover:text-white [&::-webkit-details-marker]:hidden">
+              <details key={f.q} className="group border-b border-black/10 dark:border-white/10">
+                <summary className="flex cursor-pointer list-none items-center gap-3 py-3.5 text-sm text-zinc-800 dark:text-zinc-200 hover:text-zinc-900 dark:hover:text-white [&::-webkit-details-marker]:hidden">
                   <span className="text-zinc-500 font-semibold">Q</span>
                   <span className="flex-1">{f.q}</span>
                   <ChevronDown className="w-4 h-4 text-zinc-500 transition-transform group-open:rotate-180" />
                 </summary>
-                <p className="flex gap-3 pb-4 pl-0 text-xs sm:text-sm text-zinc-400 leading-relaxed">
+                <p className="flex gap-3 pb-4 pl-0 text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed">
                   <span className="text-zinc-600 font-semibold">A</span>
                   <span className="flex-1">{f.a}</span>
                 </p>
@@ -339,19 +339,19 @@ export default function PopupMallPage() {
 function ItemImage({ src, alt, className, small }: { src?: string; alt: string; className: string; small?: boolean }) {
   if (!src)
     return (
-      <div className={`${className} bg-zinc-800/60 flex items-center justify-center text-zinc-600`}>
+      <div className={`${className} bg-zinc-100/60 dark:bg-zinc-800/60 flex items-center justify-center text-zinc-600`}>
         <ImageOff className={small ? "w-4 h-4" : "w-8 h-8"} />
       </div>
     )
-  return <img src={src} alt={alt} loading="lazy" className={`${className} object-cover bg-zinc-800`} />
+  return <img src={src} alt={alt} loading="lazy" className={`${className} object-cover bg-zinc-100 dark:bg-zinc-800`} />
 }
 
 function EmptyState({ error }: { error: string }) {
   return (
-    <div className="py-16 px-6 text-center border-y border-zinc-800 space-y-3">
+    <div className="py-16 px-6 text-center border-y border-black/10 dark:border-zinc-800 space-y-3">
       <PackageOpen className="w-10 h-10 text-zinc-600 mx-auto" />
-      <p className="text-base font-semibold text-zinc-200">{error ? "품목을 불러오지 못했어요." : "아직 등록된 품목이 없어요."}</p>
-      <p className="text-sm text-zinc-400 leading-relaxed">
+      <p className="text-base font-semibold text-zinc-800 dark:text-zinc-200">{error ? "품목을 불러오지 못했어요." : "아직 등록된 품목이 없어요."}</p>
+      <p className="text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed">
         {error || "품목을 준비하고 있습니다."} 필요한 집기가 있다면 견적 신청서로 먼저 문의해 주세요.
       </p>
       <Link href="/store/mall/quote" className="inline-block mt-1 px-5 py-2.5 rounded-full bg-emerald-400 text-zinc-950 text-sm font-semibold hover:bg-emerald-300">
@@ -386,9 +386,9 @@ function ItemDetail({ item, onClose, onAdd }: { item: MallItem; onClose: () => v
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full sm:max-w-3xl max-h-[92vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl bg-zinc-900 border border-zinc-800 grid md:grid-cols-2"
+        className="w-full sm:max-w-3xl max-h-[92vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl bg-zinc-50 dark:bg-zinc-900 border border-black/10 dark:border-zinc-800 grid md:grid-cols-2"
       >
-        <div className="bg-zinc-950">
+        <div className="bg-white dark:bg-zinc-950">
           <ItemImage src={item.imageUrls[image]} alt={item.name} className="w-full aspect-square" />
           {item.imageUrls.length > 1 && (
             <div className="flex gap-2 p-3 overflow-x-auto">
@@ -403,31 +403,31 @@ function ItemDetail({ item, onClose, onAdd }: { item: MallItem; onClose: () => v
         <div className="p-5 sm:p-6 flex flex-col gap-4">
           <div className="flex items-start justify-between gap-3">
             <div className="space-y-1">
-              <p className="text-sm text-zinc-400">{item.categoryName}</p>
-              <h3 className="text-xl font-bold text-white leading-snug">{item.name}</h3>
+              <p className="text-sm text-zinc-500 dark:text-zinc-400">{item.categoryName}</p>
+              <h3 className="text-xl font-bold text-zinc-900 dark:text-white leading-snug">{item.name}</h3>
             </div>
-            <button onClick={onClose} className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800" aria-label="닫기">
+            <button onClick={onClose} className="p-1.5 rounded-lg text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800" aria-label="닫기">
               <X className="w-5 h-5" />
             </button>
           </div>
           {item.spec && (
-            <div className="rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2.5 text-sm">
-              <span className="text-zinc-400 mr-2">규격</span>
-              <span className="text-zinc-100">{item.spec}</span>
+            <div className="rounded-lg bg-white dark:bg-zinc-950 border border-black/10 dark:border-zinc-800 px-3 py-2.5 text-sm">
+              <span className="text-zinc-500 dark:text-zinc-400 mr-2">규격</span>
+              <span className="text-zinc-900 dark:text-zinc-100">{item.spec}</span>
             </div>
           )}
-          {item.description && <p className="text-sm text-zinc-300 leading-relaxed whitespace-pre-line">{item.description}</p>}
+          {item.description && <p className="text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed whitespace-pre-line">{item.description}</p>}
 
-          <div className="mt-auto space-y-3 pt-2 border-t border-zinc-800">
+          <div className="mt-auto space-y-3 pt-2 border-t border-black/10 dark:border-zinc-800">
             <div className="space-y-1.5">
-              <p className="text-sm font-semibold text-zinc-200">공급 방식</p>
+              <p className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">공급 방식</p>
               <div className="flex gap-2">
                 {item.supplyTypes.map((t) => (
                   <button
                     key={t}
                     onClick={() => setType(t)}
                     className={`px-3 py-1.5 rounded-lg text-sm border ${
-                      type === t ? "border-emerald-400 text-emerald-300 bg-emerald-400/10" : "border-zinc-700 text-zinc-300 hover:bg-zinc-800"
+                      type === t ? "border-emerald-400 text-emerald-300 bg-emerald-400/10" : "border-black/10 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800"
                     }`}
                   >
                     {t}
@@ -436,9 +436,9 @@ function ItemDetail({ item, onClose, onAdd }: { item: MallItem; onClose: () => v
               </div>
             </div>
             <div className="flex items-center justify-between">
-              <p className="text-sm font-semibold text-zinc-200">수량</p>
+              <p className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">수량</p>
               <div className="flex items-center gap-1">
-                <button onClick={() => setQty((q) => Math.max(1, q - 1))} className="p-1.5 rounded-md bg-zinc-800 text-zinc-300" aria-label="수량 빼기">
+                <button onClick={() => setQty((q) => Math.max(1, q - 1))} className="p-1.5 rounded-md bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300" aria-label="수량 빼기">
                   <Minus className="w-4 h-4" />
                 </button>
                 <input
@@ -446,10 +446,10 @@ function ItemDetail({ item, onClose, onAdd }: { item: MallItem; onClose: () => v
                   min={1}
                   value={qty}
                   onChange={(e) => setQty(Math.min(Math.max(1, parseInt(e.target.value, 10) || 1), 9999))}
-                  className="w-16 bg-zinc-950 border border-zinc-700 rounded-md py-1.5 text-center text-sm text-white"
+                  className="w-16 bg-white dark:bg-zinc-950 border border-black/10 dark:border-zinc-700 rounded-md py-1.5 text-center text-sm text-zinc-900 dark:text-white"
                   aria-label="수량"
                 />
-                <button onClick={() => setQty((q) => Math.min(q + 1, 9999))} className="p-1.5 rounded-md bg-zinc-800 text-zinc-300" aria-label="수량 더하기">
+                <button onClick={() => setQty((q) => Math.min(q + 1, 9999))} className="p-1.5 rounded-md bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300" aria-label="수량 더하기">
                   <Plus className="w-4 h-4" />
                 </button>
               </div>

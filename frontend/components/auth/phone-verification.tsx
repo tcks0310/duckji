@@ -21,7 +21,7 @@ import {
 // 화면은 로그인·가입 페이지 입력칸 스타일을 그대로 씀
 
 export const inputClass =
-  "w-full bg-zinc-950 border border-zinc-800 rounded-xl pl-9 pr-4 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-red-500 disabled:text-zinc-400"
+  "w-full bg-white dark:bg-zinc-950 border border-black/10 dark:border-zinc-800 rounded-xl pl-9 pr-4 py-2.5 text-xs text-zinc-900 dark:text-white placeholder-zinc-500 focus:outline-none focus:border-red-500 disabled:text-zinc-500 dark:disabled:text-zinc-400"
 
 export interface PhoneState {
   phone: string // sms·none 일 때 입력한 번호
@@ -129,12 +129,12 @@ export function PhoneVerification({ info, scope, initialPhone = "", label = "휴
   if (mode === "identity") {
     return (
       <div>
-        <label className={large ? "block text-sm text-zinc-200 font-bold mb-2" : "block text-[11px] text-zinc-400 font-bold mb-1"}>본인인증 (필수)</label>
+        <label className={large ? "block text-sm text-zinc-800 dark:text-zinc-200 font-bold mb-2" : "block text-[11px] text-zinc-500 dark:text-zinc-400 font-bold mb-1"}>본인인증 (필수)</label>
         {identity ? (
-          <div className={`flex items-center gap-2 bg-zinc-950 border border-emerald-500/40 text-white ${large ? "rounded-lg px-4 h-12 text-sm" : "rounded-xl px-3 py-2.5 text-xs"}`}>
-            <BadgeCheck className="w-4 h-4 text-emerald-400 shrink-0" />
+          <div className={`flex items-center gap-2 bg-white dark:bg-zinc-950 border border-emerald-500/40 text-zinc-900 dark:text-white ${large ? "rounded-lg px-4 h-12 text-sm" : "rounded-xl px-3 py-2.5 text-xs"}`}>
+            <BadgeCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
             <span className="font-bold">{identity.name}</span>
-            <span className="text-zinc-400">{identity.phone}</span>
+            <span className="text-zinc-500 dark:text-zinc-400">{identity.phone}</span>
             {identity.birthDate && <span className="text-zinc-500">{identity.birthDate}</span>}
           </div>
         ) : (
@@ -143,7 +143,7 @@ export function PhoneVerification({ info, scope, initialPhone = "", label = "휴
             variant="outline"
             disabled={isLoading || !info.portone}
             onClick={handleIdentity}
-            className={large ? "w-full h-12 rounded-lg border-zinc-600 text-white text-sm font-bold" : "w-full rounded-xl border-zinc-700 text-zinc-300 text-xs"}
+            className={large ? "w-full h-12 rounded-lg border-black/15 dark:border-zinc-600 text-zinc-900 dark:text-white text-sm font-bold" : "w-full rounded-xl border-black/10 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 text-xs"}
           >
             {isLoading ? "확인 중..." : "휴대폰 본인인증 하기"}
           </Button>
@@ -156,7 +156,7 @@ export function PhoneVerification({ info, scope, initialPhone = "", label = "휴
   return (
     <>
       <div>
-        <label className="block text-[11px] text-zinc-400 font-bold mb-1">{label}</label>
+        <label className="block text-[11px] text-zinc-500 dark:text-zinc-400 font-bold mb-1">{label}</label>
         <div className="flex gap-2">
           <div className="relative flex-1">
             <input
@@ -177,7 +177,7 @@ export function PhoneVerification({ info, scope, initialPhone = "", label = "휴
               variant="outline"
               disabled={isLoading || phoneVerified}
               onClick={handleSendCode}
-              className="rounded-xl border-zinc-700 text-zinc-300 text-xs"
+              className="rounded-xl border-black/10 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 text-xs"
             >
               {phoneVerified ? "인증 완료" : codeSent ? "다시 받기" : "인증번호 받기"}
             </Button>
@@ -188,7 +188,7 @@ export function PhoneVerification({ info, scope, initialPhone = "", label = "휴
 
       {mode === "sms" && codeSent && !phoneVerified && (
         <div>
-          <label className="block text-[11px] text-zinc-400 font-bold mb-1">인증번호</label>
+          <label className="block text-[11px] text-zinc-500 dark:text-zinc-400 font-bold mb-1">인증번호</label>
           <div className="flex gap-2">
             <div className="relative flex-1">
               <input
@@ -207,7 +207,7 @@ export function PhoneVerification({ info, scope, initialPhone = "", label = "휴
               variant="outline"
               disabled={isLoading || code.length !== 6}
               onClick={handleVerifyCode}
-              className="rounded-xl border-zinc-700 text-zinc-300 text-xs"
+              className="rounded-xl border-black/10 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 text-xs"
             >
               확인
             </Button>

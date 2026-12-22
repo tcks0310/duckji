@@ -9,7 +9,7 @@ export function MoveTo({ to }: { to: string }) {
     window.location.replace(to)
   }, [to])
   return (
-    <div className="min-h-screen bg-zinc-950 flex items-center justify-center text-sm text-zinc-500">
+    <div className="min-h-screen bg-white dark:bg-zinc-950 flex items-center justify-center text-sm text-zinc-500">
       <a href={to} className="underline underline-offset-2">
         덕지 갤러리로 이동하는 중...
       </a>

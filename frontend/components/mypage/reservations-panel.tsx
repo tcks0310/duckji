@@ -20,14 +20,14 @@ const weekday = (d: string) => "일월화수목금토"[new Date(`${d}T00:00:00`)
 const dayLabel = (d: string) => `${d.slice(0, 4)}.${d.slice(5, 7)}.${d.slice(8, 10)} (${weekday(d)})`
 const isActiveWaiting = (w: Waiting) => w.status === "waiting" || w.status === "called"
 
-const statusTone = (on: boolean, warn = false) => `text-xs font-bold ${warn ? "text-amber-300" : on ? "text-emerald-400" : "text-zinc-500"}`
+const statusTone = (on: boolean, warn = false) => `text-xs font-bold ${warn ? "text-amber-600 dark:text-amber-300" : on ? "text-emerald-600 dark:text-emerald-400" : "text-zinc-500"}`
 
 export function ReservationsPanel() {
   const { reservations, reloadReservations } = useMyPage()
   const [view, setView] = useState<"bookings" | "waitings">("bookings")
   const [busy, setBusy] = useState(false)
 
-  if (!reservations) return <p className="py-10 text-center text-sm text-zinc-400">불러오는 중...</p>
+  if (!reservations) return <p className="py-10 text-center text-sm text-zinc-500 dark:text-zinc-400">불러오는 중...</p>
 
   const act = async (run: () => ReturnType<typeof cancelBooking>) => {
     setBusy(true)
@@ -58,7 +58,7 @@ export function ReservationsPanel() {
           ] as const
         ).map(([id, label], i) => (
           <React.Fragment key={id}>
-            {i > 0 && <span className="w-px h-3 bg-zinc-700" aria-hidden />}
+            {i > 0 && <span className="w-px h-3 bg-zinc-200 dark:bg-zinc-700" aria-hidden />}
             <button onClick={() => setView(id)} aria-pressed={view === id} className={viewTab(view === id)}>
               {label}
             </button>
@@ -78,10 +78,10 @@ export function ReservationsPanel() {
                     <span className={statusTone(b.status === "booked")}>{BOOKING_STATUS_LABEL[b.status]}</span>
                     <span className="text-xs text-zinc-500">예약 번호 {b.code}</span>
                   </div>
-                  <Link href={popupHref(b.popupId)} className="block text-base font-bold text-white hover:underline truncate">
+                  <Link href={popupHref(b.popupId)} className="block text-base font-bold text-zinc-900 dark:text-white hover:underline truncate">
                     {b.popupTitle || "팝업"}
                   </Link>
-                  <div className="text-sm text-zinc-300">
+                  <div className="text-sm text-zinc-700 dark:text-zinc-300">
                     {dayLabel(b.date)} {b.startTime}~{b.endTime} · {b.partySize}명
                   </div>
                 </div>
@@ -113,14 +113,14 @@ export function ReservationsPanel() {
                       <span className={statusTone(active, w.status === "called")}>{WAITING_STATUS_LABEL[w.status]}</span>
                       <span className="text-xs text-zinc-500">대기 번호 {w.number}번</span>
                     </div>
-                    <Link href={popupHref(w.popupId)} className="block text-base font-bold text-white hover:underline truncate">
+                    <Link href={popupHref(w.popupId)} className="block text-base font-bold text-zinc-900 dark:text-white hover:underline truncate">
                       {w.popupTitle || "팝업"}
                     </Link>
-                    <div className="text-sm text-zinc-300">
+                    <div className="text-sm text-zinc-700 dark:text-zinc-300">
                       {dayLabel(w.day)} · {w.partySize}명
-                      {w.status === "waiting" && w.ahead !== undefined && <span className="text-zinc-400"> · 내 앞 {w.ahead}팀</span>}
+                      {w.status === "waiting" && w.ahead !== undefined && <span className="text-zinc-500 dark:text-zinc-400"> · 내 앞 {w.ahead}팀</span>}
                     </div>
-                    {w.status === "called" && <div className="text-sm font-bold text-amber-300">입장 차례예요. 입구에서 대기 번호를 보여주세요.</div>}
+                    {w.status === "called" && <div className="text-sm font-bold text-amber-600 dark:text-amber-300">입장 차례예요. 입구에서 대기 번호를 보여주세요.</div>}
                   </div>
                   {active && (
                     <button

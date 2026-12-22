@@ -89,34 +89,34 @@ function ChargeBody() {
   }
 
   const choice = (on: boolean) =>
-    `h-12 rounded-xl border text-sm font-bold transition-colors ${on ? "border-red-500 bg-red-500/10 text-white" : "border-zinc-800 text-zinc-300 hover:border-zinc-600"}`
+    `h-12 rounded-xl border text-sm font-bold transition-colors ${on ? "border-red-500 bg-red-500/10 text-white" : "border-black/10 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:border-black/15 dark:hover:border-zinc-600"}`
 
   // 앱에서는 DP 를 팔지 않음 (스토어 인앱결제 규정). 굿즈·펀딩 결제 화면에서 모자란 금액만 카드로 냄
   if (isApp)
     return (
-      <div className="space-y-3 max-w-2xl py-4 border-y border-zinc-800">
-        <p className="text-sm text-zinc-300">앱에서는 DP 충전을 하지 않아요. 굿즈를 사거나 펀딩에 참여할 때 보유 DP 가 모자라면, 결제 화면에서 모자란 금액만 카드로 낼 수 있어요.</p>
-        <p className="text-sm text-zinc-400">보유 DP {balance === null ? "-" : `${balance.toLocaleString()} DP`}</p>
+      <div className="space-y-3 max-w-2xl py-4 border-y border-black/10 dark:border-zinc-800">
+        <p className="text-sm text-zinc-700 dark:text-zinc-300">앱에서는 DP 충전을 하지 않아요. 굿즈를 사거나 펀딩에 참여할 때 보유 DP 가 모자라면, 결제 화면에서 모자란 금액만 카드로 낼 수 있어요.</p>
+        <p className="text-sm text-zinc-500 dark:text-zinc-400">보유 DP {balance === null ? "-" : `${balance.toLocaleString()} DP`}</p>
       </div>
     )
 
   return (
     <div className="space-y-8 max-w-2xl">
       {next && !done && (
-        <p className="text-sm text-zinc-400">
+        <p className="text-sm text-zinc-500 dark:text-zinc-400">
           충전을 마치면 주문하던 페이지로 돌아갈 수 있어요.{" "}
-          <Link href={next} className="underline underline-offset-2 hover:text-white">
+          <Link href={next} className="underline underline-offset-2 hover:text-zinc-900 dark:hover:text-white">
             충전하지 않고 돌아가기
           </Link>
         </p>
       )}
-      <div className="flex items-baseline justify-between gap-3 py-4 border-y border-zinc-800">
-        <span className="text-sm text-zinc-400">보유 덕지 포인트</span>
-        <span className="text-xl font-bold text-white">{balance === null ? "-" : `${balance.toLocaleString()} DP`}</span>
+      <div className="flex items-baseline justify-between gap-3 py-4 border-y border-black/10 dark:border-zinc-800">
+        <span className="text-sm text-zinc-500 dark:text-zinc-400">보유 덕지 포인트</span>
+        <span className="text-xl font-bold text-zinc-900 dark:text-white">{balance === null ? "-" : `${balance.toLocaleString()} DP`}</span>
       </div>
 
       <section className="space-y-3">
-        <h3 className="text-base font-bold text-white">충전할 DP</h3>
+        <h3 className="text-base font-bold text-zinc-900 dark:text-white">충전할 DP</h3>
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
           {PACKAGES.map((n) => (
             <button key={n} type="button" onClick={() => setAmount(n)} className={choice(amount === n)}>
@@ -127,7 +127,7 @@ function ChargeBody() {
       </section>
 
       <section className="space-y-3">
-        <h3 className="text-base font-bold text-white">결제 수단</h3>
+        <h3 className="text-base font-bold text-zinc-900 dark:text-white">결제 수단</h3>
         <div className="grid grid-cols-2 gap-2">
           {METHODS.map((m) => (
             <button key={m.id} type="button" onClick={() => setMethod(m.id)} className={choice(method === m.id)}>
@@ -137,18 +137,18 @@ function ChargeBody() {
         </div>
       </section>
 
-      <section className="py-5 border-y border-zinc-800 space-y-4">
+      <section className="py-5 border-y border-black/10 dark:border-zinc-800 space-y-4">
         <dl className="space-y-2 text-sm">
           <div className="flex justify-between">
-            <dt className="text-zinc-400">충전 후 DP</dt>
-            <dd className="text-zinc-200">{balance === null ? "-" : `${(balance + amount).toLocaleString()} DP`}</dd>
+            <dt className="text-zinc-500 dark:text-zinc-400">충전 후 DP</dt>
+            <dd className="text-zinc-800 dark:text-zinc-200">{balance === null ? "-" : `${(balance + amount).toLocaleString()} DP`}</dd>
           </div>
           <div className="flex justify-between items-baseline">
-            <dt className="text-zinc-300">결제 금액</dt>
-            <dd className="text-xl font-black text-white">{amount.toLocaleString()}원</dd>
+            <dt className="text-zinc-700 dark:text-zinc-300">결제 금액</dt>
+            <dd className="text-xl font-black text-zinc-900 dark:text-white">{amount.toLocaleString()}원</dd>
           </div>
         </dl>
-        <label className="flex items-start gap-2 text-xs text-zinc-400 cursor-pointer">
+        <label className="flex items-start gap-2 text-xs text-zinc-500 dark:text-zinc-400 cursor-pointer">
           <input type="checkbox" className="mt-0.5 w-4 h-4 accent-red-600" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
           <span>
             충전한 DP 는 현금으로 바꾸거나 다른 회원에게 줄 수 없고, 환불은 아래 규정을 따라요.{" "}
@@ -160,16 +160,16 @@ function ChargeBody() {
         <button type="button" onClick={pay} disabled={busy} className="w-full h-12 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-sm disabled:opacity-60">
           {busy ? "결제 확인 중..." : `${amount.toLocaleString()}원 결제하기`}
         </button>
-        {done && <p className="text-sm text-emerald-400">{done}</p>}
+        {done && <p className="text-sm text-emerald-600 dark:text-emerald-400">{done}</p>}
         {done && next && (
-          <Link href={next} className="flex w-full h-12 items-center justify-center rounded-xl border border-zinc-700 text-sm font-bold text-white hover:bg-zinc-800">
+          <Link href={next} className="flex w-full h-12 items-center justify-center rounded-xl border border-black/10 dark:border-zinc-700 text-sm font-bold text-zinc-900 dark:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800">
             주문하던 페이지로 돌아가기
           </Link>
         )}
-        {notice && <p className="text-sm text-amber-400">{notice}</p>}
+        {notice && <p className="text-sm text-amber-600 dark:text-amber-400">{notice}</p>}
       </section>
 
-      <ul className="space-y-1.5 text-sm text-zinc-400 list-disc pl-5">
+      <ul className="space-y-1.5 text-sm text-zinc-500 dark:text-zinc-400 list-disc pl-5">
         <li>DP 는 굿즈샵 주문, 덕질펀딩 참여 등 덕지 안에서 1 DP = 1원으로 써요.</li>
         <li>결제할 때는 무료로 받은 DP 가 먼저 쓰이고, 모자란 만큼 충전한 DP 가 쓰여요.</li>
       </ul>

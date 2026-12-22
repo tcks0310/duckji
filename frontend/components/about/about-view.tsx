@@ -77,7 +77,7 @@ export function AboutView() {
       image: "/images/characters/duckji.png",
       color: "from-red-500/20 to-amber-500/20",
       borderColor: "border-red-500/40",
-      accentColor: "text-red-400",
+      accentColor: "text-red-600 dark:text-red-400",
       badgeColor: "bg-red-500/20 text-red-300 border-red-500/30",
       keywords: ["덕질에 미친 오리", "프로게이머", "똥손/허당미", "순수한 집념", "충동적 낙천가"],
       appearance: [
@@ -100,7 +100,7 @@ export function AboutView() {
       image: "/images/characters/ducksoon.png",
       color: "from-amber-500/20 to-emerald-500/20",
       borderColor: "border-amber-500/40",
-      accentColor: "text-amber-400",
+      accentColor: "text-amber-600 dark:text-amber-400",
       badgeColor: "bg-amber-500/20 text-amber-300 border-amber-500/30",
       keywords: ["마이더스의 손", "타로·명리 마스터", "통찰력과 지혜", "숨겨진 덕후", "차분한 현실주의자"],
       appearance: [
@@ -123,7 +123,7 @@ export function AboutView() {
       image: "/images/characters/clow.png",
       color: "from-purple-500/20 to-pink-500/20",
       borderColor: "border-purple-500/40",
-      accentColor: "text-purple-400",
+      accentColor: "text-purple-600 dark:text-purple-400",
       badgeColor: "bg-purple-500/20 text-purple-300 border-purple-500/30",
       keywords: ["덕순 짝사랑", "괴도 라이벌", "수수께끼 설계자", "코믹한 악당", "미워할 수 없는 존재"],
       appearance: [
@@ -146,7 +146,7 @@ export function AboutView() {
       image: "/images/characters/dragon.jpg",
       color: "from-amber-400/25 to-yellow-500/25",
       borderColor: "border-amber-400/60",
-      accentColor: "text-amber-300",
+      accentColor: "text-amber-600 dark:text-amber-300",
       badgeColor: "bg-amber-400/20 text-amber-200 border-amber-400/40",
       keywords: ["세계관 최종 상징", "동서양 문화 융합", "마스터 인증", "희귀 보상", "신성한 각성"],
       appearance: [
@@ -271,7 +271,7 @@ export function AboutView() {
   ]
 
   return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-100 flex flex-col selection:bg-red-500 selection:text-white">
+    <div className="min-h-screen bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 flex flex-col selection:bg-red-500 selection:text-white">
       {/* Top Main Navigation */}
       <Navbar
         activeTab=""
@@ -283,7 +283,7 @@ export function AboutView() {
 
       <main className="flex-1 pt-24 pb-20 app-nav-offset">
         {/* HERO SECTION */}
-        <section className="relative overflow-hidden pt-12 pb-20 border-b border-zinc-800/80">
+        <section className="relative overflow-hidden pt-12 pb-20 border-b border-black/10 dark:border-zinc-800/80">
           {/* Ambient Cosmic Radial Gradients */}
 
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center space-y-6">
@@ -291,7 +291,7 @@ export function AboutView() {
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-red-500/10 border border-red-500/30 text-red-400 text-xs sm:text-sm font-black tracking-wide shadow-lg">
               <span>DUCKJI & DUCKSOON · 大吉 & 大利</span>
               <span className="w-1.5 h-1.5 rounded-full bg-red-400" />
-              <span className="text-zinc-400">GLOBAL CHARACTER IP</span>
+              <span className="text-zinc-500 dark:text-zinc-400">GLOBAL CHARACTER IP</span>
             </div>
 
             {/* Main Slogan & Title */}
@@ -299,20 +299,20 @@ export function AboutView() {
               <p className="text-sm sm:text-base md:text-lg font-bold tracking-widest text-amber-300/90 uppercase font-mono">
                 &ldquo;Where Passion Turns to Dreams&rdquo;
               </p>
-              <h1 className="text-3xl sm:text-5xl md:text-6xl font-black text-white tracking-tight leading-tight">
+              <h1 className="text-3xl sm:text-5xl md:text-6xl font-black text-zinc-900 dark:text-white tracking-tight leading-tight">
                 취미가 깊어질 때, <br className="hidden sm:inline" />
-                <span className="text-red-400">
+                <span className="text-red-600 dark:text-red-400">
                   꿈이 시작되는 곳 — DUCKJI
                 </span>
               </h1>
             </div>
 
             {/* Core Narrative Summary */}
-            <p className="max-w-3xl mx-auto text-sm sm:text-base md:text-lg text-zinc-300 leading-relaxed font-normal">
+            <p className="max-w-3xl mx-auto text-sm sm:text-base md:text-lg text-zinc-700 dark:text-zinc-300 leading-relaxed font-normal">
               8개의 황금알을 찾아 떠나는 현실과 판타지의 연결형 모험. <br />
-              <strong className="text-white font-bold">DUCKJI</strong>는 단순한 캐릭터 소비를 넘어,
+              <strong className="text-zinc-900 dark:text-white font-bold">DUCKJI</strong>는 단순한 캐릭터 소비를 넘어,
               사람들이 실제로 찾아가고 탐험하며, 수집하고 자랑하는{" "}
-              <span className="text-emerald-400 font-bold underline decoration-emerald-500/50 underline-offset-4">
+              <span className="text-emerald-600 dark:text-emerald-400 font-bold underline decoration-emerald-500/50 underline-offset-4">
                 글로벌 순례형 체험 엔터테인먼트 IP
               </span>
               입니다.
@@ -320,17 +320,17 @@ export function AboutView() {
 
             {/* Quick Action Badges */}
             <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 pt-2 text-xs">
-              <span className="px-3 py-1.5 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-300 flex items-center gap-1.5">
-                <Compass className="w-3.5 h-3.5 text-emerald-400" /> 덕지순례길 1~8길
+              <span className="px-3 py-1.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-black/10 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 flex items-center gap-1.5">
+                <Compass className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> 덕지순례길 1~8길
               </span>
-              <span className="px-3 py-1.5 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-300 flex items-center gap-1.5">
-                <Camera className="w-3.5 h-3.5 text-cyan-400" /> 한정판 AR 카드 수집
+              <span className="px-3 py-1.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-black/10 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 flex items-center gap-1.5">
+                <Camera className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" /> 한정판 AR 카드 수집
               </span>
-              <span className="px-3 py-1.5 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-300 flex items-center gap-1.5">
-                <LayoutGrid className="w-3.5 h-3.5 text-amber-400" /> 디지털 자랑 공간 덕룸(DUCKROOM)
+              <span className="px-3 py-1.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-black/10 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 flex items-center gap-1.5">
+                <LayoutGrid className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" /> 디지털 자랑 공간 덕룸(DUCKROOM)
               </span>
-              <span className="px-3 py-1.5 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-300 flex items-center gap-1.5">
-                <Globe2 className="w-3.5 h-3.5 text-red-400" /> 중화권·서양권 글로벌 확장
+              <span className="px-3 py-1.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-black/10 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 flex items-center gap-1.5">
+                <Globe2 className="w-3.5 h-3.5 text-red-600 dark:text-red-400" /> 중화권·서양권 글로벌 확장
               </span>
             </div>
 
@@ -346,9 +346,9 @@ export function AboutView() {
               <Button
                 variant="outline"
                 onClick={handleShareLink}
-                className="border-zinc-700 bg-zinc-900/80 hover:bg-zinc-800 text-zinc-200 font-semibold px-5 py-2.5 rounded-xl cursor-pointer flex items-center gap-2"
+                className="border-black/10 dark:border-zinc-700 bg-zinc-50/80 dark:bg-zinc-900/80 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 font-semibold px-5 py-2.5 rounded-xl cursor-pointer flex items-center gap-2"
               >
-                {copiedLink ? <Check className="w-4 h-4 text-emerald-400" /> : <Share2 className="w-4 h-4" />}
+                {copiedLink ? <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400" /> : <Share2 className="w-4 h-4" />}
                 <span>{copiedLink ? "링크 복사됨!" : "페이지 공유"}</span>
               </Button>
             </div>
@@ -356,7 +356,7 @@ export function AboutView() {
         </section>
 
         {/* TAB NAVIGATION */}
-        <section className="sticky top-16 z-30 bg-zinc-950/95 backdrop-blur-md border-b border-zinc-800">
+        <section className="sticky top-16 z-30 bg-white/95 dark:bg-zinc-950/95 backdrop-blur-md border-b border-black/10 dark:border-zinc-800">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex items-center gap-2 overflow-x-auto py-3 no-scrollbar text-xs sm:text-sm font-bold">
               <button
@@ -364,7 +364,7 @@ export function AboutView() {
                 className={`px-4 py-2 rounded-xl whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5 ${
                   activeTab === "overview"
                     ? "bg-red-500 text-white shadow-lg"
-                    : "text-zinc-400 hover:text-white hover:bg-zinc-900"
+                    : "text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-50 dark:hover:bg-zinc-900"
                 }`}
               >
                 <Sparkles className="w-4 h-4" />
@@ -376,7 +376,7 @@ export function AboutView() {
                 className={`px-4 py-2 rounded-xl whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5 ${
                   activeTab === "characters"
                     ? "bg-red-500 text-white shadow-lg"
-                    : "text-zinc-400 hover:text-white hover:bg-zinc-900"
+                    : "text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-50 dark:hover:bg-zinc-900"
                 }`}
               >
                 <Users className="w-4 h-4" />
@@ -388,7 +388,7 @@ export function AboutView() {
                 className={`px-4 py-2 rounded-xl whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5 ${
                   activeTab === "trails"
                     ? "bg-red-500 text-white shadow-lg"
-                    : "text-zinc-400 hover:text-white hover:bg-zinc-900"
+                    : "text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-50 dark:hover:bg-zinc-900"
                 }`}
               >
                 <Compass className="w-4 h-4" />
@@ -400,7 +400,7 @@ export function AboutView() {
                 className={`px-4 py-2 rounded-xl whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5 ${
                   activeTab === "pillars"
                     ? "bg-red-500 text-white shadow-lg"
-                    : "text-zinc-400 hover:text-white hover:bg-zinc-900"
+                    : "text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-50 dark:hover:bg-zinc-900"
                 }`}
               >
                 <Layers className="w-4 h-4" />
@@ -412,7 +412,7 @@ export function AboutView() {
                 className={`px-4 py-2 rounded-xl whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5 ${
                   activeTab === "business"
                     ? "bg-red-500 text-white shadow-lg"
-                    : "text-zinc-400 hover:text-white hover:bg-zinc-900"
+                    : "text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-50 dark:hover:bg-zinc-900"
                 }`}
               >
                 <Globe2 className="w-4 h-4" />
@@ -424,7 +424,7 @@ export function AboutView() {
                 className={`px-4 py-2 rounded-xl whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5 ${
                   activeTab === "company"
                     ? "bg-red-500 text-white shadow-lg"
-                    : "text-zinc-400 hover:text-white hover:bg-zinc-900"
+                    : "text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-50 dark:hover:bg-zinc-900"
                 }`}
               >
                 <Building2 className="w-4 h-4" />
@@ -445,15 +445,15 @@ export function AboutView() {
               className="space-y-16"
             >
               {/* Mission Statement */}
-              <div className="bg-gradient-to-br from-zinc-900 via-zinc-900 to-zinc-850 border border-zinc-800 rounded-3xl p-6 sm:p-10 shadow-2xl space-y-6">
-                <div className="flex items-center gap-2.5 text-xs font-bold text-red-400 uppercase tracking-widest">
+              <div className="bg-gradient-to-br from-zinc-50 dark:from-zinc-900 via-zinc-50 dark:via-zinc-900 to-zinc-850 border border-black/10 dark:border-zinc-800 rounded-3xl p-6 sm:p-10 shadow-2xl space-y-6">
+                <div className="flex items-center gap-2.5 text-xs font-bold text-red-600 dark:text-red-400 uppercase tracking-widest">
                   <Flame className="w-4 h-4 text-red-500" />
                   <span>PROJECT VISION & PHILOSOPHY</span>
                 </div>
-                <h2 className="text-2xl sm:text-3xl font-black text-white leading-snug">
+                <h2 className="text-2xl sm:text-3xl font-black text-zinc-900 dark:text-white leading-snug">
                   &ldquo;캐릭터를 만나러 떠나고, 모험을 완성하기 위해 다시 찾아오는 글로벌 순례형 IP&rdquo;
                 </h2>
-                <p className="text-sm sm:text-base text-zinc-300 leading-relaxed">
+                <p className="text-sm sm:text-base text-zinc-700 dark:text-zinc-300 leading-relaxed">
                   덕지와 덕순을 단순히 굿즈 상품에 인쇄되는 캐릭터에 머무르게 하지 않습니다.
                   사람들이 실제로 찾아가고, 함께 사진을 찍고, AR 카드를 모으며, 자신의 컬렉션을 자랑하는
                   살아 숨 쉬는 존재로 성장시킵니다. 특히 대한민국을 전 세계 글로벌 캐릭터 IP와 사업체, 팬덤을
@@ -473,11 +473,11 @@ export function AboutView() {
                   ].map((item) => (
                     <div
                       key={item.step}
-                      className="p-5 rounded-2xl bg-zinc-950/70 border border-zinc-800 hover:border-red-500/40 transition-colors space-y-2"
+                      className="p-5 rounded-2xl bg-white/70 dark:bg-zinc-950/70 border border-black/10 dark:border-zinc-800 hover:border-red-500/40 transition-colors space-y-2"
                     >
-                      <div className="text-xl font-black font-mono text-red-400">{item.step}</div>
-                      <h4 className="font-bold text-white text-base">{item.title}</h4>
-                      <p className="text-xs text-zinc-400 leading-relaxed">{item.desc}</p>
+                      <div className="text-xl font-black font-mono text-red-600 dark:text-red-400">{item.step}</div>
+                      <h4 className="font-bold text-zinc-900 dark:text-white text-base">{item.title}</h4>
+                      <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">{item.desc}</p>
                     </div>
                   ))}
                 </div>
@@ -490,18 +490,18 @@ export function AboutView() {
                     <Crown className="w-3.5 h-3.5" />
                     <span>세계관의 기원: 8개의 황금알 전설</span>
                   </div>
-                  <h3 className="text-2xl sm:text-3xl font-black text-white">
+                  <h3 className="text-2xl sm:text-3xl font-black text-zinc-900 dark:text-white">
                     평범하지 않았던 두 오리의 만남, <br />
                     그리고 도난당한 8개의 기적
                   </h3>
-                  <p className="text-sm text-zinc-300 leading-relaxed">
+                  <p className="text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed">
                     덕지는 좋아하는 것에 모든 에너지를 쏟아붓는 열정의 오리이며,
                     덕순은 세상의 흐름과 사람의 운을 꿰뚫어보는 신비로운 통찰의 소유자입니다.
                     두 특별한 존재가 만나 탄생한 것은 평범한 알이 아닌, 세상의 부와 행운, 인연과 잠재력을 담은{" "}
-                    <strong className="text-amber-300 font-bold">8개의 황금알</strong>이었습니다.
+                    <strong className="text-amber-600 dark:text-amber-300 font-bold">8개의 황금알</strong>이었습니다.
                   </p>
-                  <p className="text-sm text-zinc-400 leading-relaxed">
-                    황금알이 모두 모이면 깊은 잠에 빠져 있던 <strong className="text-amber-200">황금용(Golden Dragon)</strong>이
+                  <p className="text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed">
+                    황금알이 모두 모이면 깊은 잠에 빠져 있던 <strong className="text-amber-600 dark:text-amber-200">황금용(Golden Dragon)</strong>이
                     깨어난다는 고대 전설이 전해집니다. 그러나 덕순을 오랫동안 짝사랑해 온 라이벌 <strong>클로우(Clow)</strong>가
                     질투와 욕망에 눈이 멀어 8개의 황금알을 훔쳐 세상 곳곳에 숨기며, 전 세계를 누비는 장대한
                     &lsquo;덕지순례길&rsquo; 모험이 시작됩니다.
@@ -509,9 +509,9 @@ export function AboutView() {
                 </div>
 
                 {/* 8 Golden Eggs Meaning Table */}
-                <div className="p-6 rounded-3xl bg-zinc-900 border border-zinc-800 space-y-4">
-                  <h4 className="font-bold text-white text-sm flex items-center gap-2">
-                    <Gem className="w-4 h-4 text-amber-400" />
+                <div className="p-6 rounded-3xl bg-zinc-50 dark:bg-zinc-900 border border-black/10 dark:border-zinc-800 space-y-4">
+                  <h4 className="font-bold text-zinc-900 dark:text-white text-sm flex items-center gap-2">
+                    <Gem className="w-4 h-4 text-amber-600 dark:text-amber-400" />
                     <span>8개 황금알이 품고 있는 상징적 가치</span>
                   </h4>
                   <div className="grid grid-cols-2 gap-2.5 text-xs">
@@ -527,11 +527,11 @@ export function AboutView() {
                     ].map((egg) => (
                       <div
                         key={egg.num}
-                        className="p-3 rounded-xl bg-zinc-950 border border-zinc-850 flex items-center justify-between"
+                        className="p-3 rounded-xl bg-white dark:bg-zinc-950 border border-zinc-850 flex items-center justify-between"
                       >
                         <div>
                           <span className="font-mono text-amber-400/80 font-bold mr-1.5">{egg.num}.</span>
-                          <span className="text-zinc-200 font-semibold">{egg.title}</span>
+                          <span className="text-zinc-800 dark:text-zinc-200 font-semibold">{egg.title}</span>
                         </div>
                         <span className="text-[10px] text-zinc-500 font-mono">{egg.en}</span>
                       </div>
@@ -541,32 +541,32 @@ export function AboutView() {
               </div>
 
               {/* The Infinite Value Loop */}
-              <div className="bg-zinc-900/60 border border-zinc-800 rounded-3xl p-8 text-center space-y-6">
+              <div className="bg-zinc-50/60 dark:bg-zinc-900/60 border border-black/10 dark:border-zinc-800 rounded-3xl p-8 text-center space-y-6">
                 <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-500/10 text-red-400 text-xs font-bold border border-red-500/20">
                   <Zap className="w-3.5 h-3.5" />
                   <span>핵심 사업 공식: 무한 선순환 루프 (The Infinite Loop)</span>
                 </div>
-                <h3 className="text-xl sm:text-2xl font-black text-white">
+                <h3 className="text-xl sm:text-2xl font-black text-zinc-900 dark:text-white">
                   캐릭터 IP ➔ 오프라인 여행 ➔ 실물 수집 ➔ 글로벌 팬덤
                 </h3>
-                <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-6 text-xs sm:text-sm font-bold text-zinc-300">
-                  <span className="px-4 py-2 rounded-xl bg-zinc-950 border border-red-500/40 text-red-300">
+                <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-6 text-xs sm:text-sm font-bold text-zinc-700 dark:text-zinc-300">
+                  <span className="px-4 py-2 rounded-xl bg-white dark:bg-zinc-950 border border-red-500/40 text-red-600 dark:text-red-300">
                     ① 캐릭터 IP 매력
                   </span>
                   <ArrowRight className="w-4 h-4 text-zinc-600 hidden sm:inline" />
-                  <span className="px-4 py-2 rounded-xl bg-zinc-950 border border-amber-500/40 text-amber-300">
+                  <span className="px-4 py-2 rounded-xl bg-white dark:bg-zinc-950 border border-amber-500/40 text-amber-600 dark:text-amber-300">
                     ② 순례길 현장 방문
                   </span>
                   <ArrowRight className="w-4 h-4 text-zinc-600 hidden sm:inline" />
-                  <span className="px-4 py-2 rounded-xl bg-zinc-950 border border-emerald-500/40 text-emerald-300">
+                  <span className="px-4 py-2 rounded-xl bg-white dark:bg-zinc-950 border border-emerald-500/40 text-emerald-600 dark:text-emerald-300">
                     ③ AR 카드 & 알 수집
                   </span>
                   <ArrowRight className="w-4 h-4 text-zinc-600 hidden sm:inline" />
-                  <span className="px-4 py-2 rounded-xl bg-zinc-950 border border-cyan-500/40 text-cyan-300">
+                  <span className="px-4 py-2 rounded-xl bg-white dark:bg-zinc-950 border border-cyan-500/40 text-cyan-600 dark:text-cyan-300">
                     ④ 덕룸 공유 & 지속 팬덤
                   </span>
                 </div>
-                <p className="text-xs sm:text-sm text-zinc-400 max-w-2xl mx-auto">
+                <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 max-w-2xl mx-auto">
                   이 순환 구조를 통해 캐릭터 상품 매출에만 의존하지 않고, 실제 지역 관광과 지속적인 방문,
                   디지털 수집과 소셜 커뮤니티가 상호 작용하는 자생적 생태계를 완성합니다.
                 </p>
@@ -583,11 +583,11 @@ export function AboutView() {
               className="space-y-12"
             >
               <div className="text-center max-w-2xl mx-auto space-y-3">
-                <span className="text-xs font-bold text-red-400 tracking-widest uppercase">
+                <span className="text-xs font-bold text-red-600 dark:text-red-400 tracking-widest uppercase">
                   DUCKJI UNIVERSE CHARACTER ROSTER
                 </span>
-                <h2 className="text-2xl sm:text-3xl font-black text-white">세계관의 주역들</h2>
-                <p className="text-xs sm:text-sm text-zinc-400">
+                <h2 className="text-2xl sm:text-3xl font-black text-zinc-900 dark:text-white">세계관의 주역들</h2>
+                <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400">
                   각기 다른 매력과 스토리를 품고 있는 주인공들을 만나보세요. 카드를 클릭하면 상세 프로필을 확인할 수 있습니다.
                 </p>
               </div>
@@ -601,15 +601,15 @@ export function AboutView() {
                     className={`p-4 rounded-2xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-3 ${
                       selectedCharacter === char.id
                         ? `bg-zinc-900 ${char.borderColor} shadow-xl ring-1 ring-white/10`
-                        : "bg-zinc-950 border-zinc-800 hover:border-zinc-700 opacity-75 hover:opacity-100"
+                        : "bg-white dark:bg-zinc-950 border-black/10 dark:border-zinc-800 hover:border-black/10 dark:hover:border-zinc-700 opacity-75 hover:opacity-100"
                     }`}
                   >
                     <div>
                       <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full border ${char.badgeColor}`}>
                         {char.chineseName}
                       </span>
-                      <h4 className="font-black text-lg text-white mt-1.5">{char.name}</h4>
-                      <p className="text-[11px] text-zinc-400 font-mono">{char.englishName}</p>
+                      <h4 className="font-black text-lg text-zinc-900 dark:text-white mt-1.5">{char.name}</h4>
+                      <p className="text-[11px] text-zinc-500 dark:text-zinc-400 font-mono">{char.englishName}</p>
                     </div>
                     <span className="text-[11px] text-zinc-500 line-clamp-1">{char.title}</span>
                   </button>
@@ -620,11 +620,11 @@ export function AboutView() {
               {(() => {
                 const char = characters.find((c) => c.id === selectedCharacter) || characters[0]
                 return (
-                  <div className={`p-6 sm:p-10 rounded-3xl bg-gradient-to-br ${char.color} via-zinc-900 to-zinc-950 border ${char.borderColor} shadow-2xl space-y-8`}>
+                  <div className={`p-6 sm:p-10 rounded-3xl bg-gradient-to-br ${char.color} via-zinc-50 dark:via-zinc-900 to-white dark:to-zinc-950 border ${char.borderColor} shadow-2xl space-y-8`}>
                     <div className="flex flex-col md:flex-row gap-8 items-start">
                       {/* Character Avatar Box */}
                       <div className="w-full md:w-64 shrink-0 flex flex-col items-center gap-3">
-                        <div className="relative w-48 h-64 sm:w-56 sm:h-72 rounded-2xl overflow-hidden border-2 border-white/20 shadow-2xl bg-zinc-950">
+                        <div className="relative w-48 h-64 sm:w-56 sm:h-72 rounded-2xl overflow-hidden border-2 border-black/20 dark:border-white/20 shadow-2xl bg-white dark:bg-zinc-950">
                           <img
                             src={char.image}
                             alt={char.name}
@@ -632,7 +632,7 @@ export function AboutView() {
                           />
                           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent pointer-events-none" />
                           <div className="absolute bottom-3 left-3 right-3 text-center">
-                            <span className="text-xs font-mono font-bold text-amber-300 drop-shadow-md">
+                            <span className="text-xs font-mono font-bold text-amber-600 dark:text-amber-300 drop-shadow-md">
                               {char.englishName}
                             </span>
                           </div>
@@ -646,29 +646,29 @@ export function AboutView() {
                       <div className="space-y-6 flex-1">
                         <div>
                           <div className="flex items-center gap-2 mb-2">
-                            <span className="text-xs font-mono font-bold uppercase tracking-wider text-zinc-400">
+                            <span className="text-xs font-mono font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                               CHARACTER DOSSIER
                             </span>
                             <span className="text-zinc-600">/</span>
                             <span className={`text-xs font-bold ${char.accentColor}`}>{char.role}</span>
                           </div>
-                          <h3 className="text-2xl sm:text-4xl font-black text-white">{char.name} ({char.englishName})</h3>
-                          <p className="text-sm font-semibold text-zinc-300 mt-1">{char.title}</p>
+                          <h3 className="text-2xl sm:text-4xl font-black text-zinc-900 dark:text-white">{char.name} ({char.englishName})</h3>
+                          <p className="text-sm font-semibold text-zinc-700 dark:text-zinc-300 mt-1">{char.title}</p>
                         </div>
 
                         {/* Quote Box */}
-                        <div className="p-4 rounded-xl bg-zinc-950/80 border border-zinc-800 text-xs sm:text-sm italic text-zinc-300 border-l-4 border-l-amber-400">
+                        <div className="p-4 rounded-xl bg-white/80 dark:bg-zinc-950/80 border border-black/10 dark:border-zinc-800 text-xs sm:text-sm italic text-zinc-700 dark:text-zinc-300 border-l-4 border-l-amber-400">
                           &ldquo;{char.quote}&rdquo;
                         </div>
 
                         {/* Personality Keywords */}
                         <div className="space-y-2">
-                          <h5 className="text-xs font-bold text-zinc-400 uppercase tracking-wider">성격 및 정체성 키워드</h5>
+                          <h5 className="text-xs font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">성격 및 정체성 키워드</h5>
                           <div className="flex flex-wrap gap-2">
                             {char.keywords.map((kw, i) => (
                               <span
                                 key={i}
-                                className="px-3 py-1 rounded-lg bg-zinc-950 border border-zinc-800 text-xs font-medium text-zinc-200"
+                                className="px-3 py-1 rounded-lg bg-white dark:bg-zinc-950 border border-black/10 dark:border-zinc-800 text-xs font-medium text-zinc-800 dark:text-zinc-200"
                               >
                                 #{kw}
                               </span>
@@ -678,17 +678,17 @@ export function AboutView() {
 
                         {/* Description */}
                         <div className="space-y-2">
-                          <h5 className="text-xs font-bold text-zinc-400 uppercase tracking-wider">상세 설정 및 서사</h5>
-                          <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed">{char.description}</p>
+                          <h5 className="text-xs font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">상세 설정 및 서사</h5>
+                          <p className="text-xs sm:text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed">{char.description}</p>
                         </div>
 
                         {/* Appearance Points */}
                         <div className="space-y-2">
-                          <h5 className="text-xs font-bold text-zinc-400 uppercase tracking-wider">외형 및 디자인 상징</h5>
-                          <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-zinc-300">
+                          <h5 className="text-xs font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">외형 및 디자인 상징</h5>
+                          <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-zinc-700 dark:text-zinc-300">
                             {char.appearance.map((item, i) => (
                               <li key={i} className="flex items-center gap-2">
-                                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                                 <span>{item}</span>
                               </li>
                             ))}
@@ -711,11 +711,11 @@ export function AboutView() {
               className="space-y-12"
             >
               <div className="text-center max-w-2xl mx-auto space-y-3">
-                <span className="text-xs font-bold text-emerald-400 tracking-widest uppercase">
+                <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 tracking-widest uppercase">
                   THE 8 PILGRIMAGE TRAILS
                 </span>
-                <h2 className="text-2xl sm:text-3xl font-black text-white">덕지순례길: 1길부터 8길까지</h2>
-                <p className="text-xs sm:text-sm text-zinc-400">
+                <h2 className="text-2xl sm:text-3xl font-black text-zinc-900 dark:text-white">덕지순례길: 1길부터 8길까지</h2>
+                <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400">
                   도난당한 황금알을 되찾는 서사는 현실의 관광 코스로 구현됩니다.
                   각 길마다 지정된 오프라인 거점을 방문하여 실물 AR 카드를 수집하고 미션을 해결하세요.
                 </p>
@@ -728,28 +728,28 @@ export function AboutView() {
                     className={`p-6 rounded-2xl border ${trail.color} transition-all space-y-3`}
                   >
                     <div className="flex items-center justify-between">
-                      <span className="px-2.5 py-1 rounded-md bg-zinc-950 font-mono text-xs font-black">
+                      <span className="px-2.5 py-1 rounded-md bg-white dark:bg-zinc-950 font-mono text-xs font-black">
                         PATH #{trail.step}
                       </span>
-                      <span className="text-[11px] font-semibold text-zinc-400 bg-zinc-900 px-2 py-0.5 rounded">
+                      <span className="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400 bg-zinc-50 dark:bg-zinc-900 px-2 py-0.5 rounded">
                         알의 상징: {trail.eggTheme}
                       </span>
                     </div>
-                    <h4 className="text-lg font-bold text-white">{trail.title}</h4>
-                    <p className="text-xs text-amber-300 font-medium">{trail.subtitle}</p>
-                    <p className="text-xs text-zinc-400 leading-relaxed">{trail.desc}</p>
+                    <h4 className="text-lg font-bold text-zinc-900 dark:text-white">{trail.title}</h4>
+                    <p className="text-xs text-amber-600 dark:text-amber-300 font-medium">{trail.subtitle}</p>
+                    <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">{trail.desc}</p>
                   </div>
                 ))}
               </div>
 
               {/* Pilgrimage CTA */}
-              <div className="p-8 rounded-3xl bg-gradient-to-r from-emerald-950/40 via-zinc-900 to-zinc-900 border border-emerald-500/30 flex flex-col sm:flex-row items-center justify-between gap-6">
+              <div className="p-8 rounded-3xl bg-gradient-to-r from-emerald-950/40 via-zinc-50 dark:via-zinc-900 to-zinc-50 dark:to-zinc-900 border border-emerald-500/30 flex flex-col sm:flex-row items-center justify-between gap-6">
                 <div className="space-y-1 text-center sm:text-left">
-                  <h4 className="text-lg font-bold text-white flex items-center gap-2 justify-center sm:justify-start">
-                    <Compass className="w-5 h-5 text-emerald-400" />
+                  <h4 className="text-lg font-bold text-zinc-900 dark:text-white flex items-center gap-2 justify-center sm:justify-start">
+                    <Compass className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
                     <span>지금 바로 덕지순례길 코스를 둘러보세요</span>
                   </h4>
-                  <p className="text-xs text-zinc-400">
+                  <p className="text-xs text-zinc-500 dark:text-zinc-400">
                     전국 핫플레이스 팝업스토어 및 성지 코스를 지도와 함께 확인하고 나만의 순례를 시작하세요.
                   </p>
                 </div>
@@ -772,11 +772,11 @@ export function AboutView() {
               className="space-y-12"
             >
               <div className="text-center max-w-2xl mx-auto space-y-3">
-                <span className="text-xs font-bold text-amber-400 tracking-widest uppercase">
+                <span className="text-xs font-bold text-amber-600 dark:text-amber-400 tracking-widest uppercase">
                   THREE CORE PILLARS & TECH
                 </span>
-                <h2 className="text-2xl sm:text-3xl font-black text-white">프로젝트의 3대 핵심 기둥</h2>
-                <p className="text-xs sm:text-sm text-zinc-400">
+                <h2 className="text-2xl sm:text-3xl font-black text-zinc-900 dark:text-white">프로젝트의 3대 핵심 기둥</h2>
+                <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400">
                   DUCKJI & DUCKSOON 프로젝트를 현실에서 작동하게 만드는 세 가지 핵심 축입니다.
                 </p>
               </div>
@@ -787,27 +787,27 @@ export function AboutView() {
                   return (
                     <div
                       key={i}
-                      className="p-8 rounded-3xl bg-zinc-900 border border-zinc-800 flex flex-col justify-between gap-6 hover:border-zinc-700 transition-all shadow-xl"
+                      className="p-8 rounded-3xl bg-zinc-50 dark:bg-zinc-900 border border-black/10 dark:border-zinc-800 flex flex-col justify-between gap-6 hover:border-black/10 dark:hover:border-zinc-700 transition-all shadow-xl"
                     >
                       <div className="space-y-4">
                         <div className="flex items-center justify-between">
                           <div className={`p-3 rounded-2xl border ${pillar.color}`}>
                             <Icon className="w-6 h-6" />
                           </div>
-                          <span className="text-[11px] font-bold text-zinc-400 bg-zinc-950 px-2.5 py-1 rounded-full border border-zinc-800">
+                          <span className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 bg-white dark:bg-zinc-950 px-2.5 py-1 rounded-full border border-black/10 dark:border-zinc-800">
                             {pillar.badge}
                           </span>
                         </div>
-                        <h3 className="text-xl font-black text-white">{pillar.title}</h3>
-                        <p className="text-xs text-zinc-300 leading-relaxed">{pillar.desc}</p>
+                        <h3 className="text-xl font-black text-zinc-900 dark:text-white">{pillar.title}</h3>
+                        <p className="text-xs text-zinc-700 dark:text-zinc-300 leading-relaxed">{pillar.desc}</p>
                       </div>
 
-                      <div className="space-y-2 pt-4 border-t border-zinc-800">
+                      <div className="space-y-2 pt-4 border-t border-black/10 dark:border-zinc-800">
                         <span className="text-[11px] font-bold text-zinc-500 uppercase tracking-wider">주요 기능</span>
-                        <ul className="space-y-1.5 text-xs text-zinc-400">
+                        <ul className="space-y-1.5 text-xs text-zinc-500 dark:text-zinc-400">
                           {pillar.features.map((feat, fIdx) => (
                             <li key={fIdx} className="flex items-start gap-1.5">
-                              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
+                              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
                               <span>{feat}</span>
                             </li>
                           ))}
@@ -819,26 +819,26 @@ export function AboutView() {
               </div>
 
               {/* DUCKROOM Special Focus Card */}
-              <div className="p-8 sm:p-10 rounded-3xl bg-gradient-to-r from-purple-950/40 via-zinc-900 to-zinc-900 border border-purple-500/30 space-y-6">
-                <div className="flex items-center gap-2 text-xs font-bold text-purple-400 uppercase tracking-widest">
+              <div className="p-8 sm:p-10 rounded-3xl bg-gradient-to-r from-purple-950/40 via-zinc-50 dark:via-zinc-900 to-zinc-50 dark:to-zinc-900 border border-purple-500/30 space-y-6">
+                <div className="flex items-center gap-2 text-xs font-bold text-purple-600 dark:text-purple-400 uppercase tracking-widest">
                   <LayoutGrid className="w-4 h-4" />
                   <span>CYWORLD HOMAGE: DUCKROOM (덕룸) 디지털 자랑 공간</span>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
                   <div className="md:col-span-2 space-y-3">
-                    <h3 className="text-xl sm:text-2xl font-black text-white">
+                    <h3 className="text-xl sm:text-2xl font-black text-zinc-900 dark:text-white">
                       순례길의 여정이 끝난 후에도 팬덤이 살아 숨 쉬는 나만의 미니룸
                     </h3>
-                    <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed">
+                    <p className="text-xs sm:text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed">
                       덕룸은 단순한 아이템 인벤토리가 아닙니다. 싸이월드의 미니룸 꾸미기 문화를 현대적인 웹3 &
                       메타버스 감성으로 재해석하여, 참여자가 발로 뛰며 모은 한정 AR 카드와 황금알, 완주 배지를
                       전시하는 디지털 전시장입니다. 여행이 끝난 후에도 다른 팬들의 미니룸을 방문하고 자신의 업적을
                       공유하며 지속적인 유대감을 형성합니다.
                     </p>
                   </div>
-                  <div className="p-5 rounded-2xl bg-zinc-950/80 border border-purple-500/20 text-center space-y-2">
-                    <div className="text-2xl font-black text-purple-300 font-mono">100% 디지털 아카이빙</div>
-                    <p className="text-xs text-zinc-400">
+                  <div className="p-5 rounded-2xl bg-white/80 dark:bg-zinc-950/80 border border-purple-500/20 text-center space-y-2">
+                    <div className="text-2xl font-black text-purple-600 dark:text-purple-300 font-mono">100% 디지털 아카이빙</div>
+                    <p className="text-xs text-zinc-500 dark:text-zinc-400">
                       카드 도감 · 황금알 컬렉션 · 미니룸 인테리어 · 일촌 파도타기
                     </p>
                   </div>
@@ -856,21 +856,21 @@ export function AboutView() {
               className="space-y-12"
             >
               <div className="text-center max-w-2xl mx-auto space-y-3">
-                <span className="text-xs font-bold text-red-400 tracking-widest uppercase font-mono">
+                <span className="text-xs font-bold text-red-600 dark:text-red-400 tracking-widest uppercase font-mono">
                   GLOBAL IP EXPANSION & NEXUS PLATFORM
                 </span>
-                <h2 className="text-2xl sm:text-3xl font-black text-white">글로벌 시장 전략 & 비즈니스 허브</h2>
-                <p className="text-xs sm:text-sm text-zinc-400">
+                <h2 className="text-2xl sm:text-3xl font-black text-zinc-900 dark:text-white">글로벌 시장 전략 & 비즈니스 허브</h2>
+                <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400">
                   대한민국을 전 세계 글로벌 사업체와 팬덤을 결집시키는 핵심 매개체로 삼아, 중화권과 서양권 시장을 잇는 글로벌 엔터테인먼트 플랫폼으로 도약합니다.
                 </p>
               </div>
 
               {/* Korea: Central Global Medium & Business Hub Banner */}
-              <div className="p-8 sm:p-10 rounded-3xl bg-gradient-to-br from-red-950/40 via-zinc-900 to-zinc-900 border-2 border-red-500/40 shadow-2xl space-y-6">
+              <div className="p-8 sm:p-10 rounded-3xl bg-gradient-to-br from-red-950/40 via-zinc-50 dark:via-zinc-900 to-zinc-50 dark:to-zinc-900 border-2 border-red-500/40 shadow-2xl space-y-6">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-2.5">
                     <span className="text-2xl">🇰🇷</span>
-                    <span className="text-xs font-bold text-red-400 font-mono tracking-wider uppercase">
+                    <span className="text-xs font-bold text-red-600 dark:text-red-400 font-mono tracking-wider uppercase">
                       KOREA: THE GLOBAL NEXUS & CONNECTOR
                     </span>
                   </div>
@@ -880,11 +880,11 @@ export function AboutView() {
                 </div>
 
                 <div className="space-y-3">
-                  <h3 className="text-2xl sm:text-3xl font-black text-white leading-snug">
+                  <h3 className="text-2xl sm:text-3xl font-black text-zinc-900 dark:text-white leading-snug">
                     한국은 전 세계 글로벌 사업체를 <br className="hidden sm:inline" />
-                    한 곳에 끌어모으는 <span className="text-red-400">‘핵심 매개체’</span>의 역할을 합니다
+                    한 곳에 끌어모으는 <span className="text-red-600 dark:text-red-400">‘핵심 매개체’</span>의 역할을 합니다
                   </h3>
-                  <p className="text-sm sm:text-base text-zinc-300 leading-relaxed">
+                  <p className="text-sm sm:text-base text-zinc-700 dark:text-zinc-300 leading-relaxed">
                     대한민국은 K-컬처, 최신 트렌드 팝업스토어, 서브컬처 팬덤이 전 세계에서 가장 역동적으로 교차하는 문화의 중심지입니다.
                     <strong> DUCKJI</strong>는 한국의 오프라인 핫플레이스(성수, 홍대, 강남, 여의도 등)와 독보적인 팝업 아카이브 인프라를 바탕으로,
                     <strong> 중화권·일본·북미·유럽 등 전 세계 유수의 캐릭터 IP와 글로벌 사업체들을 한국이라는 무대에 한곳으로 끌어모으는 중심 매개체(Global Medium Hub)</strong>로 기능합니다.
@@ -893,49 +893,49 @@ export function AboutView() {
 
                 {/* 3 Core Roles as a Business Medium */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
-                  <div className="p-4 rounded-2xl bg-zinc-950/80 border border-zinc-800 space-y-2">
-                    <div className="text-xs font-bold text-amber-400 font-mono flex items-center gap-1.5">
+                  <div className="p-4 rounded-2xl bg-white/80 dark:bg-zinc-950/80 border border-black/10 dark:border-zinc-800 space-y-2">
+                    <div className="text-xs font-bold text-amber-600 dark:text-amber-400 font-mono flex items-center gap-1.5">
                       <Store className="w-3.5 h-3.5" />
                       <span>01. 글로벌 기업 유치 & 입점 창구</span>
                     </div>
-                    <p className="text-xs text-zinc-400 leading-relaxed">
+                    <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
                       해외 캐릭터 IP 및 브랜드가 한국 시장에 원스톱으로 팝업스토어와 전시를 열 수 있도록 B2B 플랫폼과 오프라인 인프라를 연결합니다.
                     </p>
                   </div>
-                  <div className="p-4 rounded-2xl bg-zinc-950/80 border border-zinc-800 space-y-2">
-                    <div className="text-xs font-bold text-emerald-400 font-mono flex items-center gap-1.5">
+                  <div className="p-4 rounded-2xl bg-white/80 dark:bg-zinc-950/80 border border-black/10 dark:border-zinc-800 space-y-2">
+                    <div className="text-xs font-bold text-emerald-600 dark:text-emerald-400 font-mono flex items-center gap-1.5">
                       <Compass className="w-3.5 h-3.5" />
                       <span>02. 온·오프라인 순례길 연계 허브</span>
                     </div>
-                    <p className="text-xs text-zinc-400 leading-relaxed">
+                    <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
                       한국을 찾은 수많은 외국인 관광객들이 DUCKJI 순례길을 따라 글로벌 브랜드의 거점 부스를 직접 탐방하고 수집하도록 동선을 설계합니다.
                     </p>
                   </div>
-                  <div className="p-4 rounded-2xl bg-zinc-950/80 border border-zinc-800 space-y-2">
-                    <div className="text-xs font-bold text-cyan-400 font-mono flex items-center gap-1.5">
+                  <div className="p-4 rounded-2xl bg-white/80 dark:bg-zinc-950/80 border border-black/10 dark:border-zinc-800 space-y-2">
+                    <div className="text-xs font-bold text-cyan-600 dark:text-cyan-400 font-mono flex items-center gap-1.5">
                       <Zap className="w-3.5 h-3.5" />
                       <span>03. IP 시너지 & 멀티 비즈니스 창출</span>
                     </div>
-                    <p className="text-xs text-zinc-400 leading-relaxed">
+                    <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
                       국내외 제작사, 라이선서, 유통사가 한국이라는 매개체 안에서 상호 교류하며 협업 굿즈와 신규 부가가치를 창출하는 비즈니스 생태계를 완성합니다.
                     </p>
                   </div>
                 </div>
 
                 {/* Flow Diagram */}
-                <div className="p-4 rounded-2xl bg-zinc-950/70 border border-zinc-800/90 flex flex-wrap items-center justify-around gap-3 text-xs font-bold text-center">
+                <div className="p-4 rounded-2xl bg-white/70 dark:bg-zinc-950/70 border border-black/10 dark:border-zinc-800/90 flex flex-wrap items-center justify-around gap-3 text-xs font-bold text-center">
                   <div className="space-y-1">
-                    <span className="text-red-400">중화권 IP & 사업체</span>
+                    <span className="text-red-600 dark:text-red-400">중화권 IP & 사업체</span>
                     <p className="text-[10px] text-zinc-500 font-normal">大吉大利 길상·재물 IP</p>
                   </div>
                   <ArrowRight className="w-4 h-4 text-zinc-600 hidden sm:inline" />
                   <div className="px-5 py-2.5 rounded-xl bg-red-500/15 border border-red-500/40 text-white shadow-md">
-                    <span className="text-amber-300 font-black">🇰🇷 한국 DUCKJI 플랫폼</span>
-                    <p className="text-[10px] text-red-300 font-normal">글로벌 사업체 집결 & 매개체</p>
+                    <span className="text-amber-600 dark:text-amber-300 font-black">🇰🇷 한국 DUCKJI 플랫폼</span>
+                    <p className="text-[10px] text-red-600 dark:text-red-300 font-normal">글로벌 사업체 집결 & 매개체</p>
                   </div>
                   <ArrowRight className="w-4 h-4 text-zinc-600 hidden sm:inline" />
                   <div className="space-y-1">
-                    <span className="text-cyan-400">서양권 IP & 사업체</span>
+                    <span className="text-cyan-600 dark:text-cyan-400">서양권 IP & 사업체</span>
                     <p className="text-[10px] text-zinc-500 font-normal">판타지 퀘스트 & 게이밍</p>
                   </div>
                 </div>
@@ -944,52 +944,52 @@ export function AboutView() {
               {/* Markets Comparison */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 {/* Greater China */}
-                <div className="p-8 rounded-3xl bg-zinc-900 border border-red-500/30 space-y-5">
+                <div className="p-8 rounded-3xl bg-zinc-50 dark:bg-zinc-900 border border-red-500/30 space-y-5">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-red-400 font-mono">GREATER CHINA MARKET</span>
+                    <span className="text-xs font-bold text-red-600 dark:text-red-400 font-mono">GREATER CHINA MARKET</span>
                     <span className="px-2.5 py-0.5 rounded-full bg-red-500/20 text-red-300 border border-red-500/40 text-xs font-bold">
                       大吉(덕지) & 大利(덕순)
                     </span>
                   </div>
-                  <h3 className="text-xl font-black text-white">중화권 시장: 길상(吉祥)과 복(福)의 상징</h3>
-                  <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed">
+                  <h3 className="text-xl font-black text-zinc-900 dark:text-white">중화권 시장: 길상(吉祥)과 복(福)의 상징</h3>
+                  <p className="text-xs sm:text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed">
                     큰 길운을 뜻하는 <strong>大吉</strong>과 큰 이익을 뜻하는 <strong>大利</strong>라는 네이밍을 통해
                     행운과 번영의 아이콘으로 다가섭니다. 붉은색과 금색의 시각적 조합, 숫자 8의 길운, 그리고
                     황금알과 황금용(金龍)의 강림 서사는 중화권 팬들에게 깊은 문화적 공감과 소장 가치를 선사합니다.
                   </p>
-                  <ul className="space-y-2 text-xs text-zinc-400 pt-2 border-t border-zinc-800">
+                  <ul className="space-y-2 text-xs text-zinc-500 dark:text-zinc-400 pt-2 border-t border-black/10 dark:border-zinc-800">
                     <li className="flex items-center gap-2">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-red-400 shrink-0" />
+                      <CheckCircle2 className="w-3.5 h-3.5 text-red-600 dark:text-red-400 shrink-0" />
                       <span>대길대리(大吉大利) 한자 낙관 및 한정 옥새 굿즈 기획</span>
                     </li>
                     <li className="flex items-center gap-2">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-red-400 shrink-0" />
+                      <CheckCircle2 className="w-3.5 h-3.5 text-red-600 dark:text-red-400 shrink-0" />
                       <span>중국어 간체/번체 전용 모바일 순례길 가이드 및 위챗 연동</span>
                     </li>
                   </ul>
                 </div>
 
                 {/* Western Markets */}
-                <div className="p-8 rounded-3xl bg-zinc-900 border border-cyan-500/30 space-y-5">
+                <div className="p-8 rounded-3xl bg-zinc-50 dark:bg-zinc-900 border border-cyan-500/30 space-y-5">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-cyan-400 font-mono">WESTERN & GLOBAL MARKETS</span>
+                    <span className="text-xs font-bold text-cyan-600 dark:text-cyan-400 font-mono">WESTERN & GLOBAL MARKETS</span>
                     <span className="px-2.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 text-xs font-bold">
                       Lucky Duck & Dragon Quest
                     </span>
                   </div>
-                  <h3 className="text-xl font-black text-white">서양권 시장: 판타지 퀘스트 & 게임 문화</h3>
-                  <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed">
+                  <h3 className="text-xl font-black text-zinc-900 dark:text-white">서양권 시장: 판타지 퀘스트 & 게임 문화</h3>
+                  <p className="text-xs sm:text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed">
                     한자의 의미를 몰라도 직관적으로 이해할 수 있는 <strong>Lucky Duck</strong> 캐릭터의 슬랩스틱 코미디와
                     프로게이머 덕후 문화로 언어 장벽을 허뭅니다. 8개의 황금알을 찾는 어드벤처 스캐빈저 헌트와
                     신화적 드래곤의 강림, 카드 덱 빌딩의 수집 재미로 서양권 게이머와 서브컬처 팬을 사로잡습니다.
                   </p>
-                  <ul className="space-y-2 text-xs text-zinc-400 pt-2 border-t border-zinc-800">
+                  <ul className="space-y-2 text-xs text-zinc-500 dark:text-zinc-400 pt-2 border-t border-black/10 dark:border-zinc-800">
                     <li className="flex items-center gap-2">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+                      <CheckCircle2 className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400 shrink-0" />
                       <span>직관적인 영문 네이밍 & SD 애니메이션 중심의 밈(Meme) 마케팅</span>
                     </li>
                     <li className="flex items-center gap-2">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+                      <CheckCircle2 className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400 shrink-0" />
                       <span>글로벌 게이밍 커뮤니티 및 한정 피규어 킥스타터 펀딩 연계</span>
                     </li>
                   </ul>
@@ -997,8 +997,8 @@ export function AboutView() {
               </div>
 
               {/* Business Model Grid */}
-              <div className="p-8 rounded-3xl bg-zinc-900/60 border border-zinc-800 space-y-6">
-                <div className="flex items-center gap-2 text-xs font-bold text-amber-400 uppercase tracking-widest">
+              <div className="p-8 rounded-3xl bg-zinc-50/60 dark:bg-zinc-900/60 border border-black/10 dark:border-zinc-800 space-y-6">
+                <div className="flex items-center gap-2 text-xs font-bold text-amber-600 dark:text-amber-400 uppercase tracking-widest">
                   <Store className="w-4 h-4" />
                   <span>DIVERSIFIED REVENUE STREAMS (8대 다각화 수익 모델)</span>
                 </div>
@@ -1013,9 +1013,9 @@ export function AboutView() {
                     { title: "시즌 이벤트", desc: "한정 팝업, 축제, 캐릭터 전시회" },
                     { title: "B2B 제휴 입점", desc: "팝업 주최사 플랫폼 등록 및 집기 비품 대행" },
                   ].map((bm, i) => (
-                    <div key={i} className="p-3.5 rounded-xl bg-zinc-950 border border-zinc-800 space-y-1">
-                      <h4 className="font-bold text-white text-xs">{bm.title}</h4>
-                      <p className="text-[11px] text-zinc-400 leading-tight">{bm.desc}</p>
+                    <div key={i} className="p-3.5 rounded-xl bg-white dark:bg-zinc-950 border border-black/10 dark:border-zinc-800 space-y-1">
+                      <h4 className="font-bold text-zinc-900 dark:text-white text-xs">{bm.title}</h4>
+                      <p className="text-[11px] text-zinc-500 dark:text-zinc-400 leading-tight">{bm.desc}</p>
                     </div>
                   ))}
                 </div>
@@ -1032,11 +1032,11 @@ export function AboutView() {
               className="space-y-12"
             >
               <div className="text-center max-w-2xl mx-auto space-y-3">
-                <span className="text-xs font-bold text-red-400 tracking-widest uppercase">
+                <span className="text-xs font-bold text-red-600 dark:text-red-400 tracking-widest uppercase">
                   CORPORATE INFORMATION & PARTNERSHIP
                 </span>
-                <h2 className="text-2xl sm:text-3xl font-black text-white">주식회사 시아아 (SIAA Inc.)</h2>
-                <p className="text-xs sm:text-sm text-zinc-400">
+                <h2 className="text-2xl sm:text-3xl font-black text-zinc-900 dark:text-white">주식회사 시아아 (SIAA Inc.)</h2>
+                <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400">
                   DUCKJI & DUCKSOON 브랜드를 총괄 기획·운영하는 공식 법인 정보 및 비즈니스 제휴 안내입니다.
                 </p>
               </div>
@@ -1044,7 +1044,7 @@ export function AboutView() {
               {/* Corporate Info Cards */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 {/* Company Details */}
-                <div className="p-8 rounded-3xl bg-zinc-900 border border-zinc-800 space-y-6">
+                <div className="p-8 rounded-3xl bg-zinc-50 dark:bg-zinc-900 border border-black/10 dark:border-zinc-800 space-y-6">
                   <div className="flex items-center gap-3">
                     <img
                       src="/images/logo-gold.png"
@@ -1052,86 +1052,86 @@ export function AboutView() {
                       className="h-12 w-auto object-contain drop-shadow-md"
                     />
                     <div>
-                      <h3 className="text-lg font-black text-white">주식회사 시아아 (SIAA Inc.)</h3>
-                      <p className="text-xs text-zinc-400">글로벌 서브컬처 IP & 팝업 아카이브 플랫폼</p>
+                      <h3 className="text-lg font-black text-zinc-900 dark:text-white">주식회사 시아아 (SIAA Inc.)</h3>
+                      <p className="text-xs text-zinc-500 dark:text-zinc-400">글로벌 서브컬처 IP & 팝업 아카이브 플랫폼</p>
                     </div>
                   </div>
 
-                  <div className="space-y-3 text-xs text-zinc-300 divide-y divide-zinc-800/80">
+                  <div className="space-y-3 text-xs text-zinc-700 dark:text-zinc-300 divide-y divide-black/10 dark:divide-zinc-800/80">
                     <div className="flex justify-between py-2">
                       <span className="text-zinc-500 font-medium">대표자</span>
-                      <span className="font-bold text-white">이예인</span>
+                      <span className="font-bold text-zinc-900 dark:text-white">이예인</span>
                     </div>
                     <div className="flex justify-between py-2">
                       <span className="text-zinc-500 font-medium">사업자등록번호</span>
-                      <span className="font-mono font-bold text-white">873-81-03909</span>
+                      <span className="font-mono font-bold text-zinc-900 dark:text-white">873-81-03909</span>
                     </div>
                     <div className="flex justify-between py-2">
                       <span className="text-zinc-500 font-medium">통신판매업신고</span>
-                      <span className="font-medium text-white">제 2026-서울송파-0321호</span>
+                      <span className="font-medium text-zinc-900 dark:text-white">제 2026-서울송파-0321호</span>
                     </div>
                     <div className="flex justify-between py-2">
                       <span className="text-zinc-500 font-medium">본사 소재지</span>
-                      <span className="font-medium text-white text-right max-w-xs">
+                      <span className="font-medium text-zinc-900 dark:text-white text-right max-w-xs">
                         서울특별시 송파구 올림픽로 300, 롯데월드타워 26층
                       </span>
                     </div>
                     <div className="flex justify-between py-2">
                       <span className="text-zinc-500 font-medium">고객센터 / 대표전화</span>
-                      <span className="font-mono font-bold text-emerald-400">02-415-0922</span>
+                      <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400">02-415-0922</span>
                     </div>
                     <div className="flex justify-between py-2 items-center">
                       <span className="text-zinc-500 font-medium">제휴 및 입점 문의</span>
                       <div className="flex items-center gap-2">
-                        <span className="font-mono font-bold text-emerald-400">inc.siaa@gmail.com</span>
+                        <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400">inc.siaa@gmail.com</span>
                         <button
                           onClick={handleCopyEmail}
-                          className="p-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-300 cursor-pointer"
+                          className="p-1 rounded bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 cursor-pointer"
                           title="이메일 복사"
                         >
-                          {copiedEmail ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                          {copiedEmail ? <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
                         </button>
                       </div>
                     </div>
                     <div className="flex justify-between py-2">
                       <span className="text-zinc-500 font-medium">운영 시간</span>
-                      <span className="font-medium text-zinc-400">평일 10:00 - 18:00 (주말/공휴일 휴무)</span>
+                      <span className="font-medium text-zinc-500 dark:text-zinc-400">평일 10:00 - 18:00 (주말/공휴일 휴무)</span>
                     </div>
                   </div>
                 </div>
 
                 {/* Partnership Proposals */}
-                <div className="p-8 rounded-3xl bg-gradient-to-br from-zinc-900 via-zinc-900 to-zinc-850 border border-amber-500/30 flex flex-col justify-between gap-6 shadow-xl">
+                <div className="p-8 rounded-3xl bg-gradient-to-br from-zinc-50 dark:from-zinc-900 via-zinc-50 dark:via-zinc-900 to-zinc-850 border border-amber-500/30 flex flex-col justify-between gap-6 shadow-xl">
                   <div className="space-y-4">
                     <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/30 text-xs font-bold">
                       <Building2 className="w-3.5 h-3.5" />
                       <span>B2B PARTNERSHIP & SPONSORSHIP</span>
                     </div>
-                    <h3 className="text-xl sm:text-2xl font-black text-white leading-snug">
+                    <h3 className="text-xl sm:text-2xl font-black text-zinc-900 dark:text-white leading-snug">
                       팝업스토어 주최사 및 <br />
                       글로벌 브랜드 제휴를 환영합니다
                     </h3>
-                    <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed">
+                    <p className="text-xs sm:text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed">
                       덕지 플랫폼은 수많은 서브컬처 팬덤과 실시간 팝업 탐방객이 모이는 대한민국 최고의 허브입니다.
                       팝업 등록, 배너 광고, 순례길 거점 지정, 한정 굿즈 제작 및 집기 대행까지 원스톱으로 지원합니다.
                     </p>
-                    <ul className="space-y-2 text-xs text-zinc-400">
+                    <ul className="space-y-2 text-xs text-zinc-500 dark:text-zinc-400">
                       <li className="flex items-center gap-2">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                        <CheckCircle2 className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
                         <span>팝업스토어 & 전시 행사 무료·유료 등록 신청</span>
                       </li>
                       <li className="flex items-center gap-2">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                        <CheckCircle2 className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
                         <span>덕지순례길 공식 거점 협약 및 AR 카드 배포 제휴</span>
                       </li>
                       <li className="flex items-center gap-2">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                        <CheckCircle2 className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
                         <span>팝업 집기·디스플레이 비품·한정 굿즈 1:1 견적 대행</span>
                       </li>
                     </ul>
                   </div>
 
-                  <div className="pt-4 border-t border-zinc-800 flex flex-col sm:flex-row gap-3">
+                  <div className="pt-4 border-t border-black/10 dark:border-zinc-800 flex flex-col sm:flex-row gap-3">
                     <Button
                       onClick={() => (window.location.href = "/partners/apply/")}
                       className="bg-amber-500 hover:bg-amber-400 text-black font-bold h-11 px-6 rounded-xl flex-1 cursor-pointer shadow-lg"
@@ -1140,9 +1140,9 @@ export function AboutView() {
                     </Button>
                     <a
                       href="mailto:inc.siaa@gmail.com"
-                      className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-bold transition-colors"
+                      className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-900 dark:text-white text-xs font-bold transition-colors"
                     >
-                      <Mail className="w-4 h-4 text-emerald-400" />
+                      <Mail className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                       <span>이메일 문의</span>
                     </a>
                   </div>

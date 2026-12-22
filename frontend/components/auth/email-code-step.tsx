@@ -37,7 +37,7 @@ export function EmailCodeStep({ email, onVerified, intro }: { email: string; onV
     <form onSubmit={submit} className="space-y-6">
       <Notice tone="info">
         {intro}
-        <b className="text-white">{email}</b> 으로 인증 코드를 보냈어요. 메일이 안 보이면 스팸함도 확인해 주세요. (보내는 주소 no-reply@verificationemail.com)
+        <b className="text-zinc-900 dark:text-white">{email}</b> 으로 인증 코드를 보냈어요. 메일이 안 보이면 스팸함도 확인해 주세요. (보내는 주소 no-reply@verificationemail.com)
       </Notice>
       <Field label="인증 코드" error={error} ok={info}>
         <input
@@ -54,9 +54,9 @@ export function EmailCodeStep({ email, onVerified, intro }: { email: string; onV
       <PrimaryButton type="submit" disabled={busy || code.length < 4}>
         {busy ? "확인 중..." : "인증하기"}
       </PrimaryButton>
-      <p className="text-center text-sm text-zinc-400">
+      <p className="text-center text-sm text-zinc-500 dark:text-zinc-400">
         코드를 못 받으셨나요?{" "}
-        <button type="button" onClick={resend} className="font-bold text-white underline">
+        <button type="button" onClick={resend} className="font-bold text-zinc-900 dark:text-white underline">
           다시 보내기
         </button>
       </p>

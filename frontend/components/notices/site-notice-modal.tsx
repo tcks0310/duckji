@@ -46,7 +46,7 @@ export function SiteNoticeModal({ notice, onClose, onLinkClick, preview }: SiteN
         role="dialog"
         aria-modal={!preview}
         aria-label={notice.title || "공지"}
-        className="relative w-fit max-w-full rounded-2xl overflow-hidden bg-zinc-950 shadow-[0_25px_60px_rgba(0,0,0,0.85)] ring-1 ring-white/10 z-10 my-auto"
+        className="relative w-fit max-w-full rounded-2xl overflow-hidden bg-white dark:bg-zinc-950 shadow-[0_25px_60px_rgba(0,0,0,0.85)] ring-1 ring-black/10 dark:ring-white/10 z-10 my-auto"
       >
         <NoticeLink href={notice.linkUrl} newTab={notice.linkNewTab} onClick={followLink} className="block">
           <NoticeImage
@@ -54,16 +54,16 @@ export function SiteNoticeModal({ notice, onClose, onLinkClick, preview }: SiteN
             mobileImageUrl={notice.mobileImageUrl}
             alt={notice.title || "공지"}
             forceDevice={preview}
-            className="block w-auto h-auto max-w-full max-h-[calc(100dvh-6rem)] object-contain bg-zinc-950"
+            className="block w-auto h-auto max-w-full max-h-[calc(100dvh-6rem)] object-contain bg-white dark:bg-zinc-950"
           />
         </NoticeLink>
-        <div className="flex text-xs font-bold text-zinc-300 border-t border-zinc-800 bg-zinc-950">
+        <div className="flex text-xs font-bold text-zinc-700 dark:text-zinc-300 border-t border-black/10 dark:border-zinc-800 bg-white dark:bg-zinc-950">
           {notice.dismiss !== "none" && (
-            <button onClick={() => onClose(true)} className="flex-1 py-3 hover:text-white hover:bg-zinc-900 border-r border-zinc-800 cursor-pointer">
+            <button onClick={() => onClose(true)} className="flex-1 py-3 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-50 dark:hover:bg-zinc-900 border-r border-black/10 dark:border-zinc-800 cursor-pointer">
               {NOTICE_DISMISS_LABELS[notice.dismiss]}
             </button>
           )}
-          <button onClick={() => onClose(false)} className="flex-1 py-3 hover:text-white hover:bg-zinc-900 cursor-pointer">
+          <button onClick={() => onClose(false)} className="flex-1 py-3 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-50 dark:hover:bg-zinc-900 cursor-pointer">
             닫기
           </button>
         </div>
@@ -76,12 +76,12 @@ export function SiteNoticeModal({ notice, onClose, onLinkClick, preview }: SiteN
         role="dialog"
         aria-modal={!preview}
         aria-label={notice.title || "공지"}
-        className="relative w-full max-w-md bg-zinc-950 border border-zinc-800 rounded-3xl shadow-[0_25px_60px_rgba(0,0,0,0.85)] ring-1 ring-white/10 overflow-hidden z-10 my-auto text-white flex flex-col max-h-[92vh]"
+        className="relative w-full max-w-md bg-white dark:bg-zinc-950 border border-black/10 dark:border-zinc-800 rounded-3xl shadow-[0_25px_60px_rgba(0,0,0,0.85)] ring-1 ring-black/10 dark:ring-white/10 overflow-hidden z-10 my-auto text-zinc-900 dark:text-white flex flex-col max-h-[92vh]"
       >
         <button
           onClick={close}
           aria-label="닫기"
-          className="absolute top-3 right-3 z-10 p-1.5 rounded-full bg-black/60 text-zinc-400 hover:text-white hover:bg-black border border-white/10 transition-colors cursor-pointer"
+          className="absolute top-3 right-3 z-10 p-1.5 rounded-full bg-black/60 text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-white dark:hover:bg-black border border-black/10 dark:border-white/10 transition-colors cursor-pointer"
         >
           <X className="w-4 h-4" />
         </button>
@@ -91,8 +91,8 @@ export function SiteNoticeModal({ notice, onClose, onLinkClick, preview }: SiteN
         )}
 
         <div className="p-5 sm:p-6 overflow-y-auto space-y-4 text-left">
-          {notice.title && <h2 className="text-lg sm:text-xl font-black text-white leading-tight pr-8">{notice.title}</h2>}
-          {notice.body && <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed whitespace-pre-line">{notice.body}</p>}
+          {notice.title && <h2 className="text-lg sm:text-xl font-black text-zinc-900 dark:text-white leading-tight pr-8">{notice.title}</h2>}
+          {notice.body && <p className="text-xs sm:text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed whitespace-pre-line">{notice.body}</p>}
 
           {notice.linkUrl && (
             <NoticeLink
@@ -105,21 +105,21 @@ export function SiteNoticeModal({ notice, onClose, onLinkClick, preview }: SiteN
             </NoticeLink>
           )}
 
-          <div className="pt-2 border-t border-zinc-800/80 flex items-center justify-between text-[11px] text-zinc-400">
+          <div className="pt-2 border-t border-black/10 dark:border-zinc-800/80 flex items-center justify-between text-[11px] text-zinc-500 dark:text-zinc-400">
             {notice.dismiss !== "none" ? (
-              <label className="flex items-center gap-1.5 cursor-pointer select-none hover:text-zinc-300">
+              <label className="flex items-center gap-1.5 cursor-pointer select-none hover:text-zinc-700 dark:hover:text-zinc-300">
                 <input
                   type="checkbox"
                   checked={dontShow}
                   onChange={(e) => setDontShow(e.target.checked)}
-                  className="rounded border-zinc-700 text-red-500 focus:ring-red-500 bg-zinc-900"
+                  className="rounded border-black/10 dark:border-zinc-700 text-red-500 focus:ring-red-500 bg-zinc-50 dark:bg-zinc-900"
                 />
                 <span>{NOTICE_DISMISS_LABELS[notice.dismiss]}</span>
               </label>
             ) : (
               <span />
             )}
-            <button onClick={close} className="hover:text-white font-semibold transition-colors cursor-pointer">
+            <button onClick={close} className="hover:text-zinc-900 dark:hover:text-white font-semibold transition-colors cursor-pointer">
               닫기
             </button>
           </div>

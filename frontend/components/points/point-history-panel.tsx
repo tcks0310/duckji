@@ -69,7 +69,7 @@ export function PointHistoryPanel({ onRequireLogin }: { onRequireLogin?: () => v
 
   if (needsLogin) {
     return (
-      <div className="py-14 border-y border-zinc-800 text-center text-sm text-zinc-400">
+      <div className="py-14 border-y border-black/10 dark:border-zinc-800 text-center text-sm text-zinc-500 dark:text-zinc-400">
         로그인하면 덕지 포인트를 관리할 수 있어요.
       </div>
     )
@@ -79,8 +79,8 @@ export function PointHistoryPanel({ onRequireLogin }: { onRequireLogin?: () => v
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <div className="text-sm text-zinc-400">보유 덕지 포인트</div>
-          <div className="text-xl font-bold text-white">{balance === null ? "-" : `${balance.toLocaleString()} DP`}</div>
+          <div className="text-sm text-zinc-500 dark:text-zinc-400">보유 덕지 포인트</div>
+          <div className="text-xl font-bold text-zinc-900 dark:text-white">{balance === null ? "-" : `${balance.toLocaleString()} DP`}</div>
         </div>
         {/* 앱에서는 충전 버튼 숨김 */}
         <a href="/mypage/charge/" className="app-hide h-10 px-5 inline-flex items-center rounded-xl bg-red-600 hover:bg-red-500 text-white text-sm font-bold shrink-0">
@@ -88,11 +88,11 @@ export function PointHistoryPanel({ onRequireLogin }: { onRequireLogin?: () => v
         </a>
       </div>
 
-      <form onSubmit={submitCode} className="py-5 border-y border-zinc-800 space-y-2">
-        <label htmlFor="promo-code" className="block text-sm font-bold text-white">
+      <form onSubmit={submitCode} className="py-5 border-y border-black/10 dark:border-zinc-800 space-y-2">
+        <label htmlFor="promo-code" className="block text-sm font-bold text-zinc-900 dark:text-white">
           프로모션 코드 등록
         </label>
-        <p className="text-sm text-zinc-400">팝업 현장, 굿즈, 이벤트에서 받은 코드를 넣으면 바로 적립돼요. 코드마다 한 번 쓸 수 있어요.</p>
+        <p className="text-sm text-zinc-500 dark:text-zinc-400">팝업 현장, 굿즈, 이벤트에서 받은 코드를 넣으면 바로 적립돼요. 코드마다 한 번 쓸 수 있어요.</p>
         <div className="flex gap-2 pt-1">
           <input
             id="promo-code"
@@ -101,7 +101,7 @@ export function PointHistoryPanel({ onRequireLogin }: { onRequireLogin?: () => v
             placeholder="코드 입력"
             maxLength={40}
             autoComplete="off"
-            className="min-w-0 flex-1 h-11 bg-transparent border border-zinc-700 rounded-xl px-4 text-sm text-white placeholder-zinc-500 font-mono tracking-wider focus:outline-none focus:border-zinc-400"
+            className="min-w-0 flex-1 h-11 bg-transparent border border-black/10 dark:border-zinc-700 rounded-xl px-4 text-sm text-zinc-900 dark:text-white placeholder-zinc-500 font-mono tracking-wider focus:outline-none focus:border-black/30 dark:focus:border-zinc-400"
           />
           <button
             type="submit"
@@ -111,13 +111,13 @@ export function PointHistoryPanel({ onRequireLogin }: { onRequireLogin?: () => v
             {codeBusy ? "확인 중..." : "적립하기"}
           </button>
         </div>
-        {codeMsg && <p className={`text-sm ${codeMsg.ok ? "text-emerald-400" : "text-red-400"}`}>{codeMsg.text}</p>}
+        {codeMsg && <p className={`text-sm ${codeMsg.ok ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400"}`}>{codeMsg.text}</p>}
       </form>
 
-      {error && <p className="text-sm text-red-400">{error}</p>}
+      {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
 
-      <h3 className="pt-4 text-base font-bold text-white">포인트 내역</h3>
-      <div className="border-y border-zinc-800 divide-y divide-zinc-800">
+      <h3 className="pt-4 text-base font-bold text-zinc-900 dark:text-white">포인트 내역</h3>
+      <div className="border-y border-black/10 dark:border-zinc-800 divide-y divide-black/10 dark:divide-zinc-800">
         {items.length === 0 && !loading && !error && (
           <div className="py-14 text-center text-sm text-zinc-500">아직 포인트 기록이 없어요.</div>
         )}
@@ -125,15 +125,15 @@ export function PointHistoryPanel({ onRequireLogin }: { onRequireLogin?: () => v
           <div key={item.id} className={`py-3.5 flex items-center justify-between gap-3 ${item.id === highlightId ? "bg-emerald-500/5" : ""}`}>
             <div className="flex items-center gap-2.5 min-w-0">
               {item.amount > 0 ? (
-                <ArrowDownCircle className="w-4 h-4 text-emerald-400 shrink-0" />
+                <ArrowDownCircle className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
               ) : (
-                <ArrowUpCircle className="w-4 h-4 text-rose-400 shrink-0" />
+                <ArrowUpCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
               )}
               <div className="min-w-0">
-                <div className="text-sm font-bold text-white truncate">
+                <div className="text-sm font-bold text-zinc-900 dark:text-white truncate">
                   {item.label}
-                  {item.isTest && <span className="ml-1.5 text-[10px] text-amber-400">테스트</span>}
-                  {item.id === highlightId && <span className="ml-1.5 text-xs text-emerald-400">방금 적립</span>}
+                  {item.isTest && <span className="ml-1.5 text-[10px] text-amber-600 dark:text-amber-400">테스트</span>}
+                  {item.id === highlightId && <span className="ml-1.5 text-xs text-emerald-600 dark:text-emerald-400">방금 적립</span>}
                 </div>
                 <div className="text-[11px] text-zinc-500 truncate">
                   {new Date(item.createdAt).toLocaleString("ko-KR", { dateStyle: "short", timeStyle: "short" })}
@@ -142,7 +142,7 @@ export function PointHistoryPanel({ onRequireLogin }: { onRequireLogin?: () => v
               </div>
             </div>
             <div className="text-right shrink-0">
-              <div className={`text-sm font-black ${item.amount > 0 ? "text-emerald-400" : "text-rose-400"}`}>
+              <div className={`text-sm font-black ${item.amount > 0 ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"}`}>
                 {item.amount > 0 ? "+" : ""}
                 {item.amount.toLocaleString()} DP
               </div>

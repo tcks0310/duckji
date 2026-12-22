@@ -141,9 +141,9 @@ export function SearchResultsView() {
           e.preventDefault()
           submit(text)
         }}
-        className="flex items-stretch rounded-md border-2 border-amber-400/90 focus-within:border-amber-300 bg-zinc-950"
+        className="flex items-stretch rounded-md border-2 border-amber-400/90 focus-within:border-amber-300 bg-white dark:bg-zinc-950"
       >
-        <div className="flex items-center pl-3 sm:pl-4 pr-2 text-amber-400 shrink-0">
+        <div className="flex items-center pl-3 sm:pl-4 pr-2 text-amber-600 dark:text-amber-400 shrink-0">
           <Search className="w-5 h-5" />
         </div>
         <input
@@ -154,14 +154,14 @@ export function SearchResultsView() {
           onChange={(e) => setText(e.target.value)}
           placeholder="팝업, 사주·MBTI, 미니게임, 굿즈, 갤러리, 펀딩 검색"
           aria-label="검색어"
-          className="w-full min-w-0 py-2.5 sm:py-3 pr-2 bg-transparent text-base text-white placeholder-zinc-500 focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+          className="w-full min-w-0 py-2.5 sm:py-3 pr-2 bg-transparent text-base text-zinc-900 dark:text-white placeholder-zinc-500 focus:outline-none [&::-webkit-search-cancel-button]:hidden"
         />
         {text && (
           <button
             type="button"
             onClick={() => setText("")}
             aria-label="검색어 지우기"
-            className="self-center p-1.5 mr-1 rounded text-zinc-400 hover:text-white hover:bg-zinc-800 shrink-0"
+            className="self-center p-1.5 mr-1 rounded text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800 shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
@@ -186,12 +186,12 @@ export function SearchResultsView() {
       ) : (
         <>
           <div className="space-y-3">
-            <h1 className="text-lg sm:text-xl font-bold text-white break-words">
+            <h1 className="text-lg sm:text-xl font-bold text-zinc-900 dark:text-white break-words">
               &lsquo;{q}&rsquo; 검색 결과
             </h1>
             {/* 분야별 탭 */}
             <div className="-mx-4 px-4 sm:mx-0 sm:px-0 overflow-x-auto scrollbar-none">
-              <div className="flex gap-1.5 border-b border-zinc-800 pb-2 min-w-max">
+              <div className="flex gap-1.5 border-b border-black/10 dark:border-zinc-800 pb-2 min-w-max">
                 {tabs.map((t) => (
                   <button
                     key={t.id}
@@ -199,7 +199,7 @@ export function SearchResultsView() {
                     onClick={() => setTab(t.id)}
                     aria-pressed={tab === t.id}
                     className={`px-3 py-1.5 rounded text-sm font-semibold whitespace-nowrap transition-colors ${
-                      tab === t.id ? "bg-zinc-100 text-zinc-900" : "text-zinc-300 hover:text-white hover:bg-zinc-900"
+                      tab === t.id ? "bg-zinc-100 text-zinc-900" : "text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-50 dark:hover:bg-zinc-900"
                     }`}
                   >
                     {t.label}
@@ -214,10 +214,10 @@ export function SearchResultsView() {
 
           {tab !== "web" && (
             <div className="space-y-8">
-              {!r && <p className="py-6 text-sm text-zinc-400">덕지 안에서 &lsquo;{q}&rsquo; 찾는 중…</p>}
+              {!r && <p className="py-6 text-sm text-zinc-500 dark:text-zinc-400">덕지 안에서 &lsquo;{q}&rsquo; 찾는 중…</p>}
 
               {r && r.failed.length > 0 && (
-                <p className="text-sm text-zinc-400">일부 분야를 불러오지 못했어요. 잠시 뒤 다시 검색해 주세요.</p>
+                <p className="text-sm text-zinc-500 dark:text-zinc-400">일부 분야를 불러오지 못했어요. 잠시 뒤 다시 검색해 주세요.</p>
               )}
 
               {/* 덕지 안 결과가 없을 때 */}
@@ -227,12 +227,12 @@ export function SearchResultsView() {
                   : tab === "gallery"
                     ? counts.posts + counts.galleries === 0
                     : counts[tab as keyof typeof counts] === 0) && (
-                <div className="py-10 text-center space-y-2 border border-zinc-800 rounded-md">
+                <div className="py-10 text-center space-y-2 border border-black/10 dark:border-zinc-800 rounded-md">
                   <Search className="w-8 h-8 mx-auto text-zinc-600" />
-                  <p className="text-base font-semibold text-zinc-200">
+                  <p className="text-base font-semibold text-zinc-800 dark:text-zinc-200">
                     {isAll ? `덕지 안에는 '${q}' 결과가 없어요` : `'${q}' ${tabs.find((t) => t.id === tab)?.label} 결과가 없어요`}
                   </p>
-                  <p className="text-sm text-zinc-400">
+                  <p className="text-sm text-zinc-500 dark:text-zinc-400">
                     작품명이나 장소처럼 짧은 단어로 다시 검색해 보세요.
                     {isAll && " 아래 네이버·구글 결과도 확인해 보세요."}
                   </p>
@@ -246,21 +246,21 @@ export function SearchResultsView() {
                       <li key={p.id}>
                         <a
                           href={p.href}
-                          className="flex flex-col justify-between gap-2 h-full p-3.5 rounded-md border border-zinc-800 bg-zinc-900/70 hover:border-amber-400/70 hover:bg-zinc-900 transition-colors"
+                          className="flex flex-col justify-between gap-2 h-full p-3.5 rounded-md border border-black/10 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/70 hover:border-amber-400/70 hover:bg-zinc-50 dark:hover:bg-zinc-900 transition-colors"
                         >
                           <div className="space-y-1">
                             <div className="flex items-center justify-between gap-2 text-xs">
-                              <span className="text-amber-300 font-bold">{p.category}</span>
+                              <span className="text-amber-600 dark:text-amber-300 font-bold">{p.category}</span>
                               {p.badge && (
                                 <span className="px-1.5 py-0.5 rounded bg-amber-400/15 text-amber-300 text-[10px] font-extrabold">
                                   {p.badge}
                                 </span>
                               )}
                             </div>
-                            <p className="text-sm font-bold text-white">{p.title}</p>
-                            <p className="text-xs text-zinc-400 line-clamp-2 break-keep">{p.description}</p>
+                            <p className="text-sm font-bold text-zinc-900 dark:text-white">{p.title}</p>
+                            <p className="text-xs text-zinc-500 dark:text-zinc-400 line-clamp-2 break-keep">{p.description}</p>
                           </div>
-                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-300">
+                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-600 dark:text-amber-300">
                             바로가기 <ArrowRight className="w-3 h-3" />
                           </span>
                         </a>
@@ -279,20 +279,20 @@ export function SearchResultsView() {
                           <li key={g.id}>
                             <a
                               href={`/store/goods/?id=${g.id}`}
-                              className="flex gap-3 p-2.5 rounded-md border border-zinc-800 bg-zinc-900/60 hover:border-amber-400/70 hover:bg-zinc-900 transition-colors"
+                              className="flex gap-3 p-2.5 rounded-md border border-black/10 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/60 hover:border-amber-400/70 hover:bg-zinc-50 dark:hover:bg-zinc-900 transition-colors"
                             >
                               {g.imageUrl ? (
-                                <img src={g.imageUrl} alt={g.name} className="w-14 h-14 rounded object-cover border border-zinc-800 shrink-0" />
+                                <img src={g.imageUrl} alt={g.name} className="w-14 h-14 rounded object-cover border border-black/10 dark:border-zinc-800 shrink-0" />
                               ) : (
-                                <div className="w-14 h-14 rounded bg-zinc-800 shrink-0" />
+                                <div className="w-14 h-14 rounded bg-zinc-100 dark:bg-zinc-800 shrink-0" />
                               )}
                               <div className="min-w-0 flex-1 space-y-0.5">
-                                <div className="flex items-center gap-1.5 text-[11px] text-zinc-400">
-                                  <span className="text-amber-300 font-semibold">{g.categoryName || "굿즈"}</span>
+                                <div className="flex items-center gap-1.5 text-[11px] text-zinc-500 dark:text-zinc-400">
+                                  <span className="text-amber-600 dark:text-amber-300 font-semibold">{g.categoryName || "굿즈"}</span>
                                   {g.series && <span className="truncate">{g.series}</span>}
                                 </div>
-                                <p className="text-sm font-semibold text-white truncate">{g.name}</p>
-                                <p className="text-xs font-bold text-amber-300">
+                                <p className="text-sm font-semibold text-zinc-900 dark:text-white truncate">{g.name}</p>
+                                <p className="text-xs font-bold text-amber-600 dark:text-amber-300">
                                   {g.priceDp !== null ? `${g.priceDp.toLocaleString()} DP` : "가격 공개 예정"}
                                   {g.soldOut ? " · 품절" : ""}
                                 </p>
@@ -303,16 +303,16 @@ export function SearchResultsView() {
                       </ul>
                     )}
                     {r.artworks.length > 0 && (
-                      <ul className="divide-y divide-zinc-800 border border-zinc-800 rounded-md">
+                      <ul className="divide-y divide-black/10 dark:divide-zinc-800 border border-black/10 dark:border-zinc-800 rounded-md">
                         {r.artworks.slice(0, limit(4)).map((a) => (
                           <li key={a.slot}>
-                            <a href="/community/exhibition/" className="block px-3.5 py-3 hover:bg-zinc-900 transition-colors">
-                              <div className="flex items-center gap-2 text-xs text-zinc-400">
-                                <span className="text-cyan-300 font-semibold">덕지 갤러리 3D 전시장 · No.{String(a.slot).padStart(2, "0")}</span>
+                            <a href="/community/exhibition/" className="block px-3.5 py-3 hover:bg-zinc-50 dark:hover:bg-zinc-900 transition-colors">
+                              <div className="flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
+                                <span className="text-cyan-600 dark:text-cyan-300 font-semibold">덕지 갤러리 3D 전시장 · No.{String(a.slot).padStart(2, "0")}</span>
                                 {a.artist && <span>{a.artist}</span>}
                               </div>
-                              <p className="mt-0.5 text-sm font-semibold text-white">{a.title}</p>
-                              {a.description && <p className="mt-0.5 text-xs text-zinc-400 line-clamp-1">{a.description}</p>}
+                              <p className="mt-0.5 text-sm font-semibold text-zinc-900 dark:text-white">{a.title}</p>
+                              {a.description && <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400 line-clamp-1">{a.description}</p>}
                             </a>
                           </li>
                         ))}
@@ -329,20 +329,20 @@ export function SearchResultsView() {
                       <li key={p.id}>
                         <a
                           href={popupDetailHref(p.id)}
-                          className="flex gap-3 p-2.5 rounded-md border border-zinc-800 bg-zinc-900/60 hover:border-zinc-600 hover:bg-zinc-900 transition-colors"
+                          className="flex gap-3 p-2.5 rounded-md border border-black/10 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/60 hover:border-black/15 dark:hover:border-zinc-600 hover:bg-zinc-50 dark:hover:bg-zinc-900 transition-colors"
                         >
                           {p.posterUrl ? (
-                            <img src={p.posterUrl} alt="" className="w-14 h-[72px] rounded object-cover border border-zinc-800 shrink-0" />
+                            <img src={p.posterUrl} alt="" className="w-14 h-[72px] rounded object-cover border border-black/10 dark:border-zinc-800 shrink-0" />
                           ) : (
-                            <div className="w-14 h-[72px] rounded bg-zinc-800 shrink-0" />
+                            <div className="w-14 h-[72px] rounded bg-zinc-100 dark:bg-zinc-800 shrink-0" />
                           )}
                           <div className="min-w-0 flex-1 space-y-0.5">
                             <div className="flex items-center gap-2 text-xs">
-                              <span className={p.status === "ended" ? "text-zinc-500" : "text-amber-300 font-semibold"}>{p.statusLabel}</span>
+                              <span className={p.status === "ended" ? "text-zinc-500" : "text-amber-600 dark:text-amber-300 font-semibold"}>{p.statusLabel}</span>
                               {p.categoryLabel && <span className="text-zinc-500">{p.categoryLabel}</span>}
                             </div>
-                            <p className="text-sm font-semibold text-white truncate">{p.title}</p>
-                            <p className="text-sm text-zinc-400 truncate">{p.venueName}</p>
+                            <p className="text-sm font-semibold text-zinc-900 dark:text-white truncate">{p.title}</p>
+                            <p className="text-sm text-zinc-500 dark:text-zinc-400 truncate">{p.venueName}</p>
                             <p className="text-xs text-zinc-500">
                               {p.startDate} ~ {p.endDate}
                             </p>
@@ -356,17 +356,17 @@ export function SearchResultsView() {
 
               {r && show("fundings") && counts.fundings > 0 && (
                 <ResultSection title="펀딩" count={counts.fundings} more={isAll && counts.fundings > 4 ? () => setTab("fundings") : undefined}>
-                      <ul className="divide-y divide-zinc-800 border border-zinc-800 rounded-md">
+                      <ul className="divide-y divide-black/10 dark:divide-zinc-800 border border-black/10 dark:border-zinc-800 rounded-md">
                     {r.fundings.slice(0, limit(4)).map((f) => (
                       <li key={f.id}>
-                        <a href={`/funding/detail/?id=${encodeURIComponent(f.id)}`} className="block px-3.5 py-3 hover:bg-zinc-900 transition-colors">
-                          <div className="flex items-center gap-2 text-xs text-zinc-400">
-                            <span className="text-amber-300 font-semibold">{f.typeName || "펀딩"}</span>
+                        <a href={`/funding/detail/?id=${encodeURIComponent(f.id)}`} className="block px-3.5 py-3 hover:bg-zinc-50 dark:hover:bg-zinc-900 transition-colors">
+                          <div className="flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
+                            <span className="text-amber-600 dark:text-amber-300 font-semibold">{f.typeName || "펀딩"}</span>
                             <span className="truncate">{f.creatorName}</span>
                             <span className="ml-auto shrink-0">{f.endDate.slice(0, 10)} 마감</span>
                           </div>
-                          <p className="mt-0.5 text-sm font-semibold text-white">{f.title}</p>
-                          {f.summary && <p className="mt-0.5 text-sm text-zinc-400 line-clamp-2">{f.summary}</p>}
+                          <p className="mt-0.5 text-sm font-semibold text-zinc-900 dark:text-white">{f.title}</p>
+                          {f.summary && <p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400 line-clamp-2">{f.summary}</p>}
                         </a>
                       </li>
                     ))}
@@ -376,17 +376,17 @@ export function SearchResultsView() {
 
               {r && show("parties") && counts.parties > 0 && (
                 <ResultSection title="파티" count={counts.parties} more={isAll && counts.parties > 4 ? () => setTab("parties") : undefined}>
-                      <ul className="divide-y divide-zinc-800 border border-zinc-800 rounded-md">
+                      <ul className="divide-y divide-black/10 dark:divide-zinc-800 border border-black/10 dark:border-zinc-800 rounded-md">
                     {r.parties.slice(0, limit(4)).map((e) => (
                       <li key={e.id}>
-                        <a href={`/funding/party/event?slug=${encodeURIComponent(e.slug)}`} className="block px-3.5 py-3 hover:bg-zinc-900 transition-colors">
-                          <div className="flex items-center gap-2 text-xs text-zinc-400">
-                            <span className="text-amber-300 font-semibold">{PARTY_EVENT_KIND_LABELS[e.kind] || "파티"}</span>
+                        <a href={`/funding/party/event?slug=${encodeURIComponent(e.slug)}`} className="block px-3.5 py-3 hover:bg-zinc-50 dark:hover:bg-zinc-900 transition-colors">
+                          <div className="flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
+                            <span className="text-amber-600 dark:text-amber-300 font-semibold">{PARTY_EVENT_KIND_LABELS[e.kind] || "파티"}</span>
                             <span className="truncate">{e.workTitle}</span>
                             <span className="ml-auto shrink-0">{formatEventDate(e)}</span>
                           </div>
-                          <p className="mt-0.5 text-sm font-semibold text-white">{e.title}</p>
-                          {e.description && <p className="mt-0.5 text-sm text-zinc-400 line-clamp-2">{e.description}</p>}
+                          <p className="mt-0.5 text-sm font-semibold text-zinc-900 dark:text-white">{e.title}</p>
+                          {e.description && <p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400 line-clamp-2">{e.description}</p>}
                         </a>
                       </li>
                     ))}
@@ -408,7 +408,7 @@ export function SearchResultsView() {
                           <a
                             key={g.id}
                             href={`/community/gallery/board?slug=${encodeURIComponent(g.slug)}`}
-                            className="px-3 py-1.5 rounded border border-zinc-700 bg-zinc-900 text-sm text-zinc-100 hover:border-amber-400 hover:text-amber-300 transition-colors"
+                            className="px-3 py-1.5 rounded border border-black/10 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-sm text-zinc-900 dark:text-zinc-100 hover:border-amber-400 hover:text-amber-600 dark:hover:text-amber-300 transition-colors"
                           >
                             {g.name}
                           </a>
@@ -416,18 +416,18 @@ export function SearchResultsView() {
                       </div>
                     )}
                     {counts.posts > 0 && (
-                      <ul className="divide-y divide-zinc-800 border border-zinc-800 rounded-md">
+                      <ul className="divide-y divide-black/10 dark:divide-zinc-800 border border-black/10 dark:border-zinc-800 rounded-md">
                         {r.posts.slice(0, limit(5)).map((post) => (
                           <li key={post.id}>
-                            <a href={`/community/gallery/post/?id=${post.id}`} className="block px-3.5 py-3 hover:bg-zinc-900 transition-colors">
-                              <div className="flex items-center gap-2 text-xs text-zinc-400">
-                                <span className="text-amber-300 font-semibold shrink-0">{post.galleryName || "갤러리"}</span>
+                            <a href={`/community/gallery/post/?id=${post.id}`} className="block px-3.5 py-3 hover:bg-zinc-50 dark:hover:bg-zinc-900 transition-colors">
+                              <div className="flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
+                                <span className="text-amber-600 dark:text-amber-300 font-semibold shrink-0">{post.galleryName || "갤러리"}</span>
                                 {post.head && <span className="shrink-0">[{post.head}]</span>}
                                 <span className="truncate">{post.authorName}</span>
                               </div>
-                              <p className="mt-0.5 text-sm font-semibold text-white truncate">{post.title}</p>
-                              {post.excerpt && <p className="mt-0.5 text-sm text-zinc-400 line-clamp-2">{post.excerpt}</p>}
-                              {post.hashtags.length > 0 && <p className="mt-0.5 text-xs text-sky-400 truncate">{post.hashtags.map((t) => `#${t}`).join(" ")}</p>}
+                              <p className="mt-0.5 text-sm font-semibold text-zinc-900 dark:text-white truncate">{post.title}</p>
+                              {post.excerpt && <p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400 line-clamp-2">{post.excerpt}</p>}
+                              {post.hashtags.length > 0 && <p className="mt-0.5 text-xs text-sky-600 dark:text-sky-400 truncate">{post.hashtags.map((t) => `#${t}`).join(" ")}</p>}
                               <div className="mt-1 flex items-center gap-3 text-xs text-zinc-500">
                                 <span>{post.createdAt.slice(0, 10)}</span>
                                 <span className="flex items-center gap-1">
@@ -465,12 +465,12 @@ export function SearchResultsView() {
                 return (
                   <ResultSection key={src.key} title={src.title} count={webReady && count > 0 ? count : undefined}>
                     {!webReady ? (
-                      <p className="text-sm text-zinc-400">{src.site} 검색 결과를 불러오는 중…</p>
+                      <p className="text-sm text-zinc-500 dark:text-zinc-400">{src.site} 검색 결과를 불러오는 중…</p>
                     ) : count > 0 ? (
                       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
                         {src.groups.map(({ label, items: list }) => (
                           <div key={label} className="space-y-2 min-w-0">
-                            <p className="text-sm font-semibold text-zinc-300">{label}</p>
+                            <p className="text-sm font-semibold text-zinc-700 dark:text-zinc-300">{label}</p>
                             <ul className="space-y-2">
                               {list.map((item) => (
                                 <li key={item.link}>
@@ -478,10 +478,10 @@ export function SearchResultsView() {
                                     href={item.link}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="block p-3 rounded-md border border-zinc-800 bg-zinc-900/60 hover:border-zinc-600 transition-colors"
+                                    className="block p-3 rounded-md border border-black/10 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/60 hover:border-black/15 dark:hover:border-zinc-600 transition-colors"
                                   >
-                                    <p className="text-sm font-semibold text-white line-clamp-1">{item.title}</p>
-                                    <p className="mt-0.5 text-sm text-zinc-400 line-clamp-2">{item.description}</p>
+                                    <p className="text-sm font-semibold text-zinc-900 dark:text-white line-clamp-1">{item.title}</p>
+                                    <p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400 line-clamp-2">{item.description}</p>
                                     <p className="mt-1 text-xs text-zinc-500 truncate">
                                       {item.source}
                                       {item.date ? ` · ${item.date}` : ""}
@@ -509,7 +509,7 @@ export function SearchResultsView() {
                         href={src.more}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 mt-3 text-sm font-semibold text-zinc-300 hover:text-white"
+                        className="inline-flex items-center gap-1 mt-3 text-sm font-semibold text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white"
                       >
                         {src.site}에서 더 보기
                         <ExternalLink className="w-3.5 h-3.5" />
@@ -552,12 +552,12 @@ function ResultSection({
   return (
     <section className="space-y-3">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-base font-bold text-white">
+        <h2 className="text-base font-bold text-zinc-900 dark:text-white">
           {title}
-          {count !== undefined && <span className="ml-1.5 text-sm font-semibold text-zinc-400">{count}건</span>}
+          {count !== undefined && <span className="ml-1.5 text-sm font-semibold text-zinc-500 dark:text-zinc-400">{count}건</span>}
         </h2>
         {more && (
-          <button type="button" onClick={more} className="flex items-center gap-0.5 text-sm text-zinc-400 hover:text-white">
+          <button type="button" onClick={more} className="flex items-center gap-0.5 text-sm text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white">
             더보기
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
@@ -573,15 +573,15 @@ function EmptyQuery({ recent, popular, onClearRecent }: { recent: string[]; popu
   return (
     <div className="space-y-6 pt-2">
       <div className="py-8 text-center space-y-1.5">
-        <p className="text-base font-semibold text-zinc-200">찾고 싶은 걸 입력해 주세요</p>
-        <p className="text-sm text-zinc-400">팝업, 작품·캐릭터 이름, 펀딩·파티, 덕지 갤러리 글을 한 번에 찾아 드려요.</p>
+        <p className="text-base font-semibold text-zinc-800 dark:text-zinc-200">찾고 싶은 걸 입력해 주세요</p>
+        <p className="text-sm text-zinc-500 dark:text-zinc-400">팝업, 작품·캐릭터 이름, 펀딩·파티, 덕지 갤러리 글을 한 번에 찾아 드려요.</p>
       </div>
       {recent.length > 0 && (
         <KeywordRow
           title="최근 검색어"
           words={recent}
           action={
-            <button type="button" onClick={onClearRecent} className="text-sm text-zinc-400 hover:text-white">
+            <button type="button" onClick={onClearRecent} className="text-sm text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white">
               모두 지우기
             </button>
           }
@@ -596,7 +596,7 @@ function KeywordRow({ title, words, numbered, action }: { title: string; words: 
   return (
     <section className="space-y-2.5">
       <div className="flex items-center justify-between">
-        <h2 className="text-sm font-bold text-zinc-200">{title}</h2>
+        <h2 className="text-sm font-bold text-zinc-800 dark:text-zinc-200">{title}</h2>
         {action}
       </div>
       <div className="flex flex-wrap gap-2">
@@ -604,9 +604,9 @@ function KeywordRow({ title, words, numbered, action }: { title: string; words: 
           <a
             key={w}
             href={searchPageHref(w)}
-            className="px-3 py-1.5 rounded border border-zinc-700 bg-zinc-900 text-sm text-zinc-100 hover:border-amber-400 hover:text-amber-300 transition-colors"
+            className="px-3 py-1.5 rounded border border-black/10 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-sm text-zinc-900 dark:text-zinc-100 hover:border-amber-400 hover:text-amber-600 dark:hover:text-amber-300 transition-colors"
           >
-            {numbered && <span className="mr-1.5 text-amber-400 font-bold">{i + 1}</span>}
+            {numbered && <span className="mr-1.5 text-amber-600 dark:text-amber-400 font-bold">{i + 1}</span>}
             {w}
           </a>
         ))}

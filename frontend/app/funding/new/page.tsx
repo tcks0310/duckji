@@ -91,8 +91,8 @@ const addDays = (ymd: string, days: number) => {
 }
 
 const line =
-  "w-full bg-transparent border-b border-zinc-700 py-2.5 text-base text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-400 [color-scheme:dark]"
-const datePickerClass = "w-full bg-transparent border-b border-zinc-700 py-2.5 text-base text-white text-left focus:outline-none focus:border-emerald-400"
+  "w-full bg-transparent border-b border-black/10 dark:border-zinc-700 py-2.5 text-base text-zinc-900 dark:text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-400 [color-scheme:light] dark:[color-scheme:dark]"
+const datePickerClass = "w-full bg-transparent border-b border-black/10 dark:border-zinc-700 py-2.5 text-base text-zinc-900 dark:text-white text-left focus:outline-none focus:border-emerald-400"
 
 export default function FundingNewPage() {
   const [member, setMember] = useState<{ id: string; name: string } | null | undefined>(undefined)
@@ -252,7 +252,7 @@ export default function FundingNewPage() {
   }
 
   return (
-    <div className="min-h-screen bg-transparent text-zinc-100">
+    <div className="min-h-screen bg-transparent text-zinc-900 dark:text-zinc-100">
       <SubPageHeader groupId="funding" itemId="funding-new" />
 
       <main className="max-w-3xl mx-auto px-4 sm:px-6 pt-8 pb-24">
@@ -260,8 +260,8 @@ export default function FundingNewPage() {
           <p className="py-20 text-center text-sm text-zinc-500">불러오는 중...</p>
         ) : member === null ? (
           <div className="py-16 space-y-4">
-            <h1 className="text-2xl sm:text-3xl font-bold text-white">펀딩 열기</h1>
-            <p className="text-base text-zinc-300">펀딩은 회원만 열 수 있어요. 개설자 이름과 사진은 덕지 갤러리 프로필로 보여요.</p>
+            <h1 className="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-white">펀딩 열기</h1>
+            <p className="text-base text-zinc-700 dark:text-zinc-300">펀딩은 회원만 열 수 있어요. 개설자 이름과 사진은 덕지 갤러리 프로필로 보여요.</p>
             <Link href="/login/?next=/funding/new" className="inline-flex items-center h-11 px-6 rounded-full bg-emerald-400 text-zinc-950 font-semibold">
               로그인하고 펀딩 열기
             </Link>
@@ -272,9 +272,9 @@ export default function FundingNewPage() {
               <Check className="w-6 h-6" />
             </div>
             <div className="space-y-3">
-              <h1 className="text-2xl sm:text-3xl font-bold text-white">펀딩 개설 신청을 받았어요</h1>
-              <p className="text-base text-zinc-300 leading-relaxed break-keep">
-                <strong className="text-white">{done.title}</strong> 신청서를 담당자가 검토하고 있어요. 담당자가 배정되면 펀딩 상세의 &apos;담당자와 대화&apos;에서 견적과 예상 참여 가격을 함께 정하고,
+              <h1 className="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-white">펀딩 개설 신청을 받았어요</h1>
+              <p className="text-base text-zinc-700 dark:text-zinc-300 leading-relaxed break-keep">
+                <strong className="text-zinc-900 dark:text-white">{done.title}</strong> 신청서를 담당자가 검토하고 있어요. 담당자가 배정되면 펀딩 상세의 &apos;담당자와 대화&apos;에서 견적과 예상 참여 가격을 함께 정하고,
                 준비가 끝나면 펀딩을 공개해요. 견적서는 가입한 이메일로도 보내 드려요.
               </p>
             </div>
@@ -282,7 +282,7 @@ export default function FundingNewPage() {
               <Link href={detailHref(done.id)} className="inline-flex items-center h-11 px-6 rounded-full bg-emerald-400 text-zinc-950 font-semibold">
                 신청한 펀딩 보기
               </Link>
-              <Link href="/funding/my" className="inline-flex items-center h-11 px-6 rounded-full border border-zinc-600 text-white">
+              <Link href="/funding/my" className="inline-flex items-center h-11 px-6 rounded-full border border-black/15 dark:border-zinc-600 text-zinc-900 dark:text-white">
                 내 펀딩 관리
               </Link>
             </div>
@@ -290,8 +290,8 @@ export default function FundingNewPage() {
         ) : (
           <div className="space-y-10">
             <header className="space-y-5">
-              <h1 className="text-2xl sm:text-3xl font-bold text-white">펀딩 열기</h1>
-              {eventTitle && <p className="text-sm text-emerald-300">파티 캘린더 &apos;{eventTitle}&apos; 에서 시작했어요.</p>}
+              <h1 className="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-white">펀딩 열기</h1>
+              {eventTitle && <p className="text-sm text-emerald-600 dark:text-emerald-300">파티 캘린더 &apos;{eventTitle}&apos; 에서 시작했어요.</p>}
               <ol className="flex gap-1 overflow-x-auto">
                 {steps.map((s, i) => (
                   <li key={s.id} className="flex-1 min-w-[64px]">
@@ -301,8 +301,8 @@ export default function FundingNewPage() {
                       disabled={i >= step}
                       className="w-full text-left space-y-2 disabled:cursor-default"
                     >
-                      <span className={`block h-0.5 ${i <= step ? "bg-emerald-400" : "bg-zinc-700"}`} />
-                      <span className={`block text-xs sm:text-sm ${i === step ? "text-white font-semibold" : i < step ? "text-zinc-300" : "text-zinc-500"}`}>
+                      <span className={`block h-0.5 ${i <= step ? "bg-emerald-400" : "bg-zinc-200 dark:bg-zinc-700"}`} />
+                      <span className={`block text-xs sm:text-sm ${i === step ? "text-zinc-900 dark:text-white font-semibold" : i < step ? "text-zinc-700 dark:text-zinc-300" : "text-zinc-500"}`}>
                         {i + 1}. {s.label}
                       </span>
                     </button>
@@ -319,16 +319,16 @@ export default function FundingNewPage() {
             {current === "agree" && <AgreeStep form={form} agree={agree} setAgree={setAgree} />}
 
             {errors.length > 0 && (
-              <ul className="border-l-2 border-red-400 pl-4 space-y-1 text-sm text-red-200">
+              <ul className="border-l-2 border-red-400 pl-4 space-y-1 text-sm text-red-600 dark:text-red-200">
                 {errors.map((e) => (
                   <li key={e}>{e}</li>
                 ))}
               </ul>
             )}
 
-            <div className="flex items-center justify-between gap-3 border-t border-zinc-800 pt-6">
+            <div className="flex items-center justify-between gap-3 border-t border-black/10 dark:border-zinc-800 pt-6">
               {step > 0 ? (
-                <button type="button" onClick={back} className="inline-flex items-center gap-1.5 h-11 px-4 text-zinc-300 hover:text-white">
+                <button type="button" onClick={back} className="inline-flex items-center gap-1.5 h-11 px-4 text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white">
                   <ArrowLeft className="w-4 h-4" />
                   이전
                 </button>
@@ -345,7 +345,7 @@ export default function FundingNewPage() {
                   {submitting ? "신청하는 중..." : "펀딩 개설 신청"}
                 </button>
               ) : (
-                <button type="button" onClick={next} className="h-12 px-8 rounded-full bg-white hover:bg-zinc-200 text-zinc-950 font-semibold">
+                <button type="button" onClick={next} className="h-12 px-8 rounded-full bg-zinc-900 dark:bg-white hover:bg-zinc-700 dark:hover:bg-zinc-200 text-white dark:text-zinc-950 font-semibold">
                   다음
                 </button>
               )}
@@ -364,8 +364,8 @@ type SetFn = <K extends keyof Form>(k: K, v: Form[K]) => void
 function StepTitle({ title, desc }: { title: string; desc?: string }) {
   return (
     <div className="space-y-1.5">
-      <h2 className="text-xl font-semibold text-white">{title}</h2>
-      {desc && <p className="text-sm text-zinc-400 leading-relaxed break-keep">{desc}</p>}
+      <h2 className="text-xl font-semibold text-zinc-900 dark:text-white">{title}</h2>
+      {desc && <p className="text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed break-keep">{desc}</p>}
     </div>
   )
 }
@@ -373,7 +373,7 @@ function StepTitle({ title, desc }: { title: string; desc?: string }) {
 function Label({ children, hint }: { children: React.ReactNode; hint?: string }) {
   return (
     <div className="flex items-baseline justify-between gap-3">
-      <span className="text-sm text-zinc-300">{children}</span>
+      <span className="text-sm text-zinc-700 dark:text-zinc-300">{children}</span>
       {hint && <span className="text-xs text-zinc-500">{hint}</span>}
     </div>
   )
@@ -384,7 +384,7 @@ function TypeStep({ value, onChange }: { value: FundingType | ""; onChange: (v: 
   return (
     <section className="space-y-6">
       <StepTitle title="어떤 펀딩을 열까요?" desc="장소 대관은 아이노브코리아, 굿즈 제작은 덕지몰 제작 파트너와 함께 진행해요." />
-      <div className="divide-y divide-zinc-800 border-y border-zinc-800">
+      <div className="divide-y divide-black/10 dark:divide-zinc-800 border-y border-black/10 dark:border-zinc-800">
         {FUNDING_TYPES.map((t, i) => {
           const active = value === t.id
           return (
@@ -392,16 +392,16 @@ function TypeStep({ value, onChange }: { value: FundingType | ""; onChange: (v: 
               key={t.id}
               type="button"
               onClick={() => onChange(t.id)}
-              className={`w-full flex items-center gap-5 py-5 px-1 text-left transition-colors ${active ? "" : "hover:bg-white/[0.02]"}`}
+              className={`w-full flex items-center gap-5 py-5 px-1 text-left transition-colors ${active ? "" : "hover:bg-black/[0.02] dark:hover:bg-white/[0.02]"}`}
             >
-              <span className={`text-sm tabular-nums ${active ? "text-emerald-300" : "text-zinc-500"}`}>{String(i + 1).padStart(2, "0")}</span>
+              <span className={`text-sm tabular-nums ${active ? "text-emerald-600 dark:text-emerald-300" : "text-zinc-500"}`}>{String(i + 1).padStart(2, "0")}</span>
               <span className="flex-1 min-w-0">
-                <span className={`block text-lg ${active ? "text-white font-semibold" : "text-zinc-200"}`}>{t.label}</span>
-                <span className="block text-sm text-zinc-400 mt-0.5 break-keep">{t.desc}</span>
+                <span className={`block text-lg ${active ? "text-zinc-900 dark:text-white font-semibold" : "text-zinc-800 dark:text-zinc-200"}`}>{t.label}</span>
+                <span className="block text-sm text-zinc-500 dark:text-zinc-400 mt-0.5 break-keep">{t.desc}</span>
               </span>
               <span
                 className={`w-6 h-6 rounded-full border flex items-center justify-center shrink-0 ${
-                  active ? "bg-emerald-400 border-emerald-400 text-zinc-950" : "border-zinc-600"
+                  active ? "bg-emerald-400 border-emerald-400 text-zinc-950" : "border-black/15 dark:border-zinc-600"
                 }`}
               >
                 {active && <Check className="w-4 h-4" />}
@@ -498,7 +498,7 @@ function ScheduleStep({ form, set, setForm }: { form: Form; set: SetFn; setForm:
                   ["both", "둘 다"],
                 ] as const
               ).map(([id, label]) => (
-                <label key={id} className="inline-flex items-center gap-2 text-base text-zinc-200 cursor-pointer">
+                <label key={id} className="inline-flex items-center gap-2 text-base text-zinc-800 dark:text-zinc-200 cursor-pointer">
                   <input type="radio" name="delivery" checked={form.deliveryMethod === id} onChange={() => set("deliveryMethod", id)} className="accent-emerald-400 w-4 h-4" />
                   {label}
                 </label>
@@ -513,7 +513,7 @@ function ScheduleStep({ form, set, setForm }: { form: Form; set: SetFn; setForm:
           <div className="flex items-center justify-between gap-3">
             <Label>장소</Label>
             <div className="flex gap-4 text-sm">
-              <button type="button" onClick={() => setDirect(false)} className={!direct ? "text-white font-semibold" : "text-zinc-500 hover:text-white"}>
+              <button type="button" onClick={() => setDirect(false)} className={!direct ? "text-zinc-900 dark:text-white font-semibold" : "text-zinc-500 hover:text-zinc-900 dark:hover:text-white"}>
                 덕지 대관 장소
               </button>
               <button
@@ -522,7 +522,7 @@ function ScheduleStep({ form, set, setForm }: { form: Form; set: SetFn; setForm:
                   setDirect(true)
                   set("venueId", null)
                 }}
-                className={direct ? "text-white font-semibold" : "text-zinc-500 hover:text-white"}
+                className={direct ? "text-zinc-900 dark:text-white font-semibold" : "text-zinc-500 hover:text-zinc-900 dark:hover:text-white"}
               >
                 직접 입력
               </button>
@@ -533,9 +533,9 @@ function ScheduleStep({ form, set, setForm }: { form: Form; set: SetFn; setForm:
             venues === null ? (
               <p className="text-sm text-zinc-500">불러오는 중...</p>
             ) : venues.length === 0 ? (
-              <p className="text-sm text-zinc-400">
+              <p className="text-sm text-zinc-500 dark:text-zinc-400">
                 지금 바로 고를 수 있는 대관 장소가 없어요.{" "}
-                <button type="button" onClick={() => setDirect(true)} className="text-emerald-300 underline underline-offset-4">
+                <button type="button" onClick={() => setDirect(true)} className="text-emerald-600 dark:text-emerald-300 underline underline-offset-4">
                   원하는 장소를 직접 적어 주세요
                 </button>
               </p>
@@ -548,9 +548,9 @@ function ScheduleStep({ form, set, setForm }: { form: Form; set: SetFn; setForm:
                       key={v.id}
                       type="button"
                       onClick={() => pickVenue(v)}
-                      className={`text-left rounded-lg overflow-hidden border transition-colors ${active ? "border-emerald-400" : "border-zinc-800 hover:border-zinc-600"}`}
+                      className={`text-left rounded-lg overflow-hidden border transition-colors ${active ? "border-emerald-400" : "border-black/10 dark:border-zinc-800 hover:border-black/15 dark:hover:border-zinc-600"}`}
                     >
-                      <div className="aspect-[16/9] bg-zinc-900">
+                      <div className="aspect-[16/9] bg-zinc-50 dark:bg-zinc-900">
                         {v.imageUrls[0] ? (
                           <img src={v.imageUrls[0]} alt="" className="w-full h-full object-cover" />
                         ) : (
@@ -561,10 +561,10 @@ function ScheduleStep({ form, set, setForm }: { form: Form; set: SetFn; setForm:
                       </div>
                       <div className="p-3.5 space-y-1">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-base font-semibold text-white truncate">{v.name}</span>
-                          {active && <Check className="w-4 h-4 text-emerald-300 shrink-0" />}
+                          <span className="text-base font-semibold text-zinc-900 dark:text-white truncate">{v.name}</span>
+                          {active && <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-300 shrink-0" />}
                         </div>
-                        <p className="text-sm text-zinc-400 truncate">
+                        <p className="text-sm text-zinc-500 dark:text-zinc-400 truncate">
                           {[v.location, v.capacity ? `${v.capacity}명` : "", v.area].filter(Boolean).join(" · ")}
                         </p>
                         {v.priceGuide && <p className="text-xs text-zinc-500 truncate">{v.priceGuide}</p>}
@@ -588,7 +588,7 @@ function ScheduleStep({ form, set, setForm }: { form: Form; set: SetFn; setForm:
                 <Label hint="선택">주소</Label>
                 <div className="flex gap-2">
                   <input value={form.venueAddress} onChange={(e) => set("venueAddress", e.target.value)} maxLength={200} placeholder="주소 검색" className={line} />
-                  <button type="button" onClick={findAddress} className="shrink-0 px-3 text-sm text-zinc-300 hover:text-white border-b border-zinc-700">
+                  <button type="button" onClick={findAddress} className="shrink-0 px-3 text-sm text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white border-b border-black/10 dark:border-zinc-700">
                     검색
                   </button>
                 </div>
@@ -650,14 +650,14 @@ function IntroStep({ form, set }: { form: Form; set: SetFn }) {
           rows={10}
           maxLength={20000}
           placeholder={"진행 순서, 준비한 이벤트, 참여하면 받는 것 등을 자유롭게 적어 주세요.\n줄바꿈은 그대로 보여요."}
-          className="w-full bg-white/[0.03] border border-zinc-800 rounded-lg p-4 text-base text-white placeholder-zinc-500 leading-relaxed focus:outline-none focus:border-emerald-400 resize-y"
+          className="w-full bg-black/[0.03] dark:bg-white/[0.03] border border-black/10 dark:border-zinc-800 rounded-lg p-4 text-base text-zinc-900 dark:text-white placeholder-zinc-500 leading-relaxed focus:outline-none focus:border-emerald-400 resize-y"
         />
       </div>
       <div className="space-y-3">
         <Label hint={`${form.media.length}/10 · 사진 15MB, 동영상 100MB`}>사진·동영상</Label>
         <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
           {form.media.map((url, i) => (
-            <div key={url} className="relative aspect-square rounded-md overflow-hidden bg-zinc-900">
+            <div key={url} className="relative aspect-square rounded-md overflow-hidden bg-zinc-50 dark:bg-zinc-900">
               {isVideo(url) ? <video src={url} className="w-full h-full object-cover" muted /> : <img src={url} alt="" className="w-full h-full object-cover" />}
               {i === 0 && <span className="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-black/60 text-[11px] text-white">대표</span>}
               <button
@@ -671,7 +671,7 @@ function IntroStep({ form, set }: { form: Form; set: SetFn }) {
             </div>
           ))}
           {form.media.length < 10 && (
-            <label className="aspect-square rounded-md border border-dashed border-zinc-700 hover:border-zinc-500 flex flex-col items-center justify-center gap-1 text-zinc-400 text-xs cursor-pointer">
+            <label className="aspect-square rounded-md border border-dashed border-black/10 dark:border-zinc-700 hover:border-black/30 dark:hover:border-zinc-500 flex flex-col items-center justify-center gap-1 text-zinc-500 dark:text-zinc-400 text-xs cursor-pointer">
               <Upload className="w-5 h-5" />
               {uploading ? `올리는 중 ${uploading}` : "추가"}
               <input
@@ -687,9 +687,9 @@ function IntroStep({ form, set }: { form: Form; set: SetFn }) {
             </label>
           )}
         </div>
-        {error && <p className="text-sm text-red-300">{error}</p>}
+        {error && <p className="text-sm text-red-600 dark:text-red-300">{error}</p>}
       </div>
-      <label className="flex items-center gap-2.5 text-base text-zinc-200 cursor-pointer">
+      <label className="flex items-center gap-2.5 text-base text-zinc-800 dark:text-zinc-200 cursor-pointer">
         <input type="checkbox" checked={form.ageRestriction === "adult_only"} onChange={(e) => set("ageRestriction", e.target.checked ? "adult_only" : "all")} className="w-4 h-4 accent-emerald-400" />
         성인만 참여할 수 있는 행사예요
       </label>
@@ -756,7 +756,7 @@ function GoodsStep({ form, set }: { form: Form; set: SetFn }) {
                 key={c.id}
                 type="button"
                 onClick={() => setCategory(c.id)}
-                className={`px-3 h-8 rounded-full whitespace-nowrap ${category === c.id ? "bg-white text-zinc-950 font-semibold" : "text-zinc-300 hover:text-white"}`}
+                className={`px-3 h-8 rounded-full whitespace-nowrap ${category === c.id ? "bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 font-semibold" : "text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white"}`}
               >
                 {c.label}
               </button>
@@ -766,16 +766,16 @@ function GoodsStep({ form, set }: { form: Form; set: SetFn }) {
         {items === null ? (
           <p className="text-sm text-zinc-500">불러오는 중...</p>
         ) : error ? (
-          <p className="text-sm text-zinc-300">{error}</p>
+          <p className="text-sm text-zinc-700 dark:text-zinc-300">{error}</p>
         ) : shown.length === 0 ? (
-          <p className="text-sm text-zinc-400">아직 덕지몰에 올라온 품목이 없어요. 만들고 싶은 굿즈를 아래 요청 사항에 적어 주세요.</p>
+          <p className="text-sm text-zinc-500 dark:text-zinc-400">아직 덕지몰에 올라온 품목이 없어요. 만들고 싶은 굿즈를 아래 요청 사항에 적어 주세요.</p>
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-6">
             {shown.map((item) => {
               const active = picked.has(item.id)
               return (
                 <button key={item.id} type="button" onClick={() => toggle(item)} className="text-left space-y-2 group">
-                  <div className={`relative aspect-square rounded-lg overflow-hidden bg-zinc-900 ring-2 transition ${active ? "ring-emerald-400" : "ring-transparent group-hover:ring-zinc-600"}`}>
+                  <div className={`relative aspect-square rounded-lg overflow-hidden bg-zinc-50 dark:bg-zinc-900 ring-2 transition ${active ? "ring-emerald-400" : "ring-transparent group-hover:ring-zinc-600"}`}>
                     {item.imageUrls[0] ? (
                       <img src={item.imageUrls[0]} alt="" className="w-full h-full object-cover" />
                     ) : (
@@ -790,7 +790,7 @@ function GoodsStep({ form, set }: { form: Form; set: SetFn }) {
                     )}
                   </div>
                   <div>
-                    <p className="text-sm font-semibold text-white line-clamp-1">{item.name}</p>
+                    <p className="text-sm font-semibold text-zinc-900 dark:text-white line-clamp-1">{item.name}</p>
                     <p className="text-xs text-zinc-500 line-clamp-1">{item.spec || item.categoryName}</p>
                   </div>
                 </button>
@@ -803,25 +803,25 @@ function GoodsStep({ form, set }: { form: Form; set: SetFn }) {
       {form.goodsItems.length > 0 && (
         <div className="space-y-2">
           <Label>고른 품목 {form.goodsItems.length}종</Label>
-          <ul className="divide-y divide-zinc-800 border-y border-zinc-800">
+          <ul className="divide-y divide-black/10 dark:divide-zinc-800 border-y border-black/10 dark:border-zinc-800">
             {form.goodsItems.map((g) => (
               <li key={g.id} className="flex flex-wrap sm:flex-nowrap items-center gap-3 py-3">
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-semibold text-white truncate">{g.name}</p>
+                  <p className="text-sm font-semibold text-zinc-900 dark:text-white truncate">{g.name}</p>
                   <p className="text-xs text-zinc-500">{g.categoryName}</p>
                 </div>
                 <select
                   aria-label="방식"
                   value={g.serviceType}
                   onChange={(e) => update(g.id, { serviceType: e.target.value })}
-                  className="bg-transparent text-sm text-zinc-200 border-b border-zinc-700 py-1 [color-scheme:dark]"
+                  className="bg-transparent text-sm text-zinc-800 dark:text-zinc-200 border-b border-black/10 dark:border-zinc-700 py-1 [color-scheme:light] dark:[color-scheme:dark]"
                 >
                   {SUPPLY_TYPES.map((t) => (
                     <option key={t}>{t}</option>
                   ))}
                 </select>
                 <div className="flex items-center gap-1">
-                  <button type="button" aria-label="수량 빼기" onClick={() => update(g.id, { quantity: Math.max(1, g.quantity - 1) })} className="p-1.5 text-zinc-400 hover:text-white">
+                  <button type="button" aria-label="수량 빼기" onClick={() => update(g.id, { quantity: Math.max(1, g.quantity - 1) })} className="p-1.5 text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white">
                     <Minus className="w-3.5 h-3.5" />
                   </button>
                   <input
@@ -830,13 +830,13 @@ function GoodsStep({ form, set }: { form: Form; set: SetFn }) {
                     aria-label="예상 수량"
                     value={g.quantity}
                     onChange={(e) => update(g.id, { quantity: Math.min(99999, Math.max(1, parseInt(e.target.value, 10) || 1)) })}
-                    className="w-16 bg-transparent border-b border-zinc-700 text-center text-sm text-white py-1"
+                    className="w-16 bg-transparent border-b border-black/10 dark:border-zinc-700 text-center text-sm text-zinc-900 dark:text-white py-1"
                   />
-                  <button type="button" aria-label="수량 더하기" onClick={() => update(g.id, { quantity: Math.min(99999, g.quantity + 1) })} className="p-1.5 text-zinc-400 hover:text-white">
+                  <button type="button" aria-label="수량 더하기" onClick={() => update(g.id, { quantity: Math.min(99999, g.quantity + 1) })} className="p-1.5 text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white">
                     <Plus className="w-3.5 h-3.5" />
                   </button>
                 </div>
-                <button type="button" aria-label={`${g.name} 빼기`} onClick={() => set("goodsItems", form.goodsItems.filter((x) => x.id !== g.id))} className="p-1.5 text-zinc-500 hover:text-red-300">
+                <button type="button" aria-label={`${g.name} 빼기`} onClick={() => set("goodsItems", form.goodsItems.filter((x) => x.id !== g.id))} className="p-1.5 text-zinc-500 hover:text-red-600 dark:hover:text-red-300">
                   <Trash2 className="w-4 h-4" />
                 </button>
               </li>
@@ -860,8 +860,8 @@ function GoodsStep({ form, set }: { form: Form; set: SetFn }) {
         <label className="flex items-start gap-2.5 sm:col-span-2 cursor-pointer">
           <input type="checkbox" checked={form.needInstallService} onChange={(e) => set("needInstallService", e.target.checked)} className="mt-1 w-4 h-4 accent-emerald-400" />
           <span>
-            <span className="block text-base text-zinc-100">현장 설치·철거 필요</span>
-            <span className="block text-sm text-zinc-400">장소와 일정을 보고 가능 여부와 비용을 함께 안내해요.</span>
+            <span className="block text-base text-zinc-900 dark:text-zinc-100">현장 설치·철거 필요</span>
+            <span className="block text-sm text-zinc-500 dark:text-zinc-400">장소와 일정을 보고 가능 여부와 비용을 함께 안내해요.</span>
           </span>
         </label>
         {form.needInstallService && (
@@ -876,7 +876,7 @@ function GoodsStep({ form, set }: { form: Form; set: SetFn }) {
         <Label hint={`${form.attachments.length}/10`}>시안·참고 사진</Label>
         <div className="flex flex-wrap gap-2">
           {form.attachments.map((url) => (
-            <div key={url} className="relative w-20 h-20 rounded-md overflow-hidden bg-zinc-900">
+            <div key={url} className="relative w-20 h-20 rounded-md overflow-hidden bg-zinc-50 dark:bg-zinc-900">
               <img src={url} alt="" className="w-full h-full object-cover" />
               <button
                 type="button"
@@ -889,7 +889,7 @@ function GoodsStep({ form, set }: { form: Form; set: SetFn }) {
             </div>
           ))}
           {form.attachments.length < 10 && (
-            <label className="w-20 h-20 rounded-md border border-dashed border-zinc-700 hover:border-zinc-500 flex flex-col items-center justify-center text-xs text-zinc-400 cursor-pointer">
+            <label className="w-20 h-20 rounded-md border border-dashed border-black/10 dark:border-zinc-700 hover:border-black/30 dark:hover:border-zinc-500 flex flex-col items-center justify-center text-xs text-zinc-500 dark:text-zinc-400 cursor-pointer">
               <Upload className="w-4 h-4 mb-1" />
               {uploading ? "올리는 중" : "추가"}
               <input
@@ -915,7 +915,7 @@ function GoodsStep({ form, set }: { form: Form; set: SetFn }) {
           rows={4}
           maxLength={3000}
           placeholder="필요한 규격, 로고 인쇄 여부, 예산 범위 등 자유롭게 적어 주세요."
-          className="w-full bg-white/[0.03] border border-zinc-800 rounded-lg p-4 text-base text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-400 resize-y"
+          className="w-full bg-black/[0.03] dark:bg-white/[0.03] border border-black/10 dark:border-zinc-800 rounded-lg p-4 text-base text-zinc-900 dark:text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-400 resize-y"
         />
       </div>
     </section>
@@ -933,7 +933,7 @@ function GoalStep({ form, set }: { form: Form; set: SetFn }) {
       />
       <div className="space-y-3">
         <Label>목표 기준</Label>
-        <div className="grid grid-cols-2 border border-zinc-700 rounded-full p-1 max-w-sm">
+        <div className="grid grid-cols-2 border border-black/10 dark:border-zinc-700 rounded-full p-1 max-w-sm">
           {(
             [
               ["amount", "목표 금액"],
@@ -944,7 +944,7 @@ function GoalStep({ form, set }: { form: Form; set: SetFn }) {
               key={id}
               type="button"
               onClick={() => set("goalType", id)}
-              className={`h-10 rounded-full text-sm ${form.goalType === id ? "bg-white text-zinc-950 font-semibold" : "text-zinc-300"}`}
+              className={`h-10 rounded-full text-sm ${form.goalType === id ? "bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 font-semibold" : "text-zinc-700 dark:text-zinc-300"}`}
             >
               {label}
             </button>
@@ -979,7 +979,7 @@ function GoalStep({ form, set }: { form: Form; set: SetFn }) {
           />
         </div>
       </div>
-      <p className="text-sm text-zinc-400 leading-relaxed break-keep">
+      <p className="text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed break-keep">
         참여는 DP 로 받아요. 마감일까지 목표를 채우면 대관·제작이 진행되고, 못 채우면 담당자와 기간을 늘릴지 마감할지 정해요. 마감하면 참여한 DP 는 모두 돌려드려요.
       </p>
     </section>
@@ -1019,17 +1019,17 @@ function AgreeStep({
   return (
     <section className="space-y-10">
       <StepTitle title="마지막으로 확인해 주세요" desc="신청한 내용은 담당자와 대화하며 공개 전까지 고칠 수 있어요." />
-      <dl className="divide-y divide-zinc-800 border-y border-zinc-800">
+      <dl className="divide-y divide-black/10 dark:divide-zinc-800 border-y border-black/10 dark:border-zinc-800">
         {rows.map(([k, v]) => (
           <div key={k} className="grid grid-cols-[96px_1fr] sm:grid-cols-[140px_1fr] gap-4 py-3 text-sm">
-            <dt className="text-zinc-400">{k}</dt>
-            <dd className="text-zinc-100 break-keep">{v}</dd>
+            <dt className="text-zinc-500 dark:text-zinc-400">{k}</dt>
+            <dd className="text-zinc-900 dark:text-zinc-100 break-keep">{v}</dd>
           </div>
         ))}
       </dl>
 
       <div className="space-y-4">
-        <label className="flex items-center gap-2.5 text-base text-white font-semibold cursor-pointer">
+        <label className="flex items-center gap-2.5 text-base text-zinc-900 dark:text-white font-semibold cursor-pointer">
           <input
             type="checkbox"
             checked={all}
@@ -1038,10 +1038,10 @@ function AgreeStep({
           />
           모두 동의해요
         </label>
-        <div className="pl-6 space-y-3 text-sm text-zinc-300">
+        <div className="pl-6 space-y-3 text-sm text-zinc-700 dark:text-zinc-300">
           <Agree checked={agree.terms} onChange={(v) => setAgree((a) => ({ ...a, terms: v }))}>
             (필수) 펀딩 개설 약관: 견적이 나오기 전에는 비용이 들지 않고, 공개 뒤 목표를 채우면 대관·제작이 진행돼요. 목표를 못 채우거나 펀딩이 중단되면 참여자에게 DP 를 돌려드려요.{" "}
-            <Link href="/terms" target="_blank" className="underline underline-offset-4 text-zinc-200">
+            <Link href="/terms" target="_blank" className="underline underline-offset-4 text-zinc-800 dark:text-zinc-200">
               이용약관
             </Link>
           </Agree>

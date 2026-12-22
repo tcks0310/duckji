@@ -49,20 +49,20 @@ export function PlayMain() {
   const items = SITE_MENU.find((g) => g.id === "play")?.items ?? []
 
   return (
-    <div className="min-h-screen bg-[#0d0a14] text-zinc-100">
+    <div className="min-h-screen bg-white dark:bg-[#0d0a14] text-zinc-900 dark:text-zinc-100">
       <SubPageHeader groupId="play" />
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-24 space-y-16 sm:space-y-20">
         {/* 상단 히어로 + 오늘의 운세 */}
         <section className="grid lg:grid-cols-[minmax(0,1fr)_420px] gap-10 lg:gap-14 items-start">
           <div className="space-y-5 lg:pt-4">
-            <p className="text-xs font-extrabold tracking-[0.14em] uppercase text-[#f4d692]">DUCKJI · DUCKSOON FORTUNE</p>
-            <h1 className="text-3xl sm:text-5xl font-bold text-white leading-[1.2] break-keep">
+            <p className="text-xs font-extrabold tracking-[0.14em] uppercase text-amber-700 dark:text-[#f4d692]">DUCKJI · DUCKSOON FORTUNE</p>
+            <h1 className="text-3xl sm:text-5xl font-bold text-zinc-900 dark:text-white leading-[1.2] break-keep">
               내 성향의 뼈대부터
               <br />
               인생의 타이밍까지
             </h1>
-            <p className="text-base sm:text-lg text-zinc-200 leading-relaxed max-w-2xl break-keep">
+            <p className="text-base sm:text-lg text-zinc-800 dark:text-zinc-200 leading-relaxed max-w-2xl break-keep">
               개인정보 입력 없이 1분 만에 보는 심층 MBTI부터 정통 만세력 기반 실전 사주풀이·2027 운세·맞춤 개운 오브제까지 한곳에서 확인하세요.
             </p>
             <div className="flex flex-wrap items-center gap-3 pt-2">
@@ -75,44 +75,44 @@ export function PlayMain() {
               </Link>
               <Link
                 href="/play/saju-deep/"
-                className="inline-flex items-center gap-2 h-12 px-6 rounded-[14px] bg-white/10 hover:bg-white/15 border border-[#D4AF37]/40 text-white font-bold transition"
+                className="inline-flex items-center gap-2 h-12 px-6 rounded-[14px] bg-black/10 dark:bg-white/10 hover:bg-black/15 dark:hover:bg-white/15 border border-[#D4AF37]/40 text-zinc-900 dark:text-white font-bold transition"
               >
                 심층 사주풀이 보기
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
                 href="/play/daily/"
-                className="inline-flex items-center h-12 px-5 rounded-[14px] border border-zinc-700 hover:border-zinc-500 text-zinc-100 font-semibold transition"
+                className="inline-flex items-center h-12 px-5 rounded-[14px] border border-black/10 dark:border-zinc-700 hover:border-black/30 dark:hover:border-zinc-500 text-zinc-900 dark:text-zinc-100 font-semibold transition"
               >
                 오늘의 운세
               </Link>
             </div>
-            <dl className="grid grid-cols-2 sm:grid-cols-3 gap-6 pt-6 mt-2 border-t border-white/10 max-w-xl">
+            <dl className="grid grid-cols-2 sm:grid-cols-3 gap-6 pt-6 mt-2 border-t border-black/10 dark:border-white/10 max-w-xl">
               <Stat label="핵심 운세 메뉴" value={`${items.length}종`} />
               <Stat label="오늘의 운세" value={`${SAJU_DAILY.length}가지`} />
             </dl>
           </div>
 
-          <aside className="rounded-2xl border border-[#D4AF37]/25 bg-[#15101f] p-5 space-y-3">
+          <aside className="rounded-2xl border border-[#D4AF37]/25 bg-zinc-50 dark:bg-[#15101f] p-5 space-y-3">
             <div className="flex items-baseline justify-between gap-3">
-              <h2 className="text-base font-bold text-white">오늘의 운세</h2>
-              <span className="text-xs text-[#f4d692]">매일 무료 업데이트</span>
+              <h2 className="text-base font-bold text-zinc-900 dark:text-white">오늘의 운세</h2>
+              <span className="text-xs text-amber-700 dark:text-[#f4d692]">매일 무료 업데이트</span>
             </div>
-            <ol className="divide-y divide-white/10 border-y border-white/10">
+            <ol className="divide-y divide-black/10 dark:divide-white/10 border-y border-black/10 dark:border-white/10">
               {SAJU_DAILY.map((t) => (
                 <li key={t.id}>
                   <Link href="/play/daily/" className="flex items-center gap-3 py-3 group">
                     <span className="w-9 h-9 rounded-lg bg-[#D4AF37]/10 border border-[#D4AF37]/25 flex items-center justify-center text-lg shrink-0">{t.icon}</span>
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-semibold text-white truncate group-hover:text-[#f4d692] transition-colors">{t.label}</p>
-                      <p className="text-xs text-zinc-300 truncate">{t.ask}</p>
+                      <p className="text-sm font-semibold text-zinc-900 dark:text-white truncate group-hover:text-amber-700 dark:group-hover:text-[#f4d692] transition-colors">{t.label}</p>
+                      <p className="text-xs text-zinc-700 dark:text-zinc-300 truncate">{t.ask}</p>
                     </div>
-                    <span className="text-xs text-[#f4d692] shrink-0">{t.tag}</span>
+                    <span className="text-xs text-amber-700 dark:text-[#f4d692] shrink-0">{t.tag}</span>
                   </Link>
                 </li>
               ))}
             </ol>
-            <p className="text-xs text-zinc-300 leading-relaxed">
+            <p className="text-xs text-zinc-700 dark:text-zinc-300 leading-relaxed">
               회원가입 시 매일 무료 오늘의 운세 알림과 유료 사주·궁합 회원 할인가가 즉시 적용됩니다.
             </p>
           </aside>
@@ -121,8 +121,8 @@ export function PlayMain() {
         {/* 운세·놀이 5대 메뉴 (무료/유료 경계 명확 표기) */}
         <section className="space-y-6">
           <div className="space-y-1">
-            <h2 className="text-xl sm:text-2xl font-bold text-white">덕지 운세 전체</h2>
-            <p className="text-sm text-zinc-300">모든 서비스는 기본 무료 체험 후 원하는 심층 분석만 선택 결제할 수 있습니다.</p>
+            <h2 className="text-xl sm:text-2xl font-bold text-zinc-900 dark:text-white">덕지 운세 전체</h2>
+            <p className="text-sm text-zinc-700 dark:text-zinc-300">모든 서비스는 기본 무료 체험 후 원하는 심층 분석만 선택 결제할 수 있습니다.</p>
           </div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {items.map((item) => {
@@ -132,29 +132,29 @@ export function PlayMain() {
                 <Link
                   key={item.id}
                   href={item.href}
-                  className="group rounded-2xl border border-white/12 bg-[#15101f] p-6 flex flex-col justify-between gap-4 hover:border-[#D4AF37]/60 transition-colors"
+                  className="group rounded-2xl border border-black/12 dark:border-white/12 bg-zinc-50 dark:bg-[#15101f] p-6 flex flex-col justify-between gap-4 hover:border-[#D4AF37]/60 transition-colors"
                 >
                   <div className="flex gap-4">
-                    <span className="w-11 h-11 rounded-xl border border-[#D4AF37]/30 bg-[#D4AF37]/10 text-[#f4d692] flex items-center justify-center shrink-0">
+                    <span className="w-11 h-11 rounded-xl border border-[#D4AF37]/30 bg-[#D4AF37]/10 text-amber-700 dark:text-[#f4d692] flex items-center justify-center shrink-0">
                       <Icon className="w-5 h-5" />
                     </span>
                     <div className="min-w-0 space-y-1.5">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <h3 className="text-base font-bold text-white group-hover:text-[#f4d692] transition-colors">{item.label}</h3>
+                        <h3 className="text-base font-bold text-zinc-900 dark:text-white group-hover:text-amber-700 dark:group-hover:text-[#f4d692] transition-colors">{item.label}</h3>
                         {pricing && (
-                          <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#D4AF37]/15 text-[#f4d692] border border-[#D4AF37]/35">
+                          <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#D4AF37]/15 text-amber-700 dark:text-[#f4d692] border border-[#D4AF37]/35">
                             {pricing.label}
                           </span>
                         )}
                       </div>
-                      <p className="text-sm text-zinc-300 leading-relaxed break-keep">{item.desc}</p>
+                      <p className="text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed break-keep">{item.desc}</p>
                       {pricing && (
-                        <p className="text-[11.5px] font-semibold text-zinc-400">⏱ {pricing.meta}</p>
+                        <p className="text-[11.5px] font-semibold text-zinc-500 dark:text-zinc-400">⏱ {pricing.meta}</p>
                       )}
                     </div>
                   </div>
                   {pricing && (
-                    <div className="pt-3 border-t border-white/10 flex items-center justify-between gap-2 text-xs text-zinc-300">
+                    <div className="pt-3 border-t border-black/10 dark:border-white/10 flex items-center justify-between gap-2 text-xs text-zinc-700 dark:text-zinc-300">
                       <span className="break-keep">{pricing.detail}</span>
                       <ArrowRight className="w-4 h-4 text-[#D4AF37] shrink-0 group-hover:translate-x-0.5 transition-transform" />
                     </div>
@@ -166,7 +166,7 @@ export function PlayMain() {
         </section>
 
         {/* 하단 연결 */}
-        <section className="grid md:grid-cols-3 gap-6 border-t border-white/10 pt-10 text-sm">
+        <section className="grid md:grid-cols-3 gap-6 border-t border-black/10 dark:border-white/10 pt-10 text-sm">
           <Connect title="심층 MBTI 무료 검사" body="20문항 1분 빠른 검사 또는 50문항 정밀 검사로 내 성향 좌표를 무료로 확인하세요." href="/play/mbti/" label="심층 MBTI 바로가기" />
           <Connect title="심층 사주 & 삼합 올인원" body="만세력 원국과 CH 01~02 무료 체험 후 재물·연애·대운·관상·손금까지 확장할 수 있어요." href="/play/saju-deep/" label="심층 사주풀이 가기" />
           <Connect title="개운 오브제 스토어" body="사주에서 부족한 오행(용신)에 맞춘 개운 오브제를 추천받고 바로 구매할 수 있어요." href="/play/objet/" label="개운 오브제 보기" />
@@ -181,18 +181,18 @@ export function PlayMain() {
 function Stat({ label, value, small }: { label: string; value: string; small?: boolean }) {
   return (
     <div>
-      <dt className="text-xs text-zinc-300">{label}</dt>
-      <dd className={`mt-1 font-bold text-white tabular-nums ${small ? "text-xl sm:text-2xl" : "text-2xl sm:text-3xl"}`}>{value}</dd>
+      <dt className="text-xs text-zinc-700 dark:text-zinc-300">{label}</dt>
+      <dd className={`mt-1 font-bold text-zinc-900 dark:text-white tabular-nums ${small ? "text-xl sm:text-2xl" : "text-2xl sm:text-3xl"}`}>{value}</dd>
     </div>
   )
 }
 
 function Connect({ title, body, href, label }: { title: string; body: string; href: string; label: string }) {
   return (
-    <div className="rounded-2xl border border-white/10 bg-[#15101f]/70 p-5 space-y-2">
-      <h3 className="font-bold text-white">{title}</h3>
-      <p className="text-zinc-300 leading-relaxed break-keep">{body}</p>
-      <Link href={href} className="inline-flex items-center gap-1 text-[#f4d692] font-semibold hover:underline underline-offset-4 pt-1">
+    <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-zinc-50/70 dark:bg-[#15101f]/70 p-5 space-y-2">
+      <h3 className="font-bold text-zinc-900 dark:text-white">{title}</h3>
+      <p className="text-zinc-700 dark:text-zinc-300 leading-relaxed break-keep">{body}</p>
+      <Link href={href} className="inline-flex items-center gap-1 text-amber-700 dark:text-[#f4d692] font-semibold hover:underline underline-offset-4 pt-1">
         {label}
         <ArrowRight className="w-3.5 h-3.5" />
       </Link>
