@@ -14,11 +14,12 @@
   <url><loc>https://www.duckji.com/store/mall/</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.duckji.com/community/</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.duckji.com/community/gallery/</loc><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://www.duckji.com/community/exhibition/</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://www.duckji.com/community/duckroom/</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.duckji.com/community/exhibition/</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.duckji.com/community/duckroom/</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.duckji.com/play/</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.duckji.com/play/mbti/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>https://www.duckji.com/play/saju-deep/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://www.duckji.com/play/saju-ai/</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.duckji.com/play/daily/</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.duckji.com/play/2027/</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.duckji.com/play/objet/</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
@@ -29,13 +30,6 @@
   <url><loc>https://www.duckji.com/refund/</loc><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://www.duckji.com/consumer/</loc><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://www.duckji.com/location-terms/</loc><changefreq>monthly</changefreq><priority>0.4</priority></url>
-  <url><loc>https://www.duckji.com/play/saju-dice/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://www.duckji.com/play/ducknyang/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://www.duckji.com/play/saju-ai/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://www.duckji.com/play/quiz/</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://www.duckji.com/play/saju/</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://www.duckji.com/play/tarot/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://www.duckji.com/play/ar/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.duckji.com/community/gallery/board/?slug=marvel</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.duckji.com/community/gallery/board/?slug=kimetsu</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.duckji.com/community/gallery/board/?slug=game</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
@@ -81,6 +75,13 @@
   <url><loc>https://www.duckji.com/community/gallery/board/?slug=mha</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.duckji.com/community/gallery/board/?slug=oshinoko</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.duckji.com/community/gallery/board/?slug=spyxfamily</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.duckji.com/community/gallery/post/?id=300</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.duckji.com/community/gallery/post/?id=299</loc><lastmod>2026-12-21</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.duckji.com/community/gallery/post/?id=298</loc><lastmod>2026-12-21</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.duckji.com/community/gallery/post/?id=297</loc><lastmod>2026-12-21</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.duckji.com/community/gallery/post/?id=296</loc><lastmod>2026-12-20</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.duckji.com/community/gallery/post/?id=295</loc><lastmod>2026-12-20</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.duckji.com/community/gallery/post/?id=294</loc><lastmod>2026-12-20</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.duckji.com/community/gallery/post/?id=293</loc><lastmod>2026-12-19</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.duckji.com/community/gallery/post/?id=292</loc><lastmod>2026-12-19</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.duckji.com/community/gallery/post/?id=291</loc><lastmod>2026-12-19</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
@@ -131,43 +132,27 @@
   <url><loc>https://www.duckji.com/community/gallery/post/?id=246</loc><lastmod>2026-12-15</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.duckji.com/community/gallery/post/?id=245</loc><lastmod>2026-12-15</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.duckji.com/community/gallery/post/?id=244</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://www.duckji.com/community/gallery/post/?id=243</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://www.duckji.com/community/gallery/post/?id=242</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.duckji.com/community/gallery/post/?id=241</loc><lastmod>2026-12-15</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.duckji.com/community/gallery/post/?id=240</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.duckji.com/community/gallery/post/?id=239</loc><lastmod>2026-12-15</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.duckji.com/community/gallery/post/?id=238</loc><lastmod>2026-12-15</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://www.duckji.com/community/gallery/post/?id=237</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.duckji.com/community/gallery/post/?id=236</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://www.duckji.com/community/gallery/post/?id=235</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.duckji.com/community/gallery/post/?id=234</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.duckji.com/community/gallery/post/?id=233</loc><lastmod>2026-12-16</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.duckji.com/community/gallery/post/?id=232</loc><lastmod>2026-12-15</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.duckji.com/community/gallery/post/?id=231</loc><lastmod>2026-12-15</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://www.duckji.com/community/gallery/post/?id=230</loc><lastmod>2026-12-11</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://www.duckji.com/community/gallery/post/?id=229</loc><lastmod>2026-12-11</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.duckji.com/community/gallery/post/?id=228</loc><lastmod>2026-12-11</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.duckji.com/community/gallery/post/?id=227</loc><lastmod>2026-12-11</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://www.duckji.com/community/gallery/post/?id=226</loc><lastmod>2026-12-11</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://www.duckji.com/community/gallery/post/?id=225</loc><lastmod>2026-12-11</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://www.duckji.com/community/gallery/post/?id=224</loc><lastmod>2026-12-11</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.duckji.com/community/gallery/post/?id=223</loc><lastmod>2026-12-11</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.duckji.com/community/gallery/post/?id=222</loc><lastmod>2026-12-11</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.duckji.com/community/gallery/post/?id=221</loc><lastmod>2026-12-11</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.duckji.com/community/gallery/post/?id=220</loc><lastmod>2026-12-11</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://www.duckji.com/community/gallery/post/?id=219</loc><lastmod>2026-12-11</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.duckji.com/community/gallery/post/?id=218</loc><lastmod>2026-12-11</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://www.duckji.com/community/gallery/post/?id=217</loc><lastmod>2026-12-11</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.duckji.com/community/gallery/post/?id=216</loc><lastmod>2026-12-15</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.duckji.com/community/gallery/post/?id=215</loc><lastmod>2026-12-15</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.duckji.com/community/gallery/post/?id=214</loc><lastmod>2026-12-10</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.duckji.com/community/gallery/post/?id=213</loc><lastmod>2026-12-15</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://www.duckji.com/community/gallery/post/?id=212</loc><lastmod>2026-12-10</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://www.duckji.com/community/gallery/post/?id=211</loc><lastmod>2026-12-10</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.duckji.com/community/gallery/post/?id=210</loc><lastmod>2026-12-15</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://www.duckji.com/community/gallery/post/?id=209</loc><lastmod>2026-12-10</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://www.duckji.com/community/gallery/post/?id=208</loc><lastmod>2026-12-10</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://www.duckji.com/community/gallery/post/?id=207</loc><lastmod>2026-12-10</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.duckji.com/community/gallery/post/?id=206</loc><lastmod>2026-12-10</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.duckji.com/community/gallery/post/?id=205</loc><lastmod>2026-12-10</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.duckji.com/community/gallery/post/?id=204</loc><lastmod>2026-12-10</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
@@ -183,36 +168,22 @@
   <url><loc>https://www.duckji.com/community/gallery/post/?id=194</loc><lastmod>2026-12-15</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.duckji.com/community/gallery/post/?id=193</loc><lastmod>2026-12-15</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.duckji.com/community/gallery/post/?id=192</loc><lastmod>2026-12-10</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://www.duckji.com/community/gallery/post/?id=191</loc><lastmod>2026-12-10</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.duckji.com/community/gallery/post/?id=190</loc><lastmod>2026-12-10</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://www.duckji.com/community/gallery/post/?id=189</loc><lastmod>2026-12-10</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.duckji.com/community/gallery/post/?id=188</loc><lastmod>2026-12-15</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.duckji.com/community/gallery/post/?id=187</loc><lastmod>2026-12-16</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.duckji.com/community/gallery/post/?id=186</loc><lastmod>2026-12-15</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.duckji.com/community/gallery/post/?id=185</loc><lastmod>2026-12-15</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://www.duckji.com/community/gallery/post/?id=184</loc><lastmod>2026-12-09</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://www.duckji.com/community/gallery/post/?id=183</loc><lastmod>2026-12-09</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.duckji.com/community/gallery/post/?id=182</loc><lastmod>2026-12-15</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.duckji.com/community/gallery/post/?id=181</loc><lastmod>2026-12-09</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://www.duckji.com/community/gallery/post/?id=180</loc><lastmod>2026-12-09</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://www.duckji.com/community/gallery/post/?id=179</loc><lastmod>2026-12-10</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://www.duckji.com/community/gallery/post/?id=178</loc><lastmod>2026-12-09</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.duckji.com/community/gallery/post/?id=177</loc><lastmod>2026-12-09</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.duckji.com/community/gallery/post/?id=176</loc><lastmod>2026-12-09</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.duckji.com/community/gallery/post/?id=175</loc><lastmod>2026-12-15</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://www.duckji.com/community/gallery/post/?id=174</loc><lastmod>2026-12-09</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.duckji.com/community/gallery/post/?id=173</loc><lastmod>2026-12-09</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://www.duckji.com/community/gallery/post/?id=172</loc><lastmod>2026-12-10</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.duckji.com/community/gallery/post/?id=171</loc><lastmod>2026-12-15</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.duckji.com/community/gallery/post/?id=170</loc><lastmod>2026-12-16</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://www.duckji.com/community/gallery/post/?id=169</loc><lastmod>2026-12-09</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.duckji.com/community/gallery/post/?id=168</loc><lastmod>2026-12-15</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.duckji.com/community/gallery/post/?id=167</loc><lastmod>2026-12-15</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://www.duckji.com/community/gallery/post/?id=166</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://www.duckji.com/community/gallery/post/?id=165</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://www.duckji.com/community/gallery/post/?id=164</loc><lastmod>2026-12-10</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.duckji.com/community/gallery/post/?id=163</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://www.duckji.com/community/gallery/post/?id=162</loc><lastmod>2026-12-10</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.duckji.com/community/gallery/post/?id=161</loc><lastmod>2026-12-15</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.duckji.com/community/gallery/post/?id=160</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.duckji.com/community/gallery/post/?id=159</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
@@ -247,25 +218,17 @@
   <url><loc>https://www.duckji.com/community/gallery/post/?id=129</loc><lastmod>2026-12-15</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.duckji.com/community/gallery/post/?id=128</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.duckji.com/community/gallery/post/?id=127</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://www.duckji.com/community/gallery/post/?id=126</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.duckji.com/community/gallery/post/?id=125</loc><lastmod>2026-12-15</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.duckji.com/community/gallery/post/?id=123</loc><lastmod>2026-12-11</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.duckji.com/community/gallery/post/?id=122</loc><lastmod>2026-12-15</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://www.duckji.com/community/gallery/post/?id=121</loc><lastmod>2026-12-07</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://www.duckji.com/community/gallery/post/?id=120</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.duckji.com/community/gallery/post/?id=119</loc><lastmod>2026-12-07</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://www.duckji.com/community/gallery/post/?id=118</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.duckji.com/community/gallery/post/?id=117</loc><lastmod>2026-12-11</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.duckji.com/community/gallery/post/?id=116</loc><lastmod>2026-12-06</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.duckji.com/community/gallery/post/?id=115</loc><lastmod>2026-12-06</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.duckji.com/community/gallery/post/?id=114</loc><lastmod>2026-12-06</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.duckji.com/community/gallery/post/?id=113</loc><lastmod>2026-12-06</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://www.duckji.com/community/gallery/post/?id=111</loc><lastmod>2026-12-06</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.duckji.com/community/gallery/post/?id=110</loc><lastmod>2026-12-11</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.duckji.com/community/gallery/post/?id=109</loc><lastmod>2026-12-11</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://www.duckji.com/community/gallery/post/?id=108</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://www.duckji.com/community/gallery/post/?id=107</loc><lastmod>2026-12-09</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://www.duckji.com/community/gallery/post/?id=103</loc><lastmod>2026-12-06</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.duckji.com/community/gallery/post/?id=102</loc><lastmod>2026-12-05</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.duckji.com/community/gallery/post/?id=101</loc><lastmod>2026-12-05</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.duckji.com/community/gallery/post/?id=100</loc><lastmod>2026-12-05</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
@@ -362,26 +325,4 @@
   <url><loc>https://www.duckji.com/community/gallery/post/?id=7</loc><lastmod>2026-12-04</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.duckji.com/community/gallery/post/?id=6</loc><lastmod>2026-12-04</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.duckji.com/community/gallery/post/?id=5</loc><lastmod>2026-12-04</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://www.duckji.com/popups/pilgrimage/detail/?id=pc-059acbda07</loc><lastmod>2026-12-02</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://www.duckji.com/popups/pilgrimage/detail/?id=pc-2761027d35</loc><lastmod>2026-12-04</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://www.duckji.com/popups/pilgrimage/detail/?id=pc-29884795cc</loc><lastmod>2026-12-04</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://www.duckji.com/popups/pilgrimage/detail/?id=pc-2ec71b9304</loc><lastmod>2026-12-04</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://www.duckji.com/popups/pilgrimage/detail/?id=pc-2edd99eaea</loc><lastmod>2026-12-04</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://www.duckji.com/popups/pilgrimage/detail/?id=pc-58e8aab364</loc><lastmod>2026-12-01</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://www.duckji.com/popups/pilgrimage/detail/?id=pc-793f223824</loc><lastmod>2026-12-04</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://www.duckji.com/popups/pilgrimage/detail/?id=pc-7bfd32352e</loc><lastmod>2026-12-02</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://www.duckji.com/popups/pilgrimage/detail/?id=pc-882c642a59</loc><lastmod>2026-12-04</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://www.duckji.com/popups/pilgrimage/detail/?id=pc-9470090bba</loc><lastmod>2026-12-04</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://www.duckji.com/popups/pilgrimage/detail/?id=pc-96fe556146</loc><lastmod>2026-12-04</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://www.duckji.com/popups/pilgrimage/detail/?id=pc-b70fd861a3</loc><lastmod>2026-12-10</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://www.duckji.com/popups/pilgrimage/detail/?id=pc-c6fc35b6f0</loc><lastmod>2026-12-02</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://www.duckji.com/popups/pilgrimage/detail/?id=pc-c7b9cb372e</loc><lastmod>2026-12-04</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://www.duckji.com/popups/pilgrimage/detail/?id=pc-caa550ee17</loc><lastmod>2026-12-04</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://www.duckji.com/popups/pilgrimage/detail/?id=pc-d187ff170a</loc><lastmod>2026-12-04</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://www.duckji.com/popups/pilgrimage/detail/?id=pc-d20cad4916</loc><lastmod>2026-12-04</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://www.duckji.com/popups/pilgrimage/detail/?id=pc-d26ba5909f</loc><lastmod>2026-12-01</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://www.duckji.com/popups/pilgrimage/detail/?id=pc-dcf9f8d92c</loc><lastmod>2026-12-05</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://www.duckji.com/popups/pilgrimage/detail/?id=pc-e0dcd3f0b5</loc><lastmod>2026-12-04</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://www.duckji.com/popups/pilgrimage/detail/?id=pc-f12e1a487e</loc><lastmod>2026-12-04</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://www.duckji.com/popups/pilgrimage/detail/?id=pc-f39bc1894b</loc><lastmod>2026-12-04</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
 </urlset>

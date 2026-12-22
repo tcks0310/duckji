@@ -17,12 +17,12 @@ import { dp, isStoreProductId, useStoreProducts, type StoreProduct } from "@/lib
 // 가격·품절은 지금 판매 중인 상품 정보로 다시 보여 주고, 주문할 때 서버가 한 번 더 확인
 // 사주 맞춤 굿즈와 가격 공개 전·품절 상품은 아직 주문할 수 없어 주문에서 빠짐
 
-type CartGroup = { id: string; label: string; desc: string; href: string; items: CartItem[] }
+type CartGroup = { id: string; label: string; desc: string; href?: string; items: CartItem[] }
 
-// 담은 곳 구분: 사주 맞춤 굿즈(id custom-saju-..., 사주 화면에서 담음) / 나머지는 굿즈샵
+// 담은 곳 구분: 사주 맞춤 굿즈(id custom-saju-..., 예전 사주 캐릭터 화면에서 담음, 화면은 없어져 더 담을 곳 없음) / 나머지는 굿즈샵
 const GROUPS: Omit<CartGroup, "items">[] = [
   { id: "goods", label: "굿즈샵", desc: "덕지 굿즈샵 상품", href: "/store/goods/" },
-  { id: "saju", label: "사주 맞춤 굿즈", desc: "덕지 사주 캐릭터로 만드는 맞춤 제작 굿즈", href: "/play/saju/" },
+  { id: "saju", label: "사주 맞춤 굿즈", desc: "예전에 담은 맞춤 제작 굿즈 (지금은 주문할 수 없음)" },
 ]
 const groupOf = (item: CartItem) =>
   item.goods.id.startsWith("custom-saju") || item.goods.popupEventId === "custom-saju" ? "saju" : "goods"
@@ -131,9 +131,11 @@ export default function CartPage() {
                       </h2>
                       <p className="text-xs text-zinc-500">{g.desc}</p>
                     </div>
-                    <Link href={g.href} className="text-sm text-zinc-400 hover:text-white shrink-0">
-                      더 담으러 가기
-                    </Link>
+                    {g.href && (
+                      <Link href={g.href} className="text-sm text-zinc-400 hover:text-white shrink-0">
+                        더 담으러 가기
+                      </Link>
+                    )}
                   </div>
                   <ul className={`divide-y ${DIVIDE}`}>
                     {g.items.map((item) => (

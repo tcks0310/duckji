@@ -6,12 +6,11 @@ import { Crown, Medal, RefreshCw, Trophy } from "lucide-react"
 import { apiFetch } from "@/lib/api"
 
 // 덕지 사이트 안에서 기록하는 놀이 (미니게임 6개는 덕지게임 games.duckji.com 으로 옮김)
-export type MiniGameId = "saju-dice" | "quiz"
+export type MiniGameId = "saju-dice"
 
 export interface GameRankingRow {
   rank: number
   id: number
-  memberId: string | null
   playerName: string
   avatarUrl: string | null
   score: number
@@ -32,7 +31,6 @@ export const MINI_GAME_META: Record<
   { label: string; unit: string; href: string; accent: string }
 > = {
   "saju-dice": { label: "12지지 천운 주사위", unit: "점", href: "/play/saju-dice/", accent: "text-emerald-300" },
-  quiz: { label: "덕력 퀴즈", unit: "점", href: "/play/quiz/", accent: "text-violet-300" },
 }
 
 // 한 판 기록 (게임 랭킹 /api/games). 이름은 서버가 정함: 회원은 지금 닉네임, 비회원은 '익명 덕후'
