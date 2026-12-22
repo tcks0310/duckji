@@ -6,6 +6,7 @@ import Link from "next/link"
 import { MyPageShell } from "@/components/mypage/mypage-shell"
 import { useMemberPoints } from "@/lib/member-points"
 import { useIsApp } from "@/lib/app-mode"
+import { readKpnReturn } from "@/lib/kpn-pay"
 import { chargeDp, takeChargeReturn, type ChargeResult, type PayMethod } from "@/lib/dp-charge"
 
 // DP 충전 (/mypage/charge): 네이버 쿠키처럼 덕지 포인트를 돈으로 사는 페이지 (1 DP = 1원)
@@ -46,14 +47,14 @@ function ChargeBody() {
     if (r.status === "ok") {
       setNotice("")
       setDone(`${r.amount.toLocaleString()} DP 를 충전했어요. 보유 ${r.balance.toLocaleString()} DP`)
-    } else if (r.status === "pending") setNotice("결제창으로 이동하고 있어요.")
+    } else if (r.status === "pending") setNotice("결제창에서 결제를 이어 가 주세요.")
     else setNotice(r.status === "canceled" ? r.message : r.error)
   }
 
   // KPN 결제창에서 돌아온 경우(?kpn=1&paymentId=...)
   useEffect(() => {
     const q = new URLSearchParams(window.location.search)
-    const returned = q.get("kpn") === "1"
+    const returned = readKpnReturn() !== null
     // 결제창은 ?next 없이 이 페이지로 돌아오므로 결제 전에 기억해 둔 주소를 씀
     let back = safeNext(q.get("next"))
     try {

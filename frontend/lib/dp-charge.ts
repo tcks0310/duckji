@@ -1,5 +1,5 @@
 import { apiFetch } from "@/lib/api"
-import { clearKpnReturn, openKpnPayment, readKpnReturn } from "@/lib/kpn-pay"
+import { clearKpnReturn, closeKpnPopup, openKpnPayment, readKpnReturn, reserveKpnPopup } from "@/lib/kpn-pay"
 import { loadPoints } from "@/lib/member-points"
 
 // DP 충전 결제 (한국결제네트웍스 KPN 다이렉트, 1 DP = 1원)
@@ -39,8 +39,12 @@ export async function confirmCharge(paymentId: string): Promise<ChargeResult> {
 // purpose: 앱에서 굿즈·펀딩 결제 때 모자란 금액만 카드로 낼 때 (결제창 상품명이 '굿즈 주문'·'펀딩 참여'로 나옴, lib/card-pay.ts)
 // returnPath: 결제 뒤 돌아올 화면 (서버가 충전·굿즈 주문·펀딩 참여 화면만 허용, 아니면 충전 화면)
 export async function chargeDp(amount: number, payMethod: PayMethod, opts: { purpose?: "goods" | "funding"; returnPath?: string } = {}): Promise<ChargeResult> {
+  reserveKpnPopup()
   const o = await post("/api/users/me/points/charges", { amount, purpose: opts.purpose, returnPath: opts.returnPath })
-  if (!o.ok) return { status: "error", error: errorOf(o, "충전 주문을 만들지 못했어요.") }
+  if (!o.ok) {
+    closeKpnPopup()
+    return { status: "error", error: errorOf(o, "충전 주문을 만들지 못했어요.") }
+  }
   const err = await openKpnPayment(o.json.ticket, payMethod)
   if (err) return { status: "error", error: err }
   return { status: "pending" }
