@@ -189,15 +189,15 @@ export function IntegratedSearchBar({ onSearch }: IntegratedSearchBarProps) {
           {/* 검색창 (오른쪽 안에 AI 버튼). AI 를 켜면 같은 칸이 AI 대화 입력칸이 됨 */}
           <form onSubmit={handleSubmit} role={aiMode ? undefined : "search"}>
             <div
-              className={`relative flex items-stretch rounded-md border-2 bg-zinc-950 transition-colors ${
+              className={`relative flex items-stretch rounded-md border-2 bg-white dark:bg-zinc-950 transition-colors ${
                 isFocused ? "border-amber-300" : "border-amber-400/90 hover:border-amber-300"
               }`}
             >
-              <div className="flex items-center pl-3 sm:pl-4 pr-2 sm:pr-2.5 text-amber-400 shrink-0">
+              <div className="flex items-center pl-3 sm:pl-4 pr-2 sm:pr-2.5 text-amber-600 dark:text-amber-400 shrink-0">
                 {aiMode ? (
                   <img src="/images/characters/duckji.png" alt="" className="w-6 h-6 object-contain" />
                 ) : (
-                  <Search className="w-5 h-5 text-amber-400" />
+                  <Search className="w-5 h-5 text-amber-600 dark:text-amber-400" />
                 )}
               </div>
 
@@ -217,14 +217,14 @@ export function IntegratedSearchBar({ onSearch }: IntegratedSearchBarProps) {
                 onBlur={() => setTimeout(() => setIsFocused(false), 200)}
                 placeholder={aiMode ? "덕지에게 물어보세요" : "검색어를 입력해 주세요"}
                 aria-label={aiMode ? "덕지 AI에게 물어보기" : "통합 검색"}
-                className="w-full min-w-0 py-2.5 pr-2 text-base text-white placeholder-zinc-500 bg-transparent focus:outline-none font-medium [&::-webkit-search-cancel-button]:hidden"
+                className="w-full min-w-0 py-2.5 pr-2 text-base text-zinc-900 dark:text-white placeholder-zinc-500 bg-transparent focus:outline-none font-medium [&::-webkit-search-cancel-button]:hidden"
               />
 
               {query && (
                 <button
                   type="button"
                   onClick={handleClear}
-                  className="self-center p-1.5 mr-1.5 rounded bg-zinc-800/80 hover:bg-zinc-700 text-zinc-300 hover:text-white transition-colors cursor-pointer shrink-0"
+                  className="self-center p-1.5 mr-1.5 rounded bg-zinc-200 dark:bg-zinc-800/80 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white transition-colors cursor-pointer shrink-0"
                   title="지우기"
                   aria-label="지우기"
                 >
@@ -238,7 +238,7 @@ export function IntegratedSearchBar({ onSearch }: IntegratedSearchBarProps) {
                   type="submit"
                   disabled={!query.trim() || sending}
                   aria-label="보내기"
-                  className="self-center p-1.5 mr-1.5 rounded bg-amber-400 text-zinc-950 hover:bg-amber-300 disabled:bg-zinc-800 disabled:text-zinc-500 transition-colors shrink-0"
+                  className="self-center p-1.5 mr-1.5 rounded bg-amber-400 text-zinc-950 hover:bg-amber-300 disabled:bg-zinc-200 dark:disabled:bg-zinc-800 disabled:text-zinc-500 transition-colors shrink-0"
                 >
                   <ArrowUp className="w-4 h-4" />
                 </button>
@@ -246,7 +246,7 @@ export function IntegratedSearchBar({ onSearch }: IntegratedSearchBarProps) {
 
               {/* AI 버튼 (검색창 안 오른쪽): 누르면 이 자리에서 덕지 AI 와 대화, 다시 누르면 검색으로 */}
               <div className="relative group self-center mr-2 shrink-0 flex items-center">
-                <span aria-hidden className="w-px h-5 bg-zinc-800 mr-1.5" />
+                <span aria-hidden className="w-px h-5 bg-black/10 dark:bg-zinc-800 mr-1.5" />
                 <button
                   type="button"
                   onMouseDown={(e) => e.preventDefault()}
@@ -254,19 +254,19 @@ export function IntegratedSearchBar({ onSearch }: IntegratedSearchBarProps) {
                   aria-pressed={aiMode}
                   aria-label={aiMode ? "AI 대화 끄고 검색으로 돌아가기" : "덕지 AI와 대화하기"}
                   className={`flex items-center gap-1.5 px-1.5 py-1 rounded text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
-                    aiMode ? "text-amber-300" : "text-zinc-400 hover:text-zinc-100"
+                    aiMode ? "text-amber-600 dark:text-amber-300" : "text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100"
                   }`}
                 >
                   <MessageCircle className={`w-4 h-4 ${aiMode ? "fill-amber-300/25" : ""}`} />
-                  <span>AI 대화</span>
+                  <span>AI</span>
                 </button>
                 {!aiMode && (
                   <div
                     role="tooltip"
-                    className="pointer-events-none absolute right-0 top-full mt-3 w-64 p-3 rounded-md bg-zinc-950 border border-zinc-700 shadow-xl shadow-black/60 text-xs text-zinc-200 z-[60] opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-opacity"
+                    className="pointer-events-none absolute right-0 top-full mt-3 w-64 p-3 rounded-md bg-white dark:bg-zinc-950 border border-black/10 dark:border-white/15 shadow-xl shadow-black/10 dark:shadow-black/60 text-xs text-zinc-800 dark:text-zinc-200 z-[60] opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-opacity"
                   >
-                    <p className="font-bold text-amber-300 mb-1.5">누르면 덕지 AI와 대화해요</p>
-                    <ul className="space-y-1 text-zinc-300">
+                    <p className="font-bold text-amber-600 dark:text-amber-300 mb-1.5">누르면 덕지 AI와 대화해요</p>
+                    <ul className="space-y-1 text-zinc-600 dark:text-zinc-300">
                       {AI_CHAT_ABILITIES.map((a) => (
                         <li key={a.label}>· {a.hint}</li>
                       ))}
@@ -279,8 +279,8 @@ export function IntegratedSearchBar({ onSearch }: IntegratedSearchBarProps) {
 
           {/* 빈 칸을 누르면 실시간 인기 검색어 TOP 10 */}
           {showPopularDropdown && (
-            <div className="absolute top-full left-0 right-0 mt-1 p-3 sm:p-4 rounded-md bg-zinc-950 border border-zinc-700 shadow-xl shadow-black/60 z-50">
-              <div className="px-2 pb-2 mb-1 text-sm font-bold text-amber-400 flex items-center gap-1.5 border-b border-zinc-800">
+            <div className="absolute top-full left-0 right-0 mt-1 p-3 sm:p-4 rounded-md bg-white dark:bg-zinc-950 border border-black/10 dark:border-white/15 shadow-xl shadow-black/10 dark:shadow-black/60 z-50">
+              <div className="px-2 pb-2 mb-1 text-sm font-bold text-amber-600 dark:text-amber-400 flex items-center gap-1.5 border-b border-black/10 dark:border-white/10">
                 <TrendingUp className="w-4 h-4" />
                 <span>실시간 인기 검색어</span>
               </div>
@@ -297,9 +297,9 @@ export function IntegratedSearchBar({ onSearch }: IntegratedSearchBarProps) {
                       <a
                         href={`/search/?q=${encodeURIComponent(item.target)}`}
                         onMouseDown={(e) => e.preventDefault()}
-                        className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded text-left text-sm text-zinc-200 hover:text-white hover:bg-zinc-900 transition-colors"
+                        className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded text-left text-sm text-zinc-800 dark:text-zinc-200 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-900 transition-colors"
                       >
-                        <span className={`w-4 text-center font-bold ${item.rank <= 3 ? "text-amber-400" : "text-zinc-500"}`}>{item.rank}</span>
+                        <span className={`w-4 text-center font-bold ${item.rank <= 3 ? "text-amber-600 dark:text-amber-400" : "text-zinc-500"}`}>{item.rank}</span>
                         <span className="truncate">{item.target}</span>
                       </a>
                     </li>
@@ -311,7 +311,7 @@ export function IntegratedSearchBar({ onSearch }: IntegratedSearchBarProps) {
 
           {/* 입력하는 동안 미리 보는 덕지 안 결과. Enter 나 '전체 결과 보기'는 검색 결과 페이지로 */}
           {showSuggestDropdown && (
-            <div className="absolute top-full left-0 right-0 mt-1 rounded-md bg-zinc-950 border border-zinc-700 shadow-xl shadow-black/60 z-50 overflow-hidden">
+            <div className="absolute top-full left-0 right-0 mt-1 rounded-md bg-white dark:bg-zinc-950 border border-black/10 dark:border-white/15 shadow-xl shadow-black/10 dark:shadow-black/60 z-50 overflow-hidden">
               {site.loading && suggestions.length === 0 ? (
                 <div className="px-4 py-5 text-sm text-zinc-400">덕지 안에서 찾는 중…</div>
               ) : suggestions.length === 0 ? (
@@ -323,11 +323,11 @@ export function IntegratedSearchBar({ onSearch }: IntegratedSearchBarProps) {
                       <a
                         href={sug.link}
                         onMouseDown={(e) => e.preventDefault()}
-                        className="flex items-center gap-3 px-4 py-2.5 hover:bg-zinc-900 transition-colors"
+                        className="flex items-center gap-3 px-4 py-2.5 hover:bg-zinc-100 dark:hover:bg-zinc-900 transition-colors"
                       >
-                        <span className="w-12 shrink-0 text-xs font-semibold text-amber-300">{sug.categoryLabel}</span>
+                        <span className="w-12 shrink-0 text-xs font-semibold text-amber-600 dark:text-amber-300">{sug.categoryLabel}</span>
                         <span className="min-w-0 flex-1">
-                          <span className="block text-sm font-semibold text-zinc-100 truncate">{sug.title}</span>
+                          <span className="block text-sm font-semibold text-zinc-900 dark:text-zinc-100 truncate">{sug.title}</span>
                           <span className="block text-xs text-zinc-400 truncate">{sug.subtitle}</span>
                         </span>
                       </a>
@@ -338,7 +338,7 @@ export function IntegratedSearchBar({ onSearch }: IntegratedSearchBarProps) {
               <a
                 href={`/search/?q=${encodeURIComponent(query.trim())}`}
                 onMouseDown={(e) => e.preventDefault()}
-                className="flex items-center justify-between gap-2 px-4 py-3 border-t border-zinc-800 bg-zinc-900 text-sm font-semibold text-zinc-100 hover:text-amber-300"
+                className="flex items-center justify-between gap-2 px-4 py-3 border-t border-black/10 dark:border-white/10 bg-zinc-50 dark:bg-zinc-900 text-sm font-semibold text-zinc-900 dark:text-zinc-100 hover:text-amber-600 dark:hover:text-amber-300"
               >
                 <span className="truncate">&lsquo;{query.trim()}&rsquo; 전체 검색 결과 보기</span>
                 <ArrowRight className="w-4 h-4 shrink-0" />
@@ -386,7 +386,7 @@ function PopularTicker({ items }: { items: MapRankingItem[] }) {
     return () => clearTimeout(t)
   }, [index, items.length])
 
-  const rankCls = (rank: number) => (rank <= 3 ? "text-amber-400" : "text-zinc-500")
+  const rankCls = (rank: number) => (rank <= 3 ? "text-amber-600 dark:text-amber-400" : "text-zinc-500")
 
   return (
     <div className="relative sm:w-48 shrink-0" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
@@ -397,14 +397,14 @@ function PopularTicker({ items }: { items: MapRankingItem[] }) {
         aria-label="실시간 인기 검색어 순위 보기"
         className="w-full flex items-center gap-2 px-1 sm:px-0 text-sm"
       >
-        <span className="flex items-center gap-1 shrink-0 text-xs font-bold text-amber-400">
+        <span className="flex items-center gap-1 shrink-0 text-xs font-bold text-amber-600 dark:text-amber-400">
           <TrendingUp className="w-4 h-4" />
           <span>실시간</span>
         </span>
         <span className="relative h-6 flex-1 min-w-0 overflow-hidden text-left">
           <ol className={animate ? "transition-transform duration-500 ease-out" : ""} style={{ transform: `translateY(-${index * 1.5}rem)` }}>
             {loop.map((item, i) => (
-              <li key={`${item.target}-${i}`} className="h-6 flex items-center gap-2 text-zinc-100 font-semibold">
+              <li key={`${item.target}-${i}`} className="h-6 flex items-center gap-2 text-zinc-900 dark:text-zinc-100 font-semibold">
                 <span className={`w-4 text-center font-bold ${rankCls(item.rank)}`}>{item.rank}</span>
                 <MarqueeText text={item.target} />
               </li>
@@ -416,8 +416,8 @@ function PopularTicker({ items }: { items: MapRankingItem[] }) {
 
       {open && (
         <div className="absolute inset-x-0 top-full pt-2 z-50">
-          <div className="p-2 rounded-md bg-zinc-950 border border-zinc-700 shadow-xl shadow-black/60">
-            <div className="px-1.5 pb-2 mb-1 text-sm font-bold text-amber-400 flex items-center gap-1.5 border-b border-zinc-800">
+          <div className="p-2 rounded-md bg-white dark:bg-zinc-950 border border-black/10 dark:border-white/15 shadow-xl shadow-black/10 dark:shadow-black/60">
+            <div className="px-1.5 pb-2 mb-1 text-sm font-bold text-amber-600 dark:text-amber-400 flex items-center gap-1.5 border-b border-black/10 dark:border-white/10">
               <TrendingUp className="w-4 h-4" />
               <span>실시간 인기 검색어</span>
             </div>
@@ -426,7 +426,7 @@ function PopularTicker({ items }: { items: MapRankingItem[] }) {
                 <li key={item.target}>
                   <a
                     href={`/search/?q=${encodeURIComponent(item.target)}`}
-                    className="flex items-center gap-2 px-1.5 py-1.5 rounded text-sm text-zinc-200 hover:text-white hover:bg-zinc-900 transition-colors"
+                    className="flex items-center gap-2 px-1.5 py-1.5 rounded text-sm text-zinc-800 dark:text-zinc-200 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-900 transition-colors"
                   >
                     <span className={`w-4 text-center font-bold ${rankCls(item.rank)}`}>{item.rank}</span>
                     <MarqueeText text={item.target} />

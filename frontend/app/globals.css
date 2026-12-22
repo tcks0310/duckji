@@ -281,3 +281,19 @@
     padding-bottom: calc(60px + env(safe-area-inset-bottom));
   }
 }
+
+/* 크리스마스 장식 전구(components/effects/christmas-garland.tsx)·홈 아래 눈 쌓인 땅(components/home/winter-ground.tsx) */
+.winter-snow-shade { stop-color: #dce7f3; }
+.dark .winter-snow-shade { stop-color: #c3d1e3; }
+/* 라이트(흰 바탕)에서 쌓인 눈 윤곽이 보이게 옅은 하늘색 테두리 */
+.winter-snow-edge { stroke: #c4d4e6; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.dark .winter-snow-edge { stroke: none; }
+.dark .winter-front-drift { fill: #eef3fa; }
+.winter-bulb { animation: winter-bulb 2.2s ease-in-out infinite; }
+@keyframes winter-bulb {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .winter-bulb { animation: none; opacity: 0.9; }
+}

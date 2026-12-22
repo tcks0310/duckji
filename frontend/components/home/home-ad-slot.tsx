@@ -73,19 +73,19 @@ function ApplyButton({ slot, compact }: { slot: AdPlacement; compact?: boolean }
 }
 
 // 광고 글 (제목·설명·바로가기). 사진 크기와 상관없이 칸 크기는 그대로고, 넘치는 글은 줄임표로 자름
-function AdText({ ad, className = "", bodyClamp = "line-clamp-4" }: { ad: AdView; className?: string; bodyClamp?: string }) {
+function AdText({ ad, className = "", bodyClamp = "line-clamp-4", themed }: { ad: AdView; className?: string; bodyClamp?: string; themed?: boolean }) {
   if (!ad.title && !ad.body) return null
   return (
     <div className={`min-w-0 space-y-1 ${className}`}>
-      {ad.title && <p className="text-sm font-bold text-zinc-100 leading-snug line-clamp-2 break-keep">{ad.title}</p>}
-      {ad.body && <p className={`text-xs text-zinc-400 leading-relaxed whitespace-pre-line break-keep ${bodyClamp}`}>{ad.body}</p>}
+      {ad.title && <p className={`text-sm font-bold ${themed ? "text-zinc-900 dark:text-zinc-100" : "text-zinc-100"} leading-snug line-clamp-2 break-keep`}>{ad.title}</p>}
+      {ad.body && <p className={`text-xs ${themed ? "text-zinc-600 dark:text-zinc-400" : "text-zinc-400"} leading-relaxed whitespace-pre-line break-keep ${bodyClamp}`}>{ad.body}</p>}
       {ad.linkUrl && (
         <a
           href={ad.linkUrl}
           target={ad.linkNewTab ? "_blank" : undefined}
           rel={ad.linkNewTab ? "noopener noreferrer sponsored" : "sponsored"}
           onClick={() => ad.id > 0 && recordNoticeEvent(ad.id, "click")}
-          className="inline-block pt-0.5 text-xs font-semibold text-amber-300 hover:text-amber-200"
+          className={`inline-block pt-0.5 text-xs font-semibold ${themed ? "text-amber-600 dark:text-amber-300" : "text-amber-300 hover:text-amber-200"}`}
         >
           {ad.linkLabel || "자세히 보기"} →
         </a>
@@ -140,41 +140,28 @@ export function WingAdSlot({ slot, className = "", preview }: { slot: "ad_left" 
 // 홈 아래 가로 광고 칸 (본문 끝, 푸터 위). 높이는 고정. 글은 왼쪽 일정 폭, 사진은 남은 칸 안에 잘리지 않게 원래 비율로 들어감
 // 글 없이 사진만 건 광고는 칸 전체에 사진만 보여 줌
 export function BottomAdSlot({ className = "", preview }: { className?: string; preview?: PublicSiteNotice | null }) {
+  // 홈 아래 가로 광고 (hj 12-22): 테두리 없이 높이를 고정해 자리를 늘 확보. 라이트/다크를 따름
   const live = useHomeAds("ad_bottom")
   const ad = useRotation(preview !== undefined ? NO_ADS : live.ads) || (preview ?? null)
   const hasText = !!ad && !!(ad.title || ad.body)
 
   return (
     <section aria-label="광고 (아래)" className={`w-full ${className}`}>
-      {ad ? (
-        <div className="space-y-2">
-          <div className="flex items-stretch gap-4 h-36 sm:h-40 rounded-2xl border border-zinc-800 bg-zinc-950/90 overflow-hidden">
-            {hasText && <AdText ad={ad} bodyClamp="line-clamp-2" className="w-[38%] sm:w-[24%] lg:w-[20%] max-w-[17rem] shrink-0 self-center py-3 pl-4 overflow-hidden" />}
-            <AdImage
-              ad={ad}
-              className="block h-full flex-1 min-w-0 py-2 px-2"
-              imgClassName="w-full h-full object-contain"
-            />
-          </div>
-          <div className="flex items-center justify-between text-[11px] text-zinc-500">
-            <span>AD · 광고</span>
-            <a href={applyHref("ad_bottom")} className="hover:text-emerald-300 underline underline-offset-4">
-              광고 제휴 문의
-            </a>
-          </div>
-        </div>
-      ) : (
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 h-36 sm:h-40 rounded-2xl border border-dashed border-zinc-800 bg-zinc-950/80 px-5">
-          <div className="text-center sm:text-left space-y-1 pt-5 sm:pt-0">
-            <p className="text-[11px] font-bold text-zinc-500 uppercase tracking-wider">AD</p>
-            <p className="text-sm font-bold text-zinc-300">광고 자리</p>
-            <p className="text-xs text-zinc-500 break-keep">홈 아래 가로 배너 자리입니다. 행사·브랜드 광고를 걸어 보세요.</p>
-          </div>
-          <div className="pb-5 sm:pb-0">
-            <ApplyButton slot="ad_bottom" />
-          </div>
-        </div>
-      )}
+      <div className="flex items-stretch gap-4 h-36 sm:h-40 rounded-xl bg-black/[0.04] dark:bg-white/[0.05] overflow-hidden">
+        {ad ? (
+          <>
+            {hasText && <AdText ad={ad} themed bodyClamp="line-clamp-2" className="w-[38%] sm:w-[24%] lg:w-[20%] max-w-[17rem] shrink-0 self-center py-3 pl-4 overflow-hidden" />}
+            <AdImage ad={ad} className="block h-full flex-1 min-w-0" imgClassName="w-full h-full object-contain" />
+          </>
+        ) : (
+          <a href={applyHref("ad_bottom")} className="flex-1 flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-3 text-zinc-400 dark:text-zinc-500 hover:text-amber-600 dark:hover:text-amber-300 transition-colors">
+            <Megaphone className="w-4 h-4" />
+            <span className="text-sm font-bold">광고 자리</span>
+            <span className="text-xs">홈 아래 가로 배너 · 광고 제휴 문의</span>
+          </a>
+        )}
+      </div>
+      <p className="mt-1.5 text-[10px] tracking-wider text-zinc-400 dark:text-zinc-500">AD · 광고</p>
     </section>
   )
 }
@@ -253,5 +240,33 @@ export function PostBottomAdSlot({
         />
       </div>
     </section>
+  )
+}
+
+// 홈 좌·우 날개 광고 (hj 12-22): 넓은 화면(1536px 이상)에서 본문 양옆에 160×600 칸을 늘 비워 둠
+// 광고가 있든 없든 칸 크기·위치가 같아 본문 폭이 바뀌지 않음. 칸은 스크롤해도 메뉴 아래 같은 자리에 붙어 있음(sticky)
+// 테두리 없이 옅은 바탕만, 라이트/다크를 따름. 광고가 없으면 '광고 자리 · 광고 제휴 문의'만 작게
+export const WING_AD_W = 160
+export function HomeWingRail({ slot }: { slot: "ad_left" | "ad_right" }) {
+  const live = useHomeAds(slot)
+  const ad = useRotation(live.ads)
+  const side = slot === "ad_left" ? "왼쪽" : "오른쪽"
+  return (
+    <aside aria-label={`광고 (${side})`} className="hidden 2xl:block w-[160px] shrink-0">
+      <div className="sticky" style={{ top: "calc(var(--site-header-h, 64px) + 24px)" }}>
+        <div className="relative w-[160px] h-[600px] rounded-xl overflow-hidden bg-black/[0.04] dark:bg-white/[0.05]">
+          {ad ? (
+            <AdImage ad={ad} className="block w-full h-full" imgClassName="w-full h-full object-contain" />
+          ) : (
+            <a href={applyHref(slot)} className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 text-center px-4 text-zinc-400 dark:text-zinc-500 hover:text-amber-600 dark:hover:text-amber-300 transition-colors">
+              <Megaphone className="w-4 h-4" />
+              <span className="text-xs font-bold">광고 자리</span>
+              <span className="text-[11px]">광고 제휴 문의</span>
+            </a>
+          )}
+        </div>
+        <p className="mt-1.5 text-[10px] tracking-wider text-zinc-400 dark:text-zinc-500">AD · 광고</p>
+      </div>
+    </aside>
   )
 }

@@ -36,10 +36,10 @@ import { GroupFundingSection } from "@/components/community/group-funding-sectio
 import { Button } from "@/components/ui/button"
 
 // Home Revamp Components
-import { HomeFundingShowcase } from "@/components/home/home-funding-showcase"
-import { HomeShowcase } from "@/components/home/home-showcase"
+import { HomeFundingHotSection, HomeHotClipsSection, HomeTodaySection } from "@/components/home/home-showcase"
+import { HOME_CONTAINER } from "@/components/home/home-ui"
 import { IntegratedSearchBar } from "@/components/home/integrated-search-bar"
-import { AD_APPLY_HREF, BottomAdSlot, WingAdSlot } from "@/components/home/home-ad-slot"
+import { AD_APPLY_HREF, BottomAdSlot, HomeWingRail } from "@/components/home/home-ad-slot"
 import { PopupHero } from "@/components/portal/popup-hero"
 
 // 대분류 페이지(store·community·play)는 소분류 바로가기만, 소분류 페이지는 그 섹션 하나만 보여 줌
@@ -192,7 +192,7 @@ export function PortalPage({ view = "home" }: { view?: PortalView }) {
   }
 
   return (
-    <div className="min-h-screen bg-transparent text-zinc-100 flex flex-col selection:bg-amber-400 selection:text-black">
+    <div className={`min-h-screen text-zinc-100 flex flex-col selection:bg-amber-400 selection:text-black ${view === "home" ? "bg-white dark:bg-black" : "bg-transparent"}`}>
       {/* Top Navigation */}
       <Navbar
         activeTab={activeTab}
@@ -211,42 +211,26 @@ export function PortalPage({ view = "home" }: { view?: PortalView }) {
 
       {view === "home" && (
       <>
-      {/* 1. 상단 파노라마 와이드 레이아웃: 맨 위 통합검색 + 왼쪽 광고 + 가운데 큰 카드 + 오른쪽 광고 */}
-      <div className="w-full max-w-[1720px] mx-auto px-2 sm:px-4 lg:px-6 pt-24 sm:pt-28 lg:pt-32 pb-8">
-        {/* 맨 위 통합 검색창: 좌우 배너까지 이어지는 포털식 긴 검색창 */}
-        <section id="section-search" className="relative z-40 w-full mb-4 lg:mb-5">
-          <IntegratedSearchBar onSearch={(q) => setSearchQuery(q)} />
-        </section>
-
-        <div className="flex flex-col lg:flex-row items-start justify-center gap-4 lg:gap-5 xl:gap-6">
-          {/* 왼쪽 광고 자리 (1024px 이상, 좁으면 가운데 배너 아래로). 광고는 관리자 센터 › 공지 팝업·광고 배너 */}
-          <WingAdSlot slot="ad_left" className="hidden lg:block" />
-
-          {/* 중앙: 확장형 메인 인터페이스 (Hero Carousel + 네이버/구글 스타일 통합검색 + 3D 러너) */}
-          <div className="flex-1 min-w-0 w-full max-w-full xl:max-w-[1040px] 2xl:max-w-[1160px] flex flex-col items-center space-y-6">
-            {/* 가운데 큰 카드 5화면: 오늘의 덕지(날짜별 팝업·이벤트) · 지금 팝업 · 덕지순례 · 갤러리 인기글 · SNS 핫클립 (왼쪽 아래 동그라미로 바꿔 봄) */}
-            <section id="section-home-showcase" className="w-full">
-              <HomeShowcase popups={popupEvents} />
-            </section>
-
-            {/* 좁은 화면(1024px 미만): 좌우 칸을 옆이 아니라 배너 아래 가로 두 칸으로 */}
-            <section id="section-side-banners" className="lg:hidden w-full grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
-              <WingAdSlot slot="ad_left" />
-              <WingAdSlot slot="ad_right" />
-            </section>
-          </div>
-
-          {/* 오른쪽 광고 자리 (예전 AI 길라잡이 칸, 빠른 질문은 검색창 'AI 대화' 안으로 옮김) */}
-          <WingAdSlot slot="ad_right" className="hidden lg:block" />
+      {/* 홈 (hj 12-22): 가운데 본문(검색창 → 오늘의 덕지 → SNS 핫클립 → 덕지 펀딩 → 갤러리 인기글 → 아래 광고)은 모두 같은 틀(home-ui)
+          넓은 화면(1536px 이상)은 양옆에 160×600 광고 칸을 늘 확보해 두고, 광고가 있든 없든 본문 폭이 바뀌지 않음 */}
+      <div className="w-full 2xl:flex 2xl:justify-center 2xl:gap-8 2xl:px-6 pt-28 sm:pt-32 lg:pt-36 pb-4">
+        <HomeWingRail slot="ad_left" />
+        <div className="min-w-0 flex-1 2xl:max-w-[1400px] space-y-10 sm:space-y-12">
+          <section id="section-search" className={`relative z-[46] ${HOME_CONTAINER}`}>
+            <IntegratedSearchBar onSearch={(q) => setSearchQuery(q)} />
+          </section>
+          <HomeTodaySection popups={popupEvents} />
+          <HomeHotClipsSection />
+          <HomeFundingHotSection />
+          <div className={HOME_CONTAINER}><BottomAdSlot /></div>
         </div>
+        <HomeWingRail slot="ad_right" />
       </div>
-
-
       </>
       )}
 
       {/* Main Content Body */}
-      <main className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-20 w-full ${view === "home" ? "space-y-8 sm:space-y-10 pb-6" : "space-y-10 pt-28 pb-12 app-nav-offset"}`}>
+      <main className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-20 w-full ${view === "home" ? "pb-6" : "space-y-10 pt-28 pb-12 app-nav-offset"}`}>
         {/* 대분류 페이지: 제목 + 소분류 바로가기 */}
         {HUB_VIEWS.includes(view) && (
           <CategoryHeader groupId={view} />
@@ -353,11 +337,6 @@ export function PortalPage({ view = "home" }: { view?: PortalView }) {
 
         {/* 굿즈샵(store-goods)은 /store/goods 페이지가 직접 그림 (components/shop/goods-shop-*.tsx) */}
 
-        {/* 메인 대문과 하단 광고 사이: 대문 사이즈 덕지 펀딩 쇼케이스 */}
-        {view === "home" && <HomeFundingShowcase />}
-
-        {/* 홈 아래 광고 자리 (푸터 위) */}
-        {view === "home" && <BottomAdSlot />}
 
       </main>
 

@@ -16,14 +16,9 @@ interface Flake {
   sparkle: boolean
 }
 
-const FAIRY_COLORS = [
-  "bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.85)]",
-  "bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.85)]",
-  "bg-sky-200 shadow-[0_0_8px_rgba(186,230,253,0.85)]",
-  "bg-rose-400 shadow-[0_0_8px_rgba(251,113,133,0.85)]",
-  "bg-white shadow-[0_0_8px_rgba(255,255,255,0.9)]",
-]
 
+// 사이트 배경에 눈이 내림. 상단 메뉴(z-50)보다 아래(z-40)라 눈은 메뉴 아래로만 보임
+// 라이트 모드(흰 바탕)에서는 눈송이를 옅은 하늘색으로 그려서 보이게 함
 export function ChristmasSnowEffect() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
 
@@ -74,6 +69,7 @@ export function ChristmasSnowEffect() {
 
     const drawFrame = () => {
       ctx.clearRect(0, 0, w, h)
+      const light = document.documentElement.classList.contains("light")
       for (let i = 0; i < flakes.length; i++) {
         const f = flakes[i]
         if (!reducedMotion) {
@@ -92,15 +88,15 @@ export function ChristmasSnowEffect() {
         ctx.globalAlpha = f.alpha
         if (f.sparkle) {
           const grad = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r * 2.2)
-          grad.addColorStop(0, "rgba(255, 255, 255, 0.95)")
-          grad.addColorStop(0.45, "rgba(224, 242, 254, 0.55)")
-          grad.addColorStop(1, "rgba(224, 242, 254, 0)")
+          grad.addColorStop(0, light ? "rgba(147, 176, 212, 0.95)" : "rgba(255, 255, 255, 0.95)")
+          grad.addColorStop(0.45, light ? "rgba(170, 196, 228, 0.55)" : "rgba(224, 242, 254, 0.55)")
+          grad.addColorStop(1, light ? "rgba(170, 196, 228, 0)" : "rgba(224, 242, 254, 0)")
           ctx.fillStyle = grad
           ctx.beginPath()
           ctx.arc(f.x, f.y, f.r * 2.2, 0, Math.PI * 2)
           ctx.fill()
         } else {
-          ctx.fillStyle = "#f8fafc"
+          ctx.fillStyle = light ? "#a8bfdb" : "#f8fafc"
           ctx.beginPath()
           ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2)
           ctx.fill()
@@ -139,25 +135,11 @@ export function ChristmasSnowEffect() {
         }}
       />
 
-      {/* 상단 최상단 크리스마스 전구 가랜드 (초슬림, 클릭 방해 없음) */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed top-0 inset-x-0 z-[65] flex items-center justify-around px-3 h-2.5 overflow-hidden"
-      >
-        {Array.from({ length: 18 }).map((_, idx) => (
-          <span
-            key={idx}
-            className={`w-1.5 h-1.5 rounded-full xmas-twinkle ${FAIRY_COLORS[idx % FAIRY_COLORS.length]}`}
-            style={{ animationDelay: `${(idx % 5) * 0.45}s` }}
-          />
-        ))}
-      </div>
-
       {/* 전역 눈 내리는 캔버스 */}
       <canvas
         ref={canvasRef}
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-[55]"
+        className="pointer-events-none fixed inset-0 z-40"
       />
     </>
   )
