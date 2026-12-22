@@ -31,9 +31,10 @@ interface HomePaneProps {
   onGoTab: (tab: TabId) => void;
   onPostReview: (text: string) => void;
   onDeleteReview: (id: string) => void;
+  onReportReview?: (id: string) => void;
 }
 
-export function HomePane({ viewer, news, counts, reviews, viewerName, viewerIlchonName, onGoTab, onPostReview, onDeleteReview }: HomePaneProps) {
+export function HomePane({ viewer, news, counts, reviews, viewerName, viewerIlchonName, onGoTab, onPostReview, onDeleteReview, onReportReview }: HomePaneProps) {
   const [text, setText] = useState('');
   const [now, setNow] = useState(0);
   useEffect(() => setNow(Date.now()), []);
@@ -103,6 +104,11 @@ export function HomePane({ viewer, news, counts, reviews, viewerName, viewerIlch
               {viewer === 'owner' || review.mine ? (
                 <button type="button" className="del" onClick={() => onDeleteReview(review.id)} aria-label={`${review.fromName}의 덕메 한마디 지우기`}>
                   ✕
+                </button>
+              ) : null}
+              {onReportReview && !review.mine ? (
+                <button type="button" className="del" onClick={() => onReportReview(review.id)} aria-label={`${review.fromName}의 덕메 한마디 신고`}>
+                  신고
                 </button>
               ) : null}
             </li>

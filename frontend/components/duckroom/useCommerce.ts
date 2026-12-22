@@ -82,6 +82,7 @@ export interface CommerceHandlers {
   onBeg?: (request: BegRequest) => Promise<{ ok: boolean; message?: string }>;
   /** 미니어처 변환 같은 이용료 차감 */
   onSpend?: (request: SpendRequest) => Promise<CommerceResult>;
+  onBegDecline?: (begId: string) => void;
 }
 
 export type SpendOutcome = { status: 'ok' } | { status: 'insufficient'; shortfall: number } | { status: 'error'; message: string };
@@ -330,8 +331,9 @@ export function useCommerce(options: CommerceOptions) {
   const declineBeg = useCallback(
     (begId: string): void => {
       setBegs((prev) => prev.map((item) => (item.id === begId ? { ...item, status: 'declined' } : item)));
+      handlers?.onBegDecline?.(begId);
     },
-    [setBegs],
+    [setBegs, handlers],
   );
 
   const refreshNow = useCallback(() => setNow(Date.now()), []);

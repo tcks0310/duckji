@@ -1,14 +1,33 @@
 "use client"
 
 import * as React from "react"
-import { Suspense, useCallback, useEffect, useMemo, useState } from "react"
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import Link from "next/link"
 import { useSearchParams } from "next/navigation"
 import { Lock, LogIn, Sparkles, Store } from "lucide-react"
 import { DuckroomPage, type DuckroomHandlers } from "@/components/DuckroomPage"
 import { createMemoryStorage } from "@/components/duckroom/storage"
-import { DEMO_GOODS, DEMO_OWNER, type DuckroomOwner, type GoodsRecord, type LockedCollectionItem } from "@/data/duckroomData"
+import {
+  DEMO_GOODS,
+  DEMO_OWNER,
+  type AvatarLook,
+  type BegRecord,
+  type DiaryEntry,
+  type DuckroomOwner,
+  type GiftRecord,
+  type GoodsPost,
+  type GoodsRecord,
+  type GuestbookEntry,
+  type IlchonFriend,
+  type IlchonRequest,
+  type IlchonReview,
+  type LikeState,
+  type LockedCollectionItem,
+  type MiniatureRecord,
+  type PhotoRecord,
+} from "@/data/duckroomData"
 import { apiFetch } from "@/lib/api"
+import { uploadImageFile } from "@/lib/image-upload"
 import { loadPoints, useMemberPoints } from "@/lib/member-points"
 import { useStoreProducts } from "@/lib/store"
 
@@ -19,7 +38,45 @@ type RoomApiResponse = {
   state: Record<string, any>
   visits: { today: number; total: number }
   purchasedProductIds: number[]
+  social?: RoomSocial
+  viewer?: { id: string; name: string; look?: AvatarLook; requestPending: boolean } | null
 }
+
+type RoomSocial = {
+  isFriend: boolean
+  guestbook: GuestbookEntry[]
+  diary: DiaryEntry[]
+  photos: PhotoRecord[]
+  miniatures: MiniatureRecord[]
+  reviews: IlchonReview[]
+  friends: IlchonFriend[]
+  goodsLikes: Record<string, LikeState>
+  ilchonRequests?: IlchonRequest[]
+  gifts?: GiftRecord[]
+  begs?: BegRecord[]
+}
+
+type ApiResult = { ok: boolean; status: number; data: any; message: string }
+
+async function call(method: string, path: string, body?: unknown): Promise<ApiResult> {
+  try {
+    const res = await apiFetch(path, {
+      method,
+      headers: body === undefined ? undefined : { "Content-Type": "application/json" },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    })
+    const data = await res.json().catch(() => null)
+    if (res.status === 401 && typeof window !== "undefined") {
+      window.location.href = `/login/?next=${encodeURIComponent(window.location.pathname + window.location.search)}`
+    }
+    return { ok: res.ok && Boolean(data?.success), status: res.status, data, message: data?.error || (res.ok ? "" : "잠시 뒤 다시 해 주세요.") }
+  } catch {
+    return { ok: false, status: 0, data: null, message: "서버에 연결하지 못했어요. 잠시 뒤 다시 해 주세요." }
+  }
+}
+
+const blobFile = (blob: Blob, name: string) => new File([blob], name, { type: blob.type || "image/png" })
+const REPORT_LABEL = { guestbook: "방명록", review: "덕메 한마디", photo: "사진", photo_comment: "댓글" } as const
 
 export function DuckroomApp() {
   return (
@@ -82,6 +139,21 @@ function DuckroomInner() {
     loadRoom()
   }, [loadRoom])
 
+  // 방명록·덕메 등 기록만 다시 받아 옴 (화면은 그대로)
+  const refreshSocial = useCallback(async () => {
+    const endpoint = visitMemberId ? `/api/duckroom/member/${encodeURIComponent(visitMemberId)}` : "/api/duckroom/me"
+    const res = await call("GET", endpoint)
+    if (res.ok) setRoomData((prev) => (prev ? { ...prev, social: res.data.social, viewer: res.data.viewer ?? prev.viewer } : prev))
+  }, [visitMemberId])
+  const refreshSoon = useCallback(() => {
+    setTimeout(() => void refreshSocial(), 400)
+  }, [refreshSocial])
+
+  const roomId = roomData?.member.id ?? ""
+  const postsRef = useRef<GoodsPost[] | null>(null)
+  const commentsRef = useRef<Record<string, string> | null>(null)
+  const commentTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+
   // 회원 본인 상태 DB 저장 헬퍼
   const savePatch = useCallback(
     async (patch: Record<string, unknown>) => {
@@ -108,6 +180,83 @@ function DuckroomInner() {
       onStatusChange: (s) => void savePatch({ mood: s.mood, statusText: s.text, bubbleStyle: s.bubbleStyle }),
       onProfileChange: (p) => void savePatch({ intro: p.intro }),
       onBgmChange: (bgmTrack) => void savePatch({ bgmTrack }),
+      onGoodsComment: (goodsId, comment) => {
+        commentsRef.current = { ...(commentsRef.current ?? roomData?.state?.goodsComments ?? {}), [goodsId]: comment.slice(0, 200) }
+        if (commentTimer.current) clearTimeout(commentTimer.current)
+        commentTimer.current = setTimeout(() => void savePatch({ goodsComments: commentsRef.current }), 800)
+      },
+      onGoodsLike: (goodsId, _like, kind) => {
+        if (!kind || !roomId) return
+        void call("POST", `/api/duckroom/rooms/${roomId}/reactions`, { target: goodsId, kind })
+      },
+      onRoomReact: (friendId, kind) => void call("POST", `/api/duckroom/rooms/${encodeURIComponent(friendId)}/reactions`, { target: "room", kind }),
+      onGuestbookPost: (entry, targetRoom) =>
+        void call("POST", `/api/duckroom/rooms/${encodeURIComponent(targetRoom ?? roomId)}/guestbook`, { text: entry.text, secret: Boolean(entry.secret) }).then(refreshSoon),
+      onGuestbookDelete: (id) => void call("DELETE", `/api/duckroom/guestbook/${id}`).then(refreshSoon),
+      onGuestbookReply: (id, text) => void call("PUT", `/api/duckroom/guestbook/${id}/reply`, { text }).then(refreshSoon),
+      onDiarySave: (entry) => void call("POST", "/api/duckroom/me/diary", entry).then(refreshSoon),
+      onDiaryDelete: (id) => void call("DELETE", `/api/duckroom/me/diary/${id}`).then(refreshSoon),
+      onPhotoUpload: async (image, meta) => {
+        const url = await uploadImageFile("duckroom", blobFile(image, "photo.jpg"))
+        const res = await call("POST", "/api/duckroom/me/photos", { title: meta.title, folder: meta.folder, image: url })
+        if (!res.ok) throw new Error(res.message)
+        refreshSoon()
+        return { url }
+      },
+      onPhotoDelete: (id) => void call("DELETE", `/api/duckroom/me/photos/${id}`).then(refreshSoon),
+      onPhotoComment: (photoId, text) => void call("POST", `/api/duckroom/photos/${photoId}/comments`, { text }).then(refreshSoon),
+      onPhotoCommentDelete: (id) => void call("DELETE", `/api/duckroom/photo-comments/${id}`).then(refreshSoon),
+      onMiniatureCreate: async (record, png) => {
+        let url: string
+        try {
+          url = await uploadImageFile("duckroom", blobFile(png, "miniature.png"))
+        } catch (e) {
+          return { error: e instanceof Error ? e.message : "미니어처를 저장하지 못했어요" }
+        }
+        const res = await call("POST", "/api/duckroom/me/miniatures", { name: record.name, style: record.style, size: record.size, stand: record.stand, image: url })
+        if (res.data?.code === "insufficient_dp") return { insufficient: 1 }
+        if (!res.ok) return { error: res.message }
+        loadPoints()
+        return { id: res.data.id as string, url }
+      },
+      onMiniatureDelete: (id) => void call("DELETE", `/api/duckroom/me/miniatures/${id}`).then(refreshSoon),
+      onIlchonRequest: (req) =>
+        void call("POST", `/api/duckroom/rooms/${roomId}/ilchon-requests`, req).then((res) => {
+          if (!res.ok && typeof window !== "undefined" && res.status !== 401) window.alert(res.message)
+          refreshSoon()
+        }),
+      onIlchonAccept: (request, names) => void call("POST", `/api/duckroom/me/ilchon-requests/${request.id}/accept`, names).then(refreshSoon),
+      onIlchonDecline: (id) => void call("POST", `/api/duckroom/me/ilchon-requests/${id}/decline`).then(refreshSoon),
+      onIlchonBreak: (friendId) => void call("DELETE", `/api/duckroom/me/friends/${encodeURIComponent(friendId)}`).then(refreshSoon),
+      onIlchonReviewPost: (toFriendId, text) =>
+        void call("POST", `/api/duckroom/rooms/${encodeURIComponent(toFriendId === "owner" ? roomId : toFriendId)}/reviews`, { text }).then(refreshSoon),
+      onIlchonReviewDelete: (id) => void call("DELETE", `/api/duckroom/reviews/${id}`).then(refreshSoon),
+      onGift: async (req) => {
+        const res = await call("POST", "/api/duckroom/me/gifts", {
+          itemId: req.itemId,
+          to: req.toFriendId === "owner" ? roomId : req.toFriendId,
+          message: req.message,
+          begId: req.begId,
+        })
+        if (!res.ok) return { ok: false, message: res.message || "선물을 보내지 못했어요." }
+        loadPoints()
+        refreshSoon()
+        return { ok: true, message: res.data.message, wallet: { balance: Number(res.data.balance ?? 0), ledger: [] } }
+      },
+      onBeg: async (req) => {
+        const res = await call("POST", "/api/duckroom/me/begs", { itemId: req.itemId, to: req.toFriendId === "owner" ? roomId : req.toFriendId, message: req.message })
+        if (!res.ok) return { ok: false, message: res.message || "조르기를 보내지 못했어요." }
+        refreshSoon()
+        return { ok: true }
+      },
+      onBegDecline: (begId) => void call("POST", `/api/duckroom/me/begs/${begId}/decline`).then(refreshSoon),
+      onReport: (target) => {
+        if (typeof window === "undefined") return
+        if (!window.confirm(`이 ${REPORT_LABEL[target.kind]}을(를) 신고할까요? 운영팀이 확인 후 처리해요.`)) return
+        void call("POST", "/api/duckroom/reports", { targetType: target.kind, targetId: target.id, reason: "etc" }).then((res) => {
+          if (res.status !== 401) window.alert(res.ok ? res.data.message : res.message)
+        })
+      },
       onCharge: async () => {
         if (typeof window !== "undefined") window.location.href = "/mypage/charge/"
         return { ok: false, message: "DP 충전 페이지로 이동합니다." }
@@ -129,7 +278,7 @@ function DuckroomInner() {
         }
       },
     }),
-    [savePatch]
+    [savePatch, roomId, refreshSoon, roomData?.state?.goodsComments]
   )
 
   // 실제 덕지 스토어 판매 상품 + 회원 본인 구매 굿즈를 덕룸 굿즈·컬렉션으로 매핑
@@ -151,7 +300,7 @@ function DuckroomInner() {
         image: p.imageUrls?.[0] || "g594.png",
         slots: ["shelf", "desk", "floor"],
         comment: p.description?.slice(0, 60) || "덕지 스토어에서 구매한 공식 굿즈!",
-        likes: { envy: p.wishCount || 0, god: 0 },
+        likes: { envy: 0, god: 0 },
         verified: true,
       }))
 
@@ -223,8 +372,14 @@ function DuckroomInner() {
   }
 
   const st = roomData.state || {}
+  const social = roomData.social
   const owner: DuckroomOwner = {
     ...DEMO_OWNER,
+    level: st.duckjiLevel ?? 1,
+    friends: social?.friends.length ?? 0,
+    dp: 0,
+    openedAt: undefined,
+    favorite: typeof st.favorite === "string" && st.favorite ? st.favorite : undefined,
     name: roomData.member.name,
     handle: `@${roomData.member.id.slice(0, 12)}`,
     statusTitle: st.statusTitle || "덕질 중",
@@ -278,6 +433,26 @@ function DuckroomInner() {
         shareUrl={`https://www.duckji.com/community/duckroom/?member=${encodeURIComponent(roomData.member.id)}`}
         onBadgeEquip={(badgeId) => void savePatch({ equippedBadge: badgeId })}
         onBgmSourceChange={(bgmSource) => void savePatch({ bgmSource })}
+        guestbook={social?.guestbook}
+        diary={social?.diary}
+        photos={social?.photos}
+        miniatures={social?.miniatures}
+        friends={social?.friends}
+        ilchonRequests={social?.ilchonRequests}
+        ilchonReviews={social?.reviews}
+        gifts={social?.gifts}
+        begs={social?.begs}
+        goodsLikes={social?.goodsLikes}
+        goodsComments={st.goodsComments}
+        viewerName={roomData.viewer?.name ?? "손님"}
+        viewerLook={roomData.viewer?.look}
+        viewerIsIlchon={Boolean(social?.isFriend)}
+        initialGoodsPosts={st.goodsPosts}
+        onGoodsPostCreate={(post) => {
+          const clean = { ...post, image: post.image.startsWith("data:") ? "" : post.image, shareToGallery: false }
+          postsRef.current = [clean, ...(postsRef.current ?? st.goodsPosts ?? [])].slice(0, 100)
+          void savePatch({ goodsPosts: postsRef.current })
+        }}
         storage={memoryStorage}
         handlers={handlers}
         showGuideOnFirstVisit={false}

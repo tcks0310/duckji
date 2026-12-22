@@ -173,10 +173,12 @@ interface PhotoSheetProps {
   onComment: (text: string) => void;
   onMakeMiniature: () => void;
   onDelete: () => void;
+  onDeleteComment?: (commentId: string) => void;
+  onReport?: (target: { kind: 'photo' | 'photo_comment'; id: string }) => void;
   onClose: () => void;
 }
 
-export function PhotoSheet({ viewer, viewerName, photo, assetBasePath, onComment, onMakeMiniature, onDelete, onClose }: PhotoSheetProps) {
+export function PhotoSheet({ viewer, viewerName, photo, assetBasePath, onComment, onMakeMiniature, onDelete, onDeleteComment, onReport, onClose }: PhotoSheetProps) {
   const [text, setText] = useState('');
   const [confirm, setConfirm] = useState(false);
   const [now, setNow] = useState(0);
@@ -207,6 +209,12 @@ export function PhotoSheet({ viewer, viewerName, photo, assetBasePath, onComment
             </button>
           )}
         </div>
+      ) : onReport ? (
+        <div className="dk-row wrap">
+          <button type="button" className="dk-btn sm" onClick={() => onReport({ kind: 'photo', id: photo.id })}>
+            사진 신고
+          </button>
+        </div>
       ) : null}
       <h4 className="dk-h3">댓글 {photo.comments.length}</h4>
       <ul className="dk-comments">
@@ -214,6 +222,16 @@ export function PhotoSheet({ viewer, viewerName, photo, assetBasePath, onComment
           <li key={comment.id}>
             <b>{comment.name}</b> {comment.text}
             <time>{now ? relativeTime(comment.at, now) : ''}</time>
+            {onDeleteComment && (viewer === 'owner' || comment.mine) ? (
+              <button type="button" className="del" onClick={() => onDeleteComment(comment.id)} aria-label="댓글 지우기">
+                ✕
+              </button>
+            ) : null}
+            {onReport && !comment.mine ? (
+              <button type="button" className="del" onClick={() => onReport({ kind: 'photo_comment', id: comment.id })} aria-label="댓글 신고">
+                신고
+              </button>
+            ) : null}
           </li>
         ))}
       </ul>

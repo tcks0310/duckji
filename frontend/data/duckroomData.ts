@@ -704,6 +704,8 @@ export interface IlchonFriend {
   room: FriendRoomState;
   /** 덕메 맺은 날 (YYYY-MM-DD) */
   since: string;
+  guestbook?: GuestbookEntry[];
+  reactions?: LikeState;
 }
 
 /** 받은 덕메 신청 */
@@ -772,6 +774,7 @@ export interface PhotoComment {
   name: string;
   text: string;
   at: number;
+  mine?: boolean;
 }
 
 export interface PhotoRecord {

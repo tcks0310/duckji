@@ -166,12 +166,13 @@ export interface DuckroomHandlers extends CommerceHandlers {
   onProfileChange?: (profile: { intro: string }) => void;
   onRoomSkinChange?: (skin: RoomSkin) => void;
   onGoodsComment?: (goodsId: string, comment: string) => void;
-  onGoodsLike?: (goodsId: string, like: LikeState) => void;
+  onGoodsLike?: (goodsId: string, like: LikeState, kind?: LikeKind) => void;
   onAvatarSave?: (look: AvatarLook) => void;
   onStatusChange?: (status: { mood: string; text: string; bubbleStyle: string }) => void;
   onHompySkinChange?: (skinId: string) => void;
   onBgmChange?: (trackId: string) => void;
-  onGuestbookPost?: (entry: GuestbookEntry) => void;
+  /** roomId: 덕메 방(파도타기)에 남길 때 그 덕메 id. 없으면 지금 보는 방 */
+  onGuestbookPost?: (entry: GuestbookEntry, roomId?: string) => void;
   onGuestbookDelete?: (entryId: string) => void;
   onGuestbookReply?: (entryId: string, text: string) => void;
   onDiarySave?: (entry: DiaryEntry) => void;
@@ -180,8 +181,13 @@ export interface DuckroomHandlers extends CommerceHandlers {
   onPhotoUpload?: (image: Blob, meta: { title: string; folder: string }) => Promise<{ url: string }>;
   onPhotoDelete?: (photoId: string) => void;
   onPhotoComment?: (photoId: string, text: string) => void;
+  onPhotoCommentDelete?: (commentId: string) => void;
+  /** 방명록·한마디·사진·사진 댓글 신고 */
+  onReport?: (target: { kind: 'guestbook' | 'review' | 'photo' | 'photo_comment'; id: string }) => void;
+  /** 덕메 방(파도타기) 리액션 */
+  onRoomReact?: (friendId: string, kind: LikeKind) => void;
   /** 미니어처 저장 — PNG를 서버에 올리고 URL을 돌려주면 그 URL을 씁니다 */
-  onMiniatureCreate?: (record: MiniatureRecord, png: Blob) => Promise<{ url?: string } | void>;
+  onMiniatureCreate?: (record: MiniatureRecord, png: Blob, price: number) => Promise<{ url?: string; id?: string; insufficient?: number; error?: string } | void>;
   onMiniatureDelete?: (miniId: string) => void;
   onIlchonAccept?: (request: IlchonRequest, names: { myNameForThem: string; theirNameForMe: string }) => void;
   onIlchonDecline?: (requestId: string) => void;
@@ -231,6 +237,10 @@ export interface DuckroomPageProps {
   photos?: PhotoRecord[];
   photoFolders?: string[];
   guestbook?: GuestbookEntry[];
+  /** 굿즈 리액션 집계 (서버) */
+  goodsLikes?: Record<string, LikeState>;
+  /** 굿즈 한줄 자랑 (서버) */
+  goodsComments?: Record<string, string>;
   friends?: IlchonFriend[];
   ilchonRequests?: IlchonRequest[];
   ilchonReviews?: IlchonReview[];
@@ -380,6 +390,8 @@ function DuckroomPageInner({
   photos: photosProp,
   photoFolders = PHOTO_FOLDERS,
   guestbook: guestbookProp,
+  goodsLikes: goodsLikesProp,
+  goodsComments: goodsCommentsProp,
   friends: friendsProp,
   ilchonRequests: requestsProp,
   ilchonReviews: reviewsProp,
@@ -556,8 +568,8 @@ function DuckroomPageInner({
   );
   const [hompySkin, setHompySkin] = usePersistedState<string>(storage, STORAGE_KEYS.hompySkin, hompySkinInitial, { onSaveError });
   const [bgmTrackId, setBgmTrackId] = usePersistedState<string>(storage, STORAGE_KEYS.bgmTrack, floorBgm, { onSaveError });
-  const [comments, setComments] = usePersistedState<Record<string, string>>(storage, STORAGE_KEYS.comments, EMPTY_RECORD, { onSaveError });
-  const [likes, setLikes] = usePersistedState<Record<string, LikeState>>(storage, STORAGE_KEYS.likes, EMPTY_LIKES, { onSaveError });
+  const [comments, setComments] = usePersistedState<Record<string, string>>(storage, STORAGE_KEYS.comments, goodsCommentsProp ?? EMPTY_RECORD, { onSaveError });
+  const [likes, setLikes] = usePersistedState<Record<string, LikeState>>(storage, STORAGE_KEYS.likes, goodsLikesProp ?? EMPTY_LIKES, { onSaveError });
   const [guestbook, setGuestbook] = usePersistedState<GuestbookEntry[]>(storage, STORAGE_KEYS.guestbook, guestbookInitial, { onSaveError });
   const [diary, setDiary] = usePersistedState<DiaryEntry[]>(storage, STORAGE_KEYS.diary, diaryInitial, { onSaveError });
   const [photos, setPhotos] = usePersistedState<PhotoRecord[]>(storage, STORAGE_KEYS.photos, photosInitial, { onSaveError });
@@ -752,7 +764,7 @@ function DuckroomPageInner({
   const addressPath = `duckji.com/${owner.handle.replace(/^@/, '')}/duckroom`;
 
   const copyAddress = useCallback((): void => {
-    const text = `https://${addressPath}`;
+    const text = shareUrl ?? `https://${addressPath}`;
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
       void navigator.clipboard.writeText(text).then(
         () => showToast('덕룸 주소를 복사했어요 ⧉'),
@@ -762,7 +774,7 @@ function DuckroomPageInner({
       showToast(text);
     }
     sfx.play('tap');
-  }, [addressPath, showToast, sfx]);
+  }, [addressPath, shareUrl, showToast, sfx]);
 
   const shareRoom = useCallback((): void => {
     const url = shareUrl ?? `https://${addressPath}`;
@@ -1067,7 +1079,7 @@ function DuckroomPageInner({
         mine: liked ? current.mine.replace(flag, '') : current.mine + flag,
       };
       setLikes((prev) => ({ ...prev, [record.id]: next }));
-      handlers?.onGoodsLike?.(record.id, next);
+      handlers?.onGoodsLike?.(record.id, next, kind);
     },
     [likeOf, setLikes, handlers],
   );
@@ -1075,6 +1087,28 @@ function DuckroomPageInner({
   /* ---------- 미니어처 ---------- */
   const createMiniature = useCallback(
     async (base: Omit<MiniatureRecord, 'id' | 'createdAt' | 'personalUseOnly'>, price: number): Promise<CreateOutcome> => {
+      if (handlers?.onMiniatureCreate) {
+        let record: MiniatureRecord = { ...base, id: makeId('mini'), createdAt: Date.now(), personalUseOnly: true };
+        try {
+          const blob = await (await fetch(record.image)).blob();
+          const result = await handlers.onMiniatureCreate(record, blob, price);
+          if (result?.insufficient) {
+            needCharge(result.insufficient);
+            return 'error';
+          }
+          if (!result?.id) {
+            showToast(result?.error ?? '미니어처를 저장하지 못했어요');
+            return 'error';
+          }
+          record = { ...record, id: result.id, image: result.url ?? record.image };
+        } catch {
+          showToast('미니어처를 저장하지 못했어요');
+          return 'error';
+        }
+        setMiniatures((prev) => [record, ...prev]);
+        lastMiniRef.current = record.id;
+        return 'ok';
+      }
       if (price > 0) {
         const paid = await commerce.spend(price, `미니어처 변환 · ${base.name}`, base.style);
         if (!paid) return 'error';
@@ -1084,21 +1118,12 @@ function DuckroomPageInner({
           return 'error';
         }
       }
-      let record: MiniatureRecord = { ...base, id: makeId('mini'), createdAt: Date.now(), personalUseOnly: true };
-      if (handlers?.onMiniatureCreate) {
-        try {
-          const blob = await (await fetch(record.image)).blob();
-          const result = await handlers.onMiniatureCreate(record, blob);
-          if (result && result.url) record = { ...record, image: result.url };
-        } catch {
-          showToast('서버 저장에 실패했어요. 이 브라우저에만 남겨둘게요');
-        }
-      }
+      const record: MiniatureRecord = { ...base, id: makeId('mini'), createdAt: Date.now(), personalUseOnly: true };
       setMiniatures((prev) => [record, ...prev]);
       lastMiniRef.current = record.id;
       return 'ok';
     },
-    [commerce, handlers, setMiniatures, showToast],
+    [commerce, handlers, setMiniatures, showToast, needCharge],
   );
 
   const placeLastMini = useCallback((): void => {
@@ -1119,7 +1144,13 @@ function DuckroomPageInner({
   /** 원스톱 자랑 — 자랑 글 등록 + 미니어처 바로 진열 + 덕지 갤러리 공유 */
   const handleGoodsPost = useCallback(
     (post: GoodsPost): void => {
-      const record: GoodsPost = { ...post, miniId: post.miniId ?? lastMiniRef.current ?? undefined };
+      const miniId = post.miniId ?? lastMiniRef.current ?? undefined;
+      const record: GoodsPost = {
+        ...post,
+        miniId,
+        image: miniatures.find((mini) => mini.id === miniId)?.image ?? post.image,
+        shareToGallery: demo ? post.shareToGallery : false,
+      };
       setGoodsPosts((prev) => [record, ...prev]);
       try {
         const result = onGoodsPostCreate?.(record);
@@ -1139,7 +1170,7 @@ function DuckroomPageInner({
       showToast(record.shareToGallery ? '자랑 글 등록! 덕지 갤러리에도 올라갔어요 ✨' : '자랑 글을 등록했어요 ✨');
       placeLastMini();
     },
-    [setGoodsPosts, onGoodsPostCreate, sfx, showToast, placeLastMini],
+    [setGoodsPosts, onGoodsPostCreate, sfx, showToast, placeLastMini, miniatures, demo],
   );
 
   /* ---------- 사진 ---------- */
@@ -1619,6 +1650,7 @@ function DuckroomPageInner({
                   setReviews((prev) => prev.filter((review) => review.id !== id));
                   handlers?.onIlchonReviewDelete?.(id);
                 }}
+                onReportReview={handlers?.onReport ? (id) => handlers.onReport?.({ kind: 'review', id }) : undefined}
               />
             ) : null}
 
@@ -1811,6 +1843,7 @@ function DuckroomPageInner({
                     handlers?.onGuestbookDelete?.(id);
                     showToast('지웠어요');
                   }}
+                  onReport={handlers?.onReport ? (id) => handlers.onReport?.({ kind: 'guestbook', id }) : undefined}
                   onReply={(id, text) => {
                     setGuestbook((prev) => prev.map((entry) => (entry.id === id ? { ...entry, reply: { text, at: Date.now() } } : entry)));
                     handlers?.onGuestbookReply?.(id, text);
@@ -2018,7 +2051,7 @@ function DuckroomPageInner({
           assetBasePath={assetBasePath}
           onComment={(text) => {
             setPhotos((prev) =>
-              prev.map((photo) => (photo.id === sheetPhoto.id ? { ...photo, comments: [...photo.comments, { id: makeId('pc'), name: viewerName, text, at: Date.now() }] } : photo)),
+              prev.map((photo) => (photo.id === sheetPhoto.id ? { ...photo, comments: [...photo.comments, { id: makeId('pc'), name: viewerName, text, at: Date.now(), mine: true }] } : photo)),
             );
             handlers?.onPhotoComment?.(sheetPhoto.id, text);
           }}
@@ -2034,6 +2067,15 @@ function DuckroomPageInner({
             setSheet(null);
             showToast('사진을 지웠어요');
           }}
+          onDeleteComment={
+            handlers?.onPhotoCommentDelete
+              ? (commentId) => {
+                  setPhotos((prev) => prev.map((photo) => (photo.id === sheetPhoto.id ? { ...photo, comments: photo.comments.filter((c) => c.id !== commentId) } : photo)));
+                  handlers.onPhotoCommentDelete?.(commentId);
+                }
+              : undefined
+          }
+          onReport={handlers?.onReport}
           onClose={closeSheet}
         />
       ) : null}
@@ -2096,11 +2138,12 @@ function DuckroomPageInner({
           assetBasePath={assetBasePath}
           viewerName={viewerName}
           viewerLook={look}
-          reactions={likes[`visit_${visitFriend.id}`] ?? { envy: 12, god: 5, mine: '' }}
-          guestbook={guestbook}
+          reactions={likes[`visit_${visitFriend.id}`] ?? visitFriend.reactions ?? (demo ? { envy: 12, god: 5, mine: '' } : { envy: 0, god: 0, mine: '' })}
+          guestbook={handlers?.onGuestbookPost ? visitFriend.guestbook ?? [] : guestbook}
           onReact={(kind) => {
             const key = `visit_${visitFriend.id}`;
-            const current = likes[key] ?? { envy: 12, god: 5, mine: '' };
+            const current = likes[key] ?? visitFriend.reactions ?? (demo ? { envy: 12, god: 5, mine: '' } : { envy: 0, god: 0, mine: '' });
+            handlers?.onRoomReact?.(visitFriend.id, kind);
             const flag = kind === 'envy' ? 'e' : 'g';
             const liked = current.mine.includes(flag);
             setLikes((prev) => ({
@@ -2116,8 +2159,8 @@ function DuckroomPageInner({
           }}
           onGuestbook={(text, secret) => {
             const entry: GuestbookEntry = { id: makeId('gb'), name: viewerName, text, createdAt: Date.now(), look: viewerLook, secret, mine: true };
-            setGuestbook((prev) => [entry, ...prev]);
-            handlers?.onGuestbookPost?.(entry);
+            if (handlers?.onGuestbookPost) handlers.onGuestbookPost(entry, visitFriend.id);
+            else setGuestbook((prev) => [entry, ...prev]);
             sfx.play('tap');
             showToast('방명록을 남겼어요 💌');
           }}
@@ -2138,7 +2181,7 @@ function DuckroomPageInner({
           onNext={randomSurf}
           onSurf={surf}
           onCopyAddress={() => {
-            const text = `https://duckji.com/${visitFriend.handle.replace(/^@/, '')}/duckroom`;
+            const text = shareUrl ? `${shareUrl.split('?')[0]}?member=${encodeURIComponent(visitFriend.handle.replace(/^@/, ''))}` : `https://duckji.com/${visitFriend.handle.replace(/^@/, '')}/duckroom`;
             if (typeof navigator !== 'undefined' && navigator.clipboard) void navigator.clipboard.writeText(text).then(() => showToast('덕메 덕룸 주소를 복사했어요'), () => showToast(text));
             else showToast(text);
           }}
