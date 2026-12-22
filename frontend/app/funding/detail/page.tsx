@@ -10,7 +10,7 @@ import { Footer } from "@/components/footer"
 import { ProfileLink, ProgressBar, StatusText, won } from "@/components/funding/funding-ui"
 import { OwnerPanel } from "@/components/funding/owner-panel"
 import { formatPostDate, memberHref } from "@/lib/community-api"
-import { getMyInfo, getSessionMember, type MyAddress } from "@/lib/member-auth"
+import { getMyInfo, type MyAddress } from "@/lib/member-auth"
 import { loadPoints, useMemberPoints } from "@/lib/member-points"
 import { useIsApp } from "@/lib/app-mode"
 import { cardAmountFor, payShortByCard, takeCardReturn } from "@/lib/card-pay"
@@ -66,6 +66,8 @@ function FundingDetail() {
       const p = await fundingService.getProjectById(id)
       setProject(p)
       setLiked(fundingService.isLiked(id))
+      // 서버가 주는 내 회원 공개 번호 (개설자·댓글 작성자 번호와 같은 종류)
+      setViewer(fundingService.viewerId ? { id: fundingService.viewerId } : null)
       if (p) {
         fundingService.getNotices(id).then(setNotices)
         fundingService.getComments(id).then(setComments)
@@ -79,7 +81,6 @@ function FundingDetail() {
 
   useEffect(() => {
     load()
-    getSessionMember().then((m) => setViewer(m ? { id: m.id } : null))
     const t = new URLSearchParams(window.location.search).get("tab")
     if (t === "manage" || t === "notices" || t === "comments" || t === "supporters") setTab(t)
   }, [load])
