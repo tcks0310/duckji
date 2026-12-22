@@ -10,6 +10,7 @@ import { fetchPrefs, savePrefs, type NotificationPrefs } from "@/lib/notificatio
 const TOGGLES: { key: keyof NotificationPrefs; label: string; description: string }[] = [
   { key: "popup", label: "팝업 소식", description: "찜하거나 알림 신청한 팝업의 오픈·마감 임박·기간 변경" },
   { key: "funding", label: "펀딩", description: "내가 연 펀딩의 진행 상황, 참여한 펀딩의 결과·새 공지" },
+  { key: "gallery", label: "커뮤니티 소식", description: "덕룸 방명록·댓글·덕메 신청·선물·조르기" },
   { key: "quietNight", label: "밤에는 알림 끄기", description: "밤 9시 ~ 아침 8시에는 앱 푸시를 보내지 않아요. 알림함에는 그대로 쌓여요." },
 ]
 
