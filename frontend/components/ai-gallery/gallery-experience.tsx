@@ -5,6 +5,7 @@
 
 import * as React from "react"
 import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react"
+import Link from "next/link"
 import { Canvas } from "@react-three/fiber"
 import {
   Award,
@@ -36,6 +37,7 @@ import {
   ROOM_AREA_M2,
   ROOM_AREA_PYEONG,
   STATIONS,
+  artworkBuyHref,
   ZONE_NAMES,
   routeBetween,
   useAiGalleryArtworks,
@@ -157,6 +159,17 @@ function Lightbox({ art, onClose }: { art: DisplayArtwork; onClose: () => void }
           <div className="text-white text-lg font-extrabold">{art.title}</div>
           <div className="text-zinc-400 text-sm">{art.artist}</div>
           {art.description && <p className="mt-2 text-zinc-300 text-sm max-w-2xl break-keep">{art.description}</p>}
+          {art.sale && (
+            <div className="mt-3 flex justify-center">
+              {art.sale.soldOut ? (
+                <span className="text-sm font-bold text-zinc-400">{art.sale.priceDp.toLocaleString()} DP · 품절</span>
+              ) : (
+                <Link href={artworkBuyHref(art.slot)} className="inline-flex items-center h-10 px-5 rounded-lg bg-white text-zinc-900 text-sm font-bold hover:bg-zinc-200">
+                  {art.sale.priceDp.toLocaleString()} DP 구매하기
+                </Link>
+              )}
+            </div>
+          )}
         </figcaption>
       </figure>
     </div>
@@ -460,16 +473,19 @@ export default function GalleryExperience() {
             <h2 className="mt-1 text-base font-extrabold leading-snug">{focused.title}</h2>
             <p className="text-xs text-zinc-500">{focused.artist}</p>
             {focused.description && <p className="mt-2 text-xs text-zinc-700 leading-relaxed line-clamp-2 sm:line-clamp-3 break-keep">{focused.description}</p>}
-            <button
-              type="button"
-              onClick={() => {
-                userInput()
-                setLightbox(focused)
-              }}
-              className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-amber-700 hover:text-amber-600"
-            >
-              <Expand className="w-3.5 h-3.5" /> 크게 보기
-            </button>
+            <div className="mt-3 flex items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  userInput()
+                  setLightbox(focused)
+                }}
+                className="inline-flex items-center gap-1 text-xs font-bold text-amber-700 hover:text-amber-600"
+              >
+                <Expand className="w-3.5 h-3.5" /> 크게 보기
+              </button>
+              {focused.sale && <SaleAction art={focused} onClick={userInput} />}
+            </div>
           </div>
         )}
 
@@ -673,6 +689,17 @@ function CtrlButton({ label, onClick, disabled, children }: { label: string; onC
   )
 }
 
+function SaleAction({ art, onClick }: { art: DisplayArtwork; onClick?: () => void }) {
+  if (!art.sale) return null
+  const price = `${art.sale.priceDp.toLocaleString()} DP`
+  if (art.sale.soldOut) return <span className="text-xs font-bold text-zinc-400">{price} · 품절</span>
+  return (
+    <Link href={artworkBuyHref(art.slot)} onClick={onClick} className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-zinc-900 text-white text-xs font-bold hover:bg-zinc-700">
+      {price} 구매하기
+    </Link>
+  )
+}
+
 function ArtCard({ art, active, onClick }: { art: DisplayArtwork; active: boolean; onClick: () => void }) {
   const [src, setSrc] = useState<string | null>(art.imageUrl)
   useEffect(() => {
@@ -687,6 +714,11 @@ function ArtCard({ art, active, onClick }: { art: DisplayArtwork; active: boolea
         <div className="text-[10px] font-bold text-zinc-500">No. {String(art.slot).padStart(2, "0")}</div>
         <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100 truncate group-hover:text-amber-700 dark:group-hover:text-amber-300">{art.title}</div>
         <div className="text-[10px] text-zinc-500 truncate">{art.artist}</div>
+        {art.sale && (
+          <div className={`mt-0.5 text-[10px] font-bold tabular-nums ${art.sale.soldOut ? "text-zinc-400" : "text-amber-700 dark:text-amber-300"}`}>
+            {art.sale.priceDp.toLocaleString()} DP{art.sale.soldOut ? " · 품절" : ""}
+          </div>
+        )}
       </div>
     </button>
   )

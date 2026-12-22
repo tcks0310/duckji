@@ -38,7 +38,7 @@ export async function confirmCharge(paymentId: string): Promise<ChargeResult> {
 // 충전 주문을 만들고 KPN 결제창으로 이동
 // purpose: 앱에서 굿즈·펀딩 결제 때 모자란 금액만 카드로 낼 때 (결제창 상품명이 '굿즈 주문'·'펀딩 참여'로 나옴, lib/card-pay.ts)
 // returnPath: 결제 뒤 돌아올 화면 (서버가 충전·굿즈 주문·펀딩 참여 화면만 허용, 아니면 충전 화면)
-export async function chargeDp(amount: number, payMethod: PayMethod, opts: { purpose?: "goods" | "funding"; returnPath?: string } = {}): Promise<ChargeResult> {
+export async function chargeDp(amount: number, payMethod: PayMethod, opts: { purpose?: "goods" | "funding" | "exhibition"; returnPath?: string } = {}): Promise<ChargeResult> {
   reserveKpnPopup()
   const o = await post("/api/users/me/points/charges", { amount, purpose: opts.purpose, returnPath: opts.returnPath })
   if (!o.ok) {

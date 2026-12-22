@@ -242,6 +242,11 @@ export function routeBetween(from: { x: number; z: number }, to: { x: number; z:
 }
 
 // ---------------- 작품 ----------------
+export interface ArtworkSale {
+  priceDp: number
+  soldOut: boolean
+  maxPerOrder: number
+}
 export interface AiGalleryArtwork {
   slot: number
   title: string
@@ -249,8 +254,9 @@ export interface AiGalleryArtwork {
   description: string
   imageUrl: string
   updatedAt: string
+  sale?: ArtworkSale | null
 }
-export type AiGalleryArtworkInput = Omit<AiGalleryArtwork, "slot" | "updatedAt">
+export type AiGalleryArtworkInput = Omit<AiGalleryArtwork, "slot" | "updatedAt" | "sale">
 
 // 화면에 거는 작품 (관리자가 올린 작품 또는 샘플)
 export interface DisplayArtwork {
@@ -260,6 +266,7 @@ export interface DisplayArtwork {
   description: string
   imageUrl: string | null // null 이면 샘플 (브라우저에서 그림)
   sample: boolean
+  sale: ArtworkSale | null
 }
 
 const SAMPLE_INFO: { title: string; desc: string }[] = [
@@ -302,6 +309,7 @@ export function sampleArtwork(slot: number): DisplayArtwork {
       description: "이터니티(IITERNITI) 멤버 사진이 전시될 2전시실 중앙 미디어 홀 전용 빈 액자입니다. 관리자 센터에서 바로 등록할 수 있습니다.",
       imageUrl: null,
       sample: true,
+      sale: null,
     }
   }
   if (isShowcaseSlot(slot)) {
@@ -314,6 +322,7 @@ export function sampleArtwork(slot: number): DisplayArtwork {
       description: `7~15cm 소형 작품을 2D로 진열하는 입구 ${isA ? "좌측" : "우측"} 유리 진열장 ${idx}번 자리`,
       imageUrl: null,
       sample: true,
+      sale: null,
     }
   }
   const info = SAMPLE_INFO[(slot - 1) % SAMPLE_INFO.length]
@@ -324,6 +333,7 @@ export function sampleArtwork(slot: number): DisplayArtwork {
     description: info.desc,
     imageUrl: null,
     sample: true,
+    sale: null,
   }
 }
 
@@ -331,7 +341,7 @@ export function buildDisplayArtworks(registered: AiGalleryArtwork[] | null): Dis
   return FRAME_SPOTS.map((spot) => {
     const a = registered?.find((r) => r.slot === spot.slot)
     return a
-      ? { slot: a.slot, title: a.title, artist: a.artist, description: a.description, imageUrl: a.imageUrl || null, sample: false }
+      ? { slot: a.slot, title: a.title, artist: a.artist, description: a.description, imageUrl: a.imageUrl || null, sample: false, sale: a.sale ?? null }
       : sampleArtwork(spot.slot)
   })
 }
@@ -373,6 +383,42 @@ export const swapAiGallerySlots = (fromSlot: number, toSlot: number) =>
     method: "POST",
     json: { fromSlot, toSlot },
   }).then((d) => resolveArtworkList(d.artworks))
+
+// ---------------- 작품 구매 (DP 결제, 실물 배송) ----------------
+export type GalleryOrderStatus = "paid" | "shipped" | "delivered" | "canceled"
+export const GALLERY_ORDER_STATUS_LABEL: Record<GalleryOrderStatus, string> = { paid: "결제 완료", shipped: "발송", delivered: "배송 완료", canceled: "취소·환불" }
+export interface GalleryRecipient {
+  name: string
+  phone: string
+  postcode: string
+  address: string
+  addressDetail: string
+}
+export interface GalleryOrder {
+  id: number
+  orderNo: string
+  status: GalleryOrderStatus
+  slot: number
+  title: string
+  artist: string
+  imageUrl: string
+  priceDp: number
+  quantity: number
+  totalDp: number
+  recipient: GalleryRecipient
+  requestNote: string
+  trackingNo: string
+  createdAt: string
+  shippedAt: string | null
+  canceledAt: string | null
+}
+export const artworkBuyHref = (slot: number) => `/community/exhibition/buy/?slot=${slot}`
+export const newOrderKey = () =>
+  typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID().replace(/-/g, "") : `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12)}`
+
+export const placeGalleryOrder = (input: { slot: number; quantity: number; requestKey: string; recipient: GalleryRecipient; requestNote: string }) =>
+  request<{ order: GalleryOrder; dpBalance: number | null }>("/api/exhibition/orders", { method: "POST", json: input })
+export const fetchMyGalleryOrders = () => request<{ orders: GalleryOrder[] }>("/api/exhibition/orders").then((d) => d.orders)
 
 // 공개 화면: 등록 작품을 받아 21자리 전체를 채운 목록 (서버 오류면 샘플로 전부 채움)
 export function useAiGalleryArtworks() {
