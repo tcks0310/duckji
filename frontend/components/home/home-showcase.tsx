@@ -294,9 +294,13 @@ function FundingCarousel() {
         ) : cur ? (
           <>
             <a href={cur.href} target={cur.external ? "_blank" : undefined} rel={cur.external ? "noopener noreferrer" : undefined} className="group absolute inset-0 block">
-              <picture className="block w-full h-full">
+              <picture aria-hidden className="absolute inset-0 block overflow-hidden">
                 {cur.mobileImageUrl && <source media="(max-width: 767px)" srcSet={cur.mobileImageUrl} />}
-                <img key={cur.key} src={cur.imageUrl} alt={cur.title} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.02]" />
+                <img key={`${cur.key}-bg`} src={cur.imageUrl} alt="" className="w-full h-full object-cover scale-110 blur-2xl opacity-70" />
+              </picture>
+              <picture className="relative block w-full h-full">
+                {cur.mobileImageUrl && <source media="(max-width: 767px)" srcSet={cur.mobileImageUrl} />}
+                <img key={cur.key} src={cur.imageUrl} alt={cur.title} className="w-full h-full object-contain transition-transform duration-700 group-hover:scale-[1.02]" />
               </picture>
               <span className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/80 via-black/40 to-transparent" />
               <span className="absolute left-14 bottom-5 sm:bottom-7 right-14 max-w-xl text-white">
