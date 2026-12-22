@@ -1,10 +1,12 @@
-# 프론트엔드 CI/CD: 검사·빌드 → main 이면 dev(dev.duckji.com) 버킷에 올리고 캐시 무효화
-# 운영(www.duckji.com) 배포는 이 레포에서 하지 않음 (운영 담당이 고른 커밋을 따로 올림)
+# 프론트엔드 CI/CD: 검사·빌드 → dev 브랜치면 dev(dev.duckji.com) 버킷에 올리고 캐시 무효화
+# 브랜치: dev = 새 작업(dev.duckji.com 에 자동 배포), main = 운영에 올릴 것만
+# 운영(www.duckji.com) 배포는 이 레포에서 하지 않음 (운영 담당이 main 의 커밋을 골라 따로 올림)
+# main 에 들어간 변경은 sync-dev.yml 이 dev 에 합치고 이 워크플로를 dev 에서 실행함
 name: frontend
 
 on:
   push:
-    branches: [main]
+    branches: [dev]
     paths: ["frontend/**", "package-lock.json", ".github/workflows/frontend.yml"]
   pull_request:
     paths: ["frontend/**", "package-lock.json", ".github/workflows/frontend.yml"]
@@ -44,7 +46,7 @@ jobs:
   # dev 버킷 업로드 + dev CloudFront 캐시 무효화 (API 는 dev 주소의 /api/* 로 → 운영 API)
   deploy:
     needs: build
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ENABLED != 'false'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/dev' && vars.AWS_DEPLOY_ENABLED != 'false'
     runs-on: ubuntu-latest
     environment: production
     steps:

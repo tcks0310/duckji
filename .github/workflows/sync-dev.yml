@@ -1,0 +1,42 @@
+# main(운영에 올릴 것) 변경을 dev 브랜치에도 합침 → dev.duckji.com 에도 같은 내용이 보이게
+# 반대 방향(dev → main)은 자동으로 하지 않음: 운영 담당이 보고 고른 것만 main 에 넣음
+# 같은 곳을 양쪽에서 다르게 고쳐 자동으로 못 합치면 실패로 표시하고 dev 는 그대로 둠
+name: sync-dev
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write # dev 브랜치에 push
+  actions: write # dev 배포(frontend) 실행. 기본 토큰으로 한 push 는 다른 워크플로를 깨우지 않아서 직접 실행함
+
+concurrency:
+  group: sync-dev
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: dev
+          fetch-depth: 0
+      - name: Merge main into dev
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          before=$(git rev-parse HEAD)
+          if ! git merge --no-edit -m "main 변경을 dev 에 합침" origin/main; then
+            echo "::error title=dev 에 합치지 못함::main 과 dev 가 같은 곳을 다르게 고쳤어요: $(git diff --name-only --diff-filter=U | tr '\n' ' ')"
+            exit 1
+          fi
+          if [ "$(git rev-parse HEAD)" = "$before" ]; then echo "이미 같은 내용"; exit 0; fi
+          git push origin HEAD:dev
+          if git diff --quiet "$before" HEAD -- frontend package-lock.json .github/workflows/frontend.yml; then echo "화면 변경 없음"; exit 0; fi
+          gh workflow run frontend.yml --ref dev
+        env:
+          GH_TOKEN: ${{ github.token }}
