@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react"
 import { LINE } from "@/components/shop/shop-ui"
+import Link from "next/link"
+import { artworkGoodsHref } from "@/lib/mall"
 import { fetchMyGalleryOrders, GALLERY_ORDER_STATUS_LABEL, type GalleryOrder, type GalleryOrderStatus } from "@/lib/ai-gallery"
 
 const STATUS_STYLE: Record<GalleryOrderStatus, string> = {
@@ -57,6 +59,11 @@ export function GalleryOrdersPanel() {
                   </div>
                 )}
                 {canceled && o.canceledAt && <div className="text-zinc-500">{fmtDate(o.canceledAt)} 취소 · DP 환불 완료</div>}
+                {!canceled && (
+                  <Link href={artworkGoodsHref(o.orderNo)} className="inline-block text-emerald-700 dark:text-emerald-300 underline underline-offset-4">
+                    이 작품으로 굿즈 만들기
+                  </Link>
+                )}
               </div>
               <div className="text-right shrink-0">
                 <span className="text-xs text-zinc-500 mr-2">결제</span>

@@ -38,8 +38,22 @@ type RoomApiResponse = {
   state: Record<string, any>
   visits: { today: number; total: number }
   purchasedProductIds: number[]
+  // 3D 갤러리에서 산 작품 (서버가 주문으로 확인, orderNo 는 방 주인에게만)
+  purchasedArtworks?: PurchasedArtwork[]
   social?: RoomSocial
   viewer?: { id: string; name: string; look?: AvatarLook; requestPending: boolean } | null
+}
+
+type PurchasedArtwork = {
+  id: string
+  orderNo: string | null
+  slot: number
+  title: string
+  artist: string
+  imageUrl: string
+  priceDp: number
+  quantity: number
+  purchasedAt: string
 }
 
 type RoomSocial = {
@@ -333,10 +347,30 @@ function DuckroomInner() {
         price: p.priceDp ?? 0,
       }))
 
-    // 아직 구매한 스토어 상품이 없는 신규 회원은 스타터 굿즈 2점으로 진열장 체험 가능
-    const finalGoods = ownedStoreGoods.length > 0 ? ownedStoreGoods : DEMO_GOODS.slice(0, 2)
+    // 3D 갤러리에서 산 작품: 그림은 벽, 진열장 작품(43번 이후 자리)은 선반·책상·바닥에
+    const artworkGoods: GoodsRecord[] = (roomData?.purchasedArtworks ?? [])
+      .filter((a) => a.imageUrl)
+      .map((a) => ({
+        id: `artwork-${a.id}`,
+        name: a.title,
+        option: "3D 갤러리 작품",
+        series: a.artist || "DUCKJI GALLERY",
+        price: a.priceDp,
+        quantity: a.quantity,
+        purchasedAt: a.purchasedAt,
+        orderNo: a.orderNo ?? "",
+        image: a.imageUrl,
+        slots: a.slot >= 43 ? ["shelf", "desk", "floor"] : ["wall", "shelf", "desk"],
+        comment: "3D 갤러리에서 구매한 작품이에요!",
+        likes: { envy: 0, god: 0 },
+        verified: true,
+      }))
+
+    // 아직 구매한 스토어 상품·작품이 없는 신규 회원은 스타터 굿즈 2점으로 진열장 체험 가능
+    const owned = [...artworkGoods, ...ownedStoreGoods]
+    const finalGoods = owned.length > 0 ? owned : DEMO_GOODS.slice(0, 2)
     return { goodsList: finalGoods, lockedList: lockedStoreItems }
-  }, [roomData?.purchasedProductIds, store.products])
+  }, [roomData?.purchasedProductIds, roomData?.purchasedArtworks, store.products])
 
   if (status === "loading") return <LoadingState />
 
@@ -418,7 +452,13 @@ function DuckroomInner() {
           <Sparkles className="w-3.5 h-3.5 text-amber-700 dark:text-amber-300" />
           <span>
             <strong className="text-zinc-900 dark:text-white">{roomData.member.name}</strong> 님의 전용 덕룸 (테스트 버전) · 스토어 구매 굿즈{" "}
-            <strong className="text-emerald-700 dark:text-emerald-300">{roomData.purchasedProductIds.length}종</strong> 연동됨
+            <strong className="text-emerald-700 dark:text-emerald-300">{roomData.purchasedProductIds.length}종</strong>
+            {roomData.purchasedArtworks?.length ? (
+              <>
+                {" "}· 3D 갤러리 작품 <strong className="text-emerald-700 dark:text-emerald-300">{roomData.purchasedArtworks.length}점</strong>
+              </>
+            ) : null}{" "}
+            연동됨
           </span>
         </div>
         <Link

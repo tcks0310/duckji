@@ -66,7 +66,7 @@ export function GoodsSheet({ viewer, goods, imageSrc, comment, likes, placed, on
         ) : null}
         <div>
           <dt>구매 인증</dt>
-          <dd className={goods.verified === false ? 'warn' : 'ok'}>{goods.verified === false ? '확인 필요' : '덕지샵 구매 확인'}</dd>
+          <dd className={goods.verified === false ? 'warn' : 'ok'}>{goods.verified === false ? '확인 필요' : goods.id.startsWith('artwork-') ? '3D 갤러리 구매 확인' : '덕지샵 구매 확인'}</dd>
         </div>
       </dl>
 

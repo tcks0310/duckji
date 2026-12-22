@@ -18,10 +18,12 @@ import {
   type MallItem,
   type QuoteCartItem,
   type SupplyType,
+  artworkGoodsHref,
 } from "@/lib/mall"
 
 // 스토어 › 덕지몰: 팝업스토어 집기·비품 렌탈/구매/맞춤제작 견적
 // 품목은 관리자가 올림 (backend b2b /api/b2b/mall/items). 견적함에 담아 /store/mall/quote 에서 신청
+// 3D 갤러리에서 산 작품으로 맞춤 굿즈 제작 신청은 /store/mall/artwork
 
 const STEPS = ["필요한 품목을 견적함에 담기", "견적 신청서에 일정·장소 적기", "담당자가 확인 후 견적서 보내기"]
 
@@ -131,6 +133,18 @@ export default function PopupMallPage() {
               </li>
             ))}
           </ol>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-black/10 dark:border-zinc-700 px-5 py-4">
+            <div className="space-y-0.5">
+              <p className="text-base font-semibold text-zinc-900 dark:text-white">구매한 작품으로 맞춤 굿즈 만들기</p>
+              <p className="text-sm text-zinc-500 dark:text-zinc-400 break-keep">3D 갤러리에서 구매한 작품의 디자인으로 아크릴 스탠드, 액자, 머그컵 같은 굿즈 제작을 신청할 수 있어요.</p>
+            </div>
+            <Link
+              href={artworkGoodsHref()}
+              className="shrink-0 inline-flex items-center justify-center px-4 py-2 rounded-full border border-black/15 dark:border-zinc-600 hover:border-black/30 dark:hover:border-zinc-400 text-zinc-900 dark:text-zinc-100 text-sm font-semibold"
+            >
+              제작 신청하기
+            </Link>
+          </div>
         </header>
 
         <div className="grid lg:grid-cols-[minmax(0,1fr)_300px] gap-8 items-start">
