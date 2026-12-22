@@ -14,6 +14,7 @@ import { searchAddress } from "@/lib/postcode"
 import { useIsApp } from "@/lib/app-mode"
 import { cardAmountFor, payShortByCard, takeCardReturn } from "@/lib/card-pay"
 import { ApiError } from "@/lib/community-api"
+import { GALLERY_SHIPPING_FEE_DP, GALLERY_SHIPPING_NOTICE } from "@/lib/gallery-shipping"
 import {
   fetchAiGalleryArtworks,
   newOrderKey,
@@ -127,7 +128,8 @@ function Buy() {
   const sale = art?.sale ?? null
   const maxQty = sale ? Math.max(1, sale.maxPerOrder) : 1
   const qty = Math.min(quantity, maxQty)
-  const total = sale ? sale.priceDp * qty : 0
+  const itemTotal = sale ? sale.priceDp * qty : 0
+  const total = itemTotal + (sale ? GALLERY_SHIPPING_FEE_DP : 0)
   const balance = points.balance
   const short = balance !== null && balance < total
   const selected = typeof choice === "number" ? addresses.find((a) => a.id === choice) : undefined
@@ -259,7 +261,7 @@ function Buy() {
                 </div>
                 <div className="mt-auto flex items-center justify-between gap-3">
                   {maxQty > 1 ? <QtyStepper value={qty} max={maxQty} onChange={setQuantity} small /> : <span className="text-sm text-zinc-500">1점</span>}
-                  <span className="text-base font-black text-zinc-900 dark:text-white tabular-nums">{dp(total)}</span>
+                  <span className="text-base font-black text-zinc-900 dark:text-white tabular-nums">{dp(itemTotal)}</span>
                 </div>
               </div>
             </section>
@@ -346,11 +348,37 @@ function Buy() {
                 )}
               </div>
             </section>
+
+            <section className={`${PANEL} p-4 sm:p-5 space-y-3`}>
+              <h2 className={sectionTitle}>배송·교환 안내</h2>
+              <ul className="space-y-2 text-sm text-zinc-700 dark:text-zinc-300 list-disc pl-5 leading-relaxed break-keep">
+                {GALLERY_SHIPPING_NOTICE.map((t) => (
+                  <li key={t}>{t}</li>
+                ))}
+                <li>
+                  자세한 내용은{" "}
+                  <Link href="/refund/" className="underline underline-offset-2 hover:text-zinc-900 dark:hover:text-white">
+                    환불 규정
+                  </Link>
+                  을 확인해 주세요.
+                </li>
+              </ul>
+            </section>
           </div>
 
           <aside className={`lg:sticky lg:top-28 ${PANEL} p-5 space-y-4`}>
             <h2 className={sectionTitle}>결제 금액</h2>
-            <div className="flex justify-between items-baseline">
+            <dl className="space-y-2.5 text-sm">
+              <div className="flex justify-between">
+                <dt className="text-zinc-500 dark:text-zinc-400">작품 금액</dt>
+                <dd className="text-zinc-800 dark:text-zinc-200 tabular-nums">{dp(itemTotal)}</dd>
+              </div>
+              <div className="flex justify-between">
+                <dt className="text-zinc-500 dark:text-zinc-400">배송비</dt>
+                <dd className="text-zinc-800 dark:text-zinc-200 tabular-nums">{dp(GALLERY_SHIPPING_FEE_DP)}</dd>
+              </div>
+            </dl>
+            <div className={`pt-4 border-t ${LINE} flex justify-between items-baseline`}>
               <span className="text-sm font-bold text-zinc-800 dark:text-zinc-200">총 결제 금액</span>
               <span className="text-2xl font-black text-amber-700 dark:text-amber-300 tabular-nums">{dp(total)}</span>
             </div>
@@ -390,7 +418,12 @@ function Buy() {
 
             <label className="flex items-start gap-2 text-xs text-zinc-500 dark:text-zinc-400 cursor-pointer leading-relaxed">
               <input type="checkbox" className="mt-0.5 w-4 h-4 accent-red-600 shrink-0" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
-              <span>구매할 작품과 배송지를 확인했고, {isApp ? "결제" : "DP 결제"}에 동의해요. 작품은 덕지가 배송지로 보내 드려요.</span>
+              <span>
+                구매할 작품과 배송지, 배송·교환 안내를 확인했고, {isApp ? "결제" : "DP 결제"}에 동의해요.{" "}
+                <Link href="/refund/" className="underline">
+                  환불 규정
+                </Link>
+              </span>
             </label>
             <button
               type="submit"
