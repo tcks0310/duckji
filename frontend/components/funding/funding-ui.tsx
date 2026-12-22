@@ -63,7 +63,7 @@ export function ProgressLine({ project }: { project: FundingProject }) {
       <ProgressBar percent={percent} />
       <div className="flex items-baseline justify-between gap-3 text-sm">
         <div className="flex items-baseline gap-2 min-w-0">
-          <span className="font-bold text-emerald-600 dark:text-emerald-300 tabular-nums">{percent}%</span>
+          <span className="font-bold text-emerald-700 dark:text-emerald-300 tabular-nums">{percent}%</span>
           <span className="text-zinc-500 dark:text-zinc-400 tabular-nums truncate">
             {project.targetAmount > 0 ? won(project.currentAmount) : `${project.currentCount.toLocaleString()}명`}
           </span>
@@ -92,7 +92,7 @@ export function FundingCard({
         {image ? (
           <img src={image} alt="" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
         ) : (
-          <div className="w-full h-full flex items-end p-4 bg-gradient-to-br from-emerald-900/40 to-zinc-50 dark:to-zinc-900">
+          <div className="w-full h-full flex items-end p-4 bg-gradient-to-br from-emerald-100 to-zinc-50 dark:from-emerald-900/40 dark:to-zinc-900">
             <span className="text-2xl font-bold text-zinc-900/80 dark:text-white/80 leading-tight line-clamp-3">{project.title}</span>
           </div>
         )}
@@ -112,7 +112,7 @@ export function FundingCard({
       </Link>
       <div className="space-y-1">
         <p className="text-xs text-zinc-500 dark:text-zinc-400 truncate">
-          <span className="text-emerald-600 dark:text-emerald-300">{fundingTypeLabel(project.type)}</span>
+          <span className="text-emerald-700 dark:text-emerald-300">{fundingTypeLabel(project.type)}</span>
           {project.topicName && <> · {project.topicName}</>}
           {place && <> · {place}</>}
         </p>
@@ -131,9 +131,9 @@ export function FundingCard({
 export function StatusText({ project }: { project: Pick<FundingProject, "status" | "endDate"> }) {
   const tone =
     project.status === "live" && !isPastDeadline(project)
-      ? "text-emerald-600 dark:text-emerald-300"
+      ? "text-emerald-700 dark:text-emerald-300"
       : project.status === "pending" || project.status === "preparing"
-        ? "text-amber-600 dark:text-amber-300"
+        ? "text-amber-700 dark:text-amber-300"
         : project.status === "rejected"
           ? "text-red-600 dark:text-red-300"
           : "text-zinc-500 dark:text-zinc-400"

@@ -69,7 +69,7 @@ export function InvitePanel() {
           <div className="flex flex-wrap items-center gap-3">
             <span className="font-mono text-xl font-bold tracking-[0.2em] text-zinc-900 dark:text-white">{data.code}</span>
             <button type="button" onClick={() => copy(data.code, "code")} className={button}>
-              {copied === "code" ? <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+              {copied === "code" ? <Check className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
               {copied === "code" ? "복사됨" : "ID 복사"}
             </button>
           </div>
@@ -81,7 +81,7 @@ export function InvitePanel() {
             <div className="text-sm text-zinc-700 dark:text-zinc-300 break-all sm:pt-2">{link}</div>
             <div className="mt-3 flex flex-wrap gap-2">
               <button type="button" onClick={() => copy(link, "link")} className={button}>
-                {copied === "link" ? <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                {copied === "link" ? <Check className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
                 {copied === "link" ? "복사됨" : "링크 복사"}
               </button>
               <button type="button" onClick={share} className={button}>

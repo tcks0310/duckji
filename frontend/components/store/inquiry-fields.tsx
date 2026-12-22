@@ -16,7 +16,7 @@ export function FieldLabel({ children, required, htmlFor }: { children: React.Re
   return (
     <label htmlFor={htmlFor} className="block text-sm font-semibold text-zinc-800 dark:text-zinc-200 mb-1.5">
       {children}
-      {required && <span className="text-amber-600 dark:text-amber-400 ml-0.5">*</span>}
+      {required && <span className="text-amber-700 dark:text-amber-400 ml-0.5">*</span>}
     </label>
   )
 }

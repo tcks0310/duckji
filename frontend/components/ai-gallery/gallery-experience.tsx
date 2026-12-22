@@ -536,7 +536,7 @@ export default function GalleryExperience() {
       {/* 작품 목록 */}
       <section className="space-y-3">
         <div className="flex items-end justify-between gap-2">
-          <h2 className="text-lg font-extrabold text-white">전시 작품 {FRAME_SPOTS.length}점</h2>
+          <h2 className="text-lg font-extrabold text-zinc-900 dark:text-white">전시 작품 {FRAME_SPOTS.length}점</h2>
           <p className="text-xs text-zinc-500">작품을 누르면 전시장 안 그 액자 앞으로 이동해요</p>
         </div>
         <div className="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-7 gap-3">
@@ -555,19 +555,19 @@ export default function GalleryExperience() {
       </section>
 
       {/* 공식 파트너: 주식회사 아이노브코리아 (AINOV KOREA) & 보유 특허/핵심 기술 */}
-      <section className="rounded-2xl border border-zinc-800 bg-gradient-to-br from-zinc-950 via-zinc-900/95 to-indigo-950/40 p-6 sm:p-8 shadow-xl space-y-6">
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-zinc-800/80 pb-5">
+      <section className="rounded-2xl border border-black/10 dark:border-zinc-800 bg-zinc-50 dark:bg-transparent dark:bg-gradient-to-br dark:from-zinc-950 dark:via-zinc-900/95 dark:to-indigo-950/40 p-6 sm:p-8 shadow-xl space-y-6">
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-black/10 dark:border-zinc-800/80 pb-5">
           <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 rounded-full bg-amber-400/15 border border-amber-400/35 px-3 py-1 text-[11px] font-extrabold tracking-wider text-amber-300">
+            <div className="inline-flex items-center gap-2 rounded-full bg-amber-400/15 border border-amber-400/35 px-3 py-1 text-[11px] font-extrabold tracking-wider text-amber-700 dark:text-amber-300">
               <Award className="w-3.5 h-3.5" />
               OFFICIAL TECHNOLOGY PARTNER
             </div>
-            <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight">
-              덕지(DUCKJI) × <span className="text-amber-300">주식회사 아이노브코리아 (AINOV KOREA)</span>
+            <h2 className="text-xl sm:text-2xl font-black text-zinc-900 dark:text-white tracking-tight">
+              덕지(DUCKJI) × <span className="text-amber-700 dark:text-amber-300">주식회사 아이노브코리아 (AINOV KOREA)</span>
             </h2>
-            <p className="text-sm text-zinc-300 max-w-3xl leading-relaxed break-keep">
+            <p className="text-sm text-zinc-700 dark:text-zinc-300 max-w-3xl leading-relaxed break-keep">
               덕지 갤러리는 AI(인공지능) · Innovation(혁신) · Vision(비전)을 결합한 아트테크 전문 기업{" "}
-              <strong className="text-white">아이노브코리아(AINOV KOREA)</strong>와의 공식 파트너십을 통해
+              <strong className="text-zinc-900 dark:text-white">아이노브코리아(AINOV KOREA)</strong>와의 공식 파트너십을 통해
               차세대 3D 가상 전시와 AI 도슨트 경험을 제공합니다.
             </p>
           </div>
@@ -575,7 +575,7 @@ export default function GalleryExperience() {
             href="https://www.ainov.kr"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-white text-zinc-950 hover:bg-amber-300 px-4 py-2.5 text-sm font-extrabold transition-colors shrink-0 self-start md:self-center"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 hover:bg-amber-300 px-4 py-2.5 text-sm font-extrabold transition-colors shrink-0 self-start md:self-center"
           >
             AINOV KOREA 공식 홈페이지
             <ExternalLink className="w-4 h-4" />
@@ -583,70 +583,70 @@ export default function GalleryExperience() {
         </div>
 
         <div className="space-y-3">
-          <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-widest text-indigo-300">
+          <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-widest text-indigo-700 dark:text-indigo-300">
             <Sparkles className="w-4 h-4" />
             AINOV KOREA 보유 특허 및 핵심 아트테크 기술
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="rounded-xl border border-amber-400/30 bg-zinc-900/80 p-4 sm:p-5 space-y-2">
+            <div className="rounded-xl border border-amber-400/30 bg-zinc-50/80 dark:bg-zinc-900/80 p-4 sm:p-5 space-y-2">
               <div className="flex items-center gap-2">
-                <div className="p-2 rounded-lg bg-amber-400/15 text-amber-300">
+                <div className="p-2 rounded-lg bg-amber-400/15 text-amber-700 dark:text-amber-300">
                   <Sparkles className="w-4 h-4" />
                 </div>
                 <div>
-                  <span className="text-[10px] font-extrabold text-amber-300 uppercase tracking-wider">핵심 특허 기술</span>
-                  <h3 className="text-base font-extrabold text-white">AI 3D 가상 도슨트 (AI Docent)</h3>
+                  <span className="text-[10px] font-extrabold text-amber-700 dark:text-amber-300 uppercase tracking-wider">핵심 특허 기술</span>
+                  <h3 className="text-base font-extrabold text-zinc-900 dark:text-white">AI 3D 가상 도슨트 (AI Docent)</h3>
                 </div>
               </div>
-              <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed break-keep">
+              <p className="text-xs sm:text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed break-keep">
                 인공지능 기반 3D 가상 도슨트가 전시 작품의 배경 서사, 작가 의도, 기법을 시공간 제약 없이
                 지능형으로 해설하고 관람객과 인터랙티브하게 소통하는 특허 기반 전시 가이드 기술입니다.
               </p>
             </div>
 
-            <div className="rounded-xl border border-zinc-800 bg-zinc-900/70 p-4 sm:p-5 space-y-2">
+            <div className="rounded-xl border border-black/10 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/70 p-4 sm:p-5 space-y-2">
               <div className="flex items-center gap-2">
-                <div className="p-2 rounded-lg bg-indigo-500/15 text-indigo-300">
+                <div className="p-2 rounded-lg bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">
                   <Layers className="w-4 h-4" />
                 </div>
                 <div>
-                  <span className="text-[10px] font-extrabold text-indigo-300 uppercase tracking-wider">공간 구축 기술</span>
-                  <h3 className="text-base font-extrabold text-white">3D 디지털 트윈 가상 전시장</h3>
+                  <span className="text-[10px] font-extrabold text-indigo-700 dark:text-indigo-300 uppercase tracking-wider">공간 구축 기술</span>
+                  <h3 className="text-base font-extrabold text-zinc-900 dark:text-white">3D 디지털 트윈 가상 전시장</h3>
                 </div>
               </div>
-              <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed break-keep">
+              <p className="text-xs sm:text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed break-keep">
                 오프라인 미술관·갤러리·팝업 공간을 웹 환경의 실감형 3D 디지털 트윈으로 정밀 구현하고,
                 실시간 조명·동선·쇼케이스를 연동해 몰입도 높은 가상 관람 경험을 제공합니다.
               </p>
             </div>
 
-            <div className="rounded-xl border border-zinc-800 bg-zinc-900/70 p-4 sm:p-5 space-y-2">
+            <div className="rounded-xl border border-black/10 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/70 p-4 sm:p-5 space-y-2">
               <div className="flex items-center gap-2">
-                <div className="p-2 rounded-lg bg-sky-500/15 text-sky-300">
+                <div className="p-2 rounded-lg bg-sky-500/15 text-sky-700 dark:text-sky-300">
                   <Cpu className="w-4 h-4" />
                 </div>
                 <div>
-                  <span className="text-[10px] font-extrabold text-sky-300 uppercase tracking-wider">AI 비전 · VFX</span>
-                  <h3 className="text-base font-extrabold text-white">AI 시각콘텐츠(VFX) &amp; 대형 미디어 연출</h3>
+                  <span className="text-[10px] font-extrabold text-sky-700 dark:text-sky-300 uppercase tracking-wider">AI 비전 · VFX</span>
+                  <h3 className="text-base font-extrabold text-zinc-900 dark:text-white">AI 시각콘텐츠(VFX) &amp; 대형 미디어 연출</h3>
                 </div>
               </div>
-              <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed break-keep">
+              <p className="text-xs sm:text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed break-keep">
                 AI 비전과 VFX 파이프라인을 결합해 대형 미디어 월, 버추얼 아티스트 콘텐츠, 인터랙티브
                 미디어 아트를 온·오프라인 전시 공간에 최적화하여 연출합니다.
               </p>
             </div>
 
-            <div className="rounded-xl border border-zinc-800 bg-zinc-900/70 p-4 sm:p-5 space-y-2">
+            <div className="rounded-xl border border-black/10 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/70 p-4 sm:p-5 space-y-2">
               <div className="flex items-center gap-2">
-                <div className="p-2 rounded-lg bg-emerald-500/15 text-emerald-300">
+                <div className="p-2 rounded-lg bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
                   <Building2 className="w-4 h-4" />
                 </div>
                 <div>
-                  <span className="text-[10px] font-extrabold text-emerald-300 uppercase tracking-wider">IP 비즈니스</span>
-                  <h3 className="text-base font-extrabold text-white">문화예술 · 콘텐츠 IP 공간 기획 및 브랜딩</h3>
+                  <span className="text-[10px] font-extrabold text-emerald-700 dark:text-emerald-300 uppercase tracking-wider">IP 비즈니스</span>
+                  <h3 className="text-base font-extrabold text-zinc-900 dark:text-white">문화예술 · 콘텐츠 IP 공간 기획 및 브랜딩</h3>
                 </div>
               </div>
-              <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed break-keep">
+              <p className="text-xs sm:text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed break-keep">
                 웹툰·애니메이션·현대미술·버추얼 아이돌 등 다양한 문화예술 IP를 전시·팝업·디지털
                 아카이브로 확장하는 온·오프라인 통합 공간 브랜딩 솔루션을 운영합니다.
               </p>
@@ -679,13 +679,13 @@ function ArtCard({ art, active, onClick }: { art: DisplayArtwork; active: boolea
     if (!art.imageUrl) setSrc(drawSampleArt(art.slot).toDataURL("image/jpeg", 0.7))
   }, [art.imageUrl, art.slot])
   return (
-    <button type="button" onClick={onClick} className={`group text-left rounded-xl overflow-hidden border bg-zinc-900/70 transition-all hover:-translate-y-0.5 ${active ? "border-amber-400" : "border-zinc-800 hover:border-zinc-600"}`}>
+    <button type="button" onClick={onClick} className={`group text-left rounded-xl overflow-hidden border bg-white dark:bg-zinc-900/70 transition-all hover:-translate-y-0.5 ${active ? "border-amber-400" : "border-black/10 dark:border-zinc-800 hover:border-black/15 dark:hover:border-zinc-600"}`}>
       <div className="aspect-[4/5] bg-[#f2f2f0] p-2 flex items-center justify-center">
         {src && <img src={src} alt={art.title} loading="lazy" className="max-w-full max-h-full object-contain shadow-md" />}
       </div>
       <div className="p-2">
         <div className="text-[10px] font-bold text-zinc-500">No. {String(art.slot).padStart(2, "0")}</div>
-        <div className="text-xs font-bold text-zinc-100 truncate group-hover:text-amber-300">{art.title}</div>
+        <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100 truncate group-hover:text-amber-700 dark:group-hover:text-amber-300">{art.title}</div>
         <div className="text-[10px] text-zinc-500 truncate">{art.artist}</div>
       </div>
     </button>

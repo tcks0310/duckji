@@ -238,7 +238,7 @@ function DetailContent() {
               <div className="pt-4 border-t border-black/10 dark:border-white/10 space-y-3">
                 <div className="flex justify-between text-sm">
                   <span className="text-zinc-700 dark:text-zinc-300 font-semibold">내 스탬프</span>
-                  <span className={isCompleted ? "text-emerald-600 dark:text-emerald-400 font-bold" : "text-zinc-900 dark:text-white font-semibold"}>
+                  <span className={isCompleted ? "text-emerald-700 dark:text-emerald-400 font-bold" : "text-zinc-900 dark:text-white font-semibold"}>
                     {isCompleted ? "완주했어요" : `${doneCount} / ${total}`}
                   </span>
                 </div>
@@ -248,7 +248,7 @@ function DetailContent() {
             ) : (
               <div className="pt-4 border-t border-black/10 dark:border-white/10 text-sm text-zinc-700 dark:text-zinc-300 flex items-center gap-3 flex-wrap">
                 <span>로그인하면 장소마다 스탬프를 찍고 진행이 저장돼요.</span>
-                <a href="/login" className="text-emerald-600 dark:text-emerald-400 font-semibold hover:underline">
+                <a href="/login" className="text-emerald-700 dark:text-emerald-400 font-semibold hover:underline">
                   로그인
                 </a>
               </div>
@@ -312,7 +312,7 @@ function DetailContent() {
               justStamped={justStamped}
               renderAction={(s) =>
                 visited.has(s.id) ? (
-                  <span className="inline-flex items-center gap-1 h-9 px-3 rounded-xl bg-emerald-900/50 text-emerald-300 text-sm font-semibold">
+                  <span className="inline-flex items-center gap-1 h-9 px-3 rounded-xl bg-emerald-50 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 text-sm font-semibold">
                     <Check className="w-4 h-4" />
                     도장 찍음
                   </span>
@@ -343,7 +343,7 @@ function DetailContent() {
           <div role="dialog" aria-modal="true" className="relative w-full max-w-sm rounded-2xl bg-zinc-50 dark:bg-zinc-900 border border-black/10 dark:border-zinc-700 p-6 text-center space-y-3">
             <h3 className="text-xl font-bold text-zinc-900 dark:text-white">완주했어요</h3>
             <p className="text-sm text-zinc-700 dark:text-zinc-300">{completed.title}의 모든 장소에 도장을 찍었어요.</p>
-            {completed.dp > 0 && <p className="text-base font-semibold text-amber-600 dark:text-amber-300">완주 보상 +{completed.dp.toLocaleString()} DP</p>}
+            {completed.dp > 0 && <p className="text-base font-semibold text-amber-700 dark:text-amber-300">완주 보상 +{completed.dp.toLocaleString()} DP</p>}
             <p className="text-sm text-zinc-500 dark:text-zinc-400">어땠는지 아래에 한줄평을 남겨 주세요.</p>
             <button
               type="button"
@@ -387,7 +387,7 @@ function Message({ text }: { text: string }) {
   return (
     <div className="py-16 text-center space-y-4">
       <p className="text-sm text-zinc-700 dark:text-zinc-300">{text}</p>
-      <Link href="/popups/pilgrimage/" className="text-sm text-emerald-600 dark:text-emerald-400 hover:underline">
+      <Link href="/popups/pilgrimage/" className="text-sm text-emerald-700 dark:text-emerald-400 hover:underline">
         목록으로
       </Link>
     </div>

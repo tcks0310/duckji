@@ -20,7 +20,7 @@ const weekday = (d: string) => "일월화수목금토"[new Date(`${d}T00:00:00`)
 const dayLabel = (d: string) => `${d.slice(0, 4)}.${d.slice(5, 7)}.${d.slice(8, 10)} (${weekday(d)})`
 const isActiveWaiting = (w: Waiting) => w.status === "waiting" || w.status === "called"
 
-const statusTone = (on: boolean, warn = false) => `text-xs font-bold ${warn ? "text-amber-600 dark:text-amber-300" : on ? "text-emerald-600 dark:text-emerald-400" : "text-zinc-500"}`
+const statusTone = (on: boolean, warn = false) => `text-xs font-bold ${warn ? "text-amber-700 dark:text-amber-300" : on ? "text-emerald-700 dark:text-emerald-400" : "text-zinc-500"}`
 
 export function ReservationsPanel() {
   const { reservations, reloadReservations } = useMyPage()
@@ -120,7 +120,7 @@ export function ReservationsPanel() {
                       {dayLabel(w.day)} · {w.partySize}명
                       {w.status === "waiting" && w.ahead !== undefined && <span className="text-zinc-500 dark:text-zinc-400"> · 내 앞 {w.ahead}팀</span>}
                     </div>
-                    {w.status === "called" && <div className="text-sm font-bold text-amber-600 dark:text-amber-300">입장 차례예요. 입구에서 대기 번호를 보여주세요.</div>}
+                    {w.status === "called" && <div className="text-sm font-bold text-amber-700 dark:text-amber-300">입장 차례예요. 입구에서 대기 번호를 보여주세요.</div>}
                   </div>
                   {active && (
                     <button

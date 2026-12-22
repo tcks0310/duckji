@@ -55,7 +55,7 @@ export function FortunePaySheet({
       <div className="w-full max-w-sm rounded-2xl border border-black/10 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-5 text-zinc-900 dark:text-zinc-100 shadow-2xl">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="text-xs font-bold text-amber-600 dark:text-amber-300">{isMember ? "회원가" : "비회원 결제"}</p>
+            <p className="text-xs font-bold text-amber-700 dark:text-amber-300">{isMember ? "회원가" : "비회원 결제"}</p>
             <h2 className="mt-1 text-base font-black break-keep">{item?.name || "운세 상품"}</h2>
           </div>
           <button type="button" onClick={onClose} disabled={busy} aria-label="닫기" className="p-1 rounded-lg text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-black/10 dark:hover:bg-white/10">
@@ -82,7 +82,7 @@ export function FortunePaySheet({
               type="button"
               disabled={busy || price === null}
               onClick={() => pay("DP")}
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-amber-400/50 bg-zinc-50 dark:bg-zinc-900 px-4 py-3 text-sm font-bold text-amber-600 dark:text-amber-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 disabled:opacity-60"
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-amber-400/50 bg-zinc-50 dark:bg-zinc-900 px-4 py-3 text-sm font-bold text-amber-700 dark:text-amber-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 disabled:opacity-60"
             >
               <Coins className="w-4 h-4" /> DP 로 결제
             </button>

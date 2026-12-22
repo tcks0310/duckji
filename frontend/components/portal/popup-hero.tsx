@@ -47,7 +47,7 @@ export function PopupHero({ events, status }: { events: PopupEvent[]; status: "l
   return (
     <section className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_420px] gap-12 lg:gap-16 items-start pt-2">
       <div className="space-y-5 lg:pt-6">
-        <p className="text-sm text-emerald-600 dark:text-emerald-300">덕지 팝업</p>
+        <p className="text-sm text-emerald-700 dark:text-emerald-300">덕지 팝업</p>
         <h1 className="text-3xl sm:text-5xl font-bold text-zinc-900 dark:text-white leading-[1.2] break-keep">
           지금 열린 애니 팝업,
           <br />
@@ -111,7 +111,7 @@ function SoonList({ title, empty, rows, loading }: { title: string; empty: strin
                     {when} · {e.venueName || e.location}
                   </p>
                 </div>
-                <span className="text-xs text-emerald-600 dark:text-emerald-300 tabular-nums shrink-0">{tag}</span>
+                <span className="text-xs text-emerald-700 dark:text-emerald-300 tabular-nums shrink-0">{tag}</span>
               </Link>
             </li>
           ))}

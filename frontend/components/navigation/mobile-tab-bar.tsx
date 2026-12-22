@@ -22,7 +22,7 @@ export function MobileTabBar() {
   return (
     <nav
       aria-label="하단 메뉴"
-      className="app-hide md:hidden fixed bottom-0 inset-x-0 z-50 grid grid-cols-7 bg-black/95 backdrop-blur-md border-t border-black/10 dark:border-white/10 pb-[env(safe-area-inset-bottom)]"
+      className="app-hide md:hidden fixed bottom-0 inset-x-0 z-50 grid grid-cols-7 bg-white/95 dark:bg-black/95 backdrop-blur-md border-t border-black/10 dark:border-white/10 pb-[env(safe-area-inset-bottom)]"
     >
       {TABS.map(({ label, href, Icon, match }) => {
         const on = match(path)

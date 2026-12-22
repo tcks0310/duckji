@@ -196,7 +196,7 @@ function GalleryPost() {
           {gallery.name}
         </Link>
         {partyEvent && (
-          <Link href={`/funding/party/event?slug=${encodeURIComponent(partyEvent.slug)}`} className="text-emerald-600 dark:text-emerald-400 hover:underline">
+          <Link href={`/funding/party/event?slug=${encodeURIComponent(partyEvent.slug)}`} className="text-emerald-700 dark:text-emerald-400 hover:underline">
             {partyEvent.title} 파티 이벤트로
           </Link>
         )}
@@ -216,7 +216,7 @@ function GalleryPost() {
           </h1>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm text-zinc-500">
             {post.postedAsSquad && (
-              <Link href={squadHomeHref(post.postedAsSquad.id)} className="font-bold text-emerald-600 dark:text-emerald-300 hover:underline">
+              <Link href={squadHomeHref(post.postedAsSquad.id)} className="font-bold text-emerald-700 dark:text-emerald-300 hover:underline">
                 {post.postedAsSquad.name} 스쿼드
               </Link>
             )}
@@ -268,7 +268,7 @@ function GalleryPost() {
               disabled={viewer.isAuthor}
               aria-pressed={viewer.reaction === 1}
               className={`flex flex-col items-center min-w-[5.5rem] px-4 py-2.5 rounded-2xl border transition-colors disabled:opacity-50 ${
-                viewer.reaction === 1 ? "border-emerald-400 bg-emerald-500/15 text-emerald-200" : "border-black/10 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:border-emerald-500"
+                viewer.reaction === 1 ? "border-emerald-400 bg-emerald-500/15 text-emerald-700 dark:text-emerald-200" : "border-black/10 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:border-emerald-500"
               }`}
             >
               <span className="flex items-center gap-1.5 text-sm font-bold">
@@ -363,7 +363,7 @@ function PollView({ postId, poll, loggedIn, onChange, onError }: { postId: numbe
     <section className="rounded-2xl border border-black/10 dark:border-zinc-700 bg-white/60 dark:bg-zinc-950/60 p-4 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="flex items-center gap-1.5 text-base font-bold text-zinc-900 dark:text-white">
-          <BarChart3 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+          <BarChart3 className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
           {poll.question}
         </h2>
         <span className="text-xs text-zinc-500">
@@ -390,7 +390,7 @@ function PollView({ postId, poll, loggedIn, onChange, onError }: { postId: numbe
                 <span className="relative flex-1 min-w-0">
                   <span className="block text-sm font-semibold text-zinc-900 dark:text-zinc-100 truncate">
                     {o.label}
-                    {mine && <span className="ml-1.5 text-xs text-emerald-600 dark:text-emerald-300">내 선택</span>}
+                    {mine && <span className="ml-1.5 text-xs text-emerald-700 dark:text-emerald-300">내 선택</span>}
                   </span>
                   {o.description && <span className="block text-xs text-zinc-500 dark:text-zinc-400 line-clamp-2">{o.description}</span>}
                 </span>
@@ -538,7 +538,7 @@ function Comments({
         <p className="pt-2 border-t border-black/10 dark:border-zinc-800 text-sm text-zinc-500">
           {viewer.commentBlockedReason}
           {!viewer.loggedIn && (
-            <Link href="/login" className="ml-1.5 text-emerald-600 dark:text-emerald-400 font-semibold">
+            <Link href="/login" className="ml-1.5 text-emerald-700 dark:text-emerald-400 font-semibold">
               로그인
             </Link>
           )}

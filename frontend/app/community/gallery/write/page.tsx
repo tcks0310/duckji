@@ -231,7 +231,7 @@ function GalleryWrite() {
       <GalleryLayout>
         <Notice>
           로그인하면 글을 쓸 수 있어요.{" "}
-          <Link href="/login" className="text-emerald-600 dark:text-emerald-400 font-semibold">
+          <Link href="/login" className="text-emerald-700 dark:text-emerald-400 font-semibold">
             로그인하기
           </Link>
         </Notice>
@@ -247,7 +247,7 @@ function GalleryWrite() {
       <h1 className="text-xl font-bold text-zinc-900 dark:text-white">{editId ? "글 고치기" : "글쓰기"}</h1>
       {partyEvent && (
         <p className="text-sm text-zinc-500 dark:text-zinc-400">
-          <Link href={`/funding/party/event?slug=${encodeURIComponent(partyEvent.slug)}`} className="text-emerald-600 dark:text-emerald-400 font-semibold">
+          <Link href={`/funding/party/event?slug=${encodeURIComponent(partyEvent.slug)}`} className="text-emerald-700 dark:text-emerald-400 font-semibold">
             {partyEvent.title}
           </Link>{" "}
           이벤트의 &quot;파티할래요?&quot; 글로 연결돼요.
@@ -317,7 +317,7 @@ function GalleryWrite() {
         <div>
           <span className={label}>
             사진·동영상 <span className="font-normal text-zinc-500">{media.length}/{MAX_MEDIA}</span>
-            {gallery?.layout === "grid" && <span className="ml-1.5 font-normal text-xs text-emerald-600 dark:text-emerald-400">사진 갤러리는 1개 이상 필요해요</span>}
+            {gallery?.layout === "grid" && <span className="ml-1.5 font-normal text-xs text-emerald-700 dark:text-emerald-400">사진 갤러리는 1개 이상 필요해요</span>}
           </span>
           <div {...drop.dropProps} className={`flex flex-wrap gap-2 ${drop.dragging ? dropHighlight : ""}`}>
             {media.map((url, i) => (
@@ -385,7 +385,7 @@ function GalleryWrite() {
           </span>
           <div className="flex flex-wrap items-center gap-1.5 p-2 rounded-xl bg-white dark:bg-zinc-950 border border-black/10 dark:border-zinc-800 focus-within:border-emerald-500">
             {tags.map((t) => (
-              <span key={t} className="inline-flex items-center gap-1 pl-2.5 pr-1 py-1 rounded-full bg-sky-500/15 text-sky-300 text-sm">
+              <span key={t} className="inline-flex items-center gap-1 pl-2.5 pr-1 py-1 rounded-full bg-sky-500/15 text-sky-700 dark:text-sky-300 text-sm">
                 #{t}
                 <button type="button" onClick={() => setTags(tags.filter((x) => x !== t))} aria-label={`${t} 빼기`} className="p-0.5 rounded-full hover:bg-sky-500/20">
                   <X className="w-3 h-3" />
@@ -434,13 +434,13 @@ function GalleryWrite() {
                   maxLength={30}
                   className={`${input} w-32 sm:w-40 shrink-0`}
                 />
-                <button type="button" onClick={() => setLinks(links.filter((_, j) => j !== i))} aria-label="링크 빼기" className="px-2 text-zinc-500 hover:text-red-400">
+                <button type="button" onClick={() => setLinks(links.filter((_, j) => j !== i))} aria-label="링크 빼기" className="px-2 text-zinc-500 hover:text-red-700 dark:hover:text-red-400">
                   <Trash2 className="w-4 h-4" />
                 </button>
               </div>
             ))}
             {links.length < MAX_LINKS && (
-              <button type="button" onClick={() => setLinks([...links, { url: "", label: "" }])} className="inline-flex items-center gap-1 text-sm text-emerald-400 hover:underline">
+              <button type="button" onClick={() => setLinks([...links, { url: "", label: "" }])} className="inline-flex items-center gap-1 text-sm text-emerald-700 dark:text-emerald-400 hover:underline">
                 <Plus className="w-4 h-4" />
                 링크 추가
               </button>
@@ -452,7 +452,7 @@ function GalleryWrite() {
         {gallery && !who?.isAdmin && squad && (
           gallery.postAsSquad ? (
             <p className="text-sm text-zinc-500 dark:text-zinc-400">
-              이 갤러리 글은 <span className="font-semibold text-emerald-300">{squad.name}</span> 스쿼드 이름으로 올라가요.
+              이 갤러리 글은 <span className="font-semibold text-emerald-700 dark:text-emerald-300">{squad.name}</span> 스쿼드 이름으로 올라가요.
             </p>
           ) : (
             !editId && (
@@ -475,7 +475,7 @@ function GalleryWrite() {
             {poll ? (
               <PollEditor poll={poll} onChange={setPoll} onRemove={() => setPoll(null)} onError={setError} />
             ) : (
-              <button type="button" onClick={() => setPoll(emptyPoll())} className="inline-flex items-center gap-1.5 text-sm text-emerald-400 hover:underline">
+              <button type="button" onClick={() => setPoll(emptyPoll())} className="inline-flex items-center gap-1.5 text-sm text-emerald-700 dark:text-emerald-400 hover:underline">
                 <BarChart3 className="w-4 h-4" />
                 투표 붙이기
               </button>
@@ -483,7 +483,7 @@ function GalleryWrite() {
           </div>
         )}
 
-        {error && <div className="text-sm text-red-400">{error}</div>}
+        {error && <div className="text-sm text-red-700 dark:text-red-400">{error}</div>}
 
         <button
           type="submit"
@@ -623,7 +623,7 @@ function PollEditor({ poll, onChange, onRemove, onError }: { poll: PollInput; on
         <button
           type="button"
           onClick={() => onChange({ ...poll, options: [...poll.options, { label: "", description: "", imageUrl: null, linkUrl: null }] })}
-          className="inline-flex items-center gap-1 text-sm text-emerald-600 dark:text-emerald-400 hover:underline"
+          className="inline-flex items-center gap-1 text-sm text-emerald-700 dark:text-emerald-400 hover:underline"
         >
           <Plus className="w-4 h-4" />
           후보 추가

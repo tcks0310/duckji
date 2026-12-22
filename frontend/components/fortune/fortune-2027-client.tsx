@@ -125,7 +125,7 @@ export function Fortune2027Client() {
   return (
     <div className="space-y-6">
       <header className="space-y-2">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-rose-500/15 text-rose-300 border border-rose-400/35">
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-400/35">
           <Flame className="w-3.5 h-3.5" />
           2027 丁未年 · 붉은 양의 해
         </div>
@@ -152,7 +152,7 @@ export function Fortune2027Client() {
           </div>
           <div className="px-3.5 py-2 rounded-xl bg-rose-500/15 border border-rose-400/30 text-right">
             <div className="text-[11px] text-rose-600 dark:text-rose-200">2027 나의 황금 월</div>
-            <div className="text-sm font-black text-amber-600 dark:text-amber-300">{advice.bestMonth}</div>
+            <div className="text-sm font-black text-amber-700 dark:text-amber-300">{advice.bestMonth}</div>
           </div>
         </div>
 
@@ -164,7 +164,7 @@ export function Fortune2027Client() {
         <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
           <p className="text-xs text-zinc-500 dark:text-zinc-400">매월 1일 카카오톡으로 2027년 이달의 무료 핵심 포인트를 받아보실 수 있어요.</p>
           {alimSaved ? (
-            <span className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-xs font-extrabold">
+            <span className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500/15 border border-emerald-400/35 text-emerald-700 dark:text-emerald-300 text-xs font-extrabold">
               <CheckCircle2 className="w-4 h-4" />
               2027 월별 카톡 알림 신청 완료
             </span>
@@ -184,7 +184,7 @@ export function Fortune2027Client() {
       {/* 1월~12월 월별 정밀 세운 */}
       <section className="rounded-2xl border border-black/10 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/70 p-5 sm:p-6 space-y-4">
         <div className="flex items-center justify-between gap-2 flex-wrap">
-          <div className="flex items-center gap-2 text-amber-600 dark:text-amber-300 font-extrabold text-sm">
+          <div className="flex items-center gap-2 text-amber-700 dark:text-amber-300 font-extrabold text-sm">
             {unlocked ? <Crown className="w-4 h-4" /> : <Lock className="w-4 h-4" />}
             2027 정미년 1월 ~ 12월 월별 정밀 타이밍
           </div>
@@ -209,7 +209,7 @@ export function Fortune2027Client() {
                   <span className="text-sm font-black text-zinc-900 dark:text-white">2027년 {item.m}월</span>
                   <span
                     className={`text-[11px] font-extrabold px-2 py-0.5 rounded-full ${
-                      open ? "bg-amber-400/15 text-amber-300" : "bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400"
+                      open ? "bg-amber-400/15 text-amber-700 dark:text-amber-300" : "bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400"
                     }`}
                   >
                     {open ? item.tag : "🔒 잠금"}
@@ -228,7 +228,7 @@ export function Fortune2027Client() {
             <div className="space-y-1">
               <div className="text-sm font-black text-zinc-900 dark:text-white">3월~12월 전체 월별 세운 + 심층 사주 8챕터 한 번에 해금</div>
               <div className="text-xs text-zinc-700 dark:text-zinc-300">
-                회원가 <b className="text-amber-600 dark:text-amber-300">19,800원</b> (비회원 24,800원) · 삼합 올인원(사주+관상+손금) 회원가 34,800원
+                회원가 <b className="text-amber-700 dark:text-amber-300">19,800원</b> (비회원 24,800원) · 삼합 올인원(사주+관상+손금) 회원가 34,800원
               </div>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -244,7 +244,7 @@ export function Fortune2027Client() {
               <button
                 type="button"
                 onClick={() => setPayProduct("saju_deep")}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-amber-400/50 bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-amber-600 dark:text-amber-300 font-bold text-xs sm:text-sm"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-amber-400/50 bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-amber-700 dark:text-amber-300 font-bold text-xs sm:text-sm"
               >
                 심층 사주 전체 해금 (19,800원)
               </button>

@@ -169,7 +169,7 @@ export function DailyFortuneClient() {
   return (
     <div className="space-y-6">
       <header className="space-y-2">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-sky-500/15 text-sky-300 border border-sky-400/35">
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-400/35">
           <Calendar className="w-3.5 h-3.5" />
           {todayLabel} · DAILY FORTUNE
         </div>
@@ -196,17 +196,17 @@ export function DailyFortuneClient() {
         </div>
         <div className="text-right">
           <div className="text-[11px] text-zinc-500 dark:text-zinc-400">오늘의 종합 운세 지수</div>
-          <div className="text-2xl font-black text-amber-600 dark:text-amber-300">{score}점</div>
+          <div className="text-2xl font-black text-amber-700 dark:text-amber-300">{score}점</div>
         </div>
       </section>
 
       {/* 무료 오늘의 총운 */}
       <section className="rounded-2xl border border-amber-400/40 bg-white/90 dark:bg-zinc-950/90 p-6 space-y-4 shadow-xl">
         <div className="flex items-center justify-between gap-2 flex-wrap">
-          <span className="text-xs font-extrabold text-amber-600 dark:text-amber-300">
+          <span className="text-xs font-extrabold text-amber-700 dark:text-amber-300">
             ☀️ {birth ? `${birth} 생` : "오늘의"} 무료 총운 요약
           </span>
-          <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
+          <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-400/30">
             100% 무료 공개
           </span>
         </div>
@@ -214,7 +214,7 @@ export function DailyFortuneClient() {
         <div className="grid sm:grid-cols-3 gap-3 text-xs">
           <div className="rounded-xl border border-black/10 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/70 p-3">
             <div className="text-zinc-500 dark:text-zinc-400">오늘의 행운색</div>
-            <div className="mt-1 font-extrabold text-amber-600 dark:text-amber-300">{fortune.color}</div>
+            <div className="mt-1 font-extrabold text-amber-700 dark:text-amber-300">{fortune.color}</div>
           </div>
           <div className="rounded-xl border border-black/10 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/70 p-3">
             <div className="text-zinc-500 dark:text-zinc-400">행운의 시간대</div>
@@ -222,16 +222,16 @@ export function DailyFortuneClient() {
           </div>
           <div className="rounded-xl border border-black/10 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/70 p-3">
             <div className="text-zinc-500 dark:text-zinc-400">오늘의 키워드</div>
-            <div className="mt-1 font-extrabold text-sky-600 dark:text-sky-300">{fortune.keyword}</div>
+            <div className="mt-1 font-extrabold text-sky-700 dark:text-sky-300">{fortune.keyword}</div>
           </div>
         </div>
-        <div className="rounded-xl border border-rose-400/25 bg-rose-500/10 px-4 py-3 text-xs text-rose-200">
+        <div className="rounded-xl border border-rose-400/25 bg-rose-500/10 px-4 py-3 text-xs text-rose-700 dark:text-rose-200">
           <b>⚠️ 오늘 피해야 할 실수:</b> {fortune.caution}
         </div>
       </section>
 
       {/* 카카오톡 무료 알림 신청 카드 */}
-      <section className="rounded-2xl border border-yellow-400/35 bg-gradient-to-r from-yellow-500/10 via-zinc-900/80 to-white dark:to-zinc-950 p-5 flex flex-wrap items-center justify-between gap-4">
+      <section className="rounded-2xl border border-yellow-400/35 bg-gradient-to-r from-yellow-500/10 via-white dark:via-zinc-900/80 to-white dark:to-zinc-950 p-5 flex flex-wrap items-center justify-between gap-4">
         <div className="space-y-1 max-w-xl">
           <div className="inline-flex items-center gap-1.5 text-xs font-black text-yellow-700 dark:text-yellow-300">
             <Bell className="w-4 h-4" />
@@ -245,7 +245,7 @@ export function DailyFortuneClient() {
           </p>
         </div>
         {alimSaved ? (
-          <div className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 font-extrabold text-xs">
+          <div className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-400/40 text-emerald-700 dark:text-emerald-300 font-extrabold text-xs">
             <CheckCircle2 className="w-4 h-4" />
             매일 무료 알림 신청 완료
           </div>
@@ -266,12 +266,12 @@ export function DailyFortuneClient() {
       <section
         className={`rounded-2xl border p-6 space-y-4 relative overflow-hidden ${
           unlocked
-            ? "border-amber-400 bg-gradient-to-br from-amber-950/35 via-white dark:via-zinc-950 to-white dark:to-zinc-950 shadow-[0_0_24px_rgba(245,195,106,0.16)]"
+            ? "border-amber-400 bg-gradient-to-br from-amber-50 dark:from-amber-950/35 via-white dark:via-zinc-950 to-white dark:to-zinc-950 shadow-[0_0_24px_rgba(245,195,106,0.16)]"
             : "border-black/10 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/70"
         }`}
       >
         <div className="flex items-center justify-between gap-2 flex-wrap">
-          <div className="flex items-center gap-2 text-amber-600 dark:text-amber-300 font-extrabold text-sm">
+          <div className="flex items-center gap-2 text-amber-700 dark:text-amber-300 font-extrabold text-sm">
             {unlocked ? <Crown className="w-4 h-4" /> : <Lock className="w-4 h-4" />}
             {unlocked ? "👑 PREMIUM · 오늘의 시간대별·재물·연애 심층 풀이" : "시간대별 · 재물 · 연애 심층 추가풀이"}
           </div>
@@ -285,11 +285,11 @@ export function DailyFortuneClient() {
         <div className="relative">
           <div className={`grid sm:grid-cols-2 gap-3 text-sm ${unlocked ? "" : "blur-[5px] select-none pointer-events-none opacity-45"}`}>
             <div className="rounded-xl border border-black/10 dark:border-zinc-800 bg-white/80 dark:bg-zinc-950/80 p-4 space-y-1">
-              <div className="text-xs font-extrabold text-sky-600 dark:text-sky-300">🌅 오전 흐름</div>
+              <div className="text-xs font-extrabold text-sky-700 dark:text-sky-300">🌅 오전 흐름</div>
               <p className="text-zinc-800 dark:text-zinc-200 leading-relaxed">{fortune.am}</p>
             </div>
             <div className="rounded-xl border border-black/10 dark:border-zinc-800 bg-white/80 dark:bg-zinc-950/80 p-4 space-y-1">
-              <div className="text-xs font-extrabold text-amber-600 dark:text-amber-300">🌇 오후·저녁 흐름</div>
+              <div className="text-xs font-extrabold text-amber-700 dark:text-amber-300">🌇 오후·저녁 흐름</div>
               <p className="text-zinc-800 dark:text-zinc-200 leading-relaxed">{fortune.pm}</p>
             </div>
             <div className="rounded-xl border border-black/10 dark:border-zinc-800 bg-white/80 dark:bg-zinc-950/80 p-4 space-y-1">
@@ -297,7 +297,7 @@ export function DailyFortuneClient() {
               <p className="text-zinc-800 dark:text-zinc-200 leading-relaxed">{fortune.love}</p>
             </div>
             <div className="rounded-xl border border-black/10 dark:border-zinc-800 bg-white/80 dark:bg-zinc-950/80 p-4 space-y-1">
-              <div className="text-xs font-extrabold text-emerald-600 dark:text-emerald-300">💰 오늘의 재물·실속</div>
+              <div className="text-xs font-extrabold text-emerald-700 dark:text-emerald-300">💰 오늘의 재물·실속</div>
               <p className="text-zinc-800 dark:text-zinc-200 leading-relaxed">{fortune.money}</p>
             </div>
           </div>
@@ -323,7 +323,7 @@ export function DailyFortuneClient() {
                 <button
                   type="button"
                   onClick={() => setPayProduct("saju_deep")}
-                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-amber-400/50 bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-amber-600 dark:text-amber-300 font-bold text-xs sm:text-sm"
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-amber-400/50 bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-amber-700 dark:text-amber-300 font-bold text-xs sm:text-sm"
                 >
                   심층 사주 전체 해금 (19,800원)
                 </button>
@@ -334,9 +334,9 @@ export function DailyFortuneClient() {
 
         <div className="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-black/10 dark:border-zinc-800/80 text-xs">
           <span className="text-zinc-500 dark:text-zinc-400">
-            오늘 나에게 필요한 보완 기운: <b className="text-amber-600 dark:text-amber-300">{fortune.element} 기운</b>
+            오늘 나에게 필요한 보완 기운: <b className="text-amber-700 dark:text-amber-300">{fortune.element} 기운</b>
           </span>
-          <Link href="/play/objet/" className="font-extrabold text-emerald-600 dark:text-emerald-300 hover:underline">
+          <Link href="/play/objet/" className="font-extrabold text-emerald-700 dark:text-emerald-300 hover:underline">
             오늘의 개운 오브제 보러가기 →
           </Link>
         </div>

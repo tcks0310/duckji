@@ -143,7 +143,7 @@ export function SearchResultsView() {
         }}
         className="flex items-stretch rounded-md border-2 border-amber-400/90 focus-within:border-amber-300 bg-white dark:bg-zinc-950"
       >
-        <div className="flex items-center pl-3 sm:pl-4 pr-2 text-amber-600 dark:text-amber-400 shrink-0">
+        <div className="flex items-center pl-3 sm:pl-4 pr-2 text-amber-700 dark:text-amber-400 shrink-0">
           <Search className="w-5 h-5" />
         </div>
         <input
@@ -250,9 +250,9 @@ export function SearchResultsView() {
                         >
                           <div className="space-y-1">
                             <div className="flex items-center justify-between gap-2 text-xs">
-                              <span className="text-amber-600 dark:text-amber-300 font-bold">{p.category}</span>
+                              <span className="text-amber-700 dark:text-amber-300 font-bold">{p.category}</span>
                               {p.badge && (
-                                <span className="px-1.5 py-0.5 rounded bg-amber-400/15 text-amber-300 text-[10px] font-extrabold">
+                                <span className="px-1.5 py-0.5 rounded bg-amber-400/15 text-amber-700 dark:text-amber-300 text-[10px] font-extrabold">
                                   {p.badge}
                                 </span>
                               )}
@@ -260,7 +260,7 @@ export function SearchResultsView() {
                             <p className="text-sm font-bold text-zinc-900 dark:text-white">{p.title}</p>
                             <p className="text-xs text-zinc-500 dark:text-zinc-400 line-clamp-2 break-keep">{p.description}</p>
                           </div>
-                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-600 dark:text-amber-300">
+                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-700 dark:text-amber-300">
                             바로가기 <ArrowRight className="w-3 h-3" />
                           </span>
                         </a>
@@ -288,11 +288,11 @@ export function SearchResultsView() {
                               )}
                               <div className="min-w-0 flex-1 space-y-0.5">
                                 <div className="flex items-center gap-1.5 text-[11px] text-zinc-500 dark:text-zinc-400">
-                                  <span className="text-amber-600 dark:text-amber-300 font-semibold">{g.categoryName || "굿즈"}</span>
+                                  <span className="text-amber-700 dark:text-amber-300 font-semibold">{g.categoryName || "굿즈"}</span>
                                   {g.series && <span className="truncate">{g.series}</span>}
                                 </div>
                                 <p className="text-sm font-semibold text-zinc-900 dark:text-white truncate">{g.name}</p>
-                                <p className="text-xs font-bold text-amber-600 dark:text-amber-300">
+                                <p className="text-xs font-bold text-amber-700 dark:text-amber-300">
                                   {g.priceDp !== null ? `${g.priceDp.toLocaleString()} DP` : "가격 공개 예정"}
                                   {g.soldOut ? " · 품절" : ""}
                                 </p>
@@ -308,7 +308,7 @@ export function SearchResultsView() {
                           <li key={a.slot}>
                             <a href="/community/exhibition/" className="block px-3.5 py-3 hover:bg-zinc-50 dark:hover:bg-zinc-900 transition-colors">
                               <div className="flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
-                                <span className="text-cyan-600 dark:text-cyan-300 font-semibold">덕지 갤러리 3D 전시장 · No.{String(a.slot).padStart(2, "0")}</span>
+                                <span className="text-cyan-700 dark:text-cyan-300 font-semibold">덕지 갤러리 3D 전시장 · No.{String(a.slot).padStart(2, "0")}</span>
                                 {a.artist && <span>{a.artist}</span>}
                               </div>
                               <p className="mt-0.5 text-sm font-semibold text-zinc-900 dark:text-white">{a.title}</p>
@@ -338,7 +338,7 @@ export function SearchResultsView() {
                           )}
                           <div className="min-w-0 flex-1 space-y-0.5">
                             <div className="flex items-center gap-2 text-xs">
-                              <span className={p.status === "ended" ? "text-zinc-500" : "text-amber-600 dark:text-amber-300 font-semibold"}>{p.statusLabel}</span>
+                              <span className={p.status === "ended" ? "text-zinc-500" : "text-amber-700 dark:text-amber-300 font-semibold"}>{p.statusLabel}</span>
                               {p.categoryLabel && <span className="text-zinc-500">{p.categoryLabel}</span>}
                             </div>
                             <p className="text-sm font-semibold text-zinc-900 dark:text-white truncate">{p.title}</p>
@@ -361,7 +361,7 @@ export function SearchResultsView() {
                       <li key={f.id}>
                         <a href={`/funding/detail/?id=${encodeURIComponent(f.id)}`} className="block px-3.5 py-3 hover:bg-zinc-50 dark:hover:bg-zinc-900 transition-colors">
                           <div className="flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
-                            <span className="text-amber-600 dark:text-amber-300 font-semibold">{f.typeName || "펀딩"}</span>
+                            <span className="text-amber-700 dark:text-amber-300 font-semibold">{f.typeName || "펀딩"}</span>
                             <span className="truncate">{f.creatorName}</span>
                             <span className="ml-auto shrink-0">{f.endDate.slice(0, 10)} 마감</span>
                           </div>
@@ -381,7 +381,7 @@ export function SearchResultsView() {
                       <li key={e.id}>
                         <a href={`/funding/party/event?slug=${encodeURIComponent(e.slug)}`} className="block px-3.5 py-3 hover:bg-zinc-50 dark:hover:bg-zinc-900 transition-colors">
                           <div className="flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
-                            <span className="text-amber-600 dark:text-amber-300 font-semibold">{PARTY_EVENT_KIND_LABELS[e.kind] || "파티"}</span>
+                            <span className="text-amber-700 dark:text-amber-300 font-semibold">{PARTY_EVENT_KIND_LABELS[e.kind] || "파티"}</span>
                             <span className="truncate">{e.workTitle}</span>
                             <span className="ml-auto shrink-0">{formatEventDate(e)}</span>
                           </div>
@@ -408,7 +408,7 @@ export function SearchResultsView() {
                           <a
                             key={g.id}
                             href={`/community/gallery/board?slug=${encodeURIComponent(g.slug)}`}
-                            className="px-3 py-1.5 rounded border border-black/10 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-sm text-zinc-900 dark:text-zinc-100 hover:border-amber-400 hover:text-amber-600 dark:hover:text-amber-300 transition-colors"
+                            className="px-3 py-1.5 rounded border border-black/10 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-sm text-zinc-900 dark:text-zinc-100 hover:border-amber-400 hover:text-amber-700 dark:hover:text-amber-300 transition-colors"
                           >
                             {g.name}
                           </a>
@@ -421,13 +421,13 @@ export function SearchResultsView() {
                           <li key={post.id}>
                             <a href={`/community/gallery/post/?id=${post.id}`} className="block px-3.5 py-3 hover:bg-zinc-50 dark:hover:bg-zinc-900 transition-colors">
                               <div className="flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
-                                <span className="text-amber-600 dark:text-amber-300 font-semibold shrink-0">{post.galleryName || "갤러리"}</span>
+                                <span className="text-amber-700 dark:text-amber-300 font-semibold shrink-0">{post.galleryName || "갤러리"}</span>
                                 {post.head && <span className="shrink-0">[{post.head}]</span>}
                                 <span className="truncate">{post.authorName}</span>
                               </div>
                               <p className="mt-0.5 text-sm font-semibold text-zinc-900 dark:text-white truncate">{post.title}</p>
                               {post.excerpt && <p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400 line-clamp-2">{post.excerpt}</p>}
-                              {post.hashtags.length > 0 && <p className="mt-0.5 text-xs text-sky-600 dark:text-sky-400 truncate">{post.hashtags.map((t) => `#${t}`).join(" ")}</p>}
+                              {post.hashtags.length > 0 && <p className="mt-0.5 text-xs text-sky-700 dark:text-sky-400 truncate">{post.hashtags.map((t) => `#${t}`).join(" ")}</p>}
                               <div className="mt-1 flex items-center gap-3 text-xs text-zinc-500">
                                 <span>{post.createdAt.slice(0, 10)}</span>
                                 <span className="flex items-center gap-1">
@@ -604,9 +604,9 @@ function KeywordRow({ title, words, numbered, action }: { title: string; words: 
           <a
             key={w}
             href={searchPageHref(w)}
-            className="px-3 py-1.5 rounded border border-black/10 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-sm text-zinc-900 dark:text-zinc-100 hover:border-amber-400 hover:text-amber-600 dark:hover:text-amber-300 transition-colors"
+            className="px-3 py-1.5 rounded border border-black/10 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-sm text-zinc-900 dark:text-zinc-100 hover:border-amber-400 hover:text-amber-700 dark:hover:text-amber-300 transition-colors"
           >
-            {numbered && <span className="mr-1.5 text-amber-600 dark:text-amber-400 font-bold">{i + 1}</span>}
+            {numbered && <span className="mr-1.5 text-amber-700 dark:text-amber-400 font-bold">{i + 1}</span>}
             {w}
           </a>
         ))}

@@ -116,7 +116,7 @@ function GalleryBoard() {
                   <span className="text-sm text-zinc-500">
                     {info.viewer.writeBlockedReason}
                     {info.viewer.writeBlockedReason.startsWith("로그인") && (
-                      <Link href="/login" className="ml-1.5 text-emerald-600 dark:text-emerald-400 font-semibold">
+                      <Link href="/login" className="ml-1.5 text-emerald-700 dark:text-emerald-400 font-semibold">
                         로그인
                       </Link>
                     )}

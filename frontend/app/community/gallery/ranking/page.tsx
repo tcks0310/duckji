@@ -35,7 +35,7 @@ export default function RankingPage() {
   return (
     <GalleryLayout nav="ranking">
       <h1 className="flex items-center gap-2 text-2xl font-black text-zinc-900 dark:text-white">
-        <Trophy className="w-6 h-6 text-amber-600 dark:text-amber-400" />
+        <Trophy className="w-6 h-6 text-amber-700 dark:text-amber-400" />
         덕력 랭킹
       </h1>
       <div className="grid lg:grid-cols-[1fr_18rem] gap-6 items-start">
@@ -47,7 +47,7 @@ export default function RankingPage() {
             <ol className="rounded-2xl border border-black/10 dark:border-zinc-800 bg-zinc-50/40 dark:bg-zinc-900/40 divide-y divide-black/10 dark:divide-zinc-800/70">
               {rows.map((r, i) => (
                 <li key={r.memberId} className="flex items-center gap-3 px-4 py-3">
-                  <span className={`w-7 text-center text-base font-bold ${i < 3 ? "text-amber-600 dark:text-amber-400" : "text-zinc-500"}`}>{i + 1}</span>
+                  <span className={`w-7 text-center text-base font-bold ${i < 3 ? "text-amber-700 dark:text-amber-400" : "text-zinc-500"}`}>{i + 1}</span>
                   <Avatar name={r.name} src={r.avatarUrl} size={36} />
                   <div className="flex-1 min-w-0">
                     <Link href={memberHref(r.memberId)} className="block text-sm font-semibold text-zinc-900 dark:text-zinc-100 truncate hover:underline">

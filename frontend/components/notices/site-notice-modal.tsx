@@ -81,7 +81,7 @@ export function SiteNoticeModal({ notice, onClose, onLinkClick, preview }: SiteN
         <button
           onClick={close}
           aria-label="닫기"
-          className="absolute top-3 right-3 z-10 p-1.5 rounded-full bg-black/60 text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-white dark:hover:bg-black border border-black/10 dark:border-white/10 transition-colors cursor-pointer"
+          className="absolute top-3 right-3 z-10 p-1.5 rounded-full bg-black/60 text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-white dark:hover:bg-black border border-white/10 transition-colors cursor-pointer"
         >
           <X className="w-4 h-4" />
         </button>

@@ -26,7 +26,7 @@ export function Stars({ value, size = "w-4 h-4" }: { value: number; size?: strin
   return (
     <span className="inline-flex items-center gap-0.5" aria-label={`5점 중 ${value}점`}>
       {[1, 2, 3, 4, 5].map((n) => (
-        <Star key={n} className={`${size} ${n <= Math.round(value) ? "fill-amber-400 text-amber-600 dark:text-amber-400" : "text-zinc-600"}`} />
+        <Star key={n} className={`${size} ${n <= Math.round(value) ? "fill-amber-400 text-amber-700 dark:text-amber-400" : "text-zinc-600"}`} />
       ))}
     </span>
   )
@@ -36,7 +36,7 @@ export function RatingText({ course }: { course: PilgrimageCourseInfo }) {
   if (!course.reviewCount || course.avgRating === null) return <span className="text-zinc-500 dark:text-zinc-400">아직 후기 없음</span>
   return (
     <span className="inline-flex items-center gap-1">
-      <Star className="w-4 h-4 fill-amber-400 text-amber-600 dark:text-amber-400" />
+      <Star className="w-4 h-4 fill-amber-400 text-amber-700 dark:text-amber-400" />
       <strong className="text-zinc-900 dark:text-white">{course.avgRating.toFixed(1)}</strong>
       <span className="text-zinc-500 dark:text-zinc-400">({course.reviewCount})</span>
     </span>
@@ -115,7 +115,7 @@ export function CourseCard({
               </span>
             )}
             {course.rewardDp > 0 && (
-              <span className="inline-flex items-center gap-1 text-amber-600 dark:text-amber-300">
+              <span className="inline-flex items-center gap-1 text-amber-700 dark:text-amber-300">
                 <Gift className="w-4 h-4" />
                 완주 {course.rewardDp.toLocaleString()} DP
               </span>
@@ -125,7 +125,7 @@ export function CourseCard({
             <div className="space-y-1">
               <div className="flex justify-between text-xs text-zinc-500 dark:text-zinc-400">
                 <span>내 스탬프</span>
-                <span className={finished ? "text-emerald-600 dark:text-emerald-400 font-bold" : ""}>{finished ? "완주" : `${done}/${total}`}</span>
+                <span className={finished ? "text-emerald-700 dark:text-emerald-400 font-bold" : ""}>{finished ? "완주" : `${done}/${total}`}</span>
               </div>
               <div className="h-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
                 <div className="h-full bg-emerald-500" style={{ width: `${(done / total) * 100}%` }} />
@@ -200,7 +200,7 @@ export function RouteList({ spots }: { spots: PilgrimageSpotInfo[] }) {
             <div className="min-w-0 flex-1">
               <div className="text-sm font-semibold text-zinc-900 dark:text-white">{s.name}</div>
               {fullAddress(s) && <div className="text-sm text-zinc-500 dark:text-zinc-400">{fullAddress(s)}</div>}
-              <a href={naverMapLink(s)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm text-emerald-600 dark:text-emerald-400 hover:underline">
+              <a href={naverMapLink(s)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm text-emerald-700 dark:text-emerald-400 hover:underline">
                 네이버 지도에서 보기 <ExternalLink className="w-3.5 h-3.5" />
               </a>
             </div>
@@ -258,8 +258,8 @@ export function RouteTimeline({
                   {s.imageUrl && <img src={s.imageUrl} alt="" className="w-full sm:w-28 h-40 sm:h-24 rounded-xl object-cover bg-zinc-100 dark:bg-zinc-800 shrink-0" />}
                   <div className={`min-w-0 flex-1 space-y-1.5 ${done ? "sm:pr-20" : ""}`}>
                     <div className="flex items-center gap-2 text-xs font-semibold text-zinc-500 dark:text-zinc-400">
-                      {i === 0 && <span className="text-emerald-600 dark:text-emerald-400">출발</span>}
-                      {last && n > 1 && <span className="text-amber-600 dark:text-amber-400">도착</span>}
+                      {i === 0 && <span className="text-emerald-700 dark:text-emerald-400">출발</span>}
+                      {last && n > 1 && <span className="text-amber-700 dark:text-amber-400">도착</span>}
                       {s.stayTime && (
                         <span className="inline-flex items-center gap-1">
                           <Clock className="w-3.5 h-3.5" />

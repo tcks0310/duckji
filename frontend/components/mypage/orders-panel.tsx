@@ -13,9 +13,9 @@ import { cancelMyOrder, dp, fetchMyOrders, ORDER_STATUS_LABEL, type OrderStatus,
 // 발송 전(결제 완료) 주문은 직접 취소 → DP 가 바로 돌아옴. 취소하지 않은 주문의 상품은 '후기 쓰기'로 상세 페이지 후기로
 
 const STATUS_STYLE: Record<OrderStatus, string> = {
-  paid: "bg-sky-500/15 text-sky-300",
-  shipped: "bg-amber-500/15 text-amber-300",
-  delivered: "bg-emerald-500/15 text-emerald-300",
+  paid: "bg-sky-500/15 text-sky-700 dark:text-sky-300",
+  shipped: "bg-amber-500/15 text-amber-700 dark:text-amber-300",
+  delivered: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
   canceled: "bg-zinc-200/50 dark:bg-zinc-700/50 text-zinc-500 dark:text-zinc-400",
 }
 const FILTERS: ("all" | OrderStatus)[] = ["all", "paid", "shipped", "delivered", "canceled"]

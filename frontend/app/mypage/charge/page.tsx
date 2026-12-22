@@ -160,13 +160,13 @@ function ChargeBody() {
         <button type="button" onClick={pay} disabled={busy} className="w-full h-12 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-sm disabled:opacity-60">
           {busy ? "결제 확인 중..." : `${amount.toLocaleString()}원 결제하기`}
         </button>
-        {done && <p className="text-sm text-emerald-600 dark:text-emerald-400">{done}</p>}
+        {done && <p className="text-sm text-emerald-700 dark:text-emerald-400">{done}</p>}
         {done && next && (
           <Link href={next} className="flex w-full h-12 items-center justify-center rounded-xl border border-black/10 dark:border-zinc-700 text-sm font-bold text-zinc-900 dark:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800">
             주문하던 페이지로 돌아가기
           </Link>
         )}
-        {notice && <p className="text-sm text-amber-600 dark:text-amber-400">{notice}</p>}
+        {notice && <p className="text-sm text-amber-700 dark:text-amber-400">{notice}</p>}
       </section>
 
       <ul className="space-y-1.5 text-sm text-zinc-500 dark:text-zinc-400 list-disc pl-5">

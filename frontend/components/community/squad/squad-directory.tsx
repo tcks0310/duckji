@@ -67,7 +67,7 @@ export function SquadDirectory({ mySquadId }: { mySquadId: number | null }) {
         </div>
       </div>
 
-      {error && <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-sm text-red-300">{error}</div>}
+      {error && <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-sm text-red-700 dark:text-red-300">{error}</div>}
 
       {squads === null && !error && <div className="py-12 text-center text-sm text-zinc-500">불러오는 중...</div>}
       {squads?.length === 0 && (
@@ -88,7 +88,7 @@ export function SquadDirectory({ mySquadId }: { mySquadId: number | null }) {
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5">
                     <span className="text-base font-bold text-zinc-900 dark:text-white truncate">{s.name}</span>
-                    {mySquadId === s.id && <span className="shrink-0 px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 text-xs font-semibold">내 스쿼드</span>}
+                    {mySquadId === s.id && <span className="shrink-0 px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 text-xs font-semibold">내 스쿼드</span>}
                   </div>
                   <div className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">리더 {s.leaderName}</div>
                 </div>
@@ -101,7 +101,7 @@ export function SquadDirectory({ mySquadId }: { mySquadId: number | null }) {
                   <span className="text-zinc-500">/ {maxMembers}명</span>
                 </span>
                 <span className="flex items-center gap-2">
-                  <span className={s.joinPolicy === "open" ? "text-emerald-600 dark:text-emerald-400" : "text-zinc-500 dark:text-zinc-400"}>{s.joinPolicy === "open" ? "바로 가입" : "신청 후 승인"}</span>
+                  <span className={s.joinPolicy === "open" ? "text-emerald-700 dark:text-emerald-400" : "text-zinc-500 dark:text-zinc-400"}>{s.joinPolicy === "open" ? "바로 가입" : "신청 후 승인"}</span>
                   <span>{fmtDate(s.createdAt)}</span>
                 </span>
               </div>

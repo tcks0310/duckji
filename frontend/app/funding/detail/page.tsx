@@ -101,7 +101,7 @@ function FundingDetail() {
       <Frame>
         <div className="py-24 text-center space-y-3">
           <p className="text-base text-zinc-700 dark:text-zinc-300">{error || "펀딩을 찾을 수 없어요. 공개 전이거나 삭제된 펀딩일 수 있어요."}</p>
-          <Link href="/funding/browse" className="text-sm text-emerald-600 dark:text-emerald-300 underline underline-offset-4">
+          <Link href="/funding/browse" className="text-sm text-emerald-700 dark:text-emerald-300 underline underline-offset-4">
             펀딩 둘러보기
           </Link>
         </div>
@@ -146,7 +146,7 @@ function FundingDetail() {
       {isOwner && !["live", "success", "failed", "canceled"].includes(project.status) && (
         <div className="border-l-2 border-amber-300 pl-4 py-1 text-sm text-zinc-800 dark:text-zinc-200 break-keep">
           아직 공개 전이라 나와 담당자에게만 보여요.{" "}
-          <button type="button" onClick={() => setTab("manage")} className="text-amber-600 dark:text-amber-200 underline underline-offset-4">
+          <button type="button" onClick={() => setTab("manage")} className="text-amber-700 dark:text-amber-200 underline underline-offset-4">
             진행 상황 보기
           </button>
         </div>
@@ -163,7 +163,7 @@ function FundingDetail() {
                 <img src={current} alt="" className="w-full h-full object-cover" />
               )
             ) : (
-              <div className="w-full h-full flex items-end p-6 bg-gradient-to-br from-emerald-900/40 to-zinc-50 dark:to-zinc-900">
+              <div className="w-full h-full flex items-end p-6 bg-gradient-to-br from-emerald-100 to-zinc-50 dark:from-emerald-900/40 dark:to-zinc-900">
                 <span className="text-3xl font-bold text-zinc-900/80 dark:text-white/80">{project.title}</span>
               </div>
             )}
@@ -187,7 +187,7 @@ function FundingDetail() {
         <div className="space-y-6">
           <div className="space-y-3">
             <p className="text-sm text-zinc-500 dark:text-zinc-400">
-              <span className="text-emerald-600 dark:text-emerald-300">{fundingTypeLabel(project.type)}</span>
+              <span className="text-emerald-700 dark:text-emerald-300">{fundingTypeLabel(project.type)}</span>
               {project.topicName && <> · {project.topicName}</>}
               {project.workTag && <> · {project.workTag}</>}
               {project.ageRestriction === "adult_only" && <> · 성인 전용</>}
@@ -202,7 +202,7 @@ function FundingDetail() {
 
           <div className="space-y-3 border-t border-black/10 dark:border-zinc-800 pt-5">
             <div className="flex items-baseline gap-3">
-              <span className="text-3xl font-semibold text-emerald-600 dark:text-emerald-300 tabular-nums">{percent}%</span>
+              <span className="text-3xl font-semibold text-emerald-700 dark:text-emerald-300 tabular-nums">{percent}%</span>
               <span className="text-base text-zinc-800 dark:text-zinc-200 tabular-nums">
                 {project.targetAmount > 0 ? won(project.currentAmount) : `${project.currentCount.toLocaleString()}명`}
               </span>
@@ -344,7 +344,7 @@ function Intro({ project }: { project: FundingProject }) {
               <li key={r.id} className="py-3 space-y-1">
                 <div className="flex items-baseline justify-between gap-3">
                   <span className="text-sm font-semibold text-zinc-900 dark:text-white">{r.title}</span>
-                  <span className="text-sm text-emerald-600 dark:text-emerald-300 tabular-nums shrink-0">{r.price.toLocaleString()} DP</span>
+                  <span className="text-sm text-emerald-700 dark:text-emerald-300 tabular-nums shrink-0">{r.price.toLocaleString()} DP</span>
                 </div>
                 {r.description && <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">{r.description}</p>}
                 {r.maxQuantity ? <p className="text-xs text-zinc-500">남은 수량 {Math.max(0, r.maxQuantity - r.currentQuantity)}개</p> : null}
@@ -365,7 +365,7 @@ function Notices({ notices, canDelete, projectId, onChanged }: { notices: Fundin
       {notices.map((n) => (
         <li key={n.id} className="py-4">
           <button type="button" onClick={() => setOpenId(openId === n.id ? null : n.id)} className="w-full text-left flex items-baseline gap-3">
-            <span className={`text-xs shrink-0 ${n.authorType === "admin" ? "text-sky-600 dark:text-sky-300" : "text-emerald-600 dark:text-emerald-300"}`}>{n.authorType === "admin" ? "덕지" : "개설자"}</span>
+            <span className={`text-xs shrink-0 ${n.authorType === "admin" ? "text-sky-700 dark:text-sky-300" : "text-emerald-700 dark:text-emerald-300"}`}>{n.authorType === "admin" ? "덕지" : "개설자"}</span>
             <span className="flex-1 text-base text-zinc-900 dark:text-white">{n.title}</span>
             <span className="text-xs text-zinc-500 tabular-nums shrink-0">{new Date(n.createdAt).toLocaleDateString("ko-KR")}</span>
           </button>
@@ -438,7 +438,7 @@ function Comments({ project, comments, viewerId, onChanged }: { project: Funding
                     id={c.userId}
                     name={c.userName}
                     avatarUrl={c.userAvatar}
-                    suffix={c.userId === project.creatorId ? <span className="text-xs text-emerald-600 dark:text-emerald-300">개설자</span> : undefined}
+                    suffix={c.userId === project.creatorId ? <span className="text-xs text-emerald-700 dark:text-emerald-300">개설자</span> : undefined}
                   />
                   <span className="text-xs text-zinc-500">{formatPostDate(c.createdAt)}</span>
                   {viewerId === c.userId && (
@@ -496,14 +496,14 @@ function Supporters({ supporters }: { supporters: FundingSupporter[] }) {
                 </span>
               </button>
               {isOpen && (
-                <div className="rounded-xl border border-black/15 dark:border-white/15 bg-black/45 px-3 py-2.5 text-xs space-y-1.5">
+                <div className="rounded-xl border border-black/10 dark:border-white/15 bg-zinc-50 dark:bg-black/45 px-3 py-2.5 text-xs space-y-1.5">
                   <div className="text-zinc-700 dark:text-zinc-300">
                     <span className="text-zinc-500 dark:text-zinc-400">기존 닉네임: </span>
                     <span className="font-semibold text-zinc-900 dark:text-white">{nickname}</span>
                   </div>
                   <Link
                     href={memberHref(s.id)}
-                    className="inline-block text-emerald-600 dark:text-emerald-300 hover:text-emerald-600 dark:hover:text-emerald-200 hover:underline underline-offset-2 font-medium"
+                    className="inline-block text-emerald-700 dark:text-emerald-300 hover:text-emerald-700 dark:hover:text-emerald-200 hover:underline underline-offset-2 font-medium"
                   >
                     덕지 갤러리 피드 보기 →
                   </Link>
@@ -650,7 +650,7 @@ function JoinPanel({ project, onClose, onDone }: { project: FundingProject; onCl
                   <span className="flex-1 min-w-0">
                     <span className="flex items-baseline justify-between gap-3">
                       <span className="text-sm text-zinc-900 dark:text-white">{r.title}</span>
-                      <span className="text-sm text-emerald-600 dark:text-emerald-300 tabular-nums">{r.price.toLocaleString()} DP</span>
+                      <span className="text-sm text-emerald-700 dark:text-emerald-300 tabular-nums">{r.price.toLocaleString()} DP</span>
                     </span>
                     {r.description && <span className="block text-xs text-zinc-500 dark:text-zinc-400">{r.description}</span>}
                     {soldOut && <span className="block text-xs text-zinc-500 dark:text-zinc-400">모두 팔렸어요</span>}
@@ -684,7 +684,7 @@ function JoinPanel({ project, onClose, onDone }: { project: FundingProject; onCl
           {addresses.length === 0 ? (
             <p className="text-sm text-zinc-700 dark:text-zinc-300">
               등록한 배송지가 없어요.{" "}
-              <Link href="/mypage/?tab=address" className="text-emerald-600 dark:text-emerald-300 underline underline-offset-4">
+              <Link href="/mypage/?tab=address" className="text-emerald-700 dark:text-emerald-300 underline underline-offset-4">
                 마이페이지에서 배송지 추가
               </Link>
             </p>
@@ -719,7 +719,7 @@ function JoinPanel({ project, onClose, onDone }: { project: FundingProject; onCl
         <div className="flex items-baseline justify-between text-sm">
           <span className="text-zinc-500">보유 {balance.toLocaleString()} DP</span>
           {short && !isApp && (
-            <Link href="/mypage/charge" className="text-emerald-600 dark:text-emerald-300 underline underline-offset-4">
+            <Link href="/mypage/charge" className="text-emerald-700 dark:text-emerald-300 underline underline-offset-4">
               {(total - balance).toLocaleString()} DP 충전하기
             </Link>
           )}

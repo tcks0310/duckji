@@ -188,7 +188,7 @@ export function PopupScheduleMap({ events, status }: { events: PopupEvent[]; sta
 
           <div className="grid grid-cols-7 text-center text-xs pb-1">
             {WEEK.map((d, i) => (
-              <div key={d} className={i === 0 ? "text-rose-600 dark:text-rose-400" : i === 6 ? "text-sky-600 dark:text-sky-400" : "text-zinc-500"}>
+              <div key={d} className={i === 0 ? "text-rose-600 dark:text-rose-400" : i === 6 ? "text-sky-700 dark:text-sky-400" : "text-zinc-500"}>
                 {d}
               </div>
             ))}
@@ -224,7 +224,7 @@ export function PopupScheduleMap({ events, status }: { events: PopupEvent[]; sta
                     >
                       <span
                         className={`mt-0.5 inline-flex w-6 h-6 items-center justify-center rounded-full text-xs sm:text-[13px] tabular-nums ${
-                          isToday ? "bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 font-bold" : col === 0 ? "text-rose-600 dark:text-rose-400" : col === 6 ? "text-sky-600 dark:text-sky-400" : "text-zinc-800 dark:text-zinc-200"
+                          isToday ? "bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 font-bold" : col === 0 ? "text-rose-600 dark:text-rose-400" : col === 6 ? "text-sky-700 dark:text-sky-400" : "text-zinc-800 dark:text-zinc-200"
                         } ${key < today && !isToday ? "opacity-40" : ""}`}
                       >
                         {day}

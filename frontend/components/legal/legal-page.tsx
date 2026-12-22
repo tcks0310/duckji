@@ -93,13 +93,13 @@ export function LegalPage({ doc }: { doc: DocType }) {
         {/* 목차 */}
         <aside className="lg:sticky lg:top-28 p-4 rounded-2xl bg-zinc-50/60 dark:bg-zinc-900/60 border border-black/10 dark:border-zinc-800 text-xs">
           <div className="flex items-center gap-1.5 font-bold text-zinc-900 dark:text-white mb-2">
-            <ListOrdered className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+            <ListOrdered className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
             <span>목차</span>
           </div>
           <ol className="space-y-1.5 max-h-[50vh] lg:max-h-[70vh] overflow-y-auto">
             {toc.map((t) => (
               <li key={t.id}>
-                <a href={`#${t.id}`} className="block text-zinc-500 dark:text-zinc-400 hover:text-emerald-600 dark:hover:text-emerald-400 leading-snug">
+                <a href={`#${t.id}`} className="block text-zinc-500 dark:text-zinc-400 hover:text-emerald-700 dark:hover:text-emerald-400 leading-snug">
                   {t.label}
                 </a>
               </li>

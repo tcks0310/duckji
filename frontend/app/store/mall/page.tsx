@@ -116,7 +116,7 @@ export default function PopupMallPage() {
         {/* 소개 */}
         <header className="space-y-8 pb-2">
           <div className="space-y-2 max-w-3xl">
-            <p className="text-sm text-emerald-600 dark:text-emerald-300">팝업스토어 집기·비품 B2B</p>
+            <p className="text-sm text-emerald-700 dark:text-emerald-300">팝업스토어 집기·비품 B2B</p>
             <h1 className="text-3xl sm:text-4xl font-bold text-zinc-900 dark:text-white">덕지몰</h1>
             <p className="text-base text-zinc-700 dark:text-zinc-300 leading-relaxed break-keep">
               진열대, 포토존, 차단봉, 포장재까지 팝업 운영에 필요한 집기를 렌탈·구매·맞춤제작으로 준비해 드립니다. 가격은 일정과 수량에
@@ -126,7 +126,7 @@ export default function PopupMallPage() {
           <ol className="grid sm:grid-cols-3 gap-x-8 gap-y-4 text-sm">
             {STEPS.map((s, i) => (
               <li key={s} className="flex items-baseline gap-3 border-t border-black/10 dark:border-zinc-700 pt-4">
-                <span className="text-sm text-emerald-600 dark:text-emerald-300 tabular-nums shrink-0">{String(i + 1).padStart(2, "0")}</span>
+                <span className="text-sm text-emerald-700 dark:text-emerald-300 tabular-nums shrink-0">{String(i + 1).padStart(2, "0")}</span>
                 <span className="text-zinc-800 dark:text-zinc-200">{s}</span>
               </li>
             ))}
@@ -230,7 +230,7 @@ export default function PopupMallPage() {
                           <button
                             onClick={() => addToCart(item)}
                             className={`py-2.5 rounded-full text-sm font-semibold flex items-center justify-center gap-1 ${
-                              inCart ? "border border-emerald-400/50 text-emerald-300 hover:bg-emerald-400/10" : "bg-emerald-400 hover:bg-emerald-300 text-zinc-950"
+                              inCart ? "border border-emerald-400/50 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-400/10" : "bg-emerald-400 hover:bg-emerald-300 text-zinc-950"
                             }`}
                           >
                             {inCart ? <Check className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
@@ -427,7 +427,7 @@ function ItemDetail({ item, onClose, onAdd }: { item: MallItem; onClose: () => v
                     key={t}
                     onClick={() => setType(t)}
                     className={`px-3 py-1.5 rounded-lg text-sm border ${
-                      type === t ? "border-emerald-400 text-emerald-300 bg-emerald-400/10" : "border-black/10 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+                      type === t ? "border-emerald-400 text-emerald-700 dark:text-emerald-300 bg-emerald-400/10" : "border-black/10 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800"
                     }`}
                   >
                     {t}

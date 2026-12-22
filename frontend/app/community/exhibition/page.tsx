@@ -23,7 +23,7 @@ export default function AiGalleryPage() {
       <SubPageHeader groupId="community" itemId="exhibition" />
       <main className="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 pt-6 pb-24 space-y-6">
         <header className="space-y-2">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-cyan-500/15 text-cyan-300 border border-cyan-400/35">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-400/35">
             <Sparkles className="w-3.5 h-3.5" />
             DUCKJI GALLERY × AINOV KOREA
           </div>

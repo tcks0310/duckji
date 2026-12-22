@@ -9,7 +9,7 @@ import { SAJU_DAILY } from "@/lib/saju-ai"
 // 덕지 도사 AI 사주 페이지: 왼쪽 에뮬레이터 + 오른쪽(모바일은 아래) 이용 안내
 export function SajuAiPage() {
   return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-100 flex flex-col">
+    <div className="dark min-h-screen bg-zinc-950 text-zinc-100 flex flex-col">
       <SubPageHeader groupId="play" itemId="saju-ai" />
       <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
         <div className="grid lg:grid-cols-[minmax(0,1fr)_300px] gap-8 lg:gap-10 items-start">

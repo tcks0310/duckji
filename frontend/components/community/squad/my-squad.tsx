@@ -83,10 +83,10 @@ export function MySquad({ squad, onChange, onGone }: { squad: MySquadData; onCha
           <div className="flex-1 min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="text-xl sm:text-2xl font-bold text-zinc-900 dark:text-white break-all">{squad.name}</h2>
-              <span className={`px-2 py-0.5 rounded-md text-xs font-semibold border ${squad.isLeader ? "bg-amber-500/10 text-amber-300 border-amber-500/30" : "bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border-black/10 dark:border-zinc-700"}`}>
+              <span className={`px-2 py-0.5 rounded-md text-xs font-semibold border ${squad.isLeader ? "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/30" : "bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border-black/10 dark:border-zinc-700"}`}>
                 {squad.isLeader ? "리더" : "팀원"}
               </span>
-              {squad.hidden && <span className="px-2 py-0.5 rounded-md text-xs font-semibold border bg-red-500/10 text-red-300 border-red-500/30">운영팀이 목록에서 숨김</span>}
+              {squad.hidden && <span className="px-2 py-0.5 rounded-md text-xs font-semibold border bg-red-500/10 text-red-700 dark:text-red-300 border-red-500/30">운영팀이 목록에서 숨김</span>}
             </div>
             <p className="text-sm text-zinc-700 dark:text-zinc-300 mt-1">{squad.intro || "아직 소개가 없어요."}</p>
             <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-zinc-500 dark:text-zinc-400">
@@ -135,8 +135,8 @@ export function MySquad({ squad, onChange, onGone }: { squad: MySquadData; onCha
         </div>
       </section>
 
-      {error && <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-sm text-red-300">{error}</div>}
-      {notice && <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-sm text-emerald-300">{notice}</div>}
+      {error && <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-sm text-red-700 dark:text-red-300">{error}</div>}
+      {notice && <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-sm text-emerald-700 dark:text-emerald-300">{notice}</div>}
 
       {editing && squad.isLeader && (
         <section className="rounded-2xl bg-zinc-50 dark:bg-zinc-900 border border-black/10 dark:border-zinc-800 p-5 sm:p-6">
@@ -228,7 +228,7 @@ export function MySquad({ squad, onChange, onGone }: { squad: MySquadData; onCha
                   <MemberAvatar name={m.name} src={m.avatarUrl} size={36} />
                   <div className="flex-1 min-w-0">
                     <div className="text-sm font-semibold text-zinc-900 dark:text-white truncate flex items-center gap-1">
-                      {m.isLeader && <Crown className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" aria-label="리더" />}
+                      {m.isLeader && <Crown className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400 shrink-0" aria-label="리더" />}
                       {m.name}
                       {m.isMe && <span className="text-xs text-zinc-500 font-normal">(나)</span>}
                     </div>

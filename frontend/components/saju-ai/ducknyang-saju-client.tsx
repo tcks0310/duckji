@@ -480,7 +480,7 @@ export function DucknyangSajuClient() {
   const dayStemInfo = saju ? STEMS[saju.day.stem] : null
 
   return (
-    <div className="min-h-screen bg-transparent text-zinc-100 flex flex-col">
+    <div className="dark min-h-screen bg-black text-zinc-100 flex flex-col">
       <SubPageHeader groupId="play" itemId="ducknyang-saju" />
 
       <main className="flex-1 w-full max-w-[1080px] mx-auto px-3.5 sm:px-6 pt-5 pb-20">

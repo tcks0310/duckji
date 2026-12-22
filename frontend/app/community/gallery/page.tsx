@@ -66,7 +66,7 @@ function GalleryHome() {
       {home && home.tags.length > 0 && (
         <section className="space-y-2">
           <h2 className="flex items-center gap-1.5 text-base font-bold text-zinc-900 dark:text-white">
-            <Hash className="w-4 h-4 text-sky-600 dark:text-sky-400" />
+            <Hash className="w-4 h-4 text-sky-700 dark:text-sky-400" />
             인기 해시태그
           </h2>
           <div className="flex flex-wrap gap-2">
@@ -75,7 +75,7 @@ function GalleryHome() {
                 key={t.tag}
                 href={tagHref(t.tag)}
                 className={`px-3 py-1.5 rounded-full border text-sm ${
-                  t.tag === tag ? "border-sky-400 bg-sky-500/15 text-sky-200" : "border-black/10 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:border-sky-500 hover:text-sky-300"
+                  t.tag === tag ? "border-sky-400 bg-sky-500/15 text-sky-700 dark:text-sky-200" : "border-black/10 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:border-sky-500 hover:text-sky-700 dark:hover:text-sky-300"
                 }`}
               >
                 #{t.tag} <span className="text-xs text-zinc-500">{t.count}</span>
@@ -102,7 +102,7 @@ function RankingCard({ rows }: { rows: RankingRow[] }) {
   return (
     <aside className="rounded-2xl border border-black/10 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/60 p-4 space-y-3">
       <h2 className="flex items-center gap-1.5 text-base font-bold text-zinc-900 dark:text-white">
-        <Trophy className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+        <Trophy className="w-4 h-4 text-amber-700 dark:text-amber-400" />
         덕력 순위
       </h2>
       <ol className="space-y-2.5">
@@ -123,7 +123,7 @@ function RankingCard({ rows }: { rows: RankingRow[] }) {
           </li>
         ))}
       </ol>
-      <Link href="/community/gallery/ranking/" className="block text-center text-sm text-emerald-600 dark:text-emerald-400 hover:underline">
+      <Link href="/community/gallery/ranking/" className="block text-center text-sm text-emerald-700 dark:text-emerald-400 hover:underline">
         전체 순위
       </Link>
     </aside>

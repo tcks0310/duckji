@@ -107,7 +107,7 @@ export function FortuneLockerPanel() {
   return (
     <div className="space-y-8">
       {claimMsg && (
-        <div className="rounded-xl border border-amber-400/60 bg-amber-500/15 px-4 py-3 text-sm font-extrabold text-amber-200">
+        <div className="rounded-xl border border-amber-400/60 bg-amber-500/15 px-4 py-3 text-sm font-extrabold text-amber-700 dark:text-amber-200">
           {claimMsg}
         </div>
       )}
@@ -117,7 +117,7 @@ export function FortuneLockerPanel() {
           href="/play/saju-deep/"
           className="rounded-xl border border-amber-400/30 bg-zinc-50/70 dark:bg-zinc-900/70 hover:border-amber-400 p-4 space-y-1.5 transition-all"
         >
-          <Sparkles className="w-5 h-5 text-amber-600 dark:text-amber-300" />
+          <Sparkles className="w-5 h-5 text-amber-700 dark:text-amber-300" />
           <div className="text-sm font-black text-zinc-900 dark:text-white">운세·MBTI</div>
           <div className="text-[11px] text-zinc-500 dark:text-zinc-400">결과 DB 평생 보관</div>
         </Link>
@@ -125,7 +125,7 @@ export function FortuneLockerPanel() {
           href="/play/"
           className="rounded-xl border border-black/10 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/70 hover:border-sky-400/60 p-4 space-y-1.5 transition-all"
         >
-          <Gamepad2 className="w-5 h-5 text-sky-600 dark:text-sky-300" />
+          <Gamepad2 className="w-5 h-5 text-sky-700 dark:text-sky-300" />
           <div className="text-sm font-black text-zinc-900 dark:text-white">게임 기록</div>
           <div className="text-[11px] text-zinc-500 dark:text-zinc-400">리더보드 & 랭킹</div>
         </Link>
@@ -141,7 +141,7 @@ export function FortuneLockerPanel() {
           href="/community/duckroom/"
           className="rounded-xl border border-black/10 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/70 hover:border-emerald-400/60 p-4 space-y-1.5 transition-all"
         >
-          <Home className="w-5 h-5 text-emerald-600 dark:text-emerald-300" />
+          <Home className="w-5 h-5 text-emerald-700 dark:text-emerald-300" />
           <div className="text-sm font-black text-zinc-900 dark:text-white">내 덕룸</div>
           <div className="text-[11px] text-zinc-500 dark:text-zinc-400">나만의 공간 꾸미기</div>
         </Link>
@@ -151,10 +151,10 @@ export function FortuneLockerPanel() {
       <section className="space-y-3">
         <div className="flex items-center justify-between gap-2">
           <h3 className="text-base font-black text-zinc-900 dark:text-white flex items-center gap-2">
-            <Crown className="w-4 h-4 text-amber-600 dark:text-amber-300" />
+            <Crown className="w-4 h-4 text-amber-700 dark:text-amber-300" />
             해금된 유료 리포트 (평생 보관)
           </h3>
-          <Link href="/mypage/charge/" className="text-xs font-bold text-amber-600 dark:text-amber-300 hover:underline">
+          <Link href="/mypage/charge/" className="text-xs font-bold text-amber-700 dark:text-amber-300 hover:underline">
             상품 보기 →
           </Link>
         </div>
@@ -249,7 +249,7 @@ export function FortuneLockerPanel() {
                   </div>
                   <Link
                     href={href}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-amber-400/40 bg-amber-400/10 hover:bg-amber-400/20 text-amber-300 font-bold text-xs"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-amber-400/40 bg-amber-400/10 hover:bg-amber-400/20 text-amber-700 dark:text-amber-300 font-bold text-xs"
                   >
                     결과 바로 보기
                     <ArrowRight className="w-3 h-3" />

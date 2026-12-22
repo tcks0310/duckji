@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 
 export default function DuckroomRoutePage() {
   return (
-    <div className="min-h-screen bg-transparent text-zinc-100 flex flex-col">
+    <div className="min-h-screen bg-transparent text-zinc-900 dark:text-zinc-100 flex flex-col">
       <SubPageHeader groupId="community" itemId="duckroom" />
       <main className="flex-1 w-full pb-16">
         <DuckroomApp />

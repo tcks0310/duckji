@@ -101,7 +101,7 @@ export function PartyCalendar({ compact = false }: { compact?: boolean }) {
 
       {error && <p className="text-sm text-zinc-700 dark:text-zinc-300">{error}</p>}
 
-      <div className={compact ? "space-y-4" : "grid lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] gap-8 lg:gap-12"}>
+      <div className={compact ? "space-y-4" : "grid grid-cols-1 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] gap-8 lg:gap-12"}>
         {/* 달력 */}
         <div>
           <div className="flex items-center justify-between pb-3">
@@ -136,7 +136,7 @@ export function PartyCalendar({ compact = false }: { compact?: boolean }) {
                 >
                   <span className={isToday(d) && !active ? "underline decoration-emerald-400 decoration-2 underline-offset-4" : ""}>{d}</span>
                   {list.length > 0 && (
-                    <span className={`mt-1 hidden ${compact ? "" : "sm:block"} max-w-full px-1 truncate text-[11px] leading-tight ${active ? "text-zinc-900" : "text-emerald-600 dark:text-emerald-300"}`}>
+                    <span className={`mt-1 hidden ${compact ? "" : "sm:block"} max-w-full px-1 truncate text-[11px] leading-tight ${active ? "text-zinc-900" : "text-emerald-700 dark:text-emerald-300"}`}>
                       {list[0].characterName || list[0].title}
                     </span>
                   )}
@@ -184,7 +184,7 @@ export function PartyCalendar({ compact = false }: { compact?: boolean }) {
                     <div className="text-right shrink-0 space-y-1">
                       <p className="text-xs text-zinc-500 dark:text-zinc-400 tabular-nums">{formatDDay(e)}</p>
                       {next && (
-                        <Link href={partyFundingHref(e)} className="text-xs text-emerald-600 dark:text-emerald-300 hover:text-emerald-600 dark:hover:text-emerald-200">
+                        <Link href={partyFundingHref(e)} className="text-xs text-emerald-700 dark:text-emerald-300 hover:text-emerald-700 dark:hover:text-emerald-200">
                           펀딩 열기
                         </Link>
                       )}
@@ -241,7 +241,7 @@ function SuggestForm({ compact = false }: { compact?: boolean }) {
       {open && isMember === false && (
         <p className="text-sm text-zinc-500 dark:text-zinc-400">
           로그인 후 제보할 수 있어요.{" "}
-          <Link href="/login" className="text-emerald-600 dark:text-emerald-300 underline underline-offset-4">
+          <Link href="/login" className="text-emerald-700 dark:text-emerald-300 underline underline-offset-4">
             로그인
           </Link>
         </p>

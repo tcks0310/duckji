@@ -409,7 +409,7 @@ function Checkout() {
               </dl>
               <div className={`pt-4 border-t ${LINE} flex justify-between items-baseline`}>
                 <span className="text-sm font-bold text-zinc-800 dark:text-zinc-200">총 결제 금액</span>
-                <span className="text-2xl font-black text-amber-600 dark:text-amber-300 tabular-nums">{dp(total)}</span>
+                <span className="text-2xl font-black text-amber-700 dark:text-amber-300 tabular-nums">{dp(total)}</span>
               </div>
 
               <div className="rounded-lg bg-white dark:bg-zinc-950 border border-black/[0.08] dark:border-white/[0.08] p-4 space-y-2.5 text-sm">
@@ -488,7 +488,7 @@ function AddressTitle({ address: a }: { address: MyAddress }) {
   return (
     <div className="flex items-center gap-2">
       <span className="text-sm font-bold text-zinc-900 dark:text-white">{a.label || a.recipient || "배송지"}</span>
-      {a.isDefault && <span className="px-1.5 py-0.5 rounded bg-emerald-400/15 text-emerald-300 text-xs font-bold">기본</span>}
+      {a.isDefault && <span className="px-1.5 py-0.5 rounded bg-emerald-400/15 text-emerald-700 dark:text-emerald-300 text-xs font-bold">기본</span>}
     </div>
   )
 }
@@ -519,7 +519,7 @@ function OrderComplete({ order, balance }: { order: StoreOrder; balance: number 
   return (
     <div className="max-w-3xl mx-auto space-y-6">
       <div className="text-center py-8 space-y-3">
-        <CheckCircle2 className="w-14 h-14 mx-auto text-emerald-600 dark:text-emerald-400" />
+        <CheckCircle2 className="w-14 h-14 mx-auto text-emerald-700 dark:text-emerald-400" />
         <p className="text-2xl font-black text-zinc-900 dark:text-white">주문이 완료됐어요</p>
         <p className="text-sm text-zinc-500 dark:text-zinc-400">
           주문 번호 <span className="font-bold text-zinc-900 dark:text-zinc-100">{order.orderNo}</span>
@@ -566,7 +566,7 @@ function OrderComplete({ order, balance }: { order: StoreOrder; balance: number 
             </div>
             <div className="flex justify-between">
               <dt className="text-zinc-500 dark:text-zinc-400">결제한 DP</dt>
-              <dd className="font-bold text-amber-600 dark:text-amber-300 tabular-nums">{dp(order.totalDp)}</dd>
+              <dd className="font-bold text-amber-700 dark:text-amber-300 tabular-nums">{dp(order.totalDp)}</dd>
             </div>
             <div className="flex justify-between">
               <dt className="text-zinc-500 dark:text-zinc-400">남은 DP</dt>

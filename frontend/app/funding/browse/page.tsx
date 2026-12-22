@@ -170,7 +170,7 @@ export default function FundingBrowsePage() {
           <div className="py-16 text-center space-y-3">
             <p className="text-base text-zinc-700 dark:text-zinc-300">{showEnded ? "끝난 펀딩이 아직 없어요." : "조건에 맞는 펀딩이 없어요."}</p>
             {!showEnded && (
-              <Link href="/funding/new" className="text-sm text-emerald-600 dark:text-emerald-300 underline underline-offset-4">
+              <Link href="/funding/new" className="text-sm text-emerald-700 dark:text-emerald-300 underline underline-offset-4">
                 원하는 펀딩을 직접 열어 보세요
               </Link>
             )}

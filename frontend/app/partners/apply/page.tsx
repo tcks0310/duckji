@@ -198,7 +198,7 @@ export default function PartnerApplyPage() {
 
         {done ? (
           <div className="rounded-xl border border-black/10 dark:border-zinc-700 bg-black/[0.03] dark:bg-white/[0.03] px-6 py-12 text-center space-y-5">
-            <CheckCircle2 className="w-12 h-12 text-emerald-600 dark:text-emerald-400 mx-auto" />
+            <CheckCircle2 className="w-12 h-12 text-emerald-700 dark:text-emerald-400 mx-auto" />
             <div className="space-y-2">
               <h1 className="text-2xl font-bold text-zinc-900 dark:text-white">신청서를 받았어요</h1>
               <p className="text-base text-zinc-700 dark:text-zinc-300 leading-relaxed break-keep">
@@ -500,7 +500,7 @@ export default function PartnerApplyPage() {
                   />
                   <span>[필수] 입점·광고 상담을 위해 담당자 이름·연락처·이메일을 모으고 쓰는 데 동의합니다.</span>
                 </label>
-                {error && <p className="rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">{error}</p>}
+                {error && <p className="rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-700 dark:text-red-300">{error}</p>}
                 <button
                   type="submit"
                   disabled={submitting || uploading}

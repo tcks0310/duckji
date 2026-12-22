@@ -132,7 +132,7 @@ export function PhoneVerification({ info, scope, initialPhone = "", label = "휴
         <label className={large ? "block text-sm text-zinc-800 dark:text-zinc-200 font-bold mb-2" : "block text-[11px] text-zinc-500 dark:text-zinc-400 font-bold mb-1"}>본인인증 (필수)</label>
         {identity ? (
           <div className={`flex items-center gap-2 bg-white dark:bg-zinc-950 border border-emerald-500/40 text-zinc-900 dark:text-white ${large ? "rounded-lg px-4 h-12 text-sm" : "rounded-xl px-3 py-2.5 text-xs"}`}>
-            <BadgeCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+            <BadgeCheck className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
             <span className="font-bold">{identity.name}</span>
             <span className="text-zinc-500 dark:text-zinc-400">{identity.phone}</span>
             {identity.birthDate && <span className="text-zinc-500">{identity.birthDate}</span>}

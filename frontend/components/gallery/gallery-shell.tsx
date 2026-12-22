@@ -45,7 +45,7 @@ export function LevelBadge({ level }: { level?: { level: number; title?: string 
     <span
       data-level={level.level}
       title={level.title ? `덕력 Lv.${level.level} ${level.title}` : `덕력 Lv.${level.level}`}
-      className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs leading-none font-bold"
+      className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400 text-xs leading-none font-bold"
     >
       Lv.{level.level}
     </span>
@@ -54,7 +54,7 @@ export function LevelBadge({ level }: { level?: { level: number; title?: string 
 
 export function StaffBadge() {
   return (
-    <span className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-red-500/15 border border-red-500/30 text-red-400 text-xs leading-none font-bold">
+    <span className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-red-500/15 border border-red-500/30 text-red-700 dark:text-red-400 text-xs leading-none font-bold">
       운영
     </span>
   )
@@ -118,7 +118,7 @@ export function Notice({ children, tone = "muted" }: { children: React.ReactNode
   return (
     <div
       className={`p-6 rounded-2xl border text-center text-sm ${
-        tone === "error" ? "bg-red-500/5 border-red-500/30 text-red-400" : "bg-zinc-50/60 dark:bg-zinc-900/60 border-black/10 dark:border-zinc-800 text-zinc-500"
+        tone === "error" ? "bg-red-500/5 border-red-500/30 text-red-700 dark:text-red-400" : "bg-zinc-50/60 dark:bg-zinc-900/60 border-black/10 dark:border-zinc-800 text-zinc-500"
       }`}
     >
       {children}

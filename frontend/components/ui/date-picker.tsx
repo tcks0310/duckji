@@ -270,7 +270,7 @@ export function DatePicker({
 
             <div className="grid grid-cols-7 text-center text-[11px] text-zinc-500">
               {WEEKDAYS.map((w, i) => (
-                <div key={w} className={`py-1 ${i === 0 ? "text-rose-400/80" : i === 6 ? "text-sky-400/80" : ""}`}>
+                <div key={w} className={`py-1 ${i === 0 ? "text-rose-700 dark:text-rose-400/80" : i === 6 ? "text-sky-700 dark:text-sky-400/80" : ""}`}>
                   {w}
                 </div>
               ))}
@@ -294,7 +294,7 @@ export function DatePicker({
                         ? "bg-zinc-100 font-bold text-zinc-900"
                         : off
                           ? "cursor-not-allowed text-zinc-700"
-                          : `hover:bg-zinc-800 ${ds === today ? "font-bold text-amber-600 dark:text-amber-400 ring-1 ring-inset ring-zinc-700" : i % 7 === 0 ? "text-rose-600 dark:text-rose-300" : i % 7 === 6 ? "text-sky-600 dark:text-sky-300" : "text-zinc-800 dark:text-zinc-200"}`
+                          : `hover:bg-zinc-800 ${ds === today ? "font-bold text-amber-700 dark:text-amber-400 ring-1 ring-inset ring-zinc-700" : i % 7 === 0 ? "text-rose-600 dark:text-rose-300" : i % 7 === 6 ? "text-sky-700 dark:text-sky-300" : "text-zinc-800 dark:text-zinc-200"}`
                     }`}
                   >
                     {d}

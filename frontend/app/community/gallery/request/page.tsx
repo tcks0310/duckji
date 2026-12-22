@@ -89,7 +89,7 @@ export default function GalleryRequestPage() {
           요청하기
         </button>
         {message && (
-          <div className={`p-3 rounded-xl text-sm border ${message.tone === "ok" ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-300" : "bg-red-500/10 border-red-500/30 text-red-300"}`}>
+          <div className={`p-3 rounded-xl text-sm border ${message.tone === "ok" ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300" : "bg-red-500/10 border-red-500/30 text-red-700 dark:text-red-300"}`}>
             {message.text}
             {message.slug && (
               <Link href={galleryHref(message.slug)} className="ml-2 font-semibold underline">

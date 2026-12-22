@@ -41,26 +41,26 @@ export function PopupCard({
     switch (event.status) {
       case "ongoing":
         return {
-          bg: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30",
+          bg: "bg-white/90 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30",
           dot: "bg-emerald-400",
           text: "진행중",
         }
       case "upcoming":
         return {
-          bg: "bg-purple-500/15 text-purple-400 border-purple-500/30",
+          bg: "bg-white/90 dark:bg-purple-500/15 text-purple-700 dark:text-purple-400 border-purple-500/30",
           dot: "bg-purple-400",
           text: event.dDay > 0 ? `D-${event.dDay}` : "오픈예정",
         }
       case "closing_soon":
         return {
-          bg: "bg-rose-500/15 text-rose-400 border-rose-500/30",
+          bg: "bg-white/90 dark:bg-rose-500/15 text-rose-700 dark:text-rose-400 border-rose-500/30",
           dot: "bg-rose-400",
           text: "마감임박",
         }
       case "ended":
       default:
         return {
-          bg: "bg-zinc-200/30 dark:bg-zinc-700/30 text-zinc-500 dark:text-zinc-400 border-black/10 dark:border-zinc-700/50",
+          bg: "bg-white/90 dark:bg-zinc-700/30 text-zinc-500 dark:text-zinc-400 border-black/10 dark:border-zinc-700/50",
           dot: "bg-zinc-500",
           text: "종료",
         }
@@ -100,7 +100,7 @@ export function PopupCard({
           alt={event.title}
           className="w-full h-full object-cover object-center transition-transform duration-700 ease-out"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-white dark:from-zinc-950 via-zinc-950/20 to-transparent opacity-80" />
+        <div className="absolute inset-0 hidden dark:block bg-gradient-to-t from-zinc-950 via-zinc-950/20 to-transparent opacity-80" />
 
         {/* Top Badges */}
         <div className="absolute top-3 left-3 right-3 flex items-center justify-between pointer-events-none z-10">
@@ -109,7 +109,7 @@ export function PopupCard({
               <span className={`w-1.5 h-1.5 rounded-full ${badge.dot} `} />
               {badge.text}
             </span>
-            <span className="px-2 py-1 rounded-full text-[11px] font-semibold bg-black/60 text-zinc-700 dark:text-zinc-300 border border-black/10 dark:border-white/10 backdrop-blur-md">
+            <span className="px-2 py-1 rounded-full text-[11px] font-semibold bg-black/60 text-zinc-300 border border-white/10 backdrop-blur-md">
               {event.categoryLabel}
             </span>
           </div>
@@ -119,8 +119,8 @@ export function PopupCard({
             onClick={onToggleLike}
             className={`pointer-events-auto p-2 rounded-full backdrop-blur-md transition-all duration-200 ${
               isLiked
-                ? "bg-rose-500/20 text-rose-400 border border-rose-500/40 shadow-lg"
-                : "bg-black/50 text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white border border-black/10 dark:border-white/10 hover:bg-black/80"
+                ? "bg-rose-500/20 text-rose-700 dark:text-rose-400 border border-rose-500/40 shadow-lg"
+                : "bg-black/50 text-zinc-200 dark:text-zinc-400 hover:text-white border border-white/10 hover:bg-black/80"
             }`}
             aria-label="관심 팝업 찜하기"
           >
@@ -130,8 +130,8 @@ export function PopupCard({
 
         {/* Hover Hint Overlay on Image */}
         <div className="absolute bottom-2 right-2 z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-          <span className="flex items-center gap-1 text-[10px] font-semibold text-emerald-600 dark:text-emerald-300 bg-white/90 dark:bg-zinc-950/90 px-2 py-1 rounded-md border border-emerald-500/30 backdrop-blur-sm shadow-md">
-            <MapPin className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
+          <span className="flex items-center gap-1 text-[10px] font-semibold text-emerald-700 dark:text-emerald-300 bg-white/90 dark:bg-zinc-950/90 px-2 py-1 rounded-md border border-emerald-500/30 backdrop-blur-sm shadow-md">
+            <MapPin className="w-3 h-3 text-emerald-700 dark:text-emerald-400" />
             위치 맵 보기
           </span>
         </div>
@@ -145,11 +145,11 @@ export function PopupCard({
           onMouseLeave={() => setShowMapHover(false)}
           className="cursor-pointer"
         >
-          <div className="flex items-center gap-1.5 text-xs text-emerald-600 dark:text-emerald-400 font-semibold mb-1">
+          <div className="flex items-center gap-1.5 text-xs text-emerald-700 dark:text-emerald-400 font-semibold mb-1">
             <Sparkles className="w-3.5 h-3.5" />
             <span>{event.venueName}</span>
           </div>
-          <h3 className="font-bold text-base text-zinc-900 dark:text-zinc-100 leading-snug group-hover:text-emerald-400 transition-colors line-clamp-1">
+          <h3 className="font-bold text-base text-zinc-900 dark:text-zinc-100 leading-snug group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition-colors line-clamp-1">
             {event.title}
           </h3>
           <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 line-clamp-2 leading-relaxed">
@@ -164,7 +164,7 @@ export function PopupCard({
             <span>{event.startDate} ~ {event.endDate}</span>
           </div>
           <div 
-            className="flex items-center gap-2 text-zinc-500 dark:text-zinc-400 hover:text-emerald-600 dark:hover:text-emerald-300 transition-colors cursor-pointer group/loc"
+            className="flex items-center gap-2 text-zinc-500 dark:text-zinc-400 hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors cursor-pointer group/loc"
             onMouseEnter={() => setShowMapHover(true)}
             onMouseLeave={() => setShowMapHover(false)}
           >
@@ -191,7 +191,7 @@ export function PopupCard({
               e.stopPropagation()
               onSelect()
             }}
-            className="flex items-center gap-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400 group-hover:text-emerald-300 hover:underline"
+            className="flex items-center gap-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400 group-hover:text-emerald-700 dark:group-hover:text-emerald-300 hover:underline"
           >
             <span>상세보기</span>
             <ChevronRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
