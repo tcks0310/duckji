@@ -37,8 +37,8 @@ export function reserveKpnPopup() {
     popup.focus()
     return
   }
-  const w = 720
-  const h = 760
+  const w = 560
+  const h = 620
   const left = Math.max(0, Math.round(window.screenX + (window.outerWidth - w) / 2))
   const top = Math.max(0, Math.round(window.screenY + (window.outerHeight - h) / 2))
   try {
