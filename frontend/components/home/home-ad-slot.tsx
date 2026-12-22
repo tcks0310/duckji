@@ -14,6 +14,21 @@ const applyHref = (slot: AdPlacement) => `${AD_APPLY_HREF}?slot=${slot}`
 const ROTATE_MS = 8000
 const NO_ADS: PublicSiteNotice[] = []
 
+// 화면 폭 조건. 처음(정적 HTML)에는 null 이라 그 사이에는 광고를 그리지도, 노출로 세지도 않음
+function useMedia(query: string): boolean | null {
+  const [matches, setMatches] = useState<boolean | null>(null)
+  useEffect(() => {
+    const mq = window.matchMedia(query)
+    const update = () => setMatches(mq.matches)
+    update()
+    mq.addEventListener("change", update)
+    return () => mq.removeEventListener("change", update)
+  }, [query])
+  return matches
+}
+// 좌·우 날개 칸이 보이는 폭 (tailwind 2xl). 이보다 좁으면 HomeInlineAds 가 같은 광고를 본문 사이에 보여 줌
+const WING_QUERY = "(min-width: 1536px)"
+
 function useRotation(ads: PublicSiteNotice[]) {
   const [index, setIndex] = useState(0)
   useEffect(() => {
@@ -245,11 +260,12 @@ export function PostBottomAdSlot({
 
 // 홈 좌·우 날개 광고 (hj 12-22): 넓은 화면(1536px 이상)에서 본문 양옆에 160×600 칸을 늘 비워 둠
 // 광고가 있든 없든 칸 크기·위치가 같아 본문 폭이 바뀌지 않음. 칸은 스크롤해도 메뉴 아래 같은 자리에 붙어 있음(sticky)
-// 테두리 없이 옅은 바탕만, 라이트/다크를 따름. 광고가 없으면 '광고 자리 · 광고 제휴 문의'만 작게
+// 테두리 없이 옅은 바탕만, 라이트/다크를 따름. 1536px 보다 좁으면 이 칸 대신 HomeInlineAds. 광고가 없으면 '광고 자리 · 광고 제휴 문의'만 작게
 export const WING_AD_W = 160
 export function HomeWingRail({ slot }: { slot: "ad_left" | "ad_right" }) {
   const live = useHomeAds(slot)
-  const ad = useRotation(live.ads)
+  const wide = useMedia(WING_QUERY)
+  const ad = useRotation(wide ? live.ads : NO_ADS)
   const side = slot === "ad_left" ? "왼쪽" : "오른쪽"
   return (
     <aside aria-label={`광고 (${side})`} className="hidden 2xl:block w-[160px] shrink-0">
@@ -267,6 +283,52 @@ export function HomeWingRail({ slot }: { slot: "ad_left" | "ad_right" }) {
         </div>
         <p className="mt-1.5 text-[10px] tracking-wider text-zinc-400 dark:text-zinc-500">AD · 광고</p>
       </div>
+    </aside>
+  )
+}
+
+// 1536px 보다 좁은 화면 (hj 12-22): 날개 칸이 들어갈 자리가 없어, 같은 좌·우 광고를 본문 사이 가로 칸으로 보여 줌
+// 768px 이상은 왼쪽·오른쪽 광고를 나란히, 휴대폰은 한 칸에서 두 자리 광고를 번갈아
+// 칸 높이는 고정이고 세로 포스터도 날개 칸과 비슷한 크기(폭 약 160px)로 잘리지 않게 들어감
+export function HomeInlineAds() {
+  const left = useHomeAds("ad_left").ads
+  const right = useHomeAds("ad_right").ads
+  const wide = useMedia(WING_QUERY)
+  const phone = useMedia("(max-width: 767px)")
+  const both = React.useMemo(() => [...left, ...right], [left, right])
+  const active = wide === false && phone !== null
+  return (
+    <div>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <InlineAdCard slot="ad_left" ads={active ? (phone ? both : left) : NO_ADS} />
+        <InlineAdCard slot="ad_right" ads={active && !phone ? right : NO_ADS} className="hidden md:block" />
+      </div>
+      <p className="mt-1.5 text-[10px] tracking-wider text-zinc-400 dark:text-zinc-500">AD · 광고</p>
+    </div>
+  )
+}
+
+function InlineAdCard({ slot, ads, className = "" }: { slot: "ad_left" | "ad_right"; ads: PublicSiteNotice[]; className?: string }) {
+  const ad = useRotation(ads)
+  const hasText = !!ad && !!(ad.title || ad.body)
+  return (
+    <aside aria-label={`광고 (${slot === "ad_left" ? "왼쪽" : "오른쪽"})`} className={`min-w-0 h-56 rounded-xl overflow-hidden bg-black/[0.04] dark:bg-white/[0.05] ${className}`}>
+      {ad ? (
+        <div className={`flex h-full items-center ${hasText ? "gap-4" : "justify-center"}`}>
+          <AdImage
+            ad={{ ...ad, imageUrl: ad.mobileImageUrl || ad.imageUrl, mobileImageUrl: null }}
+            className={`block h-full shrink-0 ${hasText ? "max-w-[55%]" : "max-w-full"}`}
+            imgClassName="h-full w-auto max-w-full object-contain"
+          />
+          {hasText && <AdText ad={ad} themed className="flex-1 py-3 pr-4 overflow-hidden" />}
+        </div>
+      ) : (
+        <a href={applyHref(slot)} className="flex h-full flex-col items-center justify-center gap-1.5 text-center px-4 text-zinc-400 dark:text-zinc-500 hover:text-amber-600 dark:hover:text-amber-300 transition-colors">
+          <Megaphone className="w-4 h-4" />
+          <span className="text-xs font-bold">광고 자리</span>
+          <span className="text-[11px]">광고 제휴 문의</span>
+        </a>
+      )}
     </aside>
   )
 }

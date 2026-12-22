@@ -39,7 +39,7 @@ import { Button } from "@/components/ui/button"
 import { HomeFundingHotSection, HomeHotClipsSection, HomeTodaySection } from "@/components/home/home-showcase"
 import { HOME_CONTAINER } from "@/components/home/home-ui"
 import { IntegratedSearchBar } from "@/components/home/integrated-search-bar"
-import { AD_APPLY_HREF, BottomAdSlot, HomeWingRail } from "@/components/home/home-ad-slot"
+import { AD_APPLY_HREF, BottomAdSlot, HomeInlineAds, HomeWingRail } from "@/components/home/home-ad-slot"
 import { PopupHero } from "@/components/portal/popup-hero"
 
 // 대분류 페이지(store·community·play)는 소분류 바로가기만, 소분류 페이지는 그 섹션 하나만 보여 줌
@@ -212,7 +212,8 @@ export function PortalPage({ view = "home" }: { view?: PortalView }) {
       {view === "home" && (
       <>
       {/* 홈 (hj 12-22): 가운데 본문(검색창 → 오늘의 덕지 → SNS 핫클립 → 덕지 펀딩 → 갤러리 인기글 → 아래 광고)은 모두 같은 틀(home-ui)
-          넓은 화면(1536px 이상)은 양옆에 160×600 광고 칸을 늘 확보해 두고, 광고가 있든 없든 본문 폭이 바뀌지 않음 */}
+          넓은 화면(1536px 이상)은 양옆에 160×600 광고 칸을 늘 확보해 두고, 광고가 있든 없든 본문 폭이 바뀌지 않음
+          그보다 좁으면 같은 좌우 광고를 오늘의 덕지 아래 가로 칸(HomeInlineAds)으로 */}
       <div className="w-full 2xl:flex 2xl:justify-center 2xl:gap-8 2xl:px-6 pt-28 sm:pt-32 lg:pt-36 pb-4">
         <HomeWingRail slot="ad_left" />
         <div className="min-w-0 flex-1 2xl:max-w-[1400px] space-y-10 sm:space-y-12">
@@ -220,6 +221,7 @@ export function PortalPage({ view = "home" }: { view?: PortalView }) {
             <IntegratedSearchBar onSearch={(q) => setSearchQuery(q)} />
           </section>
           <HomeTodaySection popups={popupEvents} />
+          <div className={`${HOME_CONTAINER} 2xl:hidden`}><HomeInlineAds /></div>
           <HomeHotClipsSection />
           <HomeFundingHotSection />
           <div className={HOME_CONTAINER}><BottomAdSlot /></div>
