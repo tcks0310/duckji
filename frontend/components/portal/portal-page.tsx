@@ -212,16 +212,16 @@ export function PortalPage({ view = "home" }: { view?: PortalView }) {
       {view === "home" && (
       <>
       {/* 홈 (hj 12-22): 가운데 본문(검색창 → 오늘의 덕지 → SNS 핫클립 → 덕지 펀딩 → 갤러리 인기글 → 아래 광고)은 모두 같은 틀(home-ui)
-          넓은 화면(1536px 이상)은 양옆에 160×600 광고 칸을 늘 확보해 두고, 광고가 있든 없든 본문 폭이 바뀌지 않음
+          1024px 이상은 양옆에 160×600 광고 칸을 늘 확보해 두고, 광고가 있든 없든 본문 폭이 바뀌지 않음
           그보다 좁으면 같은 좌우 광고를 오늘의 덕지 아래 가로 칸(HomeInlineAds)으로 */}
-      <div className="w-full 2xl:flex 2xl:justify-center 2xl:gap-8 2xl:px-6 pt-28 sm:pt-32 lg:pt-36 pb-4">
+      <div className="w-full lg:flex lg:justify-center lg:gap-4 lg:px-4 xl:gap-6 xl:px-6 2xl:gap-8 pt-28 sm:pt-32 lg:pt-36 pb-4">
         <HomeWingRail slot="ad_left" />
-        <div className="min-w-0 flex-1 2xl:max-w-[1400px] space-y-10 sm:space-y-12">
+        <div className="min-w-0 flex-1 lg:max-w-[1400px] space-y-10 sm:space-y-12">
           <section id="section-search" className={`relative z-[46] ${HOME_CONTAINER}`}>
             <IntegratedSearchBar onSearch={(q) => setSearchQuery(q)} />
           </section>
           <HomeTodaySection popups={popupEvents} />
-          <div className={`${HOME_CONTAINER} 2xl:hidden`}><HomeInlineAds /></div>
+          <div className={`${HOME_CONTAINER} lg:hidden`}><HomeInlineAds /></div>
           <HomeHotClipsSection />
           <HomeFundingHotSection />
           <div className={HOME_CONTAINER}><BottomAdSlot /></div>

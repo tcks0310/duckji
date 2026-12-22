@@ -26,8 +26,8 @@ function useMedia(query: string): boolean | null {
   }, [query])
   return matches
 }
-// 좌·우 날개 칸이 보이는 폭 (tailwind 2xl). 이보다 좁으면 HomeInlineAds 가 같은 광고를 본문 사이에 보여 줌
-const WING_QUERY = "(min-width: 1536px)"
+// 좌·우 날개 칸이 보이는 폭 (tailwind lg). 이보다 좁으면 HomeInlineAds 가 같은 광고를 본문 사이에 보여 줌
+const WING_QUERY = "(min-width: 1024px)"
 
 function useRotation(ads: PublicSiteNotice[]) {
   const [index, setIndex] = useState(0)
@@ -258,9 +258,9 @@ export function PostBottomAdSlot({
   )
 }
 
-// 홈 좌·우 날개 광고 (hj 12-22): 넓은 화면(1536px 이상)에서 본문 양옆에 160×600 칸을 늘 비워 둠
+// 홈 좌·우 날개 광고 (hj 12-22): 1024px 이상에서 본문 양옆에 160×600 칸을 늘 비워 둠
 // 광고가 있든 없든 칸 크기·위치가 같아 본문 폭이 바뀌지 않음. 칸은 스크롤해도 메뉴 아래 같은 자리에 붙어 있음(sticky)
-// 테두리 없이 옅은 바탕만, 라이트/다크를 따름. 1536px 보다 좁으면 이 칸 대신 HomeInlineAds. 광고가 없으면 '광고 자리 · 광고 제휴 문의'만 작게
+// 테두리 없이 옅은 바탕만, 라이트/다크를 따름. 1024px 보다 좁으면 이 칸 대신 HomeInlineAds. 광고가 없으면 '광고 자리 · 광고 제휴 문의'만 작게
 export const WING_AD_W = 160
 export function HomeWingRail({ slot }: { slot: "ad_left" | "ad_right" }) {
   const live = useHomeAds(slot)
@@ -268,7 +268,7 @@ export function HomeWingRail({ slot }: { slot: "ad_left" | "ad_right" }) {
   const ad = useRotation(wide ? live.ads : NO_ADS)
   const side = slot === "ad_left" ? "왼쪽" : "오른쪽"
   return (
-    <aside aria-label={`광고 (${side})`} className="hidden 2xl:block w-[160px] shrink-0">
+    <aside aria-label={`광고 (${side})`} className="hidden lg:block w-[160px] shrink-0">
       <div className="sticky" style={{ top: "calc(var(--site-header-h, 64px) + 24px)" }}>
         <div className="relative w-[160px] h-[600px] rounded-xl overflow-hidden bg-black/[0.04] dark:bg-white/[0.05]">
           {ad ? (
@@ -287,7 +287,7 @@ export function HomeWingRail({ slot }: { slot: "ad_left" | "ad_right" }) {
   )
 }
 
-// 1536px 보다 좁은 화면 (hj 12-22): 날개 칸이 들어갈 자리가 없어, 같은 좌·우 광고를 본문 사이 가로 칸으로 보여 줌
+// 1024px 보다 좁은 화면 (hj 12-22): 날개 칸이 들어갈 자리가 없어, 같은 좌·우 광고를 본문 사이 가로 칸으로 보여 줌
 // 768px 이상은 왼쪽·오른쪽 광고를 나란히, 휴대폰은 한 칸에서 두 자리 광고를 번갈아
 // 칸 높이는 고정이고 세로 포스터도 날개 칸과 비슷한 크기(폭 약 160px)로 잘리지 않게 들어감
 export function HomeInlineAds() {
