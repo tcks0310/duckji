@@ -21,6 +21,7 @@ import {
   type DisplayArtwork,
   type FrameSpot,
 } from "@/lib/ai-gallery"
+import { API_BASE_URL } from "@/lib/api"
 import { drawSampleArt } from "./sample-art"
 
 // 재질 JSX 요소: @react-three/fiber 는 저장소 루트에, @types/three 는 frontend 에만 설치돼 있어
@@ -1218,54 +1219,75 @@ function LargeMediaWall({ onPlayVideo }: { onPlayVideo?: () => void }) {
 }
 
 // ---------------- 액자 ----------------
+function resolveTextureUrls(art: DisplayArtwork): string[] {
+  if (!art.imageUrl) return []
+  const dbSlot = art.sourceSlot ?? art.slot
+  const apiImageUrl = `${API_BASE_URL}/api/exhibition/artworks/${dbSlot}/image`
+  // img.duckji.com(CloudFront/S3)은 CORS 헤더가 없어 WebGL 텍스처가 차단되므로 CORS 허용 API 경유 주소를 우선 사용
+  if (/^https?:\/\/img\.duckji\.com\//i.test(art.imageUrl)) {
+    return [apiImageUrl, art.imageUrl]
+  }
+  return art.imageUrl === apiImageUrl ? [art.imageUrl] : [art.imageUrl, apiImageUrl]
+}
+
 function useArtworkTexture(art: DisplayArtwork) {
   const [state, setState] = useState<{ tex: THREE.Texture; aspect: number; failed: boolean } | null>(null)
   useEffect(() => {
     let alive = true
     let made: THREE.Texture | null = null
-    if (!art.imageUrl) {
+    const urls = resolveTextureUrls(art)
+    if (urls.length === 0) {
       const c = drawSampleArt(art.displayNo ?? art.slot)
       made = canvasTexture(c)
       setState({ tex: made, aspect: c.width / c.height, failed: false })
     } else {
       const loader = new THREE.TextureLoader()
       loader.setCrossOrigin("anonymous")
-      loader.load(
-        art.imageUrl,
-        (tex) => {
-          if (!alive) return tex.dispose()
-          tex.colorSpace = THREE.SRGBColorSpace
-          tex.anisotropy = 8
-          made = tex
-          const img = tex.image as HTMLImageElement
-          setState({ tex, aspect: img.width / img.height || 1, failed: false })
-        },
-        undefined,
-        () => {
-          // 이미지 서버가 CORS 를 허용하지 않으면 3D 텍스처로 못 씀 → 안내 그림 (클릭하면 HTML 로 원본을 보여 줌)
-          const c = document.createElement("canvas")
-          c.width = 768
-          c.height = 960
-          const ctx = c.getContext("2d")!
-          ctx.fillStyle = "#efeee9"
-          ctx.fillRect(0, 0, c.width, c.height)
-          ctx.fillStyle = "#3a3a3e"
-          ctx.textAlign = "center"
-          ctx.font = `700 52px ${FONT}`
-          ctx.fillText(art.title.slice(0, 14), c.width / 2, c.height / 2 - 20)
-          ctx.font = `400 34px ${FONT}`
-          ctx.fillStyle = "#77777c"
-          ctx.fillText("액자를 눌러 작품 보기", c.width / 2, c.height / 2 + 50)
-          made = canvasTexture(c)
-          if (alive) setState({ tex: made, aspect: c.width / c.height, failed: true })
+      const drawFallback = () => {
+        // 이미지 서버가 CORS 를 허용하지 않으면 3D 텍스처로 못 씀 → 안내 그림 (클릭하면 HTML 로 원본을 보여 줌)
+        const c = document.createElement("canvas")
+        c.width = 768
+        c.height = 960
+        const ctx = c.getContext("2d")!
+        ctx.fillStyle = "#efeee9"
+        ctx.fillRect(0, 0, c.width, c.height)
+        ctx.fillStyle = "#3a3a3e"
+        ctx.textAlign = "center"
+        ctx.font = `700 52px ${FONT}`
+        ctx.fillText(art.title.slice(0, 14), c.width / 2, c.height / 2 - 20)
+        ctx.font = `400 34px ${FONT}`
+        ctx.fillStyle = "#77777c"
+        ctx.fillText("액자를 눌러 작품 보기", c.width / 2, c.height / 2 + 50)
+        made = canvasTexture(c)
+        if (alive) setState({ tex: made, aspect: c.width / c.height, failed: true })
+      }
+      const tryLoad = (idx: number) => {
+        if (!alive) return
+        if (idx >= urls.length) {
+          drawFallback()
+          return
         }
-      )
+        loader.load(
+          urls[idx],
+          (tex) => {
+            if (!alive) return tex.dispose()
+            tex.colorSpace = THREE.SRGBColorSpace
+            tex.anisotropy = 8
+            made = tex
+            const img = tex.image as HTMLImageElement
+            setState({ tex, aspect: img.width / img.height || 1, failed: false })
+          },
+          undefined,
+          () => tryLoad(idx + 1)
+        )
+      }
+      tryLoad(0)
     }
     return () => {
       alive = false
       made?.dispose()
     }
-  }, [art.slot, art.displayNo, art.imageUrl, art.title])
+  }, [art.slot, art.sourceSlot, art.displayNo, art.imageUrl, art.title])
   return state
 }
 
