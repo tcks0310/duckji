@@ -34,7 +34,7 @@ import {
 } from "lucide-react"
 import {
   FRAME_SPOTS,
-  HALL_SIZE,
+  GALLERY_HALLS,
   LARGE_MEDIA_WALL,
   PARTITIONS,
   ROOM,
@@ -48,22 +48,24 @@ import {
   useAiGalleryRawArtworks,
   zoneOf,
   type DisplayArtwork,
+  type GalleryHallNo,
 } from "@/lib/ai-gallery"
+import { useIsAdmin } from "@/lib/admin-access"
 import { GalleryScene, type GalleryController, type GalleryPose, type GalleryState } from "./gallery-scene"
 import { drawSampleArt } from "./sample-art"
 
 const AUTO_START_IDLE_MS = 12000 // 입장 후 아무 조작이 없으면 자동 관람 시작
 const AUTO_DWELL_MS = 6500 // 작품 한 점을 보여 주는 시간
 
-const HALL_NUMBERS = [1, 2, 3, 4, 5] as const
-type HallNo = (typeof HALL_NUMBERS)[number]
-const HALL_NAMES_STORAGE_KEY = "duckji_3d_gallery_halls_v1"
+const HALL_NUMBERS: readonly GalleryHallNo[] = [1, 2, 3, 4, 5]
+type HallNo = GalleryHallNo
+const HALL_NAMES_STORAGE_KEY = "duckji_3d_gallery_halls_v2"
 const DEFAULT_HALL_NAMES: Record<HallNo, string> = {
-  1: "1관",
-  2: "2관",
-  3: "3관",
-  4: "4관",
-  5: "5관",
+  1: GALLERY_HALLS[0].defaultName,
+  2: GALLERY_HALLS[1].defaultName,
+  3: GALLERY_HALLS[2].defaultName,
+  4: GALLERY_HALLS[3].defaultName,
+  5: GALLERY_HALLS[4].defaultName,
 }
 
 function loadHallNames(): Record<HallNo, string> {
@@ -92,8 +94,8 @@ interface MiniMapHandle {
   setPose: (p: GalleryPose) => void
 }
 
-const MiniMap = React.forwardRef<MiniMapHandle, { current: number | null; focus: number | null; hallStart: number; onStation: (id: number) => void; onSlot: (slot: number) => void }>(
-  function MiniMap({ current, focus, hallStart, onStation, onSlot }, ref) {
+const MiniMap = React.forwardRef<MiniMapHandle, { current: number | null; focus: number | null; artworks: DisplayArtwork[]; onStation: (id: number) => void; onSlot: (slot: number) => void }>(
+  function MiniMap({ current, focus, artworks, onStation, onSlot }, ref) {
     const [pose, setPose] = useState<GalleryPose>({ x: STATIONS[0].x, z: STATIONS[0].z, yaw: 0 })
     useImperativeHandle(ref, () => ({ setPose }), [])
     const S = 4.2 // px per m (400평 22m x 60m 스케일)
@@ -140,19 +142,23 @@ const MiniMap = React.forwardRef<MiniMapHandle, { current: number | null; focus:
           <title>{LARGE_MEDIA_WALL.title}</title>
         </rect>
         <polyline points={route} fill="none" stroke="#f0a020" strokeWidth={2.2} strokeDasharray="5 5" />
-        {FRAME_SPOTS.slice(0, HALL_SIZE).map((f, idx) => (
-          <circle
-            key={f.slot}
-            cx={px(f.x)}
-            cy={pz(f.z)}
-            r={focus === f.slot ? 5 : 3}
-            fill={focus === f.slot ? "#f0a020" : "#6b6b70"}
-            className="cursor-pointer"
-            onClick={() => onSlot(f.slot)}
-          >
-            <title>{`No. ${hallStart + idx}`}</title>
-          </circle>
-        ))}
+        {artworks.map((art) => {
+          const f = FRAME_SPOTS.find((s) => s.slot === art.slot)
+          if (!f) return null
+          return (
+            <circle
+              key={f.slot}
+              cx={px(f.x)}
+              cy={pz(f.z)}
+              r={focus === f.slot ? 5 : 3}
+              fill={focus === f.slot ? "#f0a020" : "#6b6b70"}
+              className="cursor-pointer"
+              onClick={() => onSlot(f.slot)}
+            >
+              <title>{`No. ${art.displayNo ?? art.slot} · ${art.title}`}</title>
+            </circle>
+          )
+        })}
         {STATIONS.map((s) => (
           <circle
             key={s.id}
@@ -267,6 +273,7 @@ function VideoModal({ onClose }: { onClose: () => void }) {
 
 // ---------------- 메인 ----------------
 export default function GalleryExperience() {
+  const isAdmin = useIsAdmin()
   const rawArtworks = useAiGalleryRawArtworks()
   const controllerRef = useRef<GalleryController | null>(null)
   const miniRef = useRef<MiniMapHandle>(null)
@@ -362,25 +369,35 @@ export default function GalleryExperience() {
     controllerRef.current?.focusSlot(slot)
   }, [userInput])
 
-  // 지금 위치에서 다음·이전 작품 (현재 관 20점 기준 순환)
+  // 현재 관의 실제 전시 작품 목록 (1·2·3전시실 균등 배치)
   const artworks = useMemo(
     () => (rawArtworks === undefined ? null : buildHallArtworks(rawArtworks, activeHall)),
     [rawArtworks, activeHall]
   )
-  const hallStart = (activeHall - 1) * HALL_SIZE + 1
-  const hallEnd = activeHall * HALL_SIZE
+  const activeHallDef = useMemo(
+    () => GALLERY_HALLS.find((h) => h.hallNo === activeHall) ?? GALLERY_HALLS[0],
+    [activeHall]
+  )
 
   const stepSlot = useCallback(
     (dir: 1 | -1) => {
-      const activeSpots = FRAME_SPOTS.slice(0, HALL_SIZE)
-      const total = activeSpots.length
-      if (state.focus !== null) return ((state.focus - 1 + dir + total) % total) + 1
+      const list = artworks ?? []
+      if (list.length === 0) return 1
+      if (state.focus !== null) {
+        const curIdx = list.findIndex((a) => a.slot === state.focus)
+        if (curIdx >= 0) return list[(curIdx + dir + list.length) % list.length].slot
+      }
       const zone = zoneOf(poseRef.current.z)
-      const inZone = activeSpots.filter((f) => zoneOf(f.z + (f.rotY === 0 ? 0.5 : f.rotY === Math.PI ? -0.5 : 0)) === zone)
-      const first = inZone[0]?.slot ?? 1
-      return dir === 1 ? first : (((first - 2 + total) % total) + 1)
+      const inZone = list.filter((a) => {
+        const f = FRAME_SPOTS.find((s) => s.slot === a.slot)
+        return f ? zoneOf(f.z + (f.rotY === 0 ? 0.5 : f.rotY === Math.PI ? -0.5 : 0)) === zone : false
+      })
+      const first = inZone[0]?.slot ?? list[0].slot
+      if (dir === 1) return first
+      const firstIdx = list.findIndex((a) => a.slot === first)
+      return list[(firstIdx - 1 + list.length) % list.length].slot
     },
-    [state.focus]
+    [state.focus, artworks]
   )
 
   // 자동 관람: 도착한 뒤 잠시 보여 주고 다음 작품으로
@@ -476,9 +493,9 @@ export default function GalleryExperience() {
           <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="전시관 목록">
             {HALL_NUMBERS.map((n) => {
               const selected = activeHall === n
-              const rangeStart = (n - 1) * HALL_SIZE + 1
-              const rangeEnd = n * HALL_SIZE
-              const label = hallNames[n] === `${n}관` ? `갤러리 ${n}관` : `${n}관 · ${hallNames[n]}`
+              const def = GALLERY_HALLS.find((h) => h.hallNo === n)
+              const label = `${n}관 · ${hallNames[n]}`
+              const cnt = def?.sourceSlots.length ?? 0
               return (
                 <button
                   key={n}
@@ -492,23 +509,28 @@ export default function GalleryExperience() {
                       : "bg-zinc-900 text-zinc-300 border border-zinc-800 hover:border-zinc-600 hover:text-white"
                   }`}
                 >
-                  {label} <span className={`text-[11px] font-semibold ${selected ? "text-zinc-600" : "text-zinc-500"}`}>({rangeStart}~{rangeEnd})</span>
+                  {label}{" "}
+                  <span className={`text-[11px] font-semibold ${selected ? "text-zinc-600" : "text-zinc-500"}`}>
+                    {cnt > 0 ? `(${cnt}점)` : "(준비 중)"}
+                  </span>
                 </button>
               )
             })}
           </div>
 
-          <button
-            type="button"
-            onClick={openRenameHall}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-zinc-700 bg-zinc-900 hover:bg-zinc-800 text-xs font-bold text-zinc-200 transition-colors shrink-0"
-          >
-            <Pencil className="w-3.5 h-3.5" />
-            {activeHall}관 이름 정하기
-          </button>
+          {isAdmin && (
+            <button
+              type="button"
+              onClick={openRenameHall}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-zinc-700 bg-zinc-900 hover:bg-zinc-800 text-xs font-bold text-zinc-200 transition-colors shrink-0"
+            >
+              <Pencil className="w-3.5 h-3.5" />
+              {activeHall}관 이름 변경 (관리자)
+            </button>
+          )}
         </div>
 
-        {editingHall && (
+        {isAdmin && editingHall && (
           <form onSubmit={saveHallName} className="flex flex-wrap items-center gap-2 pt-2 border-t border-zinc-800">
             <label htmlFor="gallery-hall-name-input" className="text-xs font-bold text-zinc-300 shrink-0">
               갤러리 {activeHall}관 이름
@@ -636,7 +658,7 @@ export default function GalleryExperience() {
           >
             {fullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
           </button>
-          <MiniMap ref={miniRef} current={state.station} focus={state.focus} hallStart={hallStart} onStation={(id) => goStation(id)} onSlot={(s) => focusSlot(s)} />
+          <MiniMap ref={miniRef} current={state.station} focus={state.focus} artworks={artworks ?? []} onStation={(id) => goStation(id)} onSlot={(s) => focusSlot(s)} />
         </div>
 
         {/* 처음 안내 */}
@@ -651,7 +673,7 @@ export default function GalleryExperience() {
           <div className="absolute left-3 bottom-20 sm:left-4 sm:bottom-24 w-[min(300px,calc(100%-24px))] rounded-xl bg-white/95 shadow-xl border border-zinc-200 p-4 text-zinc-900">
             <div className="flex items-center justify-between gap-2">
               <span className="text-[11px] font-bold text-zinc-500">
-                No. {String(focused.displayNo ?? focused.slot).padStart(2, "0")} ({hallStart}~{hallEnd}번)
+                {activeHall}관 · No. {String(focused.displayNo ?? focused.slot).padStart(2, "0")} / {(artworks ?? []).length}
               </span>
               {focused.sample && <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-500">샘플</span>}
             </div>
@@ -738,7 +760,7 @@ export default function GalleryExperience() {
       <section className="space-y-3">
         <div className="flex items-end justify-between gap-2">
           <h2 className="text-lg font-extrabold text-zinc-900 dark:text-white">
-            {activeHallBadge} 전시 작품 {HALL_SIZE}점 <span className="text-sm font-semibold text-zinc-400">({hallStart}번 ~ {hallEnd}번)</span>
+            {activeHallBadge} <span className="text-sm font-semibold text-zinc-400">· {activeHallDef.subtitle}</span>
           </h2>
           <p className="text-xs text-zinc-500">작품을 누르면 전시장 안 그 액자 앞으로 이동해요</p>
         </div>

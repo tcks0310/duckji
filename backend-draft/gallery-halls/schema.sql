@@ -6,9 +6,9 @@ CREATE TABLE IF NOT EXISTS gallery_halls (
 );
 
 INSERT INTO gallery_halls (hall_no, name) VALUES
-  (1, '1관'),
-  (2, '2관'),
-  (3, '3관'),
-  (4, '4관'),
-  (5, '5관')
+  (1, '이지선 교수전'),
+  (2, 'IITERNITI 특별전'),
+  (3, '이인수 명장전'),
+  (4, '메탈브릭전'),
+  (5, '신규 기획전')
 ON CONFLICT (hall_no) DO NOTHING;

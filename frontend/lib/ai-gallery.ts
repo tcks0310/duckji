@@ -271,6 +271,53 @@ export interface DisplayArtwork {
   sale: ArtworkSale | null
 }
 
+export type GalleryHallNo = 1 | 2 | 3 | 4 | 5
+
+export interface GalleryHallDef {
+  hallNo: GalleryHallNo
+  defaultName: string
+  subtitle: string
+  sourceSlots: number[]
+  upcoming?: boolean
+}
+
+// 1·2·3전시실 전체에 작품이 골고루 배치되도록 선정한 대표 3D 벽면 액자 자리 (30번 = 메인 홀 중앙 대표작)
+const BALANCED_WALL_SLOTS = [1, 2, 4, 6, 8, 10, 13, 18, 24, 29, 30, 31, 35] as const
+
+export const GALLERY_HALLS: readonly GalleryHallDef[] = [
+  {
+    hallNo: 1,
+    defaultName: "이지선 교수전",
+    subtitle: "Quietly, Steadily 외 10점",
+    sourceSlots: [1, 2, 3, 4, 5, 6, 7, 32, 33, 34],
+  },
+  {
+    hallNo: 2,
+    defaultName: "IITERNITI 특별전",
+    subtitle: "펄스나인 · 이터니티 멤버 11점 + 대형 MV",
+    sourceSlots: [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18],
+  },
+  {
+    hallNo: 3,
+    defaultName: "이인수 명장전",
+    subtitle: "이인수 명장 대표작 10점",
+    sourceSlots: [22, 23, 24, 25, 26, 27, 28, 29, 30, 31],
+  },
+  {
+    hallNo: 4,
+    defaultName: "메탈브릭전",
+    subtitle: "메탈브릭 · 슈퍼태권브이 & 마블 7점",
+    sourceSlots: [35, 43, 44, 45, 46, 47, 48],
+  },
+  {
+    hallNo: 5,
+    defaultName: "신규 기획전",
+    subtitle: "신규 전시 준비 중",
+    sourceSlots: [],
+    upcoming: true,
+  },
+] as const
+
 export const HALL_SIZE = 20
 
 const SAMPLE_INFO: { title: string; desc: string }[] = [
@@ -350,18 +397,51 @@ export function buildDisplayArtworks(registered: AiGalleryArtwork[] | null): Dis
   })
 }
 
-// 1관(1~20), 2관(21~40), 3관(41~60), 4관(61~80), 5관(81~100) 순번대로 20점씩 구성
+function pickBalancedSlots(count: number): number[] {
+  if (count <= 0) return []
+  if (count >= BALANCED_WALL_SLOTS.length) return [...BALANCED_WALL_SLOTS].slice(0, count)
+  // 1·2·3전시실(메인홀 대표작 30번 포함)에 균등 분배
+  const out: number[] = []
+  for (let i = 0; i < count; i++) {
+    const idx = Math.round((i * (BALANCED_WALL_SLOTS.length - 1)) / Math.max(1, count - 1))
+    let candidate = BALANCED_WALL_SLOTS[idx]
+    while (out.includes(candidate)) {
+      const next = BALANCED_WALL_SLOTS.find((s) => !out.includes(s))
+      if (!next) break
+      candidate = next
+    }
+    out.push(candidate)
+  }
+  return out.sort((a, b) => a - b)
+}
+
+// 작가·테마별 1관~5관 작품 구성 (1·2·3전시실에 골고루 배치)
 export function buildHallArtworks(registered: AiGalleryArtwork[] | null, hallNo: number): DisplayArtwork[] {
-  const start = (hallNo - 1) * HALL_SIZE + 1
-  return Array.from({ length: HALL_SIZE }, (_, idx) => {
-    const globalNo = start + idx
-    const physicalSlot = idx + 1
-    const a = registered?.find((r) => r.slot === globalNo)
+  const def = GALLERY_HALLS.find((h) => h.hallNo === hallNo) ?? GALLERY_HALLS[0]
+  if (def.upcoming || def.sourceSlots.length === 0) {
+    const previewSlots = pickBalancedSlots(6)
+    return previewSlots.map((physicalSlot, idx) => ({
+      slot: physicalSlot,
+      displayNo: idx + 1,
+      sourceSlot: 81 + idx,
+      title: `신규 기획전 준비 중 #${idx + 1}`,
+      artist: "DUCKJI GALLERY · 5관",
+      description: "새로운 작가·브랜드 특별전이 곧 열릴 예정입니다.",
+      imageUrl: null,
+      sample: true,
+      sale: null,
+    }))
+  }
+
+  const physicalSlots = pickBalancedSlots(def.sourceSlots.length)
+  return def.sourceSlots.map((srcSlot, idx) => {
+    const physicalSlot = physicalSlots[idx] ?? idx + 1
+    const a = registered?.find((r) => r.slot === srcSlot)
     if (a) {
       return {
         slot: physicalSlot,
-        displayNo: globalNo,
-        sourceSlot: globalNo,
+        displayNo: idx + 1,
+        sourceSlot: srcSlot,
         title: a.title,
         artist: a.artist,
         description: a.description,
@@ -371,10 +451,10 @@ export function buildHallArtworks(registered: AiGalleryArtwork[] | null, hallNo:
       }
     }
     return {
-      ...sampleArtwork(globalNo),
+      ...sampleArtwork(srcSlot),
       slot: physicalSlot,
-      displayNo: globalNo,
-      sourceSlot: globalNo,
+      displayNo: idx + 1,
+      sourceSlot: srcSlot,
     }
   })
 }

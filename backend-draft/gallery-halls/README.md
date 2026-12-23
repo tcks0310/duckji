@@ -5,8 +5,8 @@
 
 ## 화면에서 쓰는 순서
 1. `/community/exhibition/` 진입 시 `GET /api/gallery/halls` 호출 → 1~5관의 이름 목록을 받아 상단 탭과 3D 화면 좌측 상단 배지에 표시합니다.
-2. 운영자/지정 사용자가 `[N관 이름 정하기]`에서 새 이름을 입력하고 저장 시 `PATCH /api/gallery/halls/:hallNo` 호출 → DB에 반영합니다.
-3. 현재 `dev` 환경에서는 새 백엔드가 배포되지 않으므로, 화면에서는 `localStorage`(`duckji_3d_gallery_halls_v1`)에 즉시 저장하고 서버 저장은 "준비 중"으로 안내합니다.
+2. **관리자 계정(`isAdmin`)**에게만 `[N관 이름 변경 (관리자)]` 버튼이 노출되며, 저장 시 `PATCH /api/gallery/halls/:hallNo` 호출(서버에서 관리자 권한 검증 필수) → DB에 반영합니다.
+3. 현재 `dev` 환경에서는 새 백엔드가 배포되지 않으므로, 화면에서는 `localStorage`(`duckji_3d_gallery_halls_v2`)에 즉시 저장하고 서버 저장은 "준비 중"으로 안내합니다.
 
 ## 결제·DP 필요 여부
 - 결제 및 DP 지급 불필요 (무료 관람용 전시관 메타데이터 관리 기능).
