@@ -59,7 +59,7 @@ const AUTO_DWELL_MS = 6500 // 작품 한 점을 보여 주는 시간
 
 const HALL_NUMBERS: readonly GalleryHallNo[] = [1, 2, 3, 4, 5]
 type HallNo = GalleryHallNo
-const HALL_NAMES_STORAGE_KEY = "duckji_3d_gallery_halls_v2"
+const HALL_NAMES_STORAGE_KEY = "duckji_3d_gallery_halls_v3"
 const DEFAULT_HALL_NAMES: Record<HallNo, string> = {
   1: GALLERY_HALLS[0].defaultName,
   2: GALLERY_HALLS[1].defaultName,
@@ -378,6 +378,7 @@ export default function GalleryExperience() {
     () => GALLERY_HALLS.find((h) => h.hallNo === activeHall) ?? GALLERY_HALLS[0],
     [activeHall]
   )
+  const isPopupHall = Boolean(activeHallDef.popup3d)
 
   const stepSlot = useCallback(
     (dir: 1 | -1) => {
@@ -402,10 +403,10 @@ export default function GalleryExperience() {
 
   // 자동 관람: 도착한 뒤 잠시 보여 주고 다음 작품으로
   useEffect(() => {
-    if (!auto || state.moving || !artworks) return
+    if (isPopupHall || !auto || state.moving || !artworks) return
     const t = setTimeout(() => focusSlot(stepSlot(1), false), state.focus === null ? 900 : AUTO_DWELL_MS)
     return () => clearTimeout(t)
-  }, [auto, state.moving, state.focus, artworks, focusSlot, stepSlot])
+  }, [isPopupHall, auto, state.moving, state.focus, artworks, focusSlot, stepSlot])
 
   // 전시장이 화면에 보이는 동안 가만히 있으면 자동 관람 시작 (보이기 시작한 때부터 셈)
   const [inView, setInView] = useState(false)
@@ -417,16 +418,17 @@ export default function GalleryExperience() {
     return () => io.disconnect()
   }, [])
   useEffect(() => {
-    if (auto || touched || !artworks || !inView) return
+    if (isPopupHall || auto || touched || !artworks || !inView) return
     lastInput.current = Date.now()
     const t = setInterval(() => {
       if (Date.now() - lastInput.current > AUTO_START_IDLE_MS) setAuto(true)
     }, 1000)
     return () => clearInterval(t)
-  }, [auto, touched, artworks, inView])
+  }, [isPopupHall, auto, touched, artworks, inView])
 
   // 키보드: ← → 작품, ↑ ↓ 동선, 스페이스 자동 관람
   useEffect(() => {
+    if (isPopupHall) return
     const onKey = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName
       if (tag === "INPUT" || tag === "TEXTAREA") return
@@ -453,7 +455,7 @@ export default function GalleryExperience() {
     }
     window.addEventListener("keydown", onKey)
     return () => window.removeEventListener("keydown", onKey)
-  }, [lightbox, mvOpen, state.station, focusSlot, goStation, stepSlot])
+  }, [isPopupHall, lightbox, mvOpen, state.station, focusSlot, goStation, stepSlot])
 
   useEffect(() => {
     const onFs = () => setFullscreen(document.fullscreenElement === stageRef.current)
@@ -511,7 +513,7 @@ export default function GalleryExperience() {
                 >
                   {label}{" "}
                   <span className={`text-[11px] font-semibold ${selected ? "text-zinc-600" : "text-zinc-500"}`}>
-                    {cnt > 0 ? `(${cnt}점)` : "(준비 중)"}
+                    {def?.popup3d ? "(3D 팝업)" : cnt > 0 ? `(${cnt}점)` : "(준비 중)"}
                   </span>
                 </button>
               )
@@ -589,8 +591,9 @@ export default function GalleryExperience() {
 
       <div
         ref={stageRef}
-        className={`relative w-full overflow-hidden bg-[#f2f2f0] select-none ${fullscreen ? "h-screen" : "h-[72vh] min-h-[480px] max-h-[860px] rounded-2xl border border-zinc-800"}`}
+        className={`relative w-full overflow-hidden ${isPopupHall ? "bg-[#7d0c12]" : "bg-[#f2f2f0]"} select-none ${fullscreen ? "h-screen" : "h-[72vh] min-h-[480px] max-h-[860px] rounded-2xl border border-zinc-800"}`}
         onPointerDown={(e) => {
+          if (isPopupHall) return
           // 첫 터치/클릭 시 사용자가 끄지 않았다면 배경음악(영에서) 자동 시작
           if (!bgmOn && !bgmMutedByUserRef.current && !mvOpen) {
             setBgmOn(true)
@@ -603,6 +606,27 @@ export default function GalleryExperience() {
           }
         }}
       >
+        {isPopupHall ? (
+          <>
+            <iframe
+              src="/duckji-popup/index.html"
+              title="덕지 팝업 3D 스토어"
+              className="w-full h-full border-0 block bg-[#7d0c12]"
+              allow="fullscreen"
+            />
+            <div className="absolute top-3 right-3 sm:top-4 sm:right-4 z-10">
+              <button
+                type="button"
+                onClick={toggleFullscreen}
+                className="p-2 rounded-lg bg-white/90 text-zinc-800 shadow hover:bg-white"
+                aria-label={fullscreen ? "전체 화면 끝내기" : "전체 화면"}
+              >
+                {fullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+              </button>
+            </div>
+          </>
+        ) : (
+          <>
         {artworks ? (
           <Canvas
             key={`hall-${activeHall}`}
@@ -751,12 +775,15 @@ export default function GalleryExperience() {
             </button>
           </div>
         </div>
+          </>
+        )}
       </div>
 
       {lightbox && <Lightbox art={lightbox} onClose={() => setLightbox(null)} />}
       {mvOpen && <VideoModal onClose={() => setMvOpen(false)} />}
 
       {/* 작품 목록 */}
+      {!isPopupHall && (
       <section className="space-y-3">
         <div className="flex items-end justify-between gap-2">
           <h2 className="text-lg font-extrabold text-zinc-900 dark:text-white">
@@ -778,6 +805,7 @@ export default function GalleryExperience() {
           ))}
         </div>
       </section>
+      )}
 
       {/* 공식 파트너: 주식회사 아이노브코리아 (AINOV KOREA) & 보유 특허/핵심 기술 */}
       <section className="rounded-2xl border border-black/10 dark:border-zinc-800 bg-zinc-50 dark:bg-transparent dark:bg-gradient-to-br dark:from-zinc-950 dark:via-zinc-900/95 dark:to-indigo-950/40 p-6 sm:p-8 shadow-xl space-y-6">

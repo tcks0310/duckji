@@ -278,6 +278,7 @@ export interface GalleryHallDef {
   defaultName: string
   subtitle: string
   sourceSlots: number[]
+  popup3d?: boolean
   upcoming?: boolean
 }
 
@@ -287,34 +288,34 @@ const BALANCED_WALL_SLOTS = [1, 2, 4, 6, 8, 10, 13, 18, 24, 29, 30, 31, 35] as c
 export const GALLERY_HALLS: readonly GalleryHallDef[] = [
   {
     hallNo: 1,
+    defaultName: "덕지 팝업",
+    subtitle: "걸어서 구경하는 덕지와 덕순의 3D 팝업스토어",
+    sourceSlots: [],
+    popup3d: true,
+  },
+  {
+    hallNo: 2,
     defaultName: "이지선 교수전",
     subtitle: "Quietly, Steadily 외 10점",
     sourceSlots: [1, 2, 3, 4, 5, 6, 7, 32, 33, 34],
   },
   {
-    hallNo: 2,
+    hallNo: 3,
     defaultName: "IITERNITI 특별전",
     subtitle: "펄스나인 · 이터니티 멤버 11점 + 대형 MV",
     sourceSlots: [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18],
   },
   {
-    hallNo: 3,
+    hallNo: 4,
     defaultName: "이인수 명장전",
     subtitle: "이인수 명장 대표작 10점",
     sourceSlots: [22, 23, 24, 25, 26, 27, 28, 29, 30, 31],
   },
   {
-    hallNo: 4,
+    hallNo: 5,
     defaultName: "메탈브릭전",
     subtitle: "메탈브릭 · 슈퍼태권브이 & 마블 7점",
     sourceSlots: [35, 43, 44, 45, 46, 47, 48],
-  },
-  {
-    hallNo: 5,
-    defaultName: "신규 기획전",
-    subtitle: "신규 전시 준비 중",
-    sourceSlots: [],
-    upcoming: true,
   },
 ] as const
 
